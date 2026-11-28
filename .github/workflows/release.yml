@@ -290,9 +290,14 @@ jobs:
         shell: bash
         working-directory: dist
         run: sha256sum VELTRUVIA-*.exe VELTRUVIA-*.zip VELTRUVIA-*.apk > SHA256SUMS.txt
-      - name: Publish release
+      # Immutable releases reject new assets once published, so everything is
+      # uploaded into a DRAFT release and the draft is flipped to published as
+      # the very last step. Reversing these two steps makes the job fail here
+      # with "Cannot upload asset ... to an immutable release".
+      - name: Upload assets to draft release
         uses: softprops/action-gh-release@v2
         with:
+          draft: true
           files: |
             dist/VELTRUVIA-Server-Setup.exe
             dist/VELTRUVIA-Doctor-Setup.exe
@@ -308,3 +313,11 @@ jobs:
             dist/latest.yml
             dist/latest-doctor.yml
           generate_release_notes: true
+      - name: Publish the draft release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release edit "$GITHUB_REF_NAME" --draft=false --latest
+          gh release view "$GITHUB_REF_NAME" --json tagName,isLatest,assets \
+            --jq '"published \(.tagName) latest=\(.isLatest) assets=\(.assets | length)"' 
