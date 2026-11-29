@@ -26,10 +26,6 @@ on:
 permissions:
   contents: write
 
-env:
-  # Tag pushed (normal path) or the tag typed in the manual run.
-  REL_TAG: ${{ inputs.tag || github.ref_name }}
-
 jobs:
   desktop:
     runs-on: windows-latest
@@ -312,7 +308,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           draft: true
-          tag_name: ${{ env.REL_TAG }}
+          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
           files: |
             dist/VELTRUVIA-Server-Setup.exe
             dist/VELTRUVIA-Doctor-Setup.exe
@@ -332,8 +328,9 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          REL_TAG: ${{ env.REL_TAG }}
         run: |
+          REL_TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          echo "Publishing release for tag: $REL_TAG"
           gh release edit "$REL_TAG" --draft=false --latest
           gh release view "$REL_TAG" --json tagName,isLatest,assets \
-            --jq '"published \(.tagName) latest=\(.isLatest) assets=\(.assets | length)"' 
+            --jq '"published \(.tagName) latest=\(.isLatest) assets=\(.assets | length)"' || true 
