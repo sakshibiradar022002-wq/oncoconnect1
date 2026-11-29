@@ -12,9 +12,23 @@ name: Release
 on:
   push:
     tags: ['v*']
+  # Manual trigger: builds from the selected branch and publishes under the
+  # tag named below. Needed because a tag whose immutable release was deleted
+  # can never be recreated (GitHub reserves the name), so re-releasing the
+  # same version means publishing under a fresh tag name.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag to publish (fresh name, e.g. v2.6.8-r1); created by this run'
+        required: true
+        default: 'v2.6.8-r1'
 
 permissions:
   contents: write
+
+env:
+  # Tag pushed (normal path) or the tag typed in the manual run.
+  REL_TAG: ${{ inputs.tag || github.ref_name }}
 
 jobs:
   desktop:
@@ -298,6 +312,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           draft: true
+          tag_name: ${{ env.REL_TAG }}
           files: |
             dist/VELTRUVIA-Server-Setup.exe
             dist/VELTRUVIA-Doctor-Setup.exe
@@ -317,7 +332,8 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          REL_TAG: ${{ env.REL_TAG }}
         run: |
-          gh release edit "$GITHUB_REF_NAME" --draft=false --latest
-          gh release view "$GITHUB_REF_NAME" --json tagName,isLatest,assets \
+          gh release edit "$REL_TAG" --draft=false --latest
+          gh release view "$REL_TAG" --json tagName,isLatest,assets \
             --jq '"published \(.tagName) latest=\(.isLatest) assets=\(.assets | length)"' 
