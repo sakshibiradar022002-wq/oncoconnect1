@@ -30,7 +30,8 @@
     "apk:patient": "node scripts/build-apk.mjs patient",
     "apk:lab": "node scripts/build-apk.mjs lab",
     "cert:expiry": "node scripts/check-cert-expiry.mjs",
-    "precommit": "npm run guard && npm run check && npm run test && npm run verify"
+    "precommit": "npm run guard && npm run check && npm run test && npm run verify",
+    "site:build": "node scripts/fetch-changelog.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.2",

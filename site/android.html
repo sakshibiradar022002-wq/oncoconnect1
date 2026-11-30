@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VELTRUVIA on Android — install the APK</title>
+<meta name="description" content="How to sideload the VELTRUVIA Patient and Lab Android apps, and why only the signed release APK is ever published.">
+<link rel="icon" href="assets/brand/veltruvia-suite.jpg">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="site-header">
+  <a class="brand" href="index.html"><span class="brand-mark"><img src="assets/brand/veltruvia-suite.jpg" alt=""></span> VELTRUVIA</a>
+  <nav class="nav" aria-label="Main">
+    <a href="index.html">Home</a>
+    <a href="install.html">Install</a>
+    <a href="android.html" aria-current="page">Android</a>
+    <a href="verify.html">Verify</a>
+    <a href="changelog.html">Changelog</a>
+  </nav>
+</header>
+
+<main>
+
+  <div class="narrow page-head">
+    <h1>VELTRUVIA on Android</h1>
+    <p class="lead">The Patient and Lab apps also run on Android. They are distributed as signed APKs on the release page — not through the Play Store, so the phone has to allow installing from your browser once.</p>
+  </div>
+
+  <div class="narrow doc">
+
+    <h2>Get the right file</h2>
+    <div class="btn-row">
+      <a class="btn primary" href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/latest/download/VELTRUVIA-Patient.apk" download>Patient app (.apk)</a>
+      <a class="btn" href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/latest/download/VELTRUVIA-Lab.apk" download>Lab app (.apk)</a>
+    </div>
+    <p class="small muted">Open this page on the phone you want to install on, so the download goes straight to it. Or download on a computer and transfer the APK over USB.</p>
+
+    <h2>Install</h2>
+    <ol>
+      <li>Tap the APK link and let the download finish.</li>
+      <li>Open the downloaded file. Android will warn that the browser is not allowed to install unknown apps yet.</li>
+      <li>Tap <strong>Settings</strong> on that prompt and turn on <strong>Allow from this source</strong> for your browser (Chrome: <em>Settings → Apps → Special access → Install unknown apps</em>).</li>
+      <li>Go back and tap <strong>Install</strong>, then <strong>Open</strong>.</li>
+      <li>In the app, open the settings (⚙) and point it at your clinic's server address if it did not find it automatically.</li>
+    </ol>
+
+    <div class="callout info">
+      <p><strong>Updating keeps your local data.</strong> Install a newer APK over the old one — do not uninstall first. Uninstalling deletes the app's local cache.</p>
+    </div>
+
+    <div class="callout danger">
+      <p><strong>Never install a build signed with a different key.</strong> Android refuses to install over an app whose signing key changed (<code>INSTALL_FAILED_UPDATE_INCOMPATIBLE</code>), and the only workaround is uninstalling — which loses the app's local data. The project reuses one keystore across releases for exactly this reason.</p>
+    </div>
+
+    <h2>The signing rule</h2>
+    <p>Only the <strong>signed release</strong> APK is ever published. A debug build (<code>app-debug.apk</code>) is signed with a throwaway per-machine key, is larger, and is marked debuggable — it is fine for testing on your own device and never appropriate for a clinic, a release or this page.</p>
+    <p>The release workflow fails the build if the signed <code>app-release.apk</code> is missing, rather than uploading an unsigned variant. So if a file is on the release page, it is the signed one.</p>
+
+    <h2>Verify the APK</h2>
+    <p>Compare the file's SHA-256 with the published value on the <a href="verify.html">Verify</a> page before installing — useful when the APK was transferred by USB or chat instead of downloaded directly.</p>
+
+    <h2>Requirements and limits</h2>
+    <ul>
+      <li><strong>Android 8.0 (API 26) or newer.</strong></li>
+      <li>Each app ships only its own portal — the Patient APK cannot open the doctor dashboard, and vice versa.</li>
+      <li>The phone app talks to the same Server as the desktop apps. No server address is baked into the build; you configure it in-app, or it is discovered automatically.</li>
+      <li>iPhone has no native build. Use the clinic's web address in Safari and add it to the home screen.</li>
+    </ul>
+
+    <h2>For the clinic's IT</h2>
+    <p>Deploying to several phones: sideloading one device at a time is the supported path today. If your fleet is managed (Intune, Workspace ONE), upload the APK as a private app; the signature stays valid because the APK is already release-signed.</p>
+
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>VELTRUVIA · neuro-oncology EMR suite</span>
+    <nav aria-label="Footer">
+      <a href="index.html">Home</a>
+      <a href="install.html">Install</a>
+      <a href="verify.html">Verify</a>
+      <a href="changelog.html">Changelog</a>
+    </nav>
+  </div>
+</footer>
+
+</body>
+</html>

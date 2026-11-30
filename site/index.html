@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VELTRUVIA — Neuro-Oncology EMR Suite</title>
+<meta name="description" content="VELTRUVIA is a neuro-oncology EMR suite: Doctor, Patient, Lab and Server apps sharing one encrypted, offline-first database.">
+<meta property="og:title" content="VELTRUVIA — Neuro-Oncology EMR Suite">
+<meta property="og:description" content="Doctor, Patient, Lab and Server apps in one connected, encrypted clinic.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/brand/veltruvia-suite.jpg">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="site-header">
+  <a class="brand" href="index.html"><span class="brand-mark"><img src="assets/brand/veltruvia-suite.jpg" alt=""></span> VELTRUVIA</a>
+  <nav class="nav" aria-label="Main">
+    <a href="index.html" aria-current="page">Home</a>
+    <a href="install.html">Install</a>
+    <a href="android.html">Android</a>
+    <a href="verify.html">Verify</a>
+    <a href="changelog.html">Changelog</a>
+  </nav>
+</header>
+
+<main>
+
+  <div class="wrap hero">
+    <span class="eyebrow">Version 2.6.8</span>
+    <h1>One clinic.<br>Four apps. No cloud required.</h1>
+    <p class="lead">VELTRUVIA is a neuro-oncology EMR suite. The Doctor, Patient and Lab apps share one AES-256 encrypted database hosted by the Server app — on a clinic PC or a cloud VM you control. It keeps working when the internet does not.</p>
+    <div class="btn-row">
+      <a class="btn primary" href="#downloads">Download the suite</a>
+      <a class="btn ghost" href="install.html">Install guide</a>
+      <a class="btn ghost" href="verify.html">Verify a download</a>
+    </div>
+    <p class="small muted">Windows 10/11 for the desktop apps · Android 8+ for the phone apps · no installer account, no subscription.</p>
+  </div>
+
+  <div class="wrap">
+    <section class="features" aria-label="At a glance">
+      <div class="feature"><b>AES-256</b><span>Encrypted at rest</span></div>
+      <div class="feature"><b>Offline-first</b><span>Local DB, syncs when online</span></div>
+      <div class="feature"><b>Tamper-evident</b><span>Append-only audit chain</span></div>
+      <div class="feature"><b>Self-hosted</b><span>Your hardware, your data</span></div>
+    </section>
+  </div>
+
+  <div class="wrap" id="downloads">
+    <section>
+      <h2>Choose your app</h2>
+      <p class="lead">Every desktop card offers an installer and a no-install portable folder. Start with the Server if this is a new clinic — the other apps find it automatically.</p>
+
+      <div class="grid" style="margin-top:22px">
+
+        <article class="card server">
+          <span class="tag">Start here</span>
+          <div class="card-head">
+            <span class="card-icon"><img src="assets/brand/veltruvia-server.jpg" alt=""></span>
+            <div>
+              <div class="card-title">VELTRUVIA Server</div>
+              <div class="card-sub">Windows · clinic database &amp; sync</div>
+            </div>
+          </div>
+          <p>Hosts the database and the sync service every other app connects to. Install once on the clinic computer and the rest of the suite finds it with nothing to configure.</p>
+          <div class="btn-row">
+            <a class="btn" href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/latest/download/VELTRUVIA-Server-Setup.exe" download>Download installer (.exe)</a>
+            <a class="btn ghost small" href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/latest/download/VELTRUVIA-Server-Portable.zip" download>Portable (.zip)</a>
+          </div>
+          <div class="card-meta">
+            <span>Windows 10/11 64-bit</span>
+            <span>Always on</span>
+            <span><a href="verify.html">Checksum</a></span>
+          </div>
+        </article>
+
+        <article class="card doctor">
+          <span class="tag">For doctors</span>
+          <div class="card-head">
+            <span class="card-icon"><img src="assets/brand/veltruvia-doc.jpg" alt=""></span>
+            <div>
+              <div class="card-title">VELTRUVIA Doctor</div>
+              <div class="card-sub">Windows · EMR &amp; patient management</div>
+            </div>
+          </div>
+          <p>Patient records, scheduling, clinical notes, lab orders, billing and imaging — all in one dashboard that falls back to a local database when the server is unreachable.</p>
+          <div class="btn-row">
+            <a class="btn" href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/latest/download/VELTRUVIA-Doctor-Setup.exe" download>Download installer (.exe)</a>
+            <a class="btn ghost small" href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/latest/download/VELTRUVIA-Doctor-Portable.zip" download>Portable (.zip)</a>
+          </div>
+          <div class="card-meta">
+            <span>Windows 10/11 64-bit</span>
+            <span>Self-registration</span>
+            <span><a href="verify.html">Checksum</a></span>
+          </div>
+        </article>
+
+        <article class="card patient">
+          <span class="tag">For patients</span>
+          <div class="card-head">
+            <span class="card-icon"><img src="assets/brand/veltruvia-patient.jpg" alt=""></span>
+            <div>
+              <div class="card-title">VELTRUVIA Patient</div>
+              <div class="card-sub">Android &amp; Windows · symptom tracker</div>
+            </div>
+          </div>
+          <p>Daily symptom logging, medication tracking, appointments and secure messages to the care team — syncing straight into the clinic's records.</p>
+          <div class="btn-row">
+            <a class="btn" href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/latest/download/VELTRUVIA-Patient.apk" download>Download for Android (.apk)</a>
+            <a class="btn ghost small" href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/latest/download/VELTRUVIA-Patient-Portable.zip" download>Windows portable (.zip)</a>
+          </div>
+          <div class="card-meta">
+            <span>Android 8+</span>
+            <span>Windows 10/11</span>
+            <span><a href="android.html">Sideload guide</a></span>
+          </div>
+        </article>
+
+        <article class="card lab">
+          <span class="tag">For labs</span>
+          <div class="card-head">
+            <span class="card-icon"><img src="assets/brand/veltruvia-lab.jpg" alt=""></span>
+            <div>
+              <div class="card-title">VELTRUVIA Lab</div>
+              <div class="card-sub">Windows &amp; Android · tests &amp; results</div>
+            </div>
+          </div>
+          <p>Manage test orders, upload results, track sample status and receive HL7 traffic. Results reach the doctor and the patient the moment they are saved.</p>
+          <div class="btn-row">
+            <a class="btn" href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/latest/download/VELTRUVIA-Lab-Setup.exe" download>Download installer (.exe)</a>
+            <a class="btn ghost small" href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/latest/download/VELTRUVIA-Lab.apk" download>Android (.apk)</a>
+            <a class="btn ghost small" href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/latest/download/VELTRUVIA-Lab-Portable.zip" download>Portable (.zip)</a>
+          </div>
+          <div class="card-meta">
+            <span>Windows 10/11</span>
+            <span>Android 8+</span>
+            <span><a href="verify.html">Checksum</a></span>
+          </div>
+        </article>
+
+      </div>
+      <p class="small muted" style="margin-top:16px">All downloads are the assets of the latest GitHub Release. Every file is listed in <a href="verify.html">Verify</a> with its published SHA-256.</p>
+    </section>
+  </div>
+
+  <div class="narrow">
+    <section>
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li>
+          <span class="step-num">1</span>
+          <div>
+            <h3>Install the Server once</h3>
+            <p>One clinic computer (or a cloud VM) runs the Server app. It holds the database and hands out addresses to everyone else.</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">2</span>
+          <div>
+            <h3>Install the app for each role</h3>
+            <p>Doctor and Lab on their desktop, Patient and Lab on phones. Each app connects to the server automatically — no IP addresses to type.</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">3</span>
+          <div>
+            <h3>Register the first admin</h3>
+            <p>A fresh install has no accounts and no seeded credentials. Register through the Doctor app and that first account becomes the administrator.</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">4</span>
+          <div>
+            <h3>Work offline, sync later</h3>
+            <p>A symptom logged on a phone appears in the Doctor app. Lab results reach the patient as soon as they are uploaded. Everything is written to the encrypted database on the server.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <section>
+      <h2>Built for every role</h2>
+      <div class="grid">
+        <div class="card doctor"><h3>Doctor dashboard</h3><p>Patient management, scheduling, clinical notes, imaging gallery, billing and a blockchain-style audit ledger.</p></div>
+        <div class="card patient"><h3>Patient portal</h3><p>Symptom tracker, medication reminders, appointment view and secure messaging, on phone or desktop.</p></div>
+        <div class="card lab"><h3>Lab portal</h3><p>Order queue, result upload, sample tracking and HL7 MLLP intake for lab instruments.</p></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="narrow">
+    <section>
+      <h2>Verify what you download</h2>
+      <p class="lead">Binaries are built by the project's GitHub Actions release workflow; the checksums are published beside them. Drop a downloaded file on the <a href="verify.html">Verify</a> page to hash it locally in your browser — the file is never uploaded anywhere.</p>
+      <div class="callout warning">
+        <p><strong>SmartScreen will warn on first launch.</strong> The installers are not yet signed with a CA-issued certificate, so Windows shows "Unknown publisher" until you choose <em>More info → Run anyway</em>. The checksum is how you confirm you got the real build.</p>
+      </div>
+    </section>
+  </div>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>VELTRUVIA · neuro-oncology EMR suite</span>
+    <nav aria-label="Footer">
+      <a href="install.html">Install</a>
+      <a href="android.html">Android</a>
+      <a href="verify.html">Verify</a>
+      <a href="changelog.html">Changelog</a>
+      <a href="https://github.com/sakshibiradar022002-wq/oncoconnect1">Source</a>
+    </nav>
+  </div>
+</footer>
+
+</body>
+</html>

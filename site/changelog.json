@@ -1,0 +1,308 @@
+{
+  "repo": "sakshibiradar022002-wq/oncoconnect1",
+  "generatedAt": "2026-11-30T09:40:08.117Z",
+  "releases": [
+    {
+      "tag": "v2.6.8-r1",
+      "name": "v2.6.8-r1",
+      "publishedAt": "2026-11-29T06:58:05Z",
+      "prerelease": false,
+      "url": "https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/tag/v2.6.8-r1",
+      "notes": "**Full Changelog**: https://github.com/sakshibiradar022002-wq/oncoconnect1/compare/v2.5.0...v2.6.8-r1\n\n**Full Changelog**: https://github.com/sakshibiradar022002-wq/oncoconnect1/compare/v2.5.0...v2.6.8-r1",
+      "assets": [
+        {
+          "name": "latest-doctor.yml",
+          "size": 8365,
+          "sizeLabel": "8 KB",
+          "downloads": 1,
+          "url": "https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.6.8-r1/latest-doctor.yml",
+          "updatedAt": "2026-11-29T06:44:18Z"
+        },
+        {
+          "name": "latest.yml",
+          "size": 8365,
+          "sizeLabel": "8 KB",
+          "downloads": 1,
+          "url": "https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.6.8-r1/latest.yml",
+          "updatedAt": "2026-11-29T06:44:18Z"
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "size": 924,
+          "sizeLabel": "924 B",
+          "downloads": 2,
+          "url": "https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.6.8-r1/SHA256SUMS.txt",
+          "updatedAt": "2026-11-29T06:44:18Z"
+        },
+        {
+          "name": "VELTRUVIA-Doctor-Portable.zip",
+          "size": 137237668,
+          "sizeLabel": "130.9 MB",
+          "downloads": 2,
+          "url": "https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.6.8-r1/VELTRUVIA-Doctor-Portable.zip",
+          "updatedAt": "2026-11-29T06:44:25Z"
+        },
+        {
+          "name": "VELTRUVIA-Doctor-Setup.exe",
+          "size": 108674564,
+          "sizeLabel": "103.6 MB",
+          "downloads": 1,
+          "url": "https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.6.8-r1/VELTRUVIA-Doctor-Setup.exe",
+          "updatedAt": "2026-11-29T06:44:23Z"
+        },
+        {
+          "name": "VELTRUVIA-Lab-Portable.zip",
+          "size": 137236255,
+          "sizeLabel": "130.9 MB",
+          "downloads": 2,
+          "url": "https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.6.8-r1/VELTRUVIA-Lab-Portable.zip",
+          "updatedAt": "2026-11-29T06:44:26Z"
+        },
+        {
+          "name": "VELTRUVIA-Lab-Setup.exe",
+          "size": 108670198,
+          "sizeLabel": "103.6 MB",
+          "downloads": 1,
+          "url": "https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.6.8-r1/VELTRUVIA-Lab-Setup.exe",
+          "updatedAt": "2026-11-29T06:44:25Z"
+        },
+        {
+          "name": "VELTRUVIA-Lab.apk",
+          "size": 6312529,
+          "sizeLabel": "6.0 MB",
+          "downloads": 2,
+          "url": "https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.6.8-r1/VELTRUVIA-Lab.apk",
+          "updatedAt": "2026-11-29T06:44:18Z"
+        },
+        {
+          "name": "VELTRUVIA-Patient-Portable.zip",
+          "size": 137236932,
+          "sizeLabel": "130.9 MB",
+          "downloads": 2,
+          "url": "https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.6.8-r1/VELTRUVIA-Patient-Portable.zip",
+          "updatedAt": "2026-11-29T06:44:25Z"
+        },
+        {
+          "name": "VELTRUVIA-Patient-Setup.exe",
+          "size": 108671999,
+          "sizeLabel": "103.6 MB",
+          "downloads": 1,
+          "url": "https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.6.8-r1/VELTRUVIA-Patient-Setup.exe",
+          "updatedAt": "2026-11-29T06:44:23Z"
+        },
+        {
+          "name": "VELTRUVIA-Patient.apk",
+          "size": 6372282,
+          "sizeLabel": "6.1 MB",
+          "downloads": 2,
+          "url": "https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.6.8-r1/VELTRUVIA-Patient.apk",
+          "updatedAt": "2026-11-29T06:44:18Z"
+        },
+        {
+          "name": "VELTRUVIA-Server-Portable.zip",
+          "size": 137230996,
+          "sizeLabel": "130.9 MB",
+          "downloads": 2,
+          "url": "https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.6.8-r1/VELTRUVIA-Server-Portable.zip",
+          "updatedAt": "2026-11-29T06:44:24Z"
+        },
+        {
+          "name": "VELTRUVIA-Server-Setup.exe",
+          "size": 108654506,
+          "sizeLabel": "103.6 MB",
+          "downloads": 1,
+          "url": "https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.6.8-r1/VELTRUVIA-Server-Setup.exe",
+          "updatedAt": "2026-11-29T06:44:23Z"
+        }
+      ]
+    },
+    {
+      "tag": "v2.5.0",
+      "name": "VELTRUVIA 2.5.0",
+      "publishedAt": "2026-10-04T09:23:21Z",
+      "prerelease": false,
+      "url": "https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/tag/v2.5.0",
+      "notes": "Rebuilt from the 2.5.0 sources: installers embed the 2.5.0 app code with per-role auto-update channels (latest-doctor / latest-server / latest-lab), built with electron-builder 26.17.0 after removing the self-referential file: dependency that crashed the builder. SHA256SUMS.txt and the latest-*.yml files are verified against the actual binaries. Desktop installers and portable zips plus Android APKs (Patient/Lab) for the VELTRUVIA suite.",
+      "assets": [
+        {
+          "name": "latest-doctor.yml",
+          "size": 361,
+          "sizeLabel": "361 B",
+          "downloads": 26,
+          "url": "https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.5.0/latest-doctor.yml",
+          "updatedAt": "2026-10-04T11:25:16Z"
+        },
+        {
+          "name": "latest-lab.yml",
+          "size": 355,
+          "sizeLabel": "355 B",
+          "downloads": 8,
+          "url": "https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.5.0/latest-lab.yml",
+          "updatedAt": "2026-10-04T11:25:18Z"
+        },
+        {
+          "name": "latest-server.yml",
+          "size": 361,
+          "sizeLabel": "361 B",
+          "downloads": 2,
+          "url": "https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.5.0/latest-server.yml",
+          "updatedAt": "2026-10-04T11:25:17Z"
+        },
+        {
+          "name": "RELEASE-NOTES-2.5.0.txt",
+          "size": 3176,
+          "sizeLabel": "3 KB",
+          "downloads": 1,
+          "url": "https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.5.0/RELEASE-NOTES-2.5.0.txt",
+          "updatedAt": "2026-10-04T11:25:19Z"
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "size": 823,
+          "sizeLabel": "823 B",
+          "downloads": 1,
+          "url": "https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.5.0/SHA256SUMS.txt",
+          "updatedAt": "2026-10-04T11:25:18Z"
+        },
+        {
+          "name": "VELTRUVIA-2.5.0-Complete-Share.zip",
+          "size": 730879368,
+          "sizeLabel": "697.0 MB",
+          "downloads": 1,
+          "url": "https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.5.0/VELTRUVIA-2.5.0-Complete-Share.zip",
+          "updatedAt": "2026-10-04T11:26:35Z"
+        },
+        {
+          "name": "VELTRUVIA-Doctor-Portable.zip",
+          "size": 134043593,
+          "sizeLabel": "127.8 MB",
+          "downloads": 1,
+          "url": "https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.5.0/VELTRUVIA-Doctor-Portable.zip",
+          "updatedAt": "2026-10-04T11:24:40Z"
+        },
+        {
+          "name": "VELTRUVIA-Doctor-Setup-2.5.0.exe",
+          "size": 106433464,
+          "sizeLabel": "101.5 MB",
+          "downloads": 1,
+          "url": "https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.5.0/VELTRUVIA-Doctor-Setup-2.5.0.exe",
+          "updatedAt": "2026-10-04T11:23:58Z"
+        },
+        {
+          "name": "VELTRUVIA-Doctor-Setup-2.5.0.exe.blockmap",
+          "size": 109303,
+          "sizeLabel": "107 KB",
+          "downloads": 1,
+          "url": "https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.5.0/VELTRUVIA-Doctor-Setup-2.5.0.exe.blockmap",
+          "updatedAt": "2026-10-04T11:24:24Z"
+        },
+        {
+          "name": "VELTRUVIA-Doctor-Setup.exe",
+          "size": 106433464,
+          "sizeLabel": "101.5 MB",
+          "downloads": 1,
+          "url": "https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.5.0/VELTRUVIA-Doctor-Setup.exe",
+          "updatedAt": "2026-10-04T11:23:22Z"
+        },
+        {
+          "name": "VELTRUVIA-Lab-Portable.zip",
+          "size": 134041504,
+          "sizeLabel": "127.8 MB",
+          "downloads": 1,
+          "url": "https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.5.0/VELTRUVIA-Lab-Portable.zip",
+          "updatedAt": "2026-10-04T11:25:11Z"
+        },
+        {
+          "name": "VELTRUVIA-Lab-Setup-2.5.0.exe",
+          "size": 106429181,
+          "sizeLabel": "101.5 MB",
+          "downloads": 1,
+          "url": "https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.5.0/VELTRUVIA-Lab-Setup-2.5.0.exe",
+          "updatedAt": "2026-10-04T11:24:23Z"
+        },
+        {
+          "name": "VELTRUVIA-Lab-Setup-2.5.0.exe.blockmap",
+          "size": 109631,
+          "sizeLabel": "107 KB",
+          "downloads": 1,
+          "url": "https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.5.0/VELTRUVIA-Lab-Setup-2.5.0.exe.blockmap",
+          "updatedAt": "2026-10-04T11:24:26Z"
+        },
+        {
+          "name": "VELTRUVIA-Lab-Setup.exe",
+          "size": 106429181,
+          "sizeLabel": "101.5 MB",
+          "downloads": 1,
+          "url": "https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.5.0/VELTRUVIA-Lab-Setup.exe",
+          "updatedAt": "2026-10-04T11:23:46Z"
+        },
+        {
+          "name": "VELTRUVIA-Lab.apk",
+          "size": 5321451,
+          "sizeLabel": "5.1 MB",
+          "downloads": 1,
+          "url": "https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.5.0/VELTRUVIA-Lab.apk",
+          "updatedAt": "2026-10-04T11:25:15Z"
+        },
+        {
+          "name": "VELTRUVIA-Patient.apk",
+          "size": 5345371,
+          "sizeLabel": "5.1 MB",
+          "downloads": 1,
+          "url": "https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.5.0/VELTRUVIA-Patient.apk",
+          "updatedAt": "2026-10-04T11:25:13Z"
+        },
+        {
+          "name": "VELTRUVIA-Server-Portable.zip",
+          "size": 134036923,
+          "sizeLabel": "127.8 MB",
+          "downloads": 1,
+          "url": "https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.5.0/VELTRUVIA-Server-Portable.zip",
+          "updatedAt": "2026-10-04T11:24:56Z"
+        },
+        {
+          "name": "VELTRUVIA-Server-Setup-2.5.0.exe",
+          "size": 106413329,
+          "sizeLabel": "101.5 MB",
+          "downloads": 1,
+          "url": "https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.5.0/VELTRUVIA-Server-Setup-2.5.0.exe",
+          "updatedAt": "2026-10-04T11:24:11Z"
+        },
+        {
+          "name": "VELTRUVIA-Server-Setup-2.5.0.exe.blockmap",
+          "size": 109314,
+          "sizeLabel": "107 KB",
+          "downloads": 1,
+          "url": "https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.5.0/VELTRUVIA-Server-Setup-2.5.0.exe.blockmap",
+          "updatedAt": "2026-10-04T11:24:25Z"
+        },
+        {
+          "name": "VELTRUVIA-Server-Setup.exe",
+          "size": 106413329,
+          "sizeLabel": "101.5 MB",
+          "downloads": 1,
+          "url": "https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.5.0/VELTRUVIA-Server-Setup.exe",
+          "updatedAt": "2026-10-04T11:23:33Z"
+        }
+      ]
+    },
+    {
+      "tag": "v1.0.0",
+      "name": "OncoConnect Pro v1.0.0 — Desktop Apps",
+      "publishedAt": "2026-08-31T10:19:09Z",
+      "prerelease": false,
+      "url": "https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/tag/v1.0.0",
+      "notes": "## OncoConnect Pro v1.0.0\n\n### 🖥️ Desktop Apps (Windows)\n\nStandalone desktop applications for neuro-oncology EMR. Each app runs its own local server — no central server needed.\n\n| App | Description |\n|-----|-------------|\n| **OncoConnect Doctor** | EMR & Patient Management |\n| **OncoConnect Patient** | Symptom Tracker & Care |\n| **OncoConnect Lab** | Test Management |\n| **OncoConnect Server** | Optional shared backend |\n\n### 📦 Installation\n\n1. Download `OncoConnect-Pro-Windows.zip`\n2. Extract to any folder\n3. Double-click the `.exe` for the app you want to use\n4. Or run `Start All OncoConnect.bat` to launch all apps\n\n### ✨ Features\n\n- Fully self-contained — no internet required\n- Local SQLite database on each device\n- Blockchain-linked patient records across apps\n- Dark theme with responsive design",
+      "assets": [
+        {
+          "name": "OncoConnect-Pro-Windows.zip",
+          "size": 332989101,
+          "sizeLabel": "317.6 MB",
+          "downloads": 1,
+          "url": "https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v1.0.0/OncoConnect-Pro-Windows.zip",
+          "updatedAt": "2026-08-31T10:19:08Z"
+        }
+      ]
+    }
+  ]
+}
