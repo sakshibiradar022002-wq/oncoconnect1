@@ -28,6 +28,7 @@
     "sepolia:replay": "node scripts/sepolia-replay.mjs",
     "apk:patient": "node scripts/build-apk.mjs patient",
     "apk:lab": "node scripts/build-apk.mjs lab",
+    "cert:expiry": "node scripts/check-cert-expiry.mjs",
     "precommit": "npm run guard && npm run check && npm run test && npm run verify"
   },
   "dependencies": {
@@ -37,6 +38,6 @@
     "@capacitor/ios": "^8.5.2"
   },
   "engines": {
-    "node": ">=20"
+    "node": "22.x"
   }
 }

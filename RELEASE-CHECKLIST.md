@@ -19,7 +19,30 @@ A release tagged **`latest`-resolved** must contain assets with these **exact na
 
 ---
 
-## Method A — Browser (no tools needed) ✅ recommended
+## Automated release (tag → GitHub Release)
+
+The supported route is `.github/workflows/release.yml`: push a version tag (or
+run the **Release** workflow manually with a tag input) and CI builds all four
+apps, uploads them into a **draft**, then publishes it as the last step.
+
+**Tag rule — a published tag is burned forever.** Once a release is published,
+GitHub makes it immutable: no asset can ever be added to it, so a re-run dies
+with *"Cannot delete asset from an immutable release"*. Never reuse or recreate
+such a tag — publish a fresh name (`v2.6.8-r2`, `v2.6.9`). A `preflight` job now
+fails the run in seconds, before any build, if the target tag already has a
+published release.
+
+**Dry run.** Run the workflow manually with **dry_run = true** to build and
+upload everything into a draft and stop before publishing. Check the draft,
+then either publish it from the Releases UI or run the workflow again with the
+same tag (the preflight job reuses an existing *draft*).
+
+If the final publish step fails, the draft is intact and complete: publish it
+from the Releases UI — you do not need to rebuild.
+
+---
+
+## Method A — Browser (manual upload)
 
 1. Open **https://github.com/sakshibiradar022002-wq/veltruvia1/releases/new**
    (sign in as an owner of the repo).

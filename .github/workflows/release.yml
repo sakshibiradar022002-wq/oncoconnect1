@@ -16,18 +16,56 @@ on:
   # tag named below. Needed because a tag whose immutable release was deleted
   # can never be recreated (GitHub reserves the name), so re-releasing the
   # same version means publishing under a fresh tag name.
+  # A tag whose release has been PUBLISHED is burned forever: GitHub makes the
+  # release immutable, so no asset can ever be added to it. Never reuse one —
+  # use a fresh name (v2.6.8-r2, v2.6.9). The preflight job below enforces this.
   workflow_dispatch:
     inputs:
       tag:
         description: 'Tag to publish (fresh name, e.g. v2.6.8-r1); created by this run'
         required: true
         default: 'v2.6.8-r1'
+      dry_run:
+        description: 'Build and upload to a DRAFT release, then stop before publishing'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
 
 jobs:
+  # Fail fast, before ~40 minutes of Windows/Android builds, when the target tag
+  # already has a published (immutable) release. Without this the run only dies
+  # at the upload step with "Cannot delete asset from an immutable release".
+  preflight:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Refuse to re-publish an immutable release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          if [ -z "$TAG" ]; then
+            echo "::error::No release tag resolved — pass the tag input or push a v* tag."
+            exit 1
+          fi
+          echo "Target release tag: $TAG"
+          if draft=$(gh release view "$TAG" --repo "$REPO" --json isDraft --jq '.isDraft' 2>/dev/null); then
+            if [ "$draft" = "false" ]; then
+              echo "::error::Release $TAG is already published. Published releases are immutable — a new asset can never be added to it."
+              echo "::error::Pick a fresh tag (v2.6.8-r2, v2.6.9) and run the workflow again. Never recreate a burned tag."
+              exit 1
+            fi
+            echo "::notice::Reusing the existing DRAFT release for $TAG."
+          else
+            echo "::notice::No release exists for $TAG yet — this run creates it as a draft and publishes at the end."
+          fi
+
   desktop:
+    needs: preflight
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -120,6 +158,7 @@ jobs:
           path: dist/*
 
   android:
+    needs: preflight
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -325,12 +364,24 @@ jobs:
             dist/latest-doctor.yml
           generate_release_notes: true
       - name: Publish the draft release
+        # Dry runs stop here: the draft stays unpublished (and re-runnable).
+        if: ${{ github.event.inputs.dry_run != 'true' }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
           REL_TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          if [ -z "$REL_TAG" ]; then
+            echo "::error::Empty release tag — refusing to publish."
+            exit 1
+          fi
           echo "Publishing release for tag: $REL_TAG"
           gh release edit "$REL_TAG" --draft=false --latest
           gh release view "$REL_TAG" --json tagName,isLatest,assets \
-            --jq '"published \(.tagName) latest=\(.isLatest) assets=\(.assets | length)"' || true 
+            --jq '"published \(.tagName) latest=\(.isLatest) assets=\(.assets | length)"' || true
+      - name: Dry run — leave the draft unpublished
+        if: ${{ github.event.inputs.dry_run == 'true' }}
+        shell: bash
+        run: |
+          echo "::notice::Dry run: assets are in the DRAFT release for '${{ github.event.inputs.tag }}'; publish it from the Releases UI when it looks right."

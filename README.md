@@ -76,10 +76,21 @@ All secrets come from the shared `.env` at the install root (never committed):
 
 ## CI
 
-`.github/workflows/tests.yml` runs on Node 20 **and** 22: the repo gate
-(`node check.mjs`), the bundle API suite, and the root suite (hardening,
-imaging, anomaly scan, offsite backup, heartbeat). Run `npm run precommit`
-locally before committing.
+`.github/workflows/tests.yml` runs on the pinned LTS (Node 22, matching
+`engines.node`): the repo gate (`node check.mjs`), the bundle API suite, and the
+root suite (hardening, imaging, anomaly scan, offsite backup, heartbeat).
+
+Before pushing:
+
+```bash
+npm run hooks:install   # once per clone — canonical-bundle guard on commit
+npm run precommit       # guard + check + test + verify
+```
+
+`.github/workflows/cert-expiry.yml` warns monthly before the Android keystore or
+Windows signing certificate expires (metadata only, warn-only — see
+`KEYSTORE.md`). Releases are built and published by `.github/workflows/release.yml`
+(see `RELEASE-CHECKLIST.md` for the tag rules).
 
 ## Resilience
 
@@ -108,6 +119,7 @@ itself.
 ## Known limitations
 
 - Exes are not code-signed; Windows SmartScreen will warn on first launch
+  (expiry/rotation of the signing material: `KEYSTORE.md`)
 - The Dockerfile/compose file serve the Server bundle only; the Electron apps are not containerised
 - Uploaded imaging studies live in `data/images`, outside the DB snapshot — pass `--images <dir>` to `scripts/offsite-backup.mjs` so they get an off-box copy
 - HL7 MLLP TCP listener binds broadly when enabled — restrict with a firewall in production

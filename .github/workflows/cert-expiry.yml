@@ -1,0 +1,54 @@
+name: Certificate expiry
+
+# Warns before the Android keystore or the Windows code-signing certificate
+# expires, so a release never fails because the key quietly lapsed.
+# Reads certificate METADATA only; passwords arrive as secrets via env and are
+# never printed. Warn-only by design: it can never block a push or a release.
+on:
+  schedule:
+    - cron: '0 6 1 * *' # monthly, 1st at 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  expiry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Restore Android keystore
+        shell: bash
+        env:
+          KEYSTORE_B64: ${{ secrets.VELTRUVIA_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > veltruvia-release.keystore
+          else
+            echo "::warning::VELTRUVIA_KEYSTORE_B64 not set — Android keystore expiry not checked"
+          fi
+      - name: Restore Windows signing certificate
+        shell: bash
+        env:
+          CSC_LINK_B64: ${{ secrets.CSC_LINK }}
+        run: |
+          if [ -n "$CSC_LINK_B64" ]; then
+            echo "$CSC_LINK_B64" | base64 -d > "${RUNNER_TEMP}/codesign.pfx"
+            echo "CSC_LINK=${RUNNER_TEMP}/codesign.pfx" >> "$GITHUB_ENV"
+          else
+            echo "::notice::No CSC_LINK secret — Windows signing cert expiry not checked"
+          fi
+      - name: Report expiry dates
+        shell: bash
+        # A lapsing certificate must never turn this workflow red — the warning
+        # annotation is the output.
+        continue-on-error: true
+        env:
+          VELTRUVIA_KEYSTORE: veltruvia-release.keystore
+          VELTRUVIA_KEYSTORE_PASSWORD: ${{ secrets.VELTRUVIA_KEYSTORE_PASSWORD }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+        run: node scripts/check-cert-expiry.mjs
