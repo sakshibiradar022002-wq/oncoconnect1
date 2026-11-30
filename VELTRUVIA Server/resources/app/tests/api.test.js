@@ -119,6 +119,8 @@ describe('Health Check', () => {
     const res = await request('GET', '/health');
     assert.equal(res.status, 200);
     assert.equal(res.body.ok, true);
+    // Always present so the release can check provenance; null without a stamp.
+    assert.ok('commit' in res.body, 'health must expose a commit field for parity checks');
   });
 
   it('GET /health?deep=1 checks database', async () => {
@@ -126,6 +128,7 @@ describe('Health Check', () => {
     assert.equal(res.status, 200);
     assert.equal(res.body.ok, true);
     assert.equal(res.body.db, true);
+    assert.equal(typeof res.body.dbImpl, 'string', 'deep health reports which engine opened the DB');
   });
 
   it('GET /api/health returns ok', async () => {

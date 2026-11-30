@@ -17,6 +17,21 @@ import { config } from './config.js';
 // Server version, reported by /health (download page badge shows it).
 const APP_VERSION = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'package.json'), 'utf8')).version;
 
+// Build provenance. scripts/write-build-info.mjs writes src/build-info.json
+// before electron-builder packs, so a released binary can prove which commit it
+// came from: /health reports it, and scripts/check-parity.mjs fails the release
+// when a running app disagrees with the tag's commit. Absent in a plain
+// checkout (dev, tests), where commit is simply null — never guessed.
+function readBuildInfo() {
+  try {
+    return JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'build-info.json'), 'utf8'));
+  } catch {
+    return null;
+  }
+}
+const BUILD_INFO = readBuildInfo();
+const APP_COMMIT = process.env.APP_COMMIT || BUILD_INFO?.commit || null;
+
 import { initSchema, initTestData } from './db/index.js';
 import { errorHandler } from './middleware/validate.js';
 import { authenticate } from './middleware/auth.js';
@@ -48,6 +63,7 @@ import { fhirRouter } from './routes/fhir.js';
 import { consentRouter } from './routes/hipaa-consent.js';
 import { breachRouter } from './routes/breach-notification.js';
 import { db } from './db/index.js';
+import { activeImpl } from './db/adapter.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -199,13 +215,16 @@ const storeLimiter = rateLimit({ windowMs: 60 * 1000, max: 60 }); // Stricter fo
 // Shallow by default (fast, for load-balancer pings); ?deep=1 also checks
 // the database so a broken DB surfaces as unhealthy instead of silently 200.
 app.get('/health', async (req, res) => {
-  const health = { ok: true, ts: new Date().toISOString(), version: APP_VERSION };
+  const health = { ok: true, ts: new Date().toISOString(), version: APP_VERSION, commit: APP_COMMIT };
   
   if (req.query.deep === '1') {
     // Check database
     try {
       await db.prepare('SELECT 1 AS ok').get();
       health.db = true;
+      // Which storage engine actually opened — the same value the '[db] using'
+      // log line reports, in a form CI can assert on.
+      health.dbImpl = activeImpl();
     } catch (e) {
       health.db = false;
       health.ok = false;

@@ -68,10 +68,19 @@ jobs:
     needs: preflight
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
+      # Provenance, stamped before anything is packed: the asar carries
+      # src/build-info.json, so the shipped Server reports which commit it was
+      # built from at /health. Also refuses a tag whose version disagrees with
+      # package.json (e.g. publishing 2.6.9 binaries as v2.7.0).
+      - name: Stamp build provenance
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: node scripts/write-build-info.mjs
       - name: Install dependencies
         run: npm ci
         working-directory: VELTRUVIA Server/resources/app
@@ -152,23 +161,99 @@ jobs:
           }
           Copy-Feed (Join-Path $root 'server') 'dist/latest.yml' 'VELTRUVIA-Server-Setup-[\d\.]+\.exe' 'VELTRUVIA-Server-Setup.exe'
           Copy-Feed (Join-Path $root 'doctor') 'dist/latest-doctor.yml' 'VELTRUVIA-Doctor-Setup-[\d\.]+\.exe' 'VELTRUVIA-Doctor-Setup.exe'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: desktop
           path: dist/*
+
+  # ── Packaged-app boot smoke test ──────────────────────────────────
+  # Installs the shipped shape of the Server installer on a clean Windows
+  # runner, boots it, and asks the running app two questions CI can answer:
+  #   /health          → which commit is this binary built from?
+  #   /health?deep=1   → is the database reachable, and which engine opened it?
+  # This is the difference between "it compiled" and "it runs".
+  # Intentionally NOT in publish.needs for its first outings, so an unexpected
+  # runner quirk cannot block a release: promote it by adding `smoke` to
+  # publish.needs once it has produced a green run.
+  smoke:
+    needs: [desktop]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          name: desktop
+          path: dist
+      - name: Install, boot and probe the packaged Server
+        shell: pwsh
+        env:
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $install = 'C:\veltruvia-smoke'
+          $setup = 'dist\VELTRUVIA-Server-Setup.exe'
+          if (-not (Test-Path $setup)) { throw "installer missing: $setup" }
+          Write-Host "Installing $setup to $install"
+          $installer = Start-Process -FilePath $setup -ArgumentList '/S', "/D=$install" -Wait -PassThru
+          if ($installer.ExitCode -ne 0) { throw "installer exited $($installer.ExitCode)" }
+
+          $exe = Get-ChildItem -Path $install -Recurse -Filter 'VELTRUVIA*.exe' |
+                   Where-Object { $_.Name -notmatch 'Uninstall' } | Select-Object -First 1
+          if (-not $exe) { throw "no VELTRUVIA exe found under $install" }
+          Write-Host "Launching $($exe.FullName)"
+
+          $env:PORT = '3199'
+          $env:NODE_ENV = 'production'
+          $env:VELTRUVIA_DEMO = 'true'
+          $env:VELTRUVIA_DEMO_PASSWORD = 'smokedemo123'
+          $out = Join-Path $env:RUNNER_TEMP 'veltruvia-smoke.log'
+          $err = Join-Path $env:RUNNER_TEMP 'veltruvia-smoke.err.log'
+          $app = Start-Process -FilePath $exe.FullName -PassThru -RedirectStandardOutput $out -RedirectStandardError $err
+
+          try {
+            $health = $null
+            for ($i = 0; $i -lt 60; $i++) {
+              Start-Sleep -Seconds 2
+              try {
+                $health = Invoke-RestMethod -Uri 'http://127.0.0.1:3199/health' -TimeoutSec 3
+                break
+              } catch { }
+            }
+            if (-not $health) {
+              Write-Host '--- app stdout ---'; if (Test-Path $out) { Get-Content $out -Tail 80 }
+              Write-Host '--- app stderr ---'; if (Test-Path $err) { Get-Content $err -Tail 80 }
+              throw '/health never answered on 127.0.0.1:3199'
+            }
+            Write-Host ("/health -> ok={0} version={1} commit={2}" -f $health.ok, $health.version, $health.commit)
+
+            # The provenance assertion: the running binary must report the commit
+            # this workflow checked out. Fails loudly instead of shipping blind.
+            node scripts/check-parity.mjs 'http://127.0.0.1:3199' $env:EXPECTED_COMMIT
+            if ($LASTEXITCODE -ne 0) { throw "parity check failed (exit $LASTEXITCODE)" }
+
+            $deep = Invoke-RestMethod -Uri 'http://127.0.0.1:3199/health?deep=1' -TimeoutSec 15
+            Write-Host ("deep -> db={0} impl={1} version={2}" -f $deep.db, $deep.dbImpl, $deep.version)
+            if (-not $deep.db) { throw 'deep health reports the database is not reachable' }
+            if (-not $deep.dbImpl) { throw 'deep health did not report a database implementation' }
+          } finally {
+            if ($app -and -not $app.HasExited) { Stop-Process -Id $app.Id -Force -ErrorAction SilentlyContinue }
+          }
+
+          # The '[db] using <impl>' line, recorded in the run log for the release.
+          if (Test-Path $out) { Select-String -Path $out -Pattern '\[db\] using' | ForEach-Object { Write-Host $_.Line } }
 
   android:
     needs: preflight
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
       # No android-actions/setup-android needed: GitHub's ubuntu-latest image
       # ships the Android SDK (the v3 action crashed on current runners).
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - name: Restore keystore
@@ -210,7 +295,7 @@ jobs:
             fi
           done
           ls -la dist
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: android
           path: dist/*
@@ -235,7 +320,7 @@ jobs:
           SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
         run: |
           if [ -n "$SIGNPATH_API_TOKEN" ]; then echo "signed=true" >> "$GITHUB_OUTPUT"; else echo "SIGNPATH_API_TOKEN not set — skipping code signing (installers stay self-signed)"; fi
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v5
         if: steps.gate.outputs.signed == 'true'
         with:
           name: desktop
@@ -243,14 +328,14 @@ jobs:
       - name: Upload unsigned Server installer (SignPath requirement)
         id: upload-server-unsigned
         if: steps.gate.outputs.signed == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: signpath-server-unsigned
           path: unsigned/VELTRUVIA-Server-Setup.exe
       - name: Upload unsigned Doctor installer (SignPath requirement)
         id: upload-doctor-unsigned
         if: steps.gate.outputs.signed == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: signpath-doctor-unsigned
           path: unsigned/VELTRUVIA-Doctor-Setup.exe
@@ -287,7 +372,7 @@ jobs:
           mkdir -p signed-dist
           find signed -name '*.exe' -exec cp {} signed-dist/ \;
           ls -la signed-dist
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         if: steps.gate.outputs.signed == 'true'
         with:
           name: signed-desktop
@@ -298,11 +383,11 @@ jobs:
     if: ${{ !cancelled() && needs.android.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v5
         with:
           name: desktop
           path: dist
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v5
         if: needs.sign.outputs.signed == 'true'
         with:
           name: signed-desktop
@@ -331,7 +416,7 @@ jobs:
           # (updater falls back to full download, which is always correct).
           for bm in d.glob('*.blockmap'): bm.unlink()
           print('removed stale blockmaps')
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v5
         with:
           name: android
           path: dist

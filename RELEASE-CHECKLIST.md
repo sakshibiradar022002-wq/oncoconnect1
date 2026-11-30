@@ -100,7 +100,21 @@ for a in "VELTRUVIA%20Server.exe" "VELTRUVIA%20Doctor.exe" "VELTRUVIA%20Patient.
 done
 ```
 
-All four lines must print `200`. Then open the real download page and click each
+All four lines must print `200`. Then confirm the released Server can name its own
+commit — run this on the machine where the released build is running:
+
+```bash
+node scripts/check-parity.mjs http://127.0.0.1:3000
+```
+
+`✓ parity: … built from <sha>` means `/health` agrees with this tree. A `null` commit
+means the build skipped `scripts/write-build-info.mjs` — do not ship it.
+
+The workflow's `smoke` job runs the same check on Windows against the freshly built
+installer (`/health` commit + `/health?deep=1` database engine). It is advisory for now;
+promote it to a gate by adding `smoke` to `publish.needs` once it has a green run.
+
+Then open the real download page and click each
 button once (phone browser for the APK cards):
 
 **http://192.168.1.6:3000/download.html** (or wherever the page is hosted)

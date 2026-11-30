@@ -184,6 +184,12 @@ top-level folders:
 
 - [ ] `npm run check` green (no drift, no await bugs, icons valid)
 - [ ] `npm run verify` green (90/90 × 4 apps)
+- [ ] Provenance stamped before packing — `RELEASE_TAG=v2.6.9 node scripts/write-build-info.mjs`
+      (it refuses a tag whose version disagrees with `package.json`), then, against the
+      running build, `node scripts/check-parity.mjs http://127.0.0.1:3000`. `/health` must
+      report the same commit as `git rev-parse HEAD`: a released binary that cannot name
+      its own commit is not releasable. `release.yml` does the stamp automatically and its
+      `smoke` job proves it on a clean Windows runner.
 - [ ] Version bumped in all four `resources/app/package.json`
 - [ ] No `.exe.new`, `test*.db`, `.demo-admin-password`, or logs in release folders
 - [ ] `HOST` unset (or `127.0.0.1`), `VELTRUVIA_DEMO` unset

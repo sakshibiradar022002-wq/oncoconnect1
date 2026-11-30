@@ -112,7 +112,30 @@ const spec = {
         parameters: [
           { name: 'deep', in: 'query', schema: { type: 'string', enum: ['0', '1'] } },
         ],
-        responses: { 200: { description: 'Server is healthy' }, 503: { description: 'Server is unhealthy' } },
+        responses: {
+          200: {
+            description: 'Server is healthy',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    ok: { type: 'boolean' },
+                    ts: { type: 'string', format: 'date-time' },
+                    version: { type: 'string' },
+                    // Git commit the binary was built from; null in a dev checkout.
+                    // scripts/check-parity.mjs compares it against the release tag.
+                    commit: { type: 'string', nullable: true },
+                    // deep=1 only
+                    db: { type: 'boolean' },
+                    dbImpl: { type: 'string', description: 'Storage engine that opened the database' },
+                  },
+                },
+              },
+            },
+          },
+          503: { description: 'Server is unhealthy' },
+        },
       },
     },
     '/api/auth/register': {
