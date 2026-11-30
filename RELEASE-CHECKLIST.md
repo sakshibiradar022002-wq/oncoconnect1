@@ -1,7 +1,7 @@
 # GitHub Releases — upload checklist
 
 Goal: the download page (`public/download.html`) links to
-`https://github.com/sakshibiradar022002-wq/veltruvia1/releases/latest/download/<NAME>`.
+`https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/latest/download/<NAME>`.
 A release tagged **`latest`-resolved** must contain assets with these **exact names**
 (spaces, capitalization — GitHub URLs are case-sensitive; `%20` = space):
 
@@ -44,7 +44,7 @@ from the Releases UI — you do not need to rebuild.
 
 ## Method A — Browser (manual upload)
 
-1. Open **https://github.com/sakshibiradar022002-wq/veltruvia1/releases/new**
+1. Open **https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/new**
    (sign in as an owner of the repo).
 2. **Choose a tag:** type `v2.1.0` → **Create new tag: v2.1.0 on publish** (target: `main`).
 3. **Release title:** `VELTRUVIA v2.1.0 — Mobile apps + background server`
@@ -80,7 +80,7 @@ gh release create v2.1.0 \
   "VELTRUVIA Patient.apk" \
   "VELTRUVIA Lab.apk" \
   "SHA256SUMS.txt" \
-  --repo sakshibiradar022002-wq/veltruvia1 \
+  --repo sakshibiradar022002-wq/oncoconnect1 \
   --title "VELTRUVIA v2.1.0 — Mobile apps + background server" \
   --notes "Patient & Lab Android apps + Doctor/Server Windows exes. See SHA256SUMS.txt to verify downloads." \
   --latest
@@ -95,7 +95,7 @@ Run from any terminal **after publishing**:
 ```bash
 for a in "VELTRUVIA%20Server.exe" "VELTRUVIA%20Doctor.exe" "VELTRUVIA%20Patient.apk" "VELTRUVIA%20Lab.apk"; do
   code=$(curl -s -o /dev/null -w "%{http_code}" -L -m 60 \
-    "https://github.com/sakshibiradar022002-wq/veltruvia1/releases/latest/download/$a")
+    "https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/latest/download/$a")
   echo "$code  $a"
 done
 ```
@@ -111,7 +111,7 @@ button once (phone browser for the APK cards):
   `.apk` not `.zip`; watch for auto-renamed ` (1)` duplicates).
 - **No "latest" release** — the URL uses `/releases/latest/`; if you published as a
   draft or pre-release, "latest" may not point at it. Publish it / mark as latest.
-- **Uploaded to the wrong repo** — must be `veltruvia1`, not a fork.
+- **Uploaded to the wrong repo** — must be `oncoconnect1`, not a fork.
 
 ## Re- releasing later (new build)
 
