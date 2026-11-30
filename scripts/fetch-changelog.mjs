@@ -306,6 +306,21 @@ ${cards}
     })
   );
 
+  // Stamp the landing page's release label between its markers so the page can
+  // never advertise a version the release list does not have.
+  const indexPath = join(OUT_DIR, "index.html");
+  try {
+    const html = await readFile(indexPath, "utf8");
+    const label = `${latest.tag_name} · ${formatDate(latest.published_at)}`;
+    const stamped = html.replace(/<!--SITE_RELEASE-->[\s\S]*?<!--\/SITE_RELEASE-->/, `<!--SITE_RELEASE-->${esc(label)}<!--/SITE_RELEASE-->`);
+    if (stamped !== html) {
+      await writeAtomic(indexPath, stamped);
+      console.log(`Stamped index.html with "${label}"`);
+    }
+  } catch {
+    console.warn("warning: site/index.html not found — release label not stamped.");
+  }
+
   console.log(`Wrote ${["changelog.html", "changelog.json", checksums ? "checksums.json" : null].filter(Boolean).join(", ")} to ${OUT_DIR}`);
   if (checksums) console.log(`Latest release ${checksums.release}: ${checksums.files.length} checksums.`);
 }
