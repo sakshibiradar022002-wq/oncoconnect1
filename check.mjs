@@ -86,6 +86,11 @@ function hashTree(dir) {
       const p = d + '/' + e.name;
       if (e.isDirectory()) walk(p);
       else {
+        // src/build-info.json is written by scripts/write-build-info.mjs into
+        // the Server bundle only, at pack time. It is a machine-local stamp
+        // (gitignored), not source — counting it makes a stamped checkout look
+        // like drift to everyone who follows BUILDING.md.
+        if (e.name === 'build-info.json' && d.endsWith('/src')) continue;
         try { h.update(e.name + '\0' + readFileSync(p)); } catch {}
       }
     }

@@ -9,7 +9,7 @@
 services:
   veltruvia:
     build: .
-    image: veltruvia-server:2.6.9
+    image: veltruvia-server:2.7.0
     restart: unless-stopped
     env_file:
       - .env
