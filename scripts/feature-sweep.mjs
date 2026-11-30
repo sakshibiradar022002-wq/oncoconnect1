@@ -44,7 +44,7 @@ async function login(path, body) {
   return { status: r.status, cookie, data: await r.json().catch(() => ({})) };
 }
 const admin = await login('/api/auth/login', { email: 'test@example.com', password: adminPass });
-const patient = await login('/api/sync/store-login', { mrn: 'TEST001', password: 'Test1234!' });
+const patient = await login('/api/sync/store-login', { mrn: '12345', password: 'testpat123' });
 const lab = await login('/api/sync/lab-store-login', { username: 'testlab', password: 'testlab123' });
 
 console.log(`logins: admin=${admin.status} patient=${patient.status} lab=${lab.status}`);
