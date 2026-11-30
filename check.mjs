@@ -136,6 +136,25 @@ for (const app of APPS) {
   if (bad === 0) ok(`${app}: ${blocks} page script block(s) parse cleanly`);
 }
 
+// ── 3d. Builder config parity (packaging must not drift per app) ──
+console.log('\n🔍 Builder config parity (files, extraResources, asarUnpack identical)');
+{
+  const sigs = [];
+  for (const app of APPS) {
+    const slug = app.split(' ')[1].toLowerCase();
+    const path = `${app}/resources/app/electron/electron-builder-${slug}.json`;
+    try {
+      const cfg = JSON.parse(readFileSync(path, 'utf8'));
+      sigs.push({ app, sig: JSON.stringify({ files: cfg.files, extraResources: cfg.extraResources, asarUnpack: cfg.asarUnpack }) });
+    } catch (err) {
+      fail(`${app}: ${path} unreadable → ${err.message.split('\n')[0]}`);
+    }
+  }
+  const unique = new Set(sigs.map(s => s.sig));
+  if (sigs.length === APPS.length && unique.size === 1) ok('packaging config identical across all 4 apps');
+  else if (sigs.length === APPS.length) fail(`packaging config drifted: ${unique.size} distinct versions — files/extraResources/asarUnpack must match in all 4 builders`);
+}
+
 // ── 4. Icon sanity ───────────────────────────────────────────────
 console.log('\n🔍 Icons (dimensions match filename, maskable variants present)');
 for (const app of APPS) {
