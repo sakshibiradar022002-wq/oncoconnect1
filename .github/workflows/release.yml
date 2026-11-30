@@ -172,9 +172,9 @@ jobs:
   #   /health          → which commit is this binary built from?
   #   /health?deep=1   → is the database reachable, and which engine opened it?
   # This is the difference between "it compiled" and "it runs".
-  # Intentionally NOT in publish.needs for its first outings, so an unexpected
-  # runner quirk cannot block a release: promote it by adding `smoke` to
-  # publish.needs once it has produced a green run.
+  # It gates publication (see the publish job): a red smoke leaves the assets in
+  # a draft for inspection instead of shipping binaries nobody booted. The
+  # Server honors PORT, so the probe uses a port of its own (3199).
   smoke:
     needs: [desktop]
     runs-on: windows-latest
@@ -197,13 +197,26 @@ jobs:
           $installer = Start-Process -FilePath $setup -ArgumentList '/S', "/D=$install" -Wait -PassThru
           if ($installer.ExitCode -ne 0) { throw "installer exited $($installer.ExitCode)" }
 
-          $exe = Get-ChildItem -Path $install -Recurse -Filter 'VELTRUVIA*.exe' |
-                   Where-Object { $_.Name -notmatch 'Uninstall' } | Select-Object -First 1
-          if (-not $exe) { throw "no VELTRUVIA exe found under $install" }
+          # A per-user (oneClick) installer may ignore /D and land under
+          # %LOCALAPPDATA%\Programs — look in both places rather than failing on
+          # an assumption about the installer flavour.
+          $searchRoots = @($install, (Join-Path $env:LOCALAPPDATA 'Programs'))
+          $exe = $null
+          foreach ($root in $searchRoots) {
+            if (-not (Test-Path $root)) { continue }
+            $exe = Get-ChildItem -Path $root -Recurse -Filter 'VELTRUVIA*.exe' -ErrorAction SilentlyContinue |
+                     Where-Object { $_.Name -notmatch 'Uninstall' } | Select-Object -First 1
+            if ($exe) { break }
+          }
+          if (-not $exe) { throw "no VELTRUVIA exe found under $($searchRoots -join ' or ')" }
           Write-Host "Launching $($exe.FullName)"
 
-          $env:PORT = '3199'
-          $env:NODE_ENV = 'production'
+          $port = '3199'
+          $env:PORT = $port
+          # NODE_ENV is deliberately NOT forced: the installer ships no .env, so
+          # a real install boots without it, and src/config.js hard-fails on
+          # missing JWT_SECRET/PHI_ENCRYPTION_KEY when NODE_ENV=production. Test
+          # the configuration customers actually get.
           $env:VELTRUVIA_DEMO = 'true'
           $env:VELTRUVIA_DEMO_PASSWORD = 'smokedemo123'
           $out = Join-Path $env:RUNNER_TEMP 'veltruvia-smoke.log'
@@ -212,29 +225,44 @@ jobs:
 
           try {
             $health = $null
+            $answeredOn = $null
             for ($i = 0; $i -lt 60; $i++) {
               Start-Sleep -Seconds 2
-              try {
-                $health = Invoke-RestMethod -Uri 'http://127.0.0.1:3199/health' -TimeoutSec 3
-                break
-              } catch { }
+              foreach ($candidate in @($port, '3000')) {
+                try {
+                  $health = Invoke-RestMethod -Uri "http://127.0.0.1:$candidate/health" -TimeoutSec 3
+                  $answeredOn = $candidate
+                  break
+                } catch { }
+              }
+              if ($health) { break }
             }
             if (-not $health) {
               Write-Host '--- app stdout ---'; if (Test-Path $out) { Get-Content $out -Tail 80 }
               Write-Host '--- app stderr ---'; if (Test-Path $err) { Get-Content $err -Tail 80 }
-              throw '/health never answered on 127.0.0.1:3199'
+              throw "/health never answered on 127.0.0.1:$port (nor the default 3000)"
             }
             Write-Host ("/health -> ok={0} version={1} commit={2}" -f $health.ok, $health.version, $health.commit)
+            # Annotations are visible without the raw job log, so record what
+            # actually booted where.
+            Write-Host ("::notice::/health answered on 127.0.0.1:{0} — version {1} commit {2}" -f $answeredOn, $health.version, $health.commit)
 
             # The provenance assertion: the running binary must report the commit
             # this workflow checked out. Fails loudly instead of shipping blind.
-            node scripts/check-parity.mjs 'http://127.0.0.1:3199' $env:EXPECTED_COMMIT
+            node scripts/check-parity.mjs "http://127.0.0.1:$answeredOn" $env:EXPECTED_COMMIT
             if ($LASTEXITCODE -ne 0) { throw "parity check failed (exit $LASTEXITCODE)" }
 
-            $deep = Invoke-RestMethod -Uri 'http://127.0.0.1:3199/health?deep=1' -TimeoutSec 15
+            $deep = Invoke-RestMethod -Uri "http://127.0.0.1:$answeredOn/health?deep=1" -TimeoutSec 15
             Write-Host ("deep -> db={0} impl={1} version={2}" -f $deep.db, $deep.dbImpl, $deep.version)
             if (-not $deep.db) { throw 'deep health reports the database is not reachable' }
             if (-not $deep.dbImpl) { throw 'deep health did not report a database implementation' }
+          } catch {
+            # Name the failure where it can be read without the raw job log.
+            if (Test-Path $out) {
+              Select-String -Path $out -Pattern '\[(server|db)\]|Error|error' |
+                Select-Object -Last 6 | ForEach-Object { Write-Host ('::error::' + $_.Line.Trim()) }
+            }
+            throw
           } finally {
             if ($app -and -not $app.HasExited) { Stop-Process -Id $app.Id -Force -ErrorAction SilentlyContinue }
           }
@@ -379,7 +407,9 @@ jobs:
           path: signed-dist/*.exe
 
   publish:
-    needs: [sign, android]
+    # smoke is in needs only so a red boot test can veto publication below; the
+    # job still stages the draft so the built assets can be inspected.
+    needs: [sign, android, smoke]
     if: ${{ !cancelled() && needs.android.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
@@ -448,12 +478,19 @@ jobs:
             dist/latest.yml
             dist/latest-doctor.yml
           generate_release_notes: true
+      - name: Refuse to publish without a green smoke test
+        if: ${{ github.event.inputs.dry_run != 'true' && needs.smoke.result != 'success' }}
+        shell: bash
+        run: |
+          echo "::error::smoke result is '${{ needs.smoke.result }}' — the assets are in the draft release for '${{ github.event.inputs.tag }}' but it was NOT published."
+          exit 1
       - name: Publish the draft release
         # Dry runs stop here: the draft stays unpublished (and re-runnable).
-        if: ${{ github.event.inputs.dry_run != 'true' }}
+        if: ${{ github.event.inputs.dry_run != 'true' && needs.smoke.result == 'success' }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
           REL_TAG="${{ github.event.inputs.tag || github.ref_name }}"
@@ -462,8 +499,16 @@ jobs:
             exit 1
           fi
           echo "Publishing release for tag: $REL_TAG"
-          gh release edit "$REL_TAG" --draft=false --latest
-          gh release view "$REL_TAG" --json tagName,isLatest,assets \
+          # --repo matters: this job has no checkout, so gh has no git remote to
+          # resolve the repository from — that is what made the first 2.7.0
+          # publish die with a bare exit 1 after the assets were uploaded.
+          if ! out=$(gh release edit "$REL_TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest 2>&1); then
+            echo "::error::gh release edit failed: $(printf '%s' "$out" | tr '\n' ' ' | cut -c1-400)"
+            printf '%s\n' "$out"
+            exit 1
+          fi
+          printf '%s\n' "$out"
+          gh release view "$REL_TAG" --repo "$GITHUB_REPOSITORY" --json tagName,isLatest,assets \
             --jq '"published \(.tagName) latest=\(.isLatest) assets=\(.assets | length)"' || true
       - name: Dry run — leave the draft unpublished
         if: ${{ github.event.inputs.dry_run == 'true' }}

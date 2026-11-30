@@ -250,7 +250,9 @@ app.whenReady().then(async () => {
       }
     } catch {}
 
-    const PREFERRED_PORT = 3000;
+    // PORT wins when the environment sets one (CI smoke probes a dedicated
+    // port; a service manager may pin one). Otherwise the product default 3000.
+    const PREFERRED_PORT = Number(process.env.PORT) || 3000;
     try {
       const testSrv = net.createServer();
       await new Promise((res, rej) => { testSrv.listen(PREFERRED_PORT, '0.0.0.0', res); testSrv.on('error', rej); });

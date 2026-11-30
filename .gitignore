@@ -161,4 +161,5 @@ reports/rxnorm-cui-audit.json
 _ico_*.png
 
 # Build provenance stamped by scripts/write-build-info.mjs (never committed)
-VELTRUVIA Server/resources/app/src/build-info.json
+# Wildcard: sync-bundles.mjs copies src/ into the three client bundles too.
+VELTRUVIA */resources/app/src/build-info.json
