@@ -272,6 +272,24 @@ app.get('/health', async (req, res) => {
   res.json(health);
 });
 
+// ── Anchor health ─────────────────────────────────────────────────
+// Anchoring fails open so the clinic keeps working when Sepolia is down. That
+// design only stays honest if the failure is observable, so this endpoint
+// answers the one question an operator needs: is what we anchored still what
+// we hold? 503 means: failed sends, a persistent head divergence, or no
+// successful anchor while the local chain moved on. Hashes and counters only.
+app.get('/health/anchor', async (req, res) => {
+  try {
+    const { default: blockchain } = await import('./blockchain/index.js');
+    const graceMinutes = parseInt(process.env.ANCHOR_DRIFT_GRACE_MIN || '15', 10);
+    const health = await blockchain.anchorHealth({ graceMinutes });
+    health.ts = new Date().toISOString();
+    res.status(health.ok ? 200 : 503).json(health);
+  } catch (e) {
+    res.status(503).json({ ok: false, reason: e.message, ts: new Date().toISOString() });
+  }
+});
+
 // Alias /api/health for Electron client apps
 app.get('/api/health', async (req, res) => {
   try {

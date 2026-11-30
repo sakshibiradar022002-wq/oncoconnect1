@@ -437,6 +437,78 @@ class BlockchainAudit {
     return [];
   }
 
+  /**
+   * Anchor health, the thing that used to be invisible.
+   *
+   * Anchoring fails open by design (the clinic keeps working when Sepolia is
+   * unreachable), which is exactly why the failure has to be loud somewhere.
+   * This reports the local chain head against the on-chain head and flags a
+   * persistent divergence, not a single in-flight gap: a mismatch only counts
+   * as drift once the grace window has passed with no successful anchor.
+   */
+  async anchorHealth({ graceMinutes = 15 } = {}) {
+    this._ensureBackend();
+    const chain = readChain() || [];
+    const localHead = chain.length ? chain[chain.length - 1].hash : null;
+    const stats = this.anchorStats || {};
+    const now = Date.now();
+    const lastSuccess = stats.lastSuccessAt ? new Date(stats.lastSuccessAt).getTime() : null;
+
+    if (!this.connected || !this.contract || this.backend === 'file') {
+      return {
+        ok: true,
+        backend: this.backend || 'file',
+        mode: 'local-chain-only',
+        localHead,
+        onChainHead: null,
+        drifted: false,
+        failed: stats.failed ?? 0,
+        lastSuccessAt: stats.lastSuccessAt ?? null,
+        lastError: stats.lastError ?? null,
+        note: 'Anchoring is not enabled on this deployment; the encrypted local chain is the source of truth.',
+      };
+    }
+
+    let onChainHead = null;
+    let readError = null;
+    try {
+      onChainHead = this.backend === 'sepolia'
+        ? await this.contract.latestChainHashValue()
+        : await this.contract.latestChainHash();
+    } catch (e) {
+      readError = e.message;
+    }
+
+    const drifted = Boolean(localHead && onChainHead && localHead !== onChainHead);
+    const graceMs = Math.max(0, graceMinutes) * 60 * 1000;
+    const driftAge = drifted && lastSuccess ? now - lastSuccess : (drifted ? Infinity : 0);
+    const driftPersistent = driftAge > graceMs;
+    const stale = lastSuccess ? now - lastSuccess > graceMs : true;
+    const failed = Number(stats.failed || 0);
+
+    const reasons = [];
+    if (readError) reasons.push(`on-chain read failed: ${readError}`);
+    if (failed > 0) reasons.push(`${failed} anchor send${failed === 1 ? '' : 's'} failed (last: ${stats.lastError || 'unknown'})`);
+    if (driftPersistent) reasons.push('local chain head has diverged from the on-chain head beyond the grace window');
+    else if (drifted && stale) reasons.push('anchoring has not succeeded recently while the local chain advanced');
+
+    return {
+      ok: reasons.length === 0,
+      backend: this.backend,
+      mode: 'anchored',
+      graceMinutes: graceMinutes,
+      localHead,
+      onChainHead,
+      drifted,
+      driftPersistent,
+      failed,
+      sent: Number(stats.sent || 0),
+      lastSuccessAt: stats.lastSuccessAt ?? null,
+      lastError: stats.lastError ?? null,
+      reasons,
+    };
+  }
+
   async getStats() {
     this._ensureBackend();
     if (!this.connected) {

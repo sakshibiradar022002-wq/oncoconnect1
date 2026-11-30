@@ -32,6 +32,9 @@ export async function initSchema() {
   // inside the ±1-step drift window is refused instead of logging in again.
   try { await db.exec('ALTER TABLE users ADD COLUMN totp_last_counter INTEGER'); } catch { /* already there */ }
   try { await db.exec('ALTER TABLE sessions ADD COLUMN last_activity TEXT'); } catch { /* already there */ }
+  // 1 = “stay logged in” client (desktop software / native app): long sliding
+  // TTL, no idle cap. 0 = clinical browser session: 30 min idle, 12 h absolute.
+  try { await db.exec('ALTER TABLE sessions ADD COLUMN stay_logged_in INTEGER DEFAULT 0'); } catch { /* already there */ }
   try { await db.exec('ALTER TABLE password_change_requests ADD COLUMN new_pass_plain TEXT'); } catch { /* already there */ }
   // Indian-style prescription fields (0-0-1 dosage pattern, meal timing).
   try { await db.exec('ALTER TABLE prescriptions ADD COLUMN composition TEXT'); } catch { /* already there */ }

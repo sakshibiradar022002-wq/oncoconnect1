@@ -1,6 +1,6 @@
 {
   "name": "veltruvia-suite",
-  "version": "2.7.0",
+  "version": "2.7.1",
   "private": true,
   "type": "module",
   "description": "VELTRUVIA neuro-oncology EMR desktop suite — quality gate, verification, and docs",
@@ -31,7 +31,8 @@
     "apk:lab": "node scripts/build-apk.mjs lab",
     "cert:expiry": "node scripts/check-cert-expiry.mjs",
     "precommit": "npm run guard && npm run check && npm run test && npm run verify",
-    "site:build": "node scripts/fetch-changelog.mjs"
+    "site:build": "node scripts/fetch-changelog.mjs",
+    "anchor:drift": "node scripts/check-anchor-drift.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.2",

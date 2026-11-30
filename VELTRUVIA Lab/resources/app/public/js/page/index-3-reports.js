@@ -1175,7 +1175,10 @@ async function checkInteractions(){
   try{
     const r=await api('/cds/interactions',{method:'POST',body:JSON.stringify({medications:meds})});
     const el=document.getElementById('cds-interaction-results');
-    if(!r.ok||!r.interactions||!r.interactions.length){el.innerHTML='<div style="padding:12px;background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.2);border-radius:10px;color:var(--green);font-size:13px">✅ No known interactions found between these medications.</div>';return}
+    // The rule set is static and dated; print that under every result set so
+    // "no interactions" is read as "none in this table", not "none exist".
+    const rulesFoot=r.rules?`<div style="margin-top:8px;font-size:11px;color:var(--text-dim)">Rules: ${r.rules.count??'?'} curated pairs · static, not a live feed · as of ${r.rules.asOf||'unknown'}</div>`:'';
+    if(!r.ok||!r.interactions||!r.interactions.length){el.innerHTML='<div style="padding:12px;background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.2);border-radius:10px;color:var(--green);font-size:13px">✅ No known interactions found between these medications.</div>'+rulesFoot;return}
     const sevColors={severe:'var(--red)',moderate:'var(--orange)',mild:'var(--text-muted)'};
     el.innerHTML=r.interactions.map(i=>`
       <div style="padding:12px;background:rgba(${i.severity==='severe'?'239,68,68':i.severity==='moderate'?'245,158,11':'100,116,139'},.06);border:1px solid rgba(${i.severity==='severe'?'239,68,68':i.severity==='moderate'?'245,158,11':'100,116,139'},.2);border-radius:10px;margin-bottom:8px">
@@ -1186,7 +1189,7 @@ async function checkInteractions(){
         <div style="font-size:12px;color:var(--text-muted);margin-bottom:4px">${i.description}</div>
         ${i.recommendation?`<div style="font-size:11px;color:var(--blue);font-weight:600">💡 ${i.recommendation}</div>`:''}
       </div>
-    `).join('');
+    `).join('')+rulesFoot;
   }catch(e){AppDialog.alert('Error: '+e.message)}
 }
 
@@ -1413,6 +1416,16 @@ async function rCdsCheckDosage(){
   try{
     const r=await api('/cds/dosage-check',{method:'POST',body:JSON.stringify({medication:med,dosage:dose,frequency:freq})});
     if(!r.ok){el.innerHTML='<div style="font-size:12px;color:var(--red)">Validation error</div>';return}
+    if(r.checked===false){
+      // The dangerous case: the engine had no reference for this drug. Saying
+      // nothing (or worse, green) reads as "checked, fine" at the bedside.
+      const cov=r.coverage||{};
+      el.innerHTML=`<div style="padding:12px;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.35);border-radius:10px;font-size:13px;color:var(--text)">
+        <div style="font-weight:700;color:var(--orange);text-transform:uppercase;font-size:10px;letter-spacing:.05em">Not checked</div>
+        <div style="margin-top:4px"><strong>${med}</strong> is not in the dosage reference table (${cov.drugs||0} drugs, as of ${cov.rulesAsOf||'unknown'}). No dose check was performed — verify against your protocol.</div>
+      </div>`;
+      return;
+    }
     if(!r.alerts||!r.alerts.length){
       el.innerHTML='<div style="padding:12px;background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.2);border-radius:10px;color:var(--green);font-size:13px">✅ Dosage appears within standard range.</div>';
       if(r.reference){

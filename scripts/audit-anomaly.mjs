@@ -11,12 +11,14 @@
  *   node scripts/audit-anomaly.mjs --window 6 --json reports/anomaly/latest.json
  *   node scripts/audit-anomaly.mjs --db /home/ubuntu/veltruvia/app/chemocure.db
  *   node scripts/audit-anomaly.mjs --ignore-ip 208.72.218.131   # test/pentest source
- *   node scripts/audit-anomaly.mjs --strict                     # warnings also exit 2
+ *   node scripts/audit-anomaly.mjs --no-strict                  # warnings exit 0 (interactive use only)
  *   node scripts/audit-anomaly.mjs --print-cron                 # print the crontab line
  *
- * Exit: 0 quiet · 1 critical · 2 warnings, only when --strict is passed. A
- * cron entry must pass --strict, otherwise a warning-only scan (bulk reads,
- * off-hours writes, audit silence) exits 0 and never alerts.
+ * Exit: 0 quiet · 1 critical · 2 warnings. Warnings exit 2 BY DEFAULT — this
+ * scanner spent weeks muted because the documented cron line omitted --strict
+ * and a warning-only scan (bulk reads, off-hours writes, audit silence) exited
+ * 0. Silence has to be opt-in, not the default: pass --no-strict when you are
+ * reading the report by hand and do not want a non-zero exit.
  */
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -45,6 +47,8 @@ const IGNORE_IPS = new Set(
 const FAIL_BURST = Number(arg('--fail-burst', 10));
 const TARGET_BULK = Number(arg('--bulk-targets', 100));
 const STALE_HOURS = Number(arg('--stale-hours', 6));
+// Strict (warnings exit 2) is the default; --no-strict is the escape hatch.
+const STRICT = !flag('--no-strict');
 
 // Printed from the repo root so the path cron needs is absolute. The scanner
 // allowlist only appears when the environment already carries one — it is
@@ -53,7 +57,7 @@ const STALE_HOURS = Number(arg('--stale-hours', 6));
 // and the 6h default would fire every night on an idle-but-healthy service.
 if (flag('--print-cron')) {
   const ignore = process.env.ANOMALY_IGNORE_IPS ? `ANOMALY_IGNORE_IPS=${process.env.ANOMALY_IGNORE_IPS} ` : '';
-  console.log(`*/15 * * * * cd ${process.cwd()} && ${ignore}${process.execPath} scripts/audit-anomaly.mjs --db ${DB_PATH} --strict --stale-hours 24 >> /home/ubuntu/veltruvia-anomaly.log 2>&1`);
+  console.log(`*/15 * * * * cd ${process.cwd()} && ${ignore}${process.execPath} scripts/audit-anomaly.mjs --db ${DB_PATH} --stale-hours 24 >> /home/ubuntu/veltruvia-anomaly.log 2>&1`);
   process.exit(0);
 }
 
@@ -229,5 +233,5 @@ try {
 } catch (err) { console.log(`[anomaly] could not write ${JSON_OUT}: ${err.message}`); }
 
 if (report.counts.critical) process.exit(1);
-if (report.counts.warn && flag('--strict')) process.exit(2);
+if (report.counts.warn && STRICT) process.exit(2);
 process.exit(0);

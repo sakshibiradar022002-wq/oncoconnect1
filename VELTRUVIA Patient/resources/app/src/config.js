@@ -60,11 +60,17 @@ export const config = {
     return gen;
   })(),
 
-  // Session lifetime. 30 days: “stay logged in” is the product promise for
-  // the apps and desktop software (sliding refresh extends active sessions).
-  // Sliding refresh keeps active users signed in, so a week-long absolute cap
-  // costs logged-out users nothing — but a stolen cookie is only usable for
-  // 7 idle days instead of 30.
+  // Session lifetime, split into three numbers because one was doing three jobs.
+  //
+  // A browser session on a clinic workstation is now capped in minutes: 30
+  // minutes idle, 12 hours absolute. That is the clinical baseline (a stolen
+  // unlocked laptop used to hold a valid session for a week).
+  //
+  // “Stay logged in” survives only where the product promised it — the desktop
+  // software (Electron user agent) and the native apps (x-veltruvia-native) —
+  // and those keep the long, sliding 7-day TTL.
+  sessionIdleMinutes: parseInt(process.env.SESSION_IDLE_MIN || '30', 10),
+  sessionAbsoluteMinutes: parseInt(process.env.SESSION_ABSOLUTE_MIN || '720', 10),
   sessionTtlMinutes: parseInt(process.env.SESSION_TTL_MIN || '10080', 10),
 
   // Path to the SQLite database file.
@@ -76,6 +82,14 @@ export const config = {
 
     return './chemocure.db';
   })(),
+
+  // Whether a login counts as “stay logged in” (desktop software + native
+  // apps) instead of a capped clinical browser session.
+  isStayLoggedInClient(userAgent, nativeHeader, bodyFlag) {
+    if (bodyFlag === true) return true;
+    if (String(nativeHeader || '') === '1') return true;
+    return /Electron/i.test(String(userAgent || ''));
+  },
 
   // Password hashing cost (PBKDF2 iterations).
   pbkdf2Iterations: 210000,

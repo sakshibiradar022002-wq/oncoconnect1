@@ -63,7 +63,20 @@ clinicalRouter.post('/interactions', authenticate, requireRole('doctor', 'admin'
     const order = { severe: 0, moderate: 1, mild: 2 };
     interactions.sort((a, b) => (order[a.severity] ?? 3) - (order[b.severity] ?? 3));
 
-    res.json({ ok: true, interactions, totalChecked: meds.length * (meds.length - 1) / 2 });
+    // Static, curated rules — not a live feed. Say so in the payload and date
+    // it, so a clinician can see what they are relying on instead of assuming
+    // a subscription the project does not have.
+    let rulesCount = null;
+    try {
+      const row = await db.prepare('SELECT COUNT(*) AS n FROM drug_interactions').get();
+      rulesCount = row ? Number(row.n) : null;
+    } catch { /* table absent on a stripped install — report null, not a lie */ }
+    res.json({
+      ok: true,
+      interactions,
+      totalChecked: meds.length * (meds.length - 1) / 2,
+      rules: { source: 'curated static table (label-derived)', count: rulesCount, asOf: DOSAGE_RULES_AS_OF, live: false },
+    });
   })
 );
 
@@ -142,7 +155,10 @@ const dosageSchema = z.object({
   age: z.number().positive().optional(),
 });
 
-// Standard dosage ranges for common neuro-oncology drugs
+// Standard dosage ranges for common neuro-oncology drugs.
+// Static table, shipped with the build — see DOSAGE_RULES_AS_OF below. Anything
+// not in here is reported as unchecked rather than quietly passing.
+const DOSAGE_RULES_AS_OF = '2026-11-26';
 const dosageRanges = {
   'temozolomide': {
     brand: 'Temodar',
@@ -485,7 +501,20 @@ clinicalRouter.post('/dosage-check', authenticate, requireRole('doctor', 'admin'
       }
     }
 
-    res.json({ ok: true, alerts, reference });
+    // `checked` is the answer to the question a clinician actually asks:
+    // did the engine look this drug up, or did it simply have nothing to say?
+    // A silent null used to read as "checked, fine" in the UI. It now says so.
+    res.json({
+      ok: true,
+      checked: Boolean(ref),
+      coverage: {
+        drugs: Object.keys(dosageRanges).length,
+        rulesAsOf: DOSAGE_RULES_AS_OF,
+        note: ref ? undefined : 'This drug is outside the reference table; no dose check was performed.',
+      },
+      alerts,
+      reference,
+    });
   })
 );
 

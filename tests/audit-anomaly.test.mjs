@@ -41,11 +41,13 @@ test('flags a successful login from an IP that had a burst of failures', () => {
   assert.ok(report.findings.some(f => f.id === 'success-after-fails' && f.severity === 'critical'));
 });
 
-test('warns on bulk record access and stays exit 0 without --strict', () => {
+test('warns on bulk record access and only stays quiet with --no-strict', () => {
   const rows = [];
   for (let i = 0; i < 120; i++) rows.push({ actor: 'u2', action: 'patient.view', target: `p${i}` });
   const { dir, path } = makeDb(rows);
-  const out = run(['--db', path, '--json', join(dir, 'report.json')]);
+  // 2.7.1: strict is the default, so a warning-only window now alerts without
+  // asking. The old silent behaviour is explicit, and interactive only.
+  const out = run(['--db', path, '--json', join(dir, 'report.json'), '--no-strict']);
   assert.equal(out.status, 0, out.stdout + out.stderr);
 
   const report = JSON.parse(readFileSync(join(dir, 'report.json'), 'utf8'));
@@ -56,7 +58,9 @@ test('warns on bulk record access and stays exit 0 without --strict', () => {
 test('reports silence when the audit log has no recent rows', () => {
   const old = new Date(Date.now() - 48 * 3600e3).toISOString();
   const { dir, path } = makeDb([{ actor: 'u3', action: 'user.login.success', at: old }]);
-  const out = run(['--db', path, '--json', join(dir, 'report.json'), '--window', '6']);
+  // --no-strict: this asserts detection, not exit code (strict is the default
+  // since 2.7.1, so a warning would otherwise exit 2).
+  const out = run(['--db', path, '--json', join(dir, 'report.json'), '--window', '6', '--no-strict']);
   assert.equal(out.status, 0, out.stdout + out.stderr);
 
   const report = JSON.parse(readFileSync(join(dir, 'report.json'), 'utf8'));
@@ -80,11 +84,11 @@ test('--ignore-ip suppresses the scanner\'s own failed-login burst', () => {
   assert.equal(quietReport.rowsIgnored, 12);
 });
 
-test('--strict turns a warning-only scan into exit 2 for cron', () => {
+test('a warning-only scan exits 2 by default — cron needs no flag', () => {
   const rows = [];
   for (let i = 0; i < 120; i++) rows.push({ actor: 'u5', action: 'patient.view', target: `s${i}` });
   const { dir, path } = makeDb(rows);
-  const out = run(['--db', path, '--json', join(dir, 'report.json'), '--strict']);
+  const out = run(['--db', path, '--json', join(dir, 'report.json')]);
   assert.equal(out.status, 2, out.stdout + out.stderr);
 
   const report = JSON.parse(readFileSync(join(dir, 'report.json'), 'utf8'));
@@ -92,12 +96,14 @@ test('--strict turns a warning-only scan into exit 2 for cron', () => {
   assert.ok(report.counts.warn > 0);
 });
 
-test('--print-cron prints a runnable line with --strict and needs no database', () => {
+test('--print-cron prints a runnable line that needs no strictness flag', () => {
   const out = run(['--print-cron', '--db', '/nonexistent/does-not-exist.db'], ROOT, { ANOMALY_IGNORE_IPS: '' });
   assert.equal(out.status, 0, out.stdout + out.stderr);
   const line = out.stdout.trim();
   assert.match(line, /^\*\/15 \* \* \* \* cd \//);
-  assert.match(line, /--strict/);
+  // The documented line used to carry --strict; the omission of it was the bug.
+  // Now strict is inside the script, so a line without the flag cannot go mute.
+  assert.ok(!line.includes('--strict'), line);
   assert.match(line, /--stale-hours 24/);
   assert.match(line, /--db \/nonexistent\/does-not-exist\.db/);
   // A placeholder in a live crontab looks like an allowlist but mutes nothing.

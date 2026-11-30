@@ -187,6 +187,13 @@ authRouter.post('/login', validate(loginSchema), asyncHandler(async (req, res) =
     // Bearer token ONLY for native clients (mobile APKs) that don't persist
     // cookies — keeps browser responses free of exfiltratable credentials.
     ...(req.headers['x-veltruvia-native'] === '1' ? { token: session.token } : {}),
+    // What the client actually got, so it can show "expires at" honestly
+    // instead of assuming the old 7-day promise. Not a credential.
+    session: {
+      expiresAt: session.expiresAt,
+      lifetimeMinutes: session.lifetimeMinutes,
+      stayLoggedIn: session.stayLoggedIn,
+    },
     user: {
       id: user.id, email: user.email, role: user.role,
       name: decryptPHI(user.name_enc),

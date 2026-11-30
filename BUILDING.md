@@ -131,7 +131,7 @@ The build stamps `versionName`/`versionCode` from `mobile/<app>/package.json`
 (a fresh `cap add android` ships versionCode 1 — a downgrade for phones that
 already have the app) and injects `signingConfigs.release`, which reads
 `$VELTRUVIA_KEYSTORE` (default: `veltruvia-release.keystore` at the repo root,
-gitignored). Confirm the log line `✅ stamped version 2.7.0 (versionCode 20700)`.
+gitignored). Confirm the log line `✅ stamped version 2.7.1 (versionCode 20701)`.
 
 Output: `mobile/<app>/android/app/build/outputs/apk/release/app-release.apk`.
 Only that file is publishable. If gradle leaves `app-release-unsigned.apk`
@@ -184,7 +184,7 @@ top-level folders:
 
 - [ ] `npm run check` green (no drift, no await bugs, icons valid)
 - [ ] `npm run verify` green (90/90 × 4 apps)
-- [ ] Provenance stamped before packing — `RELEASE_TAG=v2.7.0 node scripts/write-build-info.mjs`
+- [ ] Provenance stamped before packing — `RELEASE_TAG=v2.7.1 node scripts/write-build-info.mjs`
       (it refuses a tag whose version disagrees with `package.json`), then, against the
       running build, `node scripts/check-parity.mjs http://127.0.0.1:3000`. `/health` must
       report the same commit as `git rev-parse HEAD`: a released binary that cannot name

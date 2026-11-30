@@ -10,22 +10,40 @@ const COOKIE_NAME = 'cc_session';
 // ── Issue a session ───────────────────────────────────────────────
 // Returns { jti, token } — the token lets native apps (Capacitor APKs)
 // authenticate via the Authorization header where cookies aren't ideal.
-export async function createSession(res, { subjectId, subjectType, role }) {
+//
+// Two lifetimes, one promise each:
+//   clinical browser  → sessionAbsoluteMinutes hard cap (12 h), idle-killed
+//                       after sessionIdleMinutes (30 min) without a request
+//   stay logged in    → sessionTtlMinutes (7 days), sliding refresh, no idle cap
+//                       (desktop software + native apps only)
+export async function createSession(res, { subjectId, subjectType, role, stayLoggedIn } = {}) {
   const jti = randomToken(16);
   const now = new Date();
-  const expires = new Date(now.getTime() + config.sessionTtlMinutes * 60 * 1000);
+  // Callers may decide explicitly; otherwise the client decides: the desktop
+  // software (Electron) and native apps asked for “stay logged in”, a browser
+  // did not. Every login path inherits the same rule this way.
+  const req = res.req;
+  const stay = stayLoggedIn !== undefined
+    ? Boolean(stayLoggedIn)
+    : config.isStayLoggedInClient(
+      req?.headers?.['user-agent'],
+      req?.headers?.['x-veltruvia-native'],
+      req?.body?.stayLoggedIn,
+    );
+  const lifetimeMinutes = stay ? config.sessionTtlMinutes : config.sessionAbsoluteMinutes;
+  const expires = new Date(now.getTime() + lifetimeMinutes * 60 * 1000);
   // Opportunistic cleanup so the table doesn't grow forever.
   await db.prepare('DELETE FROM sessions WHERE expires_at < ?').run(now.toISOString());
 
   await db.prepare(`
-    INSERT INTO sessions (id, subject_id, subject_type, role, created_at, expires_at, revoked, last_activity)
-    VALUES (?, ?, ?, ?, ?, ?, 0, ?)
-  `).run(jti, subjectId, subjectType, role, now.toISOString(), expires.toISOString(), now.toISOString());
+    INSERT INTO sessions (id, subject_id, subject_type, role, created_at, expires_at, revoked, last_activity, stay_logged_in)
+    VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?)
+  `).run(jti, subjectId, subjectType, role, now.toISOString(), expires.toISOString(), now.toISOString(), stay ? 1 : 0);
 
   const token = jwt.sign(
     { sub: subjectId, type: subjectType, role, jti },
     config.jwtSecret,
-    { expiresIn: `${config.sessionTtlMinutes}m`, algorithm: 'HS256' }
+    { expiresIn: `${lifetimeMinutes}m`, algorithm: 'HS256' }
   );
 
   // NOTE: `partitioned: true` (CHIPS) is deliberately NOT set. The CHIPS
@@ -38,12 +56,12 @@ export async function createSession(res, { subjectId, subjectType, role }) {
     httpOnly: true,                 // JS cannot read it → XSS-resistant
     secure: config.isProd,          // HTTPS-only in production
     sameSite: 'strict',             // CSRF mitigation (stricter than lax)
-    maxAge: config.sessionTtlMinutes * 60 * 1000,
+    maxAge: lifetimeMinutes * 60 * 1000,
     path: '/',
     priority: 'high',               // Ensure cookie is sent early
   });
 
-  return { jti, token };
+  return { jti, token, expiresAt: expires.toISOString(), stayLoggedIn: stay, lifetimeMinutes };
 }
 
 // ── Revoke (logout) ───────────────────────────────────────────────
@@ -56,17 +74,15 @@ export function clearSessionCookie(res) {
 }
 
 // ── Verify on each request ────────────────────────────────────────
-// No idle-timeout revoke: “stay logged in” is the product promise for the
-// Patient/Lab apps and the desktop software. Session lifetime is bounded by
-// SESSION_TTL_MIN (default 7 days, was 30) — a fresh JWT is issued long before
-// expiry thanks to the sliding refresh below. A stolen cookie is now useful
-// for at most 7 idle days and re-anchors on every server verify anyway.
+// Clinical sessions (browser, no “stay logged in”) are idle-killed after
+// SESSION_IDLE_MIN minutes and hard-capped at SESSION_ABSOLUTE_MIN. Only
+// stay-logged-in sessions (desktop software, native apps) slide, and only
+// those get the long TTL. A stolen unlocked workstation cookie is now useful
+// for 30 idle minutes, not 7 idle days.
 
-// Sliding refresh: when a session is past ⅔ of its lifetime, mint a fresh
-// JWT (and extend the DB row) so an actively-used app never sees a 401.
-// Threshold is derived from config so the TTL stays safe to tune — it was
-// hard-coded at 20 days, which made any TTL under 20 days never refresh.
-const REFRESH_THRESHOLD_MS = ((config.sessionTtlMinutes || 43200) * 60 * 1000) * (2 / 3); // ⅔ of lifetime
+// Sliding refresh for stay-logged-in sessions: past ⅔ of the lifetime, mint a
+// fresh JWT and extend the DB row so an actively-used app never sees a 401.
+const REFRESH_THRESHOLD_MS = ((config.sessionTtlMinutes || 10080) * 60 * 1000) * (2 / 3); // ⅔ of lifetime
 const REFRESH_COOLDOWN_MS = 60 * 60 * 1000; // at most once/hour per session
 const recentRefresh = new Map(); // jti → last refresh ts (in-memory only)
 
@@ -95,9 +111,23 @@ export async function authenticate(req, res, next) {
     return res.status(401).json({ error: 'Session expired' });
   }
 
-  // Sliding refresh keeps active users signed in indefinitely (see above).
+  const stayLoggedIn = Number(session.stay_logged_in) === 1;
+
+  // Idle cap applies to clinical browser sessions only. Revoking the row (not
+  // just refusing the token) means a captured cookie cannot outlive the idle
+  // window by replaying it later.
+  if (!stayLoggedIn && config.sessionIdleMinutes > 0) {
+    const lastSeen = new Date(session.last_activity || session.created_at).getTime();
+    if (Date.now() - lastSeen > config.sessionIdleMinutes * 60 * 1000) {
+      await db.prepare('UPDATE sessions SET revoked = 1 WHERE id = ?').run(payload.jti).catch(() => {});
+      return res.status(401).json({ error: 'Session idle timeout', code: 'idle_timeout' });
+    }
+  }
+
+  // Sliding refresh keeps stay-logged-in clients signed in (see above).
   const created = new Date(session.created_at).getTime();
-  if (Date.now() - created > REFRESH_THRESHOLD_MS
+  if (stayLoggedIn
+      && Date.now() - created > REFRESH_THRESHOLD_MS
       && Date.now() - (recentRefresh.get(payload.jti) || 0) > REFRESH_COOLDOWN_MS) {
     const now = new Date();
     const expires = new Date(now.getTime() + config.sessionTtlMinutes * 60 * 1000);
@@ -128,7 +158,8 @@ export async function authenticate(req, res, next) {
     });
   }
 
-  // Touch last_activity (bookkeeping only — no longer used for revocation).
+  // Touch last_activity — this is what the idle cap measures, so it must be
+  // written only for requests that actually authenticated.
   await db.prepare('UPDATE sessions SET last_activity = ? WHERE id = ?')
     .run(new Date().toISOString(), payload.jti).catch(() => {});
 

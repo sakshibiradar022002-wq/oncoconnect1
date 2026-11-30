@@ -67,7 +67,7 @@ request** by `requireRole(...)`; UI hiding is never the control.
 | Logout | Session revoked server-side; cookie cleared (tested) |
 | Deactivate account | Login blocked immediately with pending-approval message (tested); live sessions rejected at `authenticate` |
 | Password change | Session rotation (TODO: force re-login on all devices — open) |
-| Idle expiry | Sliding refresh past ⅔ of lifetime renews the session (`SESSION_TTL_MIN`, default 43 200 min = 30 d). **Note:** an *active* user is never logged out automatically. **TODO:** absolute hard cap on session age for privileged roles |
+| Idle expiry | Two lifetimes since 2.7.1. Browser sessions: idle-killed after `SESSION_IDLE_MIN` (default 30 min — the row is revoked, so a replayed cookie cannot come back) and hard-capped at `SESSION_ABSOLUTE_MIN` (default 720 = 12 h from login). Stay-logged-in clients only (desktop software via Electron user agent, native apps via `x-veltruvia-native`, or an explicit `stayLoggedIn: true`): 7-day TTL (`SESSION_TTL_MIN`, 10 080) with sliding refresh past ⅔ of lifetime, no idle cap. Before 2.7.1 every session, browser included, was good for 7 idle days |
 
 ## 6. Review & offboarding
 

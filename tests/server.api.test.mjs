@@ -296,6 +296,32 @@ test('dosing warning: therapeutic temozolomide dose raises no severe alert', asy
     'no severe alert at therapeutic dose: ' + JSON.stringify(r.data.alerts));
 });
 
+test('dosage check on an uncovered drug says "not checked" instead of passing silently', async () => {
+  const r = await api('POST', '/api/cds/dosage-check', {
+    medication: 'pembrolizumab-not-in-table', dosage: '200 mg', frequency: 'q3w',
+  }, adminCookie);
+  assert.equal(r.status, 200);
+  assert.equal(r.data.checked, false, 'uncovered drug must be reported as unchecked');
+  assert.equal(r.data.alerts.length, 0);
+  assert.ok(r.data.coverage && r.data.coverage.drugs > 0, 'coverage count is reported');
+  assert.match(String(r.data.coverage.note), /no dose check/i);
+});
+
+test('dosage check on a covered drug reports checked:true', async () => {
+  const r = await api('POST', '/api/cds/dosage-check', {
+    medication: 'temozolomide', dosage: '200 mg/m²', frequency: 'daily',
+  }, adminCookie);
+  assert.equal(r.data.checked, true);
+});
+
+test('interaction rules are labelled static and dated in the response', async () => {
+  const r = await api('POST', '/api/cds/interactions',
+    { medications: ['temozolomide', 'valproic acid'] }, adminCookie);
+  assert.equal(r.data.rules.live, false);
+  assert.match(String(r.data.rules.source), /static/i);
+  assert.match(String(r.data.rules.asOf), /^\d{4}-\d{2}-\d{2}$/);
+});
+
 test('severe interaction (temozolomide + valproic acid) surfaces over HTTP', async () => {
   const r = await api('POST', '/api/cds/interactions',
     { medications: ['temozolomide', 'valproic acid'] }, adminCookie);
@@ -315,6 +341,37 @@ test('CDS input validation rejects malformed payloads with 400 (never 5xx)', asy
     assert.equal(r.status, 400, `${path} ${JSON.stringify(body)} → ${r.status}`);
     assert.equal(r.data?.error, 'Validation failed');
   }
+});
+
+// ── Session caps (2.7.1) ──────────────────────────────────────────
+// A browser session is 12 h absolute / 30 min idle; the desktop software and
+// native apps keep the 7-day sliding TTL. The DB is RAM-backed (sql.js), so
+// these assert what the login response says the client actually got. The idle
+// path needs its own process with a 1-minute window: see session-caps.test.mjs.
+test('browser login gets the clinical cap: 12 h absolute, not stay-logged-in', async () => {
+  const r = await api('POST', '/api/auth/login', { email: 'test@example.com', password: 'testdoc123' });
+  assert.equal(r.status, 200);
+  assert.equal(r.data.session.stayLoggedIn, false);
+  assert.equal(r.data.session.lifetimeMinutes, 720);
+  assert.ok(new Date(r.data.session.expiresAt).getTime() > Date.now(), 'expiry is in the future');
+});
+
+test('desktop software login keeps the 7-day stay-logged-in TTL', async () => {
+  const r = await api('POST', '/api/auth/login',
+    { email: 'test@example.com', password: 'testdoc123' },
+    '', { 'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) Electron/33.0.0' });
+  assert.equal(r.status, 200);
+  assert.equal(r.data.session.stayLoggedIn, true);
+  assert.equal(r.data.session.lifetimeMinutes, 10080);
+});
+
+test('native app login is treated as stay-logged-in', async () => {
+  const r = await api('POST', '/api/auth/login',
+    { email: 'test@example.com', password: 'testdoc123' },
+    '', { 'x-veltruvia-native': '1' });
+  assert.equal(r.status, 200);
+  assert.equal(r.data.session.stayLoggedIn, true);
+  assert.ok(r.data.token, 'native clients still get the bearer token');
 });
 
 // ── Regression: GET /hipaa/phi-log/:patientMrn returned 500 because the
