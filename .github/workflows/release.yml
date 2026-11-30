@@ -24,7 +24,7 @@ on:
       tag:
         description: 'Tag to publish (fresh name, e.g. v2.6.8-r1); created by this run'
         required: true
-        default: 'v2.6.8-r1'
+        default: 'v2.6.9'
       dry_run:
         description: 'Build and upload to a DRAFT release, then stop before publishing'
         type: boolean

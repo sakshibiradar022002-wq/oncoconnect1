@@ -131,7 +131,7 @@ The build stamps `versionName`/`versionCode` from `mobile/<app>/package.json`
 (a fresh `cap add android` ships versionCode 1 — a downgrade for phones that
 already have the app) and injects `signingConfigs.release`, which reads
 `$VELTRUVIA_KEYSTORE` (default: `veltruvia-release.keystore` at the repo root,
-gitignored). Confirm the log line `✅ stamped version 2.6.8 (versionCode 20608)`.
+gitignored). Confirm the log line `✅ stamped version 2.6.9 (versionCode 20609)`.
 
 Output: `mobile/<app>/android/app/build/outputs/apk/release/app-release.apk`.
 Only that file is publishable. If gradle leaves `app-release-unsigned.apk`
