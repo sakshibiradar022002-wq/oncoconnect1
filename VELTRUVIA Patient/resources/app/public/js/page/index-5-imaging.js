@@ -1,21 +1,23 @@
 // ═══════════════════════════════════════════════════════════════════
 // IMAGING GALLERY — the client for /api/images
 //
-// The imaging API (upload, gallery, bytes, delete) shipped without
+// The imaging API (upload, gallery, bytes, share, delete) shipped without
 // any screen reaching it. This page module closes that gap: patient picker,
-// raw-body upload, thumbnail grid, full-size viewer and delete.
+// raw-body upload, thumbnail grid, full-size viewer, time-limited share
+// links and delete.
 //
 // Endpoints used (src/routes/images.js):
 //   POST   /api/images/:mrn         raw bytes, x-filename / x-note headers
 //   GET    /api/images?mrn=         gallery listing
 //   GET    /api/images/:id/file     bytes (cookie-authenticated)
+//   POST   /api/images/share        { imageId, expiresInDays }
 //   DELETE /api/images/:id          remove image + bytes
 //
 // CSP note: no inline handlers — everything is wired through data-action,
 // matching the rest of the app.
 // ═══════════════════════════════════════════════════════════════════
 
-const IMG = { mrn: '', images: [], total: 0, hasMore: false };
+const IMG = { mrn: '', images: [], shareUrl: '', total: 0, hasMore: false };
 const IMG_MAX_BYTES = 10 * 1024 * 1024;
 const IMG_PAGE = 200;
 
@@ -48,6 +50,13 @@ function renderImagingPanel() {
   imgLoadGallery();
 }
 
+/** A share link belongs to the image it was made for — drop it on reload. */
+function imgClearShare() {
+  IMG.shareUrl = '';
+  const out = imgEl('img-share-out');
+  if (out) out.innerHTML = '';
+}
+
 async function imgLoadGallery(more = false) {
   const box = imgEl('img-gallery');
   if (!box) return;
@@ -58,16 +67,17 @@ async function imgLoadGallery(more = false) {
     IMG.images = [];
     IMG.total = 0;
     IMG.hasMore = false;
+    imgClearShare();
     box.innerHTML = '<div class="empty-card">Select a patient to view imaging studies.</div>';
     return;
   }
   const offset = more ? IMG.images.length : 0;
   if (!more) {
     IMG.images = [];
+    imgClearShare();
     box.innerHTML = '<div class="empty-card">Loading images…</div>';
   }
   try {
-    // api() on this page is the doctor app helper: api('/path', {method, body}).
     const data = await api(`/images?mrn=${encodeURIComponent(mrn)}&limit=${IMG_PAGE}&offset=${offset}`);
     const batch = Array.isArray(data?.images) ? data.images : [];
     IMG.images = more ? IMG.images.concat(batch) : batch;
@@ -102,7 +112,7 @@ function imgCard(im) {
   const fileUrl = `/api/images/${encodeURIComponent(im.id)}/file`;
   const isDicom = im.mimeType === 'application/dicom';
   const thumb = isDicom
-    ? `<div data-action="imgOpenDicom:${id}" style="height:116px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:var(--surface2);border-radius:8px;font-size:26px;cursor:pointer;" title="Open in the DICOM viewer">🧠<span style="font-size:10px;color:var(--text-dim);">DICOM · view</span></div>`
+    ? `<div data-action="imgOpenDicom:${id}" style="height:116px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:var(--surface2);border-radius:8px;font-size:26px;cursor:pointer;" title="Open in the DICOM viewer">易<span style="font-size:10px;color:var(--text-dim);">DICOM · view</span></div>`
     : `<img src="${fileUrl}" alt="${escAttr(im.originalName || 'Imaging study')}" loading="lazy"
          style="width:100%;height:116px;object-fit:cover;border-radius:8px;background:var(--surface2);cursor:zoom-in;"
          data-action="imgView:${id}">`;
@@ -119,6 +129,7 @@ function imgCard(im) {
       <div style="display:flex;gap:5px;margin-top:8px;flex-wrap:wrap;">
         ${isDicom ? `<button class="btn btn-primary btn-sm" data-action="imgOpenDicom:${id}">View</button>` : ''}
         <a class="btn btn-ghost btn-sm" href="${fileUrl}" target="_blank" rel="noopener" style="text-decoration:none;">Open</a>
+        <button class="btn btn-ghost btn-sm" data-action="imgShare:${id}">Share</button>
         <button class="btn btn-ghost btn-sm" data-action="imgDelete:${id}" style="color:var(--red);">Delete</button>
       </div>
     </div>`;
@@ -187,6 +198,51 @@ function imgCloseViewer() {
   if (image) image.src = '';
 }
 
+async function imgShare(id) {
+  const out = imgEl('img-share-out');
+  try {
+    const data = await api('/images/share', {
+      method: 'POST',
+      body: JSON.stringify({ imageId: id, expiresInDays: 7 }),
+    });
+    IMG.shareUrl = location.origin + data.shareUrl;
+    // Refresh first: imgLoadGallery() → imgClearShare() empties this box, so
+    // writing the link before the refresh would erase it the moment it appears.
+    await imgLoadGallery();
+    if (out) {
+      out.innerHTML = `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <a id="img-share-link" href="${escAttr(IMG.shareUrl)}" target="_blank" rel="noopener" style="flex:1;min-width:180px;padding:8px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:11.5px;text-decoration:none;word-break:break-all;">${esc(IMG.shareUrl)}</a>
+          <button class="btn btn-ghost btn-sm" data-action="imgCopyShare">Copy</button>
+        </div>
+        <div style="font-size:11px;color:var(--text-dim);margin-top:4px;">Anyone with this link can view the image until ${esc(formatDateTime(data.expiresAt))}. No patient identifiers are in the link.</div>`;
+    }
+  } catch (err) {
+    if (out) out.innerHTML = `<div style="font-size:12px;color:var(--red);">Could not create a share link: ${esc(err.message || err)}</div>`;
+  }
+}
+
+async function imgCopyShare() {
+  const link = imgEl('img-share-link');
+  const url = IMG.shareUrl || link?.getAttribute('href') || '';
+  if (!url) return;
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(url);
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = url;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } finally { ta.remove(); }
+    }
+    imgMsg('Share link copied.', true);
+  } catch {
+    imgMsg('Could not copy automatically — select the link text instead.', false);
+  }
+}
+
 async function imgDelete(id) {
   if (!confirm('Delete this image permanently? The file and its metadata are removed.')) return;
   try {
@@ -210,10 +266,7 @@ const IMG_DCM = { cs: null, engine: null, vp: null, host: null };
 
 async function imgEnsureCornerstone() {
   if (IMG_DCM.cs) return IMG_DCM.cs;
-  // Version query: the vendor bundle is a static file, so browsers would
-  // otherwise keep serving a previous build after an upgrade.
-  const cs = await import('/js/vendor/cornerstone/entry.js?v=2.7.1');
-  // CPU rendering: no WebGL context limits, deterministic in Electron.
+  const cs = await import('/js/vendor/cornerstone/entry.js?v=2.6.8');
   if (typeof cs.setUseCPURendering === 'function') cs.setUseCPURendering(true);
   await cs.coreInit();
   cs.dicomImageLoader.init({ maxWebWorkers: 1 });
