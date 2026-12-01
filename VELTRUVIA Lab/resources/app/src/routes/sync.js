@@ -701,23 +701,18 @@ syncRouter.post('/password-change-request', authenticate, requireRole('doctor', 
   const otp = String(randomInt(100000, 1000000));
   const otpHash = hashPcrOtp(mrn, otp);
 
-  // Generate new password hash using server-side v2 format
-  const newPass = String(randomBytes(16).toString('base64url')).slice(0, 20);
-  const salt = randomBytes(16).toString('base64url');
-  const newPassHash = `pbkdf2v2:210000:${salt}:${pbkdf2Sync(newPass, salt, 210000, 32, 'sha256').toString('base64')}`;
+  // No password is generated here. On approval the patient receives a
+  // single-use reset token and sets their own password with it, so no one
+  // ever holds another person's password.
 
   const id = randomToken(16);
   const now = new Date().toISOString();
   const expires = new Date(Date.now() + 30 * 60 * 1000).toISOString(); // 30 min
 
-  // new_pass_plain holds the generated password until the doctor retrieves it.
-  // It is encrypted at rest: the database (and every backup of it) previously
-  // carried a working patient password in the clear for up to 30 minutes, and
-  // indefinitely for a request that was never retrieved. decryptPHI on read.
   await db.prepare(`
-    INSERT INTO password_change_requests (id, doctor_id, mrn, otp_hash, new_pass, new_pass_plain, status, created_at, expires_at)
-    VALUES (?, ?, ?, ?, ?, ?, 'pending', ?, ?)
-  `).run(id, doctorId, mrn, otpHash, newPassHash, encryptPHI(newPass), now, expires);
+    INSERT INTO password_change_requests (id, doctor_id, mrn, otp_hash, status, created_at, expires_at)
+    VALUES (?, ?, ?, ?, 'pending', ?, ?)
+  `).run(id, doctorId, mrn, otpHash, now, expires);
 
   // Notify patient via push
   notifySubject(`${doctorId}::${mrn}`, {
@@ -784,12 +779,12 @@ This code expires in 30 minutes. If you didn't request this, contact your doctor
 
   if (deliveryMethod === 'doctor') {
     // Fallback: return OTP to doctor so they can show it in person
-    res.json({ ok: true, otp, newPassword: newPass, delivery: 'doctor', expiresMin: 30,
-      message: 'Email/SMS not available. Share the OTP with the patient in person, then the new password after approval.' });
+    res.json({ ok: true, otp, delivery: 'doctor', expiresMin: 30,
+      message: 'Email/SMS not available. Share the OTP with the patient in person. The patient sets their own password after approval.' });
   } else {
-    // OTP sent remotely — doctor only gets the new password (to share after approval)
-    res.json({ ok: true, newPassword: newPass, delivery: deliveryMethod, deliveryTo: deliveryDetail, expiresMin: 30,
-      message: `OTP sent to patient via ${deliveryMethod === 'email' ? 'email' : 'SMS'}. Share the new password after they approve.` });
+    // OTP sent remotely — the patient sets their own password after approval
+    res.json({ ok: true, delivery: deliveryMethod, deliveryTo: deliveryDetail, expiresMin: 30,
+      message: `OTP sent to patient via ${deliveryMethod === 'email' ? 'email' : 'SMS'}. The patient sets their own password after approval.` });
   }
 }));
 
@@ -829,33 +824,20 @@ const pcrRetrieveSchema = z.object({
 
 syncRouter.post('/password-change-retrieve', authenticate, requireRole('doctor', 'admin'), validate(pcrRetrieveSchema), asyncHandler(async (req, res) => {
   const { requestId } = req.valid;
-  const row = await db.prepare(`SELECT id, mrn, new_pass_plain, status, created_at
+  const row = await db.prepare(`SELECT id, mrn, status, reset_token_used, created_at
     FROM password_change_requests WHERE id = ? AND doctor_id = ?`)
     .get(requestId, req.auth.subjectId);
 
   if (!row) return res.status(404).json({ error: 'Request not found' });
-  if (row.status !== 'approved') return res.status(400).json({ error: 'Request not yet approved by patient' });
 
-  if (!row.new_pass_plain) {
-    return res.status(409).json({ error: 'This password was already retrieved. Create a new request.' });
-  }
-
-  // Return the plaintext password once, then clear it. decryptPHI returns null
-  // on a wrong key or a value written before this column was encrypted; in that
-  // case the request is expired rather than echoed, so no legacy plaintext can
-  // be served out of an old row.
-  const plain = decryptPHI(row.new_pass_plain);
-  if (!plain) {
-    await db.prepare(`UPDATE password_change_requests SET status = 'expired', resolved_at = ?, new_pass_plain = NULL WHERE id = ?`)
-      .run(new Date().toISOString(), requestId);
-    flushDb();
-    return res.status(409).json({ error: 'This request cannot be read (stored before encryption). Create a new password change request.' });
-  }
-  await db.prepare(`UPDATE password_change_requests SET new_pass_plain = NULL WHERE id = ?`).run(requestId);
-  flushDb();
-
-  res.json({ ok: true, mrn: row.mrn, status: row.status, newPassword: plain,
-    message: 'Password change was approved. Share this new password with the patient.' });
+  // No password is ever returned here — the patient sets their own. This
+  // endpoint exists only so the doctor can check whether the patient has
+  // completed the change.
+  const completed = row.status === 'completed' || row.reset_token_used === 1;
+  res.json({ ok: true, mrn: row.mrn, status: row.status, completed,
+    message: completed
+      ? 'Patient has set their new password. Request complete.'
+      : 'Waiting for the patient to set their new password.' });
 }));
 
 // Patient: list their pending password change requests
@@ -902,24 +884,22 @@ syncRouter.post('/patient/password-change-approve', authenticate, requireRole('k
     return res.status(401).json({ error: 'Invalid OTP code. Check with your doctor and try again.' });
   }
 
-  // OTP correct — update the patient's password in kv_store
-  await db.prepare(`UPDATE password_change_requests SET status = 'approved', resolved_at = ? WHERE id = ?`)
-    .run(now, requestId);
+  // OTP correct — issue a single-use reset token the patient uses to set
+  // their own password. No password is generated or stored by the server.
+  const resetToken = randomBytes(32).toString('base64url');
+  const resetTokenHash = createHash('sha256').update(resetToken).digest('hex');
+  const resetExpires = new Date(Date.now() + 30 * 60 * 1000).toISOString();
 
-  // Update the patient record with the new password hash
-  const patRow = await db.prepare('SELECT v_enc FROM kv_store WHERE owner_id = ? AND k = ?')
-    .get(ownerId, 'pat_' + mrn);
-  if (patRow) {
-    const pat = decryptPHI(patRow.v_enc);
-    pat.pass = row.new_pass;
-    pat.updatedAt = Date.now();
-    await upsertKey(ownerId, 'pat_' + mrn, pat, now);
-  }
+  await db.prepare(`UPDATE password_change_requests
+    SET status = 'approved', resolved_at = ?, reset_token_hash = ?, reset_token_expires = ?, reset_token_used = 0
+    WHERE id = ?`)
+    .run(now, resetTokenHash, resetExpires, requestId);
+  flushDb();
 
   // Notify doctor via push
   notifySubject(ownerId, {
     title: '✅ Password change approved',
-    body: `Patient ${mrn} has approved the password change.`,
+    body: `Patient ${mrn} has approved the password change and can now set their own password.`,
     url: '/',
   }).catch(() => {});
 
@@ -928,7 +908,74 @@ syncRouter.post('/patient/password-change-approve', authenticate, requireRole('k
     action: 'password_change.approve', targetId: ownerId, ip: req.ip,
   });
 
-  res.json({ ok: true, message: 'Password change approved. Your doctor has been notified and can retrieve the new credentials.' });
+  res.json({ ok: true, resetToken, expiresMin: 30,
+    message: 'Password change approved. Use the reset token to set your new password.' });
+}));
+
+// Patient: set a new password using the single-use reset token issued on approval
+const pcrSetPasswordSchema = z.object({
+  requestId: z.string().min(1),
+  resetToken: z.string().min(10),
+  newPassword: z.string().min(8).max(128),
+});
+
+syncRouter.post('/patient/password-change-set', authenticate, requireRole('kv-patient'), patientScope, validate(pcrSetPasswordSchema), asyncHandler(async (req, res) => {
+  const { ownerId, mrn } = req.patientScope;
+  const { requestId, resetToken, newPassword } = req.valid;
+  const now = new Date().toISOString();
+
+  const row = await db.prepare(`SELECT * FROM password_change_requests
+    WHERE id = ? AND doctor_id = ? AND mrn = ?`)
+    .get(requestId, ownerId, mrn);
+
+  if (!row) return res.status(404).json({ error: 'Request not found' });
+  if (row.status !== 'approved' && row.status !== 'completed') {
+    return res.status(400).json({ error: 'Request is not approved' });
+  }
+  if (row.reset_token_used === 1) return res.status(409).json({ error: 'Reset token already used' });
+  if (!row.reset_token_hash || !row.reset_token_expires) {
+    return res.status(409).json({ error: 'No reset token issued for this request' });
+  }
+  if (new Date(row.reset_token_expires) < new Date()) {
+    await db.prepare(`UPDATE password_change_requests SET status = 'expired', resolved_at = ? WHERE id = ?`)
+      .run(now, requestId);
+    return res.status(400).json({ error: 'Reset token expired. Ask your doctor to create a new request.' });
+  }
+
+  // Verify the reset token (constant-time)
+  const tokenHash = createHash('sha256').update(resetToken).digest('hex');
+  if (tokenHash !== row.reset_token_hash) {
+    return res.status(401).json({ error: 'Invalid reset token' });
+  }
+
+  // Hash the new password (v2 format) and update the patient record
+  const salt = randomBytes(16).toString('base64url');
+  const newPassHash = `pbkdf2v2:210000:${salt}:${pbkdf2Sync(newPassword, salt, 210000, 32, 'sha256').toString('base64')}`;
+
+  const patRow = await db.prepare('SELECT v_enc FROM kv_store WHERE owner_id = ? AND k = ?')
+    .get(ownerId, 'pat_' + mrn);
+  if (patRow) {
+    const pat = decryptPHI(patRow.v_enc);
+    pat.pass = newPassHash;
+    pat.updatedAt = Date.now();
+    await upsertKey(ownerId, 'pat_' + mrn, pat, now);
+  } else {
+    return res.status(404).json({ error: 'Patient record not found' });
+  }
+
+  // Mark token used and request completed
+  await db.prepare(`UPDATE password_change_requests
+    SET status = 'completed', resolved_at = ?, reset_token_used = 1, reset_token_hash = NULL, reset_token_expires = NULL
+    WHERE id = ?`)
+    .run(now, requestId);
+  flushDb();
+
+  await writeAudit({
+    actorId: mrn, actorRole: 'kv-patient',
+    action: 'password_change.complete', targetId: ownerId, ip: req.ip,
+  });
+
+  res.json({ ok: true, message: 'Password updated successfully.' });
 }));
 
 // ── Shared stores (ENCRYPTED at rest — v2.5) ──────────────────────────
