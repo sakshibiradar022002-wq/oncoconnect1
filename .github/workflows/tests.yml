@@ -24,6 +24,8 @@ jobs:
       - name: Install bundle dependencies
         run: npm ci
         working-directory: VELTRUVIA Server/resources/app
+      - name: Canonical bundle guard (no direct edits to generated bundles)
+        run: npm run guard
       - name: Repo gate (canonical bundles, syntax, drift)
         run: node check.mjs
       - name: Bundle checks

@@ -6,6 +6,14 @@ import { join, resolve } from 'node:path';
 
 const appDir = process.argv[2];
 const appName = process.argv[3] || appDir;
+
+// After Phase 1 Step 2, src/ (and src/server.js) lives only in the Server
+// bundle. Client bundles are thin shells with no server of their own, so there
+// is nothing to feature-verify. Exit cleanly instead of crashing on spawn.
+if (!existsSync(join(appDir, 'src', 'server.js'))) {
+  console.log(`${appName}: no src/server.js (thin client bundle) — skipping feature verification.`);
+  process.exit(0);
+}
 // Pick a random free port: never test against (or fight with) a server that's
 // already running — on Windows SO_REUSEADDR lets a probe "succeed" on an
 // actively-listening port, which made checks silently hit the live instance.

@@ -3,11 +3,11 @@
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
+// After Phase 1 Step 2, src/ lives only in the Server bundle; the client
+// bundles are thin shells with no server of their own, so there is nothing
+// to feature-verify there. Only the Server bundle runs a server.
 const APPS = [
   ['VELTRUVIA Server/resources/app', 'Server'],
-  ['VELTRUVIA Doctor/resources/app', 'Doctor'],
-  ['VELTRUVIA Patient/resources/app', 'Patient'],
-  ['VELTRUVIA Lab/resources/app', 'Lab'],
 ];
 
 let failed = 0;

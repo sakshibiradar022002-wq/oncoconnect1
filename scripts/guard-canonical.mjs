@@ -17,13 +17,13 @@ import { spawnSync } from 'node:child_process';
 
 const SERVER = 'VELTRUVIA Server/resources/app';
 const CLIENTS = ['VELTRUVIA Doctor', 'VELTRUVIA Patient', 'VELTRUVIA Lab'];
-const TREES = ['src', 'electron', 'public'];
+const TREES = ['electron', 'public'];
 const MODE = process.argv.includes('--all') ? 'all' : 'staged';
 
 // Machine-local binary mirror — never synced, never a drift signal.
 const isMirrorLocal = p => p.startsWith('public/downloads/');
 const clientRel = path => {
-  const m = path.match(/^VELTRUVIA (?:Doctor|Patient|Lab)\/resources\/app\/(src|electron|public)\/(.+)$/);
+  const m = path.match(/^VELTRUVIA (?:Doctor|Patient|Lab)\/resources\/app\/(electron|public)\/(.+)$/);
   if (!m || isMirrorLocal(`${m[1]}/${m[2]}`)) return null;
   return `${m[1]}/${m[2]}`;
 };

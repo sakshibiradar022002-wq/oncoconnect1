@@ -183,35 +183,11 @@ async function tryLoadExpress(port) {
     return;
   }
 
-  // Fallback: run standalone with local Express + SQLite
-  try {
-    process.env.PORT = String(port);
-    if (!process.env.NODE_ENV) process.env.NODE_ENV = 'development';
-    process.env.ELECTRON_RUN = '1';
-    const { app: electronApp } = await import('electron');
-    const userData = electronApp.getPath('userData');
-    const dataDir = join(userData, 'data');
-    try { mkdirSync(dataDir, { recursive: true }); } catch {}
-    // SHARED database — all apps use the same one so data is shared even without the central Server
-    // ROOT = VELTRUVIA Lab/resources/app → go up 3 levels to E:\ve\data
-    const sharedDataDir = join(ROOT, '..', '..', '..', 'data');
-    try { mkdirSync(sharedDataDir, { recursive: true }); } catch {}
-    // Crash/error capture → data/error-log.jsonl (best-effort, never throws)
-    try { const { installErrorHandlers } = await import(pathToFileURL(join(ROOT, 'src', 'errors.js')).href); installErrorHandlers({ logPath: join(sharedDataDir, 'error-log.jsonl'), name: 'veltruvia-lab' }); } catch {}
-    process.env.DB_PATH = join(sharedDataDir, 'veltruvia.db');
-    // Load shared .env from E:\ve so all apps use the same PHI_ENCRYPTION_KEY
-    try {
-      const dotenv = await import('dotenv');
-      const envPath = join(ROOT, '..', '..', '..', '.env');
-      dotenv.config({ path: envPath });
-    } catch {}
-    const mod = await import(pathToFileURL(join(ROOT, 'src', 'app.js')).href);
-    expressApp = mod.app;
-    console.log('[lab] ✅ Local Express API loaded');
-  } catch (err) {
-    console.error('[lab] ⚠️ Express failed:', err.message);
-    expressApp = null;
-  }
+  // Thin client: no embedded server. API calls require a central Server.
+  // Configure it via VELTRUVIA_SERVER_URL or the shared config file.
+  console.warn('[app] No central Server found — running as a thin client (API calls will fail until a Server is configured).');
+  expressApp = null;
+  dbInfo = { readOnly: true, impl: 'thin-client (no local DB)' };
 }
 
 function createWindow() {

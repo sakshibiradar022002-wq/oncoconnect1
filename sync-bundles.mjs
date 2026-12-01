@@ -15,12 +15,15 @@ const MAINS = {
   'VELTRUVIA Patient': 'electron/main-patient.js',
   'VELTRUVIA Lab': 'electron/main-lab.js',
 };
-const TREES = ['src', 'electron', 'public'];
+const TREES = ['electron', 'public'];
 
 for (const client of CLIENTS) {
   for (const tree of TREES) {
     cpSync(`VELTRUVIA Server/resources/app/${tree}`, `${client}/resources/app/${tree}`, { recursive: true, force: true });
   }
+  // src/ is Server-only now (Phase 1): never propagate it, and remove any
+  // stale copy left in the client bundle.
+  rmSync(`${client}/resources/app/src`, { recursive: true, force: true });
   // Keep the mirror machine-local: never propagate binaries to client bundles.
   rmSync(`${client}/resources/app/public/downloads`, { recursive: true, force: true });
   // Keep each client's own entry point (never overwrite with the Server's main)
@@ -31,6 +34,6 @@ for (const client of CLIENTS) {
     writeFileSync(`${client}/resources/app/package.json`, JSON.stringify(pkg, null, 2) + '\n');
     console.log(`${client}: package.json main → ${expected}`);
   }
-  console.log(`${client}: synced src/ electron/ public/`);
+  console.log(`${client}: synced electron/ public/ (src/ is Server-only)`);
 }
 console.log('✅ Bundle sync complete (VELTRUVIA Server is canonical)');

@@ -5,7 +5,6 @@
     "output": "dist-desktop"
   },
   "files": [
-    "src/**/*",
     "public/**/*",
     "!public/downloads/**/*",
     "electron/**/*",
