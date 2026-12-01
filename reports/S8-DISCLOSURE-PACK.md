@@ -4,6 +4,7 @@
 **Chain:** Ethereum Sepolia testnet, chain ID `11155111`, contract `0x601bfA130A709e55122234D046d57a6294aE9E7F`
 **Prepared:** 2026-11-25 · **Status:** decision input, not legal advice
 **Detail:** `reports/SEPOLIA-DISCLOSURE-ASSESSMENT.md` (analysis) · `reports/SEPOLIA-REPLAY-20261122.json` (evidence)
+**For counsel:** `reports/S8-COUNSEL-BRIEF.md` — the one-page decision brief and a draft email to send with it
 
 > One page, three things: what is public, how many people it touches, and the
 > decision that needs a date. No identifiers appear in this document.
