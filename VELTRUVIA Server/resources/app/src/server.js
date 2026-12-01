@@ -17,7 +17,6 @@ import { startMllpServer, getMllpStatus } from './hl7/mllp.js';
 import { mailConfigured } from './mail.js';
 import { startBackups, backupDatabaseSync } from './db/backup.js';
 import { installErrorHandlers } from './errors.js';
-import blockchain from './blockchain/index.js';
 
 // Crash/error capture first so even boot-time failures are recorded.
 installErrorHandlers({
@@ -27,10 +26,6 @@ installErrorHandlers({
 
 startAppointmentReminders();
 startReminderScheduler();
-
-// Activate the audit chain (Hardhat if deployed, otherwise the shared file
-// chain in data/chain.json) so audited actions are recorded tamper-evidently.
-blockchain.connect().catch(err => console.warn('[blockchain] init failed:', err.message));
 
 // ── HTTP + optional LAN-HTTPS sidecar ──────────────────────────
 // Main listener stays plain HTTP so loopback consumers (desktop apps,

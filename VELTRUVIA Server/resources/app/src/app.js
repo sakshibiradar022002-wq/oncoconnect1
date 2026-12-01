@@ -56,7 +56,6 @@ import { imagesRouter } from './routes/images.js';
 import { initPush } from './push.js';
 import { observability, metricsSnapshot } from './observability.js';
 import { initSentry, sentryRequestHandler, sentryErrorHandler } from './observability/sentry.js';
-import { blockchainRouter } from './routes/blockchain.js';
 import { hl7Router } from './routes/hl7.js';
 import { eprescribingRouter } from './routes/eprescribing.js';
 import { fhirRouter } from './routes/fhir.js';
@@ -253,15 +252,14 @@ app.get('/health', async (req, res) => {
       health.uptimeHours = Math.floor(process.uptime() / 3600);
     } catch (e) { /* non-fatal */ }
     
-    // Blockchain status — the real backend (file / hardhat / sepolia), not a
-    // hardcoded placeholder. Non-fatal: a failed read is reported, not 500.
+    // Local audit chain status (file-based, no outbound RPC).
     try {
       const { default: blockchain } = await import('./blockchain/index.js');
       const stats = await blockchain.getStats();
-      health.blockchain = stats.connected ? (stats.backend || 'unknown') : 'disconnected';
-      health.blockchainEntryCount = stats.entryCount;
+      health.auditChain = stats.chainValid ? 'valid' : 'invalid';
+      health.auditEntryCount = stats.entryCount;
     } catch (e) {
-      health.blockchain = 'error';
+      health.auditChain = 'error';
     }
     
     if (!health.ok) {
@@ -270,24 +268,6 @@ app.get('/health', async (req, res) => {
   }
   
   res.json(health);
-});
-
-// ── Anchor health ─────────────────────────────────────────────────
-// Anchoring fails open so the clinic keeps working when Sepolia is down. That
-// design only stays honest if the failure is observable, so this endpoint
-// answers the one question an operator needs: is what we anchored still what
-// we hold? 503 means: failed sends, a persistent head divergence, or no
-// successful anchor while the local chain moved on. Hashes and counters only.
-app.get('/health/anchor', async (req, res) => {
-  try {
-    const { default: blockchain } = await import('./blockchain/index.js');
-    const graceMinutes = parseInt(process.env.ANCHOR_DRIFT_GRACE_MIN || '15', 10);
-    const health = await blockchain.anchorHealth({ graceMinutes });
-    health.ts = new Date().toISOString();
-    res.status(health.ok ? 200 : 503).json(health);
-  } catch (e) {
-    res.status(503).json({ ok: false, reason: e.message, ts: new Date().toISOString() });
-  }
 });
 
 // Alias /api/health for Electron client apps
@@ -326,7 +306,6 @@ app.use('/api/rx', apiLimiter, prescriptionRouter);
 app.use('/api/features', apiLimiter, clinicalFeaturesRouter);
 app.use('/api/telehealth', apiLimiter, telehealthRouter);
 app.use('/api/auth/otp', authLimiter, emailOtpRouter);
-app.use('/api/blockchain', apiLimiter, blockchainRouter);
 app.use('/api/hl7', apiLimiter, hl7Router);
 app.use('/api/eprescribe', apiLimiter, eprescribingRouter);
 app.use('/api/fhir', apiLimiter, fhirRouter);
