@@ -65,7 +65,7 @@ for (const name of dropJs) rmSync(join(wwwDir, 'js', name), { force: true });
 const marker = '<meta name="veltruvia-api-base" content="">';
 const entryPath = join(wwwDir, entry);
 if (!existsSync(entryPath)) {
-  console.error(`   ❌ ${entry} missing from public/ — run sync-bundles first.`);
+  console.error(`   ❌ ${entry} missing from public/ — copy it from the Server bundle first.`);
   process.exit(1);
 }
 let html = readFileSync(entryPath, 'utf8');

@@ -80,5 +80,5 @@ console.error(`\n❌ Canonical bundle guard: ${violations.length} file(s) edited
 for (const v of violations.slice(0, 40)) console.error(`   ${v.path} — ${v.reason}`);
 if (violations.length > 40) console.error(`   … and ${violations.length - 40} more`);
 console.error('\nFix: edit "VELTRUVIA Server/resources/app/<src|electron|public>/…" only, then run:');
-console.error('   npm run sync-bundles && npm run check\n');
+console.error('   (copy the edited file from "VELTRUVIA Server/resources/app/…" into each client bundle, then) npm run check\n');
 process.exit(1);
