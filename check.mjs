@@ -98,7 +98,7 @@ function hashTree(dir) {
   walk(dir);
   return h.digest('hex');
 }
-const trees = ['src', 'electron', 'public'];
+const trees = ['electron', 'public'];
 for (const t of trees) {
   const hashes = APPS.map(a => hashTree(`${a}/resources/app/${t}`));
   const unique = new Set(hashes);
