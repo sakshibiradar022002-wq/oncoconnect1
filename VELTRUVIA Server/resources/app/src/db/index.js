@@ -41,12 +41,19 @@ export async function initSchema() {
   try { await db.exec('ALTER TABLE prescriptions ADD COLUMN timing TEXT'); } catch { /* already there */ }
   try { await db.exec('ALTER TABLE prescriptions ADD COLUMN when_to_take TEXT'); } catch { /* already there */ }
   // Apply feature migrations (scheduling, CDS, e-prescribing, telehealth)
+  // A half-applied schema boots a server that looks healthy but is not, so a
+  // migration failure is fatal unless ALLOW_MIGRATION_ERRORS=1 (escape hatch
+  // for recovery work). Phase 2 replaces this with versioned migrations.
   try {
     const migrations = readFileSync(join(__dirname, 'migrations.sql'), 'utf8');
     await db.exec(migrations);
     console.log('[db] feature migrations applied');
   } catch (e) {
-    console.warn('[db] migrations:', e.message);
+    if (String(process.env.ALLOW_MIGRATION_ERRORS || '').trim() === '1') {
+      console.warn('[db] migrations (ALLOW_MIGRATION_ERRORS=1):', e.message);
+    } else {
+      throw new Error(`[db] migrations failed: ${e.message}`);
+    }
   }
   console.log('[db] schema ready');
 
