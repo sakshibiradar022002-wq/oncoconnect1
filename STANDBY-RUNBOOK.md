@@ -180,4 +180,5 @@ Trigger for a cold standby: first paid clinic, or > 1,000 patient records.
 
 | Date | Snapshot used | Launch → healthy | Verified by | Notes |
 |---|---|---|---|---|
+| 2026-12-01 | `veltruvia-exit-2026-12-01T10-08-09.db` (bundle copy) | boot → `/health?deep=1` `db:true` in ~9 s | agent, cloud workspace | `integrity_check` ok, 46 tables, 800 KB. Restored to a scratch dir, signed in as the demo account, `users` 1 / `audit_log` 17, allergy and outcome rows for MRN `TEST001` readable. **PHI decrypt step not proven**: this workspace has no `.env`, so no `PHI_ENCRYPTION_KEY`. Re-run on the VM with the real key before calling the drill complete. |
 | _pending_ | | | | |
