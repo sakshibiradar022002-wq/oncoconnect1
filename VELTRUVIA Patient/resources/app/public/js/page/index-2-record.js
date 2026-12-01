@@ -1287,10 +1287,7 @@ async function requestPasswordChange(mrn){
             '<div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;">OTP Code</div>'+
             '<div style="font-size:28px;font-weight:800;letter-spacing:6px;text-align:center;font-family:var(--mono);color:var(--green);">'+r.otp+'</div></div>';
         }
-        html+='<div style="background:var(--surface2);border-radius:6px;padding:8px;margin-bottom:8px;">'+
-          '<div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;">New Password (share after approval)</div>'+
-          '<div style="font-size:16px;font-weight:700;text-align:center;font-family:var(--mono);color:var(--blue);letter-spacing:1px;">'+r.newPassword+'</div></div>'+
-          '<div style="font-size:11px;color:var(--text-muted);">'+r.message+'</div></div>';
+        html+='<div style="font-size:11px;color:var(--text-muted);">'+r.message+'</div></div>';
         msg.innerHTML=html;}
       flash(isRemote?'OTP sent to patient — new password ready':'OTP + new password generated — share with patient');
       loadPendingPasswordRequests(mrn);
