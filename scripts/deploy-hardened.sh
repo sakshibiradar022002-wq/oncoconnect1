@@ -29,6 +29,7 @@ APP_DIR="${APP_DIR:-/home/ubuntu/veltruvia/app}"
 SERVICE="${SERVICE:-veltruvia}"
 STAGING_PORT="${STAGING_PORT:-3100}"
 PUBLIC_URL="${PUBLIC_URL:-https://veltruvia.duckdns.org}"
+if [[ -n "${ADMIN_EMAIL:-}" ]]; then ADMIN_EMAIL_USER_SET=1; else ADMIN_EMAIL_USER_SET=0; fi
 ADMIN_EMAIL="${ADMIN_EMAIL:-admin@veltruvia.local}"
 if [[ $EUID -eq 0 ]]; then SUDO=""; else SUDO="sudo"; fi
 
@@ -99,13 +100,40 @@ check_public() {
   [[ "$code" == "200" ]]
 }
 
+resolve_creds_file() {
+  # Prefer the configured creds file; fall back to .demo-admin-password next
+  # to the database (the app's own convention) when the operator never created
+  # the creds file by hand.
+  if [[ -r "$CREDS_FILE" ]]; then printf '%s' "$CREDS_FILE"; return 0; fi
+  local dbp pwf
+  dbp=$(db_path 2>/dev/null || true)
+  if [[ -n "${dbp:-}" ]]; then
+    pwf="$(dirname "$dbp")/.demo-admin-password"
+    if [[ -r "$pwf" ]]; then printf '%s' "$pwf"; return 0; fi
+  fi
+  return 1
+}
+
+read_admin_pass() {
+  # Echoes the password from a creds file (.demo-admin-password holds the raw
+  # password; veltruvia-admin-credentials.txt holds "password: ...").
+  local f="$1"
+  if grep -qE 'password:' "$f" 2>/dev/null; then
+    grep -oP 'password:\s*\K\S+' "$f" | head -1
+  else
+    # raw password file
+    tr -d '\n' < "$f"
+  fi
+}
+
 check_login() {
   # 0 = login works, 3 = no credentials to test with, 1 = login broken.
   # Callers must treat 3 as "not tested", never as a pass.
-  [[ -r "$CREDS_FILE" ]] || return 3
+  local cf
+  if ! cf=$(resolve_creds_file); then return 3; fi
   local pass token
-  pass=$(grep -oP 'password:\s*\K\S+' "$CREDS_FILE" | head -1)
-  [[ -n "$pass" ]] || { warn "could not read password from $CREDS_FILE"; return 1; }
+  pass=$(read_admin_pass "$cf")
+  [[ -n "$pass" ]] || { warn "could not read password from $cf"; return 1; }
   token=$(curl -sS -m 20 -X POST "$1/api/auth/login" \
     -H 'Content-Type: application/json' -H 'x-veltruvia-native: 1' \
     -d "{\"email\":\"$ADMIN_EMAIL\",\"password\":\"$pass\"}" |
@@ -121,7 +149,33 @@ db_path() {
   printf '%s' "$p"
 }
 
+detect_admin_email() {
+  # If the operator didn't override ADMIN_EMAIL and the live .env indicates demo
+  # mode, the admin account is test@example.com (not the legacy admin@veltruvia.local).
+  if [[ "${ADMIN_EMAIL_USER_SET:-}" == "1" ]]; then return 0; fi
+  if [[ "$ADMIN_EMAIL" != "admin@veltruvia.local" ]]; then return 0; fi
+  local envf="$APP_DIR/.env"
+  [[ -r "$envf" ]] || return 0
+  if grep -qiE '^VELTRUVIA_DEMO\s*=\s*true' "$envf" 2>/dev/null \
+     || grep -qiE '^VELTRUVIA_DEMO_PASSWORD\s*=' "$envf" 2>/dev/null; then
+    ADMIN_EMAIL="test@example.com"
+  fi
+
+  # Fallback: ask the live DB which admin account exists. If a single admin
+  # row is present, use its email regardless of .env.
+  local dbp
+  dbp=$(db_path 2>/dev/null || true)
+  if [[ -n "${dbp:-}" && -f "$dbp" ]]; then
+    local found
+    found=$(node "$REPO_ROOT/scripts/detect-admin-email.mjs" "$dbp" 2>/dev/null || true)
+    if [[ -n "${found:-}" && "$found" != *,* ]]; then
+      ADMIN_EMAIL="$found"
+    fi
+  fi
+}
+
 stage() {
+  detect_admin_email
   need node
   need curl
   say "Staging $APP_SRC on port $STAGING_PORT (production untouched)"
@@ -225,6 +279,7 @@ $(tail -30 "$log")"
 }
 
 swap() {
+  detect_admin_email
   need rsync
   need tar
   say "Staging first (swap aborts if it fails)"
