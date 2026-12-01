@@ -67,6 +67,22 @@ async function api(path, { raw = false } = {}) {
   return raw ? res.text() : res.json();
 }
 
+/**
+ * Release notes for a tag from the repo, if they exist.
+ * RELEASE-NOTES-<version>.txt is written by hand for each release; the GitHub
+ * release body is auto-generated from commits and says only "Full Changelog".
+ */
+async function localNotes(tag) {
+  const bare = String(tag || "").replace(/^v/, "");
+  for (const name of [`RELEASE-NOTES-${bare}.txt`, `RELEASE-NOTES-${tag}.txt`]) {
+    try {
+      const text = await readFile(join(ROOT, name), "utf8");
+      if (text.trim()) return text;
+    } catch {}
+  }
+  return null;
+}
+
 /** Minimal Markdown → HTML. Enough for release notes; escapes first. */
 function mdToHtml(md) {
   const lines = String(md || "").replace(/\r\n?/g, "\n").split("\n");
@@ -199,13 +215,15 @@ async function main() {
   const latest = published.find((r) => !r.prerelease) || published[0];
   console.log(`${published.length} published release(s); latest is ${latest.tag_name}.`);
 
-  const record = published.map((r) => ({
+  const record = await Promise.all(published.map(async (r) => ({
     tag: r.tag_name,
     name: r.name || r.tag_name,
     publishedAt: r.published_at,
     prerelease: Boolean(r.prerelease),
     url: r.html_url,
-    notes: r.body || "",
+    // GitHub's body is auto-generated ("Full Changelog: …"), so prefer the
+    // notes that ship in the repo: the site should say what changed.
+    notes: (await localNotes(r.tag_name)) || r.body || "",
     assets: (r.assets || []).map((a) => ({
       name: a.name,
       size: a.size,
@@ -214,7 +232,7 @@ async function main() {
       url: a.browser_download_url,
       updatedAt: a.updated_at,
     })),
-  }));
+  })));
 
   await writeAtomic(join(OUT_DIR, "changelog.json"), JSON.stringify({ repo: REPO, generatedAt: new Date().toISOString(), releases: record }, null, 2) + "\n");
 

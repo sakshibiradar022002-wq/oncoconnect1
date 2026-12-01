@@ -673,7 +673,7 @@ function patientWelcomeCardHtml(mrn,pass,name){
       </div>
     </div>
     <div class="vx-card-foot">
-      <span>VELTRUVIA · v2.5.0</span>
+      <span>VELTRUVIA${window.VELTRUVIA_VERSION ? ' · v' + window.VELTRUVIA_VERSION : ''}</span>
       <span>Contains protected health information — handle per clinic policy.</span>
     </div>
   </div>

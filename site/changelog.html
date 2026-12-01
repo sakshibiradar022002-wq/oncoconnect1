@@ -28,9 +28,76 @@
   </div>
 
   <div class="narrow">
+<article class="release" id="v2.7.1">
+  <h2>v2.7.1</h2>
+  <div class="rel-meta">v2.7.1 · 30 November 2026 · latest · <a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/tag/v2.7.1">release page</a></div>
+  <div class="rel-notes"><p>VELTRUVIA 2.7.1 — Release Notes</p>
+<p>===============================</p>
+<p>Changes since v2.7.0. No schema change, no clinical behaviour removed, no new</p>
+<p>dependency. This release is four fixes that came out of a hostile read of the</p>
+<p>2.7.0 build report: the session lifetime, the silence of a failed anchor, the</p>
+<p>silence of the anomaly scanner, and the silence of an uncovered drug.</p>
+<p>SESSIONS ARE NOW CLINICAL BY DEFAULT</p>
+<p>• A browser session is hard-capped at 12 hours (SESSION_ABSOLUTE_MIN, 720) and</p>
+<p>  idle-killed after 30 minutes without a request (SESSION_IDLE_MIN, 30). The</p>
+<p>  idle path revokes the session row, so a captured cookie cannot be replayed</p>
+<p>  after the window closes.</p>
+<p>• &quot;Stay logged in&quot; survives where the product promised it: the desktop</p>
+<p>  software (Electron user agent) and the native apps (x-veltruvia-native).</p>
+<p>  Those keep the 7-day sliding TTL (SESSION_TTL_MIN, 10080) and no idle cap.</p>
+<p>• A login form can still ask explicitly by posting stayLoggedIn: true.</p>
+<p>• Before this, every session — browser included — was good for 7 idle days.</p>
+<p>  A stolen unlocked workstation held a valid PHI session for a week.</p>
+<p>ANCHORING CAN NO LONGER FAIL QUIETLY</p>
+<p>• New: <code>GET /health/anchor</code> returns 503 when an anchor send has failed, when</p>
+<p>  the local chain head has diverged from the on-chain head beyond the grace</p>
+<p>  window, or when the local chain advanced with no successful anchor behind it.</p>
+<p>  200 reports the counters and both heads. Hashes and counters only.</p>
+<p>• New: <code>node scripts/check-anchor-drift.mjs</code> (also <code>npm run anchor:drift</code>)</p>
+<p>  turns that endpoint into a cron/uptime check. Exit 0 healthy, 1 unhealthy.</p>
+<p>• <code>ANCHOR_DRIFT_GRACE_MIN</code> (default 15) keeps a single in-flight transaction</p>
+<p>  from paging anyone; a persistent divergence does.</p>
+<p>• Design unchanged on purpose: anchoring still fails open, because a clinic</p>
+<p>  should not stop working when Sepolia is unreachable. What changed is that the</p>
+<p>  failure is now a number someone can see.</p>
+<p>THE ANOMALY SCANNER IS STRICT UNLESS TOLD OTHERWISE</p>
+<p>• <code>scripts/audit-anomaly.mjs</code> now exits 2 on a warning by default. The</p>
+<p>  documented cron line used to carry <code>--strict</code>; the one time it did not, every</p>
+<p>  warning-only rule (bulk reads, off-hours writes, audit silence) exited 0.</p>
+<p>  A flag that must be remembered is a flag that will be forgotten.</p>
+<p>• <code>--no-strict</code> exists for reading a report by hand. Silence is opt-in.</p>
+<p>• <code>--print-cron</code> no longer prints a flag the script already enforces.</p>
+<p>AN UNCOVERED DRUG SAYS SO</p>
+<p>• <code>POST /api/cds/dosage-check</code> now returns <code>checked: false</code> plus a coverage</p>
+<p>  block (drugs in the table, table date) when the drug is not in the reference</p>
+<p>  table, instead of <code>alerts: []</code> that the UI rendered as a green</p>
+<p>  &quot;appears within standard range&quot;. The UI shows an amber &quot;Not checked&quot; panel.</p>
+<p>• <code>POST /api/cds/interactions</code> now returns `rules: { source, count, asOf,</p>
+<p>  live: false }`, and the CDS screen prints &quot;static, not a live feed · as of</p>
+<p>  &lt;date&gt;&quot; under every result set — including the green &quot;no known interactions&quot;</p>
+<p>  one, which previously read as a guarantee.</p>
+<p>VERSION</p>
+<p>Every manifest, lockfile, the Docker image tag, the release workflow default</p>
+<p>and the packaged provenance stamp move to 2.7.1 together (versionCode 20701), so</p>
+<p>the provenance guard accepts the release.</p>
+<p>NOT IN THIS RELEASE</p>
+<p>• The nodemailer and zod advisory upgrades are breaking-change work and are not</p>
+<p>  in a patch release; they get their own branch and their own smoke run.</p>
+<p>• Anchoring itself is still on, hash-only. Whether v3 anchors at all is a</p>
+<p>  product decision, not a patch.</p>
+<p>• Nothing here changes the number of drugs covered, the interaction table, the</p>
+<p>  sql.js memory ceiling, or the single-operator bus factor.</p></div>
+  <div class="assets"><ul><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.7.1/latest-doctor.yml">latest-doctor.yml <span class="sz">9 KB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.7.1/latest.yml">latest.yml <span class="sz">9 KB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.7.1/SHA256SUMS.txt">SHA256SUMS.txt <span class="sz">924 B</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.7.1/VELTRUVIA-Doctor-Portable.zip">VELTRUVIA-Doctor-Portable.zip <span class="sz">112.8 MB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.7.1/VELTRUVIA-Doctor-Setup.exe">VELTRUVIA-Doctor-Setup.exe <span class="sz">88.7 MB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.7.1/VELTRUVIA-Lab-Portable.zip">VELTRUVIA-Lab-Portable.zip <span class="sz">112.8 MB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.7.1/VELTRUVIA-Lab-Setup.exe">VELTRUVIA-Lab-Setup.exe <span class="sz">88.7 MB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.7.1/VELTRUVIA-Lab.apk">VELTRUVIA-Lab.apk <span class="sz">6.0 MB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.7.1/VELTRUVIA-Patient-Portable.zip">VELTRUVIA-Patient-Portable.zip <span class="sz">112.8 MB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.7.1/VELTRUVIA-Patient-Setup.exe">VELTRUVIA-Patient-Setup.exe <span class="sz">88.7 MB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.7.1/VELTRUVIA-Patient.apk">VELTRUVIA-Patient.apk <span class="sz">6.1 MB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.7.1/VELTRUVIA-Server-Portable.zip">VELTRUVIA-Server-Portable.zip <span class="sz">112.8 MB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.7.1/VELTRUVIA-Server-Setup.exe">VELTRUVIA-Server-Setup.exe <span class="sz">88.7 MB</span></a></li></ul></div>
+</article>
+<article class="release" id="v2.7.0">
+  <h2>v2.7.0</h2>
+  <div class="rel-meta">v2.7.0 · 30 November 2026 · <a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/tag/v2.7.0">release page</a></div>
+  <div class="rel-notes"><p><strong>Full Changelog</strong>: <a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/compare/v2.5.0...v2.7.0">https://github.com/sakshibiradar022002-wq/oncoconnect1/compare/v2.5.0...v2.7.0</a></p></div>
+  <div class="assets"><ul><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.7.0/latest-doctor.yml">latest-doctor.yml <span class="sz">9 KB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.7.0/latest.yml">latest.yml <span class="sz">9 KB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.7.0/SHA256SUMS.txt">SHA256SUMS.txt <span class="sz">924 B</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.7.0/VELTRUVIA-Doctor-Portable.zip">VELTRUVIA-Doctor-Portable.zip <span class="sz">112.8 MB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.7.0/VELTRUVIA-Doctor-Setup.exe">VELTRUVIA-Doctor-Setup.exe <span class="sz">88.7 MB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.7.0/VELTRUVIA-Lab-Portable.zip">VELTRUVIA-Lab-Portable.zip <span class="sz">112.8 MB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.7.0/VELTRUVIA-Lab-Setup.exe">VELTRUVIA-Lab-Setup.exe <span class="sz">88.7 MB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.7.0/VELTRUVIA-Lab.apk">VELTRUVIA-Lab.apk <span class="sz">6.0 MB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.7.0/VELTRUVIA-Patient-Portable.zip">VELTRUVIA-Patient-Portable.zip <span class="sz">112.8 MB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.7.0/VELTRUVIA-Patient-Setup.exe">VELTRUVIA-Patient-Setup.exe <span class="sz">88.7 MB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.7.0/VELTRUVIA-Patient.apk">VELTRUVIA-Patient.apk <span class="sz">6.1 MB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.7.0/VELTRUVIA-Server-Portable.zip">VELTRUVIA-Server-Portable.zip <span class="sz">112.8 MB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.7.0/VELTRUVIA-Server-Setup.exe">VELTRUVIA-Server-Setup.exe <span class="sz">88.7 MB</span></a></li></ul></div>
+</article>
 <article class="release" id="v2.6.8-r1">
   <h2>v2.6.8-r1</h2>
-  <div class="rel-meta">v2.6.8-r1 · 29 November 2026 · latest · <a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/tag/v2.6.8-r1">release page</a></div>
+  <div class="rel-meta">v2.6.8-r1 · 29 November 2026 · <a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/tag/v2.6.8-r1">release page</a></div>
   <div class="rel-notes"><p><strong>Full Changelog</strong>: <a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/compare/v2.5.0...v2.6.8-r1">https://github.com/sakshibiradar022002-wq/oncoconnect1/compare/v2.5.0...v2.6.8-r1</a></p>
 <p><strong>Full Changelog</strong>: <a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/compare/v2.5.0...v2.6.8-r1">https://github.com/sakshibiradar022002-wq/oncoconnect1/compare/v2.5.0...v2.6.8-r1</a></p></div>
   <div class="assets"><ul><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.6.8-r1/latest-doctor.yml">latest-doctor.yml <span class="sz">8 KB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.6.8-r1/latest.yml">latest.yml <span class="sz">8 KB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.6.8-r1/SHA256SUMS.txt">SHA256SUMS.txt <span class="sz">924 B</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.6.8-r1/VELTRUVIA-Doctor-Portable.zip">VELTRUVIA-Doctor-Portable.zip <span class="sz">130.9 MB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.6.8-r1/VELTRUVIA-Doctor-Setup.exe">VELTRUVIA-Doctor-Setup.exe <span class="sz">103.6 MB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.6.8-r1/VELTRUVIA-Lab-Portable.zip">VELTRUVIA-Lab-Portable.zip <span class="sz">130.9 MB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.6.8-r1/VELTRUVIA-Lab-Setup.exe">VELTRUVIA-Lab-Setup.exe <span class="sz">103.6 MB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.6.8-r1/VELTRUVIA-Lab.apk">VELTRUVIA-Lab.apk <span class="sz">6.0 MB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.6.8-r1/VELTRUVIA-Patient-Portable.zip">VELTRUVIA-Patient-Portable.zip <span class="sz">130.9 MB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.6.8-r1/VELTRUVIA-Patient-Setup.exe">VELTRUVIA-Patient-Setup.exe <span class="sz">103.6 MB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.6.8-r1/VELTRUVIA-Patient.apk">VELTRUVIA-Patient.apk <span class="sz">6.1 MB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.6.8-r1/VELTRUVIA-Server-Portable.zip">VELTRUVIA-Server-Portable.zip <span class="sz">130.9 MB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.6.8-r1/VELTRUVIA-Server-Setup.exe">VELTRUVIA-Server-Setup.exe <span class="sz">103.6 MB</span></a></li></ul></div>
@@ -38,7 +105,53 @@
 <article class="release" id="v2.5.0">
   <h2>VELTRUVIA 2.5.0</h2>
   <div class="rel-meta">v2.5.0 · 4 October 2026 · <a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/tag/v2.5.0">release page</a></div>
-  <div class="rel-notes"><p>Rebuilt from the 2.5.0 sources: installers embed the 2.5.0 app code with per-role auto-update channels (latest-doctor / latest-server / latest-lab), built with electron-builder 26.17.0 after removing the self-referential file: dependency that crashed the builder. SHA256SUMS.txt and the latest-*.yml files are verified against the actual binaries. Desktop installers and portable zips plus Android APKs (Patient/Lab) for the VELTRUVIA suite.</p></div>
+  <div class="rel-notes"><p>VELTRUVIA 2.5.0 — Release Notes</p>
+<p>===============================</p>
+<p>This release is the direct result of the full-suite audit (server, all four</p>
+<p>apps, admin panel, APKs). Everything below is live in 2.5.0.</p>
+<p>FIXED — things that were broken</p>
+<p>• Patient &quot;Export My Data&quot; works again (desktop shells used to cancel every</p>
+<p>  download; downloads are now allowed, DevTools is dev-mode only).</p>
+<p>• Patient &quot;Symptom Trends&quot; loads (server trend endpoint no longer crashes).</p>
+<p>• Patient photo/file attachments no longer always-403 (ownership check now</p>
+<p>  understands patient sessions).</p>
+<p>• Lab batch CSV upload no longer corrupts results that contain commas</p>
+<p>  (quote-aware CSV parsing).</p>
+<p>• One-off availability dates (&quot;Add Specific Date&quot;) no longer vanish from the</p>
+<p>  doctor&#39;s editor — the panel re-reads what the server holds after every save.</p>
+<p>• The &quot;Enable Appointment Reminders&quot; button actually enables Web Push now.</p>
+<p>• Duplicate script tags in patient.html removed (ui.js / secure-store.js ran</p>
+<p>  twice, racing the secure store).</p>
+<p>NEW — reliability &amp; trust</p>
+<p>• APK sessions renew themselves (sliding refresh returns a fresh token in a</p>
+<p>  header; mobile apps swap it in) — no more hard logout every 30 days for</p>
+<p>  active users, and expired sessions now land on login with the message</p>
+<p>  &quot;Your session has expired — please log in again.&quot;</p>
+<p>• Android medicine reminders are now real OS-level alarms (Capacitor</p>
+<p>  LocalNotifications): doses fire even when the app is closed.</p>
+<p>• Honest login errors: wrong password, unknown account, and &quot;no internet&quot;</p>
+<p>  are three different messages in the Patient and Lab apps.</p>
+<p>• Prescriptions printed from the patient app now show &quot;Prescribed by</p>
+<p>  Dr. &lt;name&gt;&quot; (pharmacy-valid paper Rx).</p>
+<p>SECURITY</p>
+<p>• All shared JSON stores (patients, logs, messages, appointments,</p>
+<p>  availability, telehealth) are now AES-256-GCM encrypted on disk —</p>
+<p>  previously plaintext while the SQL side was encrypted.</p>
+<p>• Message sender role is derived from the session, not the request body</p>
+<p>  (no more impersonating the other side of a chat).</p>
+<p>• save-appointment now refuses double-booked slots (409) like /schedule/book.</p>
+<p>• update-appointment status is a validated enum — no arbitrary strings.</p>
+<p>• Slot-calendar endpoints are rate-limited (60 req/min).</p>
+<p>• Deactivating a user immediately revokes their sessions.</p>
+<p>• update-appointment / erasure flows handle encrypted stores; right-to-</p>
+<p>  erasure also deletes chat conversations (keyed docId_mrn).</p>
+<p>• Auto-update feed repointed to the real GitHub repo (sakshibiradar022002-wq/</p>
+<p>  oncoconnect1) so packaged apps actually receive updates.</p>
+<p>Upgrade notes</p>
+<p>• On first boot the server migrates each legacy plaintext store into its</p>
+<p>  encrypted &lt;name&gt;.enc.json replacement and deletes the plaintext file.</p>
+<p>  Backups of plaintext files, if any, remain in existing DB backups.</p>
+<p>• Doctor/Server/Lab desktop apps and both APKs should be updated together.</p></div>
   <div class="assets"><ul><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.5.0/latest-doctor.yml">latest-doctor.yml <span class="sz">361 B</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.5.0/latest-lab.yml">latest-lab.yml <span class="sz">355 B</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.5.0/latest-server.yml">latest-server.yml <span class="sz">361 B</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.5.0/RELEASE-NOTES-2.5.0.txt">RELEASE-NOTES-2.5.0.txt <span class="sz">3 KB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.5.0/SHA256SUMS.txt">SHA256SUMS.txt <span class="sz">823 B</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.5.0/VELTRUVIA-2.5.0-Complete-Share.zip">VELTRUVIA-2.5.0-Complete-Share.zip <span class="sz">697.0 MB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.5.0/VELTRUVIA-Doctor-Portable.zip">VELTRUVIA-Doctor-Portable.zip <span class="sz">127.8 MB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.5.0/VELTRUVIA-Doctor-Setup-2.5.0.exe">VELTRUVIA-Doctor-Setup-2.5.0.exe <span class="sz">101.5 MB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.5.0/VELTRUVIA-Doctor-Setup-2.5.0.exe.blockmap">VELTRUVIA-Doctor-Setup-2.5.0.exe.blockmap <span class="sz">107 KB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.5.0/VELTRUVIA-Doctor-Setup.exe">VELTRUVIA-Doctor-Setup.exe <span class="sz">101.5 MB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.5.0/VELTRUVIA-Lab-Portable.zip">VELTRUVIA-Lab-Portable.zip <span class="sz">127.8 MB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.5.0/VELTRUVIA-Lab-Setup-2.5.0.exe">VELTRUVIA-Lab-Setup-2.5.0.exe <span class="sz">101.5 MB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.5.0/VELTRUVIA-Lab-Setup-2.5.0.exe.blockmap">VELTRUVIA-Lab-Setup-2.5.0.exe.blockmap <span class="sz">107 KB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.5.0/VELTRUVIA-Lab-Setup.exe">VELTRUVIA-Lab-Setup.exe <span class="sz">101.5 MB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.5.0/VELTRUVIA-Lab.apk">VELTRUVIA-Lab.apk <span class="sz">5.1 MB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.5.0/VELTRUVIA-Patient.apk">VELTRUVIA-Patient.apk <span class="sz">5.1 MB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.5.0/VELTRUVIA-Server-Portable.zip">VELTRUVIA-Server-Portable.zip <span class="sz">127.8 MB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.5.0/VELTRUVIA-Server-Setup-2.5.0.exe">VELTRUVIA-Server-Setup-2.5.0.exe <span class="sz">101.5 MB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.5.0/VELTRUVIA-Server-Setup-2.5.0.exe.blockmap">VELTRUVIA-Server-Setup-2.5.0.exe.blockmap <span class="sz">107 KB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.5.0/VELTRUVIA-Server-Setup.exe">VELTRUVIA-Server-Setup.exe <span class="sz">101.5 MB</span></a></li></ul></div>
 </article>
 <article class="release" id="v1.0.0">
@@ -69,7 +182,7 @@
 </ul></div>
   <div class="assets"><ul><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v1.0.0/OncoConnect-Pro-Windows.zip">OncoConnect-Pro-Windows.zip <span class="sz">317.6 MB</span></a></li></ul></div>
 </article>
-    <p class="small muted">Generated 30 November 2026 from <a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases">sakshibiradar022002-wq/oncoconnect1</a>.</p>
+    <p class="small muted">Generated 1 December 2026 from <a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases">sakshibiradar022002-wq/oncoconnect1</a>.</p>
   </div>
 </main>
 

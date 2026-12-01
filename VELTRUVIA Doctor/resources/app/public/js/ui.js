@@ -566,4 +566,30 @@ html.vd-text-sm{font-size:92%}html.vd-text-lg{font-size:110%}html.vd-text-xl{fon
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wireEnterSubmit);
   else wireEnterSubmit();
+
+  // ── Version badge ────────────────────────────────────────────────
+  // The login card used to hardcode a version that went stale three releases
+  // ago. Anything carrying [data-app-version] is filled from the server's own
+  // /health instead. If the server cannot answer (offline install), the badge
+  // stays empty rather than showing a version that is not running.
+  function wireVersionBadges() {
+    const targets = document.querySelectorAll('[data-app-version]');
+    if (window.VELTRUVIA_VERSION) {
+      targets.forEach(el => { el.textContent = ' · v' + window.VELTRUVIA_VERSION; });
+      return;
+    }
+    // Fetched even with no badge on the page: the printed credential card and
+    // the update prompt read window.VELTRUVIA_VERSION, and a wrong version on
+    // a printed sheet is worse than one extra local request.
+    fetch('/health', { cache: 'no-store' })
+      .then(r => (r.ok ? r.json() : null))
+      .then(h => {
+        if (!h || !h.version) return;
+        window.VELTRUVIA_VERSION = h.version;
+        targets.forEach(el => { el.textContent = ' · v' + h.version; });
+      })
+      .catch(() => {});
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wireVersionBadges);
+  else wireVersionBadges();
 })();
