@@ -123,16 +123,19 @@ CREATE INDEX IF NOT EXISTS idx_access_owner ON patient_access(owner_id);
 
 -- ── Password change requests: doctor-initiated, patient OTP-approved ──
 CREATE TABLE IF NOT EXISTS password_change_requests (
-  id          TEXT PRIMARY KEY,             -- uuid
-  doctor_id   TEXT NOT NULL,                -- requesting doctor user id
-  mrn         TEXT NOT NULL,                -- patient MRN
-  otp_hash    TEXT NOT NULL,                -- sha256(mrn|otp) — never plaintext
-  new_pass     TEXT NOT NULL,                -- hashed new password (pbkdf2v2)
-  new_pass_plain TEXT,                       -- plaintext for doctor retrieval (cleared after read)
-  status      TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','approved','cancelled','expired')),
-  created_at  TEXT NOT NULL,
-  expires_at  TEXT NOT NULL,
-  resolved_at TEXT,                         -- when approved/cancelled
+  id            TEXT PRIMARY KEY,           -- uuid
+  doctor_id     TEXT NOT NULL,              -- requesting doctor user id
+  mrn           TEXT NOT NULL,              -- patient MRN
+  otp_hash      TEXT NOT NULL,              -- sha256(mrn|otp) — never plaintext
+  -- No password is ever held here. On OTP approval a single-use reset token
+  -- is issued (hashed below); the patient sets their own password with it.
+  reset_token_hash    TEXT,                 -- sha256(resetToken) — never the token
+  reset_token_expires  TEXT,                -- ISO expiry for the reset token
+  reset_token_used    INTEGER NOT NULL DEFAULT 0, -- 1 after the password is set
+  status        TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','approved','completed','cancelled','expired')),
+  created_at    TEXT NOT NULL,
+  expires_at    TEXT NOT NULL,
+  resolved_at   TEXT,                       -- when approved/cancelled/completed
   FOREIGN KEY (doctor_id) REFERENCES users(id)
 );
 -- ── Doctor self-service password recovery tokens (single-use, 15 min) ──

@@ -1,17 +1,10 @@
 // ═══════════════════════════════════════════════════════════════════
-// Password change flow — the generated password must never sit in the
-// database in the clear.
+// Password change flow — no password is ever held by the server.
 //
-// Before this test existed, /api/sync/password-change-request stored the new
-// patient password verbatim in password_change_requests.new_pass_plain for up
-// to 30 minutes — and forever for a request nobody retrieved — so every backup
-// of the DB carried a working patient credential. The "ciphertext at rest" test
-// below fails if that ever comes back.
-//
-// The database is written through the app's sql.js adapter, which keeps rows in
-// memory and snapshots to the file on flushDb() / shutdown. The disk assertion
-// runs after the server is stopped, so it reads the real on-disk state rather
-// than a stale snapshot.
+// The doctor initiates a request and shares an OTP. The patient approves
+// with the OTP and receives a single-use reset token, then sets their OWN
+// password with it. The server stores only a hash of the reset token and
+// never generates or holds a patient password.
 //
 // Run: node --test tests/password-change.test.js
 // ═══════════════════════════════════════════════════════════════════
@@ -27,10 +20,7 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 
 const APP_ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-// Own database: the demo seed encrypts PHI with a key generated per process, so
-// a row written by an earlier run could not be decrypted by this one.
 const DB_FILE = path.join(APP_ROOT, 'data', 'test-password-change.sqlite');
-// Fixed key for this run, so seeding and serving agree.
 const TEST_PHI_KEY = '11'.repeat(32);
 
 let BASE = '';
@@ -101,7 +91,6 @@ before(async () => {
       PORT: String(port),
       DB_PATH: DB_FILE,
       PHI_ENCRYPTION_KEY: TEST_PHI_KEY,
-      // Spelled as src/db/index.js reads them: VELTRUVIA, with the R.
       VELTRUVIA_DEMO: 'true',
       VELTRUVIA_DEMO_PASSWORD: 'testdoc123',
       VELTUVIA_TEST_MODE: '1',
@@ -124,16 +113,14 @@ before(async () => {
 
 after(async () => { await stopServer(); });
 
-describe('Password change: no plaintext password at rest', { concurrency: 1 }, () => {
+describe('Password change: no password held by server', { concurrency: 1 }, () => {
   let doctorCookie = '';
   let patientCookie = '';
   let requestId = '';
-  let issuedPassword = '';
   let otp = '';
-  let untakenId = '';
-  let untakenPassword = '';
+  let resetToken = '';
 
-  it('doctor can request a password change for a demo patient', async () => {
+  it('doctor can request a password change for a demo patient (no password returned)', async () => {
     const login = await request('POST', '/api/auth/login', {
       email: 'test@example.com',
       password: 'testdoc123',
@@ -145,12 +132,10 @@ describe('Password change: no plaintext password at rest', { concurrency: 1 }, (
       { mrn: '12345' }, doctorCookie);
     assert.equal(res.status, 200);
     assert.equal(res.body.ok, true);
-    // Mail and SMS are unconfigured in tests, so the doctor fallback returns
-    // the OTP the doctor shows the patient in person.
     assert.match(String(res.body.otp ?? ''), /^\d{6}$/, 'doctor fallback returns a 6-digit OTP');
-    assert.ok(res.body.newPassword, 'the doctor is shown the new password once');
+    // No password is ever generated or returned.
+    assert.equal(res.body.newPassword, undefined, 'no password returned to doctor');
     otp = String(res.body.otp);
-    issuedPassword = String(res.body.newPassword);
 
     const pending = await request('GET', '/api/sync/password-change-pending', null, doctorCookie);
     assert.equal(pending.status, 200);
@@ -169,63 +154,60 @@ describe('Password change: no plaintext password at rest', { concurrency: 1 }, (
     assert.ok(patientCookie, 'patient session cookie issued');
   });
 
-  it('patient approval lets the doctor retrieve the same password exactly once', async () => {
+  it('wrong OTP is rejected', async () => {
+    const res = await request('POST', '/api/sync/patient/password-change-approve',
+      { requestId, otp: '000000' }, patientCookie);
+    assert.equal(res.status, 401, 'wrong OTP rejected');
+  });
+
+  it('patient approval with correct OTP issues a single-use reset token', async () => {
     const approve = await request('POST', '/api/sync/patient/password-change-approve',
       { requestId, otp }, patientCookie);
     assert.equal(approve.status, 200, 'approval with the correct OTP');
-
-    const first = await request('POST', '/api/sync/password-change-retrieve', { requestId }, doctorCookie);
-    assert.equal(first.status, 200, 'approved request is retrievable');
-    assert.equal(first.body.newPassword, issuedPassword, 'decrypted value equals what was issued');
-
-    const second = await request('POST', '/api/sync/password-change-retrieve', { requestId }, doctorCookie);
-    assert.equal(second.status, 409, 'a second retrieval is refused, not served again');
+    assert.ok(approve.body.resetToken, 'a reset token is issued');
+    resetToken = String(approve.body.resetToken);
   });
 
-  it('creates a second, never-retrieved request for the at-rest assertion', async () => {
-    const res = await request('POST', '/api/sync/password-change-request',
-      { mrn: '12345' }, doctorCookie);
+  it('patient sets their own password with the reset token', async () => {
+    const res = await request('POST', '/api/sync/patient/password-change-set',
+      { requestId, resetToken, newPassword: 'newpass1234' }, patientCookie);
+    assert.equal(res.status, 200, 'password set successfully');
+  });
+
+  it('a reused reset token is refused', async () => {
+    const res = await request('POST', '/api/sync/patient/password-change-set',
+      { requestId, resetToken, newPassword: 'anotherpass' }, patientCookie);
+    assert.equal(res.status, 409, 'reused token refused');
+  });
+
+  it('the patient can log in with the new password', async () => {
+    const res = await request('POST', '/api/sync/patient-login', {
+      mrn: '12345',
+      password: 'newpass1234',
+    });
+    assert.equal(res.status, 200, 'login with the new password');
+  });
+
+  it('doctor retrieve reports completion and holds no password', async () => {
+    const res = await request('POST', '/api/sync/password-change-retrieve', { requestId }, doctorCookie);
     assert.equal(res.status, 200);
-    assert.ok(res.body.newPassword);
-    untakenPassword = String(res.body.newPassword);
-
-    const pending = await request('GET', '/api/sync/password-change-pending', null, doctorCookie);
-    const row = pending.body.requests.find((r) => r.mrn === '12345' && r.status === 'pending');
-    assert.ok(row, 'the second request is pending');
-    untakenId = row.id;
+    assert.equal(res.body.completed, true);
+    assert.equal(res.body.newPassword, undefined, 'no password returned');
   });
 
-  it('new_pass_plain is ciphertext on disk, never the password', async () => {
-    assert.ok(untakenId, 'a pending request id is required for this assertion');
-
-    // Read the file the way a backup or an attacker would: after shutdown, with
-    // no running process to ask. Shutdown is what snapshots sql.js memory.
+  it('no password is stored in password_change_requests (at rest)', async () => {
     await stopServer();
-
-    let row = null;
-    for (let i = 0; i < 30 && !row; i++) {
-      const db = new DatabaseSync(DB_FILE);
-      try {
-        row = db.prepare('SELECT new_pass_plain FROM password_change_requests WHERE id = ?').get(untakenId);
-      } finally {
-        db.close();
-      }
-      if (!row) await new Promise((r) => setTimeout(r, 100));
-    }
-    assert.ok(row, 'request row is present on disk');
-
-    const stored = String(row.new_pass_plain ?? '');
-    assert.ok(stored, 'the password is still held for retrieval, so the column is not NULL');
-    assert.match(stored, /^v1\.[A-Za-z0-9+/=]+\.[A-Za-z0-9+/=]+\.[A-Za-z0-9+/=]+$/,
-      'stored value must be an AES-GCM v1 blob');
-    assert.notEqual(stored, untakenPassword, 'stored value must not be the plaintext password');
-    assert.ok(!stored.includes(untakenPassword), 'plaintext must not appear anywhere in the column');
-
-    // The request that was retrieved has been cleared, so nothing lingers there.
     const db = new DatabaseSync(DB_FILE);
     try {
-      const retrieved = db.prepare('SELECT new_pass_plain FROM password_change_requests WHERE id = ?').get(requestId);
-      assert.equal(retrieved.new_pass_plain, null, 'retrieved request no longer holds a credential');
+      const row = db.prepare('SELECT * FROM password_change_requests WHERE id = ?').get(requestId);
+      assert.ok(row, 'request row present');
+      // No password column exists in the new schema; if a legacy one is
+      // present it must be empty.
+      assert.ok(row.new_pass === undefined || row.new_pass === null,
+        'new_pass must not hold a password');
+      // reset_token_hash is a hash, not a password, and is cleared after use.
+      assert.equal(row.reset_token_hash, null, 'reset token hash cleared after use');
+      assert.equal(row.reset_token_used, 1, 'token marked used');
     } finally {
       db.close();
     }

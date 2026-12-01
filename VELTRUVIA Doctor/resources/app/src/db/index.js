@@ -35,7 +35,11 @@ export async function initSchema() {
   // 1 = “stay logged in” client (desktop software / native app): long sliding
   // TTL, no idle cap. 0 = clinical browser session: 30 min idle, 12 h absolute.
   try { await db.exec('ALTER TABLE sessions ADD COLUMN stay_logged_in INTEGER DEFAULT 0'); } catch { /* already there */ }
-  try { await db.exec('ALTER TABLE password_change_requests ADD COLUMN new_pass_plain TEXT'); } catch { /* already there */ }
+  // P0.1 Step 2: single-use reset token issued on OTP approval. The patient
+  // sets their own password with it; no password is ever held by the doctor.
+  try { await db.exec('ALTER TABLE password_change_requests ADD COLUMN reset_token_hash TEXT'); } catch { /* already there */ }
+  try { await db.exec('ALTER TABLE password_change_requests ADD COLUMN reset_token_expires TEXT'); } catch { /* already there */ }
+  try { await db.exec('ALTER TABLE password_change_requests ADD COLUMN reset_token_used INTEGER NOT NULL DEFAULT 0'); } catch { /* already there */ }
   // Indian-style prescription fields (0-0-1 dosage pattern, meal timing).
   try { await db.exec('ALTER TABLE prescriptions ADD COLUMN composition TEXT'); } catch { /* already there */ }
   try { await db.exec('ALTER TABLE prescriptions ADD COLUMN timing TEXT'); } catch { /* already there */ }
