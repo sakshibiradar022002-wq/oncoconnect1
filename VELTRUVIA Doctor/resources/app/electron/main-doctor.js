@@ -165,28 +165,8 @@ async function tryLoadExpress(port) {
   if (serverUrl) {
     centralServerUrl = serverUrl;
     console.log(`[doctor] ✅ Connected to central Server at ${serverUrl}`);
-    // Proxy all API calls to the central Server
-    expressApp = (req, res) => {
-      const proxyUrl = new URL(req.url, serverUrl);
-      const transport = proxyUrl.protocol === 'https:' ? https : http;
-      const options = {
-        hostname: proxyUrl.hostname,
-        port: proxyUrl.port || (proxyUrl.protocol === 'https:' ? 443 : 80),
-        path: proxyUrl.pathname + proxyUrl.search,
-        method: req.method,
-        headers: { ...req.headers, host: proxyUrl.host, origin: proxyUrl.origin },
-      };
-      const proxyReq = transport.request(options, (proxyRes) => {
-        res.writeHead(proxyRes.statusCode, proxyRes.headers);
-        proxyRes.pipe(res);
-      });
-      proxyReq.on('error', (err) => {
-        console.error('[doctor] Proxy error:', err.message);
-        res.writeHead(502);
-        res.end(JSON.stringify({ error: 'Server unavailable' }));
-      });
-      req.pipe(proxyReq);
-    };
+    // Step 3 (Phase 1): thin shell — load UI directly from central Server.
+    expressApp = null;
     return;
   }
 
@@ -233,8 +213,12 @@ function createWindow() {
     }
   );
 
-  // Load HTML via HTTP server so fetch('/api/...') routes correctly
-  mainWindow.loadURL(`http://127.0.0.1:${serverPort}/`);
+  // Step 3 (Phase 1): thin shell — load UI directly from central Server when available.
+  if (centralServerUrl) {
+    mainWindow.loadURL(centralServerUrl + '/');
+  } else {
+    mainWindow.loadURL(`http://127.0.0.1:${serverPort}/`);
+  }
 
   mainWindow.once('ready-to-show', () => mainWindow.show());
   mainWindow.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
