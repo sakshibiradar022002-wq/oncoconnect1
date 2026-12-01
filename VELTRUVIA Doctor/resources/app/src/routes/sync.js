@@ -710,10 +710,14 @@ syncRouter.post('/password-change-request', authenticate, requireRole('doctor', 
   const now = new Date().toISOString();
   const expires = new Date(Date.now() + 30 * 60 * 1000).toISOString(); // 30 min
 
+  // new_pass_plain holds the generated password until the doctor retrieves it.
+  // It is encrypted at rest: the database (and every backup of it) previously
+  // carried a working patient password in the clear for up to 30 minutes, and
+  // indefinitely for a request that was never retrieved. decryptPHI on read.
   await db.prepare(`
     INSERT INTO password_change_requests (id, doctor_id, mrn, otp_hash, new_pass, new_pass_plain, status, created_at, expires_at)
     VALUES (?, ?, ?, ?, ?, ?, 'pending', ?, ?)
-  `).run(id, doctorId, mrn, otpHash, newPassHash, newPass, now, expires);
+  `).run(id, doctorId, mrn, otpHash, newPassHash, encryptPHI(newPass), now, expires);
 
   // Notify patient via push
   notifySubject(`${doctorId}::${mrn}`, {
@@ -832,9 +836,23 @@ syncRouter.post('/password-change-retrieve', authenticate, requireRole('doctor',
   if (!row) return res.status(404).json({ error: 'Request not found' });
   if (row.status !== 'approved') return res.status(400).json({ error: 'Request not yet approved by patient' });
 
-  // Return the plaintext password once, then clear it
-  const plain = row.new_pass_plain;
+  if (!row.new_pass_plain) {
+    return res.status(409).json({ error: 'This password was already retrieved. Create a new request.' });
+  }
+
+  // Return the plaintext password once, then clear it. decryptPHI returns null
+  // on a wrong key or a value written before this column was encrypted; in that
+  // case the request is expired rather than echoed, so no legacy plaintext can
+  // be served out of an old row.
+  const plain = decryptPHI(row.new_pass_plain);
+  if (!plain) {
+    await db.prepare(`UPDATE password_change_requests SET status = 'expired', resolved_at = ?, new_pass_plain = NULL WHERE id = ?`)
+      .run(new Date().toISOString(), requestId);
+    flushDb();
+    return res.status(409).json({ error: 'This request cannot be read (stored before encryption). Create a new password change request.' });
+  }
   await db.prepare(`UPDATE password_change_requests SET new_pass_plain = NULL WHERE id = ?`).run(requestId);
+  flushDb();
 
   res.json({ ok: true, mrn: row.mrn, status: row.status, newPassword: plain,
     message: 'Password change was approved. Share this new password with the patient.' });
