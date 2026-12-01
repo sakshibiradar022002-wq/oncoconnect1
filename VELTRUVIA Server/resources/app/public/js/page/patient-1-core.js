@@ -377,6 +377,37 @@ async function approvePCR(){
       document.getElementById('pcr-otp').value='';
       window._pcrRequests=[];
       document.getElementById('pat-pcr-banner').style.display='none';
+      // Capture the single-use reset token and let the patient set their own password.
+      window._pcrResetToken=r.resetToken;
+      window._pcrRequestId=req.id;
+      const otpBlock=document.querySelector('#pcr-content > div');
+      if(otpBlock) otpBlock.style.display='none';
+      const setpw=document.getElementById('pcr-setpw');
+      if(setpw) setpw.style.display='block';
+    }
+  }catch(e){showErr(errEl,e.message);}
+}
+
+async function setPCRPassword(){
+  const errEl=document.getElementById('pcr-setpw-err');
+  const okEl=document.getElementById('pcr-setpw-ok');
+  errEl.style.display='none';okEl.style.display='none';
+  const np=v('pcr-newpw');
+  const cp=v('pcr-confirmpw');
+  if(!np||np.length<8){showErr(errEl,'Password must be at least 8 characters.');return;}
+  if(np!==cp){showErr(errEl,'Passwords do not match.');return;}
+  const token=window._pcrResetToken;
+  const requestId=window._pcrRequestId;
+  if(!token||!requestId){showErr(errEl,'No approved request found. Approve again.');return;}
+  try{
+    const r=await api('/sync/patient/password-change-set',{method:'POST',body:JSON.stringify({requestId,resetToken:token,newPassword:np})});
+    if(r.ok){
+      okEl.style.display='block';
+      okEl.textContent='✅ '+r.message;
+      document.getElementById('pcr-newpw').value='';
+      document.getElementById('pcr-confirmpw').value='';
+      window._pcrResetToken=null;
+      window._pcrRequestId=null;
     }
   }catch(e){showErr(errEl,e.message);}
 }
