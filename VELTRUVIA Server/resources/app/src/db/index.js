@@ -24,42 +24,91 @@ export function flushDb() {
 }
 
 export async function initSchema() {
-  const schema = readFileSync(join(__dirname, 'schema.sql'), 'utf8');
-  await db.exec(schema);
-  // Column additions for databases created before these features existed.
-  try { await db.exec('ALTER TABLE users ADD COLUMN totp_enc TEXT'); } catch { /* already there */ }
-  // Last accepted TOTP time step (S11): a code is single-use, so a replay
-  // inside the ±1-step drift window is refused instead of logging in again.
-  try { await db.exec('ALTER TABLE users ADD COLUMN totp_last_counter INTEGER'); } catch { /* already there */ }
-  try { await db.exec('ALTER TABLE sessions ADD COLUMN last_activity TEXT'); } catch { /* already there */ }
-  // 1 = “stay logged in” client (desktop software / native app): long sliding
-  // TTL, no idle cap. 0 = clinical browser session: 30 min idle, 12 h absolute.
-  try { await db.exec('ALTER TABLE sessions ADD COLUMN stay_logged_in INTEGER DEFAULT 0'); } catch { /* already there */ }
-  // P0.1 Step 2: single-use reset token issued on OTP approval. The patient
-  // sets their own password with it; no password is ever held by the doctor.
-  try { await db.exec('ALTER TABLE password_change_requests ADD COLUMN reset_token_hash TEXT'); } catch { /* already there */ }
-  try { await db.exec('ALTER TABLE password_change_requests ADD COLUMN reset_token_expires TEXT'); } catch { /* already there */ }
-  try { await db.exec('ALTER TABLE password_change_requests ADD COLUMN reset_token_used INTEGER NOT NULL DEFAULT 0'); } catch { /* already there */ }
-  // Indian-style prescription fields (0-0-1 dosage pattern, meal timing).
-  try { await db.exec('ALTER TABLE prescriptions ADD COLUMN composition TEXT'); } catch { /* already there */ }
-  try { await db.exec('ALTER TABLE prescriptions ADD COLUMN timing TEXT'); } catch { /* already there */ }
-  try { await db.exec('ALTER TABLE prescriptions ADD COLUMN when_to_take TEXT'); } catch { /* already there */ }
-  // Apply feature migrations (scheduling, CDS, e-prescribing, telehealth)
-  // A half-applied schema boots a server that looks healthy but is not, so a
-  // migration failure is fatal unless ALLOW_MIGRATION_ERRORS=1 (escape hatch
-  // for recovery work). Phase 2 replaces this with versioned migrations.
+  // ── Phase 2: versioned migrations via PRAGMA user_version ──────────────
+  // Migration files live in db/migrations/NNN-name.sql and are applied in
+  // numeric order. user_version tracks the highest applied migration.
+  const migrationsDir = join(__dirname, 'migrations');
+  let migrationFiles = [];
   try {
-    const migrations = readFileSync(join(__dirname, 'migrations.sql'), 'utf8');
-    await db.exec(migrations);
-    console.log('[db] feature migrations applied');
-  } catch (e) {
-    if (String(process.env.ALLOW_MIGRATION_ERRORS || '').trim() === '1') {
-      console.warn('[db] migrations (ALLOW_MIGRATION_ERRORS=1):', e.message);
+    migrationFiles = readdirSync(migrationsDir)
+      .filter(f => /^\d{3}-.+\.sql$/.test(f))
+      .sort();
+  } catch { /* no migrations dir — treat as none */ }
+
+  const allowErrors = String(process.env.ALLOW_MIGRATION_ERRORS || '').trim() === '1';
+  const runMigration = async (file) => {
+    const sql = readFileSync(join(migrationsDir, file), 'utf8');
+    try {
+      await db.exec(sql);
+      const num = parseInt(file.slice(0, 3), 10);
+      await db.pragma(`user_version = ${num}`);
+      console.log(`[db] migration ${file} applied`);
+    } catch (e) {
+      if (allowErrors) {
+        console.warn(`[db] migration ${file} (ALLOW_MIGRATION_ERRORS=1):`, e.message);
+      } else {
+        throw new Error(`[db] migration ${file} failed: ${e.message}`);
+      }
+    }
+  };
+
+  const uvRow = await db.prepare('PRAGMA user_version').get();
+  const currentVersion = Number(uvRow && uvRow.user_version) || 0;
+
+  if (currentVersion === 0) {
+    // Detect whether this is an existing database (tables already present)
+    // or a fresh one. Existing DBs are bootstrapped without re-running 001.
+    let hasUsers = false;
+    try {
+      const row = await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='users'").get();
+      hasUsers = !!row;
+    } catch { hasUsers = false; }
+
+    if (hasUsers) {
+      // Bootstrap: ensure every column added since the original schema exists.
+      // These ALTERs are idempotent (wrapped in try/catch) — they only matter
+      // for databases created before a given column was introduced.
+      const alters = [
+        'ALTER TABLE users ADD COLUMN totp_enc TEXT',
+        'ALTER TABLE users ADD COLUMN totp_last_counter INTEGER',
+        'ALTER TABLE sessions ADD COLUMN last_activity TEXT',
+        'ALTER TABLE sessions ADD COLUMN stay_logged_in INTEGER DEFAULT 0',
+        'ALTER TABLE password_change_requests ADD COLUMN reset_token_hash TEXT',
+        'ALTER TABLE password_change_requests ADD COLUMN reset_token_expires TEXT',
+        'ALTER TABLE password_change_requests ADD COLUMN reset_token_used INTEGER NOT NULL DEFAULT 0',
+        'ALTER TABLE prescriptions ADD COLUMN composition TEXT',
+        'ALTER TABLE prescriptions ADD COLUMN timing TEXT',
+        'ALTER TABLE prescriptions ADD COLUMN when_to_take TEXT',
+      ];
+      for (const stmt of alters) {
+        try { await db.exec(stmt); } catch { /* already there */ }
+      }
+      await db.pragma('user_version = 1');
+      console.log('[db] existing database bootstrapped to migration v1');
     } else {
-      throw new Error(`[db] migrations failed: ${e.message}`);
+      // Fresh database: apply 001-initial.sql
+      const initFile = migrationFiles.find(f => f.startsWith('001-'));
+      if (initFile) await runMigration(initFile);
+      else console.warn('[db] no 001-initial.sql found in migrations/');
+    }
+  } else {
+    // Apply any migrations newer than the current version
+    for (const file of migrationFiles) {
+      const num = parseInt(file.slice(0, 3), 10);
+      if (num <= currentVersion) continue;
+      await runMigration(file);
     }
   }
-  console.log('[db] schema ready');
+
+  // Backfill: ensure user_version is at least 1 after bootstrap
+  const vRow = await db.prepare('PRAGMA user_version').get();
+  const v = Number(vRow && vRow.user_version) || 0;
+  if (v === 0 && migrationFiles.length > 0) {
+    await db.pragma('user_version = 1');
+  }
+
+  const finalRow = await db.prepare('PRAGMA user_version').get();
+  console.log('[db] schema ready (migration v' + (Number(finalRow && finalRow.user_version) || 0) + ')');
 
   // Boot-time restore point: snapshot the healthy DB so a later corruption
   // always has a recent backup for repairCorruptDb (src/db/adapter.js) to
