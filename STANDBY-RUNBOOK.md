@@ -180,4 +180,6 @@ Trigger for a cold standby: first paid clinic, or > 1,000 patient records.
 
 | Date | Snapshot used | Launch → healthy | Verified by | Notes |
 |---|---|---|---|---|
+| 2026-12-01 | `veltruvia-exit-2026-12-01T10-08-09.db` (bundle copy) | boot → `/health?deep=1` `db:true` in ~9 s | agent, cloud workspace | `integrity_check` ok, 46 tables, 800 KB. Restored to a scratch dir, signed in as the demo account, `users` 1 / `audit_log` 17, allergy and outcome rows for MRN `TEST001` readable. **PHI decrypt step not proven**: this workspace has no `.env`, so no `PHI_ENCRYPTION_KEY`. Re-run on the VM with the real key before calling the drill complete. |
+| 2026-12-01 | `veltruvia-2026-12-01T04-41-05.db` (VM, newest) | not booted — read-only drill | owner, production VM (`ip-172-26-8-38`) | `integrity_check` ok, 1156 KB, 48 tables, users 2 / patients 8 / `audit_log` 1204 / sessions 10 — identical to the live DB on users, patients and audit. **PHI decrypt: ok** (decrypted one user name, `admin@veltruvia.local`). The key was read from `/home/ubuntu/veltruvia/app/.env`; an off-box copy of that key was **not** checked by this drill. Also note `deploy-hardened.sh` ships only `src/`, `public/` and `electron/`, so no `scripts/` exists on the VM — the drill ran from a copy fetched to `/tmp`. |
 | _pending_ | | | | |
