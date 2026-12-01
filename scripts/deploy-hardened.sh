@@ -63,7 +63,7 @@ cleanup() {
 trap cleanup EXIT
 
 # Source trees that `swap` replaces and `rollback` restores.
-INSTALL_PATHS=(src public electron package.json package-lock.json)
+INSTALL_PATHS=(src public electron scripts package.json package-lock.json)
 
 # Excluded from installation: runtime state that must survive a deploy.
 RSYNC_EXCLUDES=(
@@ -248,6 +248,14 @@ swap() {
   # public/downloads holds the built installers/APKs on the VM — never delete it
   rsync -a --delete --exclude downloads/ "$APP_SRC/public/" "$APP_DIR/public/"
   [[ -d "$APP_SRC/electron" ]] && rsync -a --delete "$APP_SRC/electron/" "$APP_DIR/electron/"
+  # Operational scripts. The repo root holds the ones an incident needs
+  # (verify-backup, restore-backup, offsite-backup, rotate-secrets); the bundle
+  # holds seed-demo. Both land in $APP_DIR/scripts so the documented commands
+  # work on the server instead of failing with "Cannot find module". Copied
+  # without --delete: a script dropped from the repo stays on disk, which is
+  # safer here than deleting a file an operator may be mid-way through using.
+  rsync -a "$REPO_ROOT/scripts/" "$APP_DIR/scripts/"
+  rsync -a "$APP_SRC/scripts/" "$APP_DIR/scripts/"
   cp -a "$APP_SRC/package.json" "$APP_DIR/package.json"
   cp -a "$APP_SRC/package-lock.json" "$APP_DIR/package-lock.json"
   ok "source replaced (DB, .env, node_modules, chain untouched)"
