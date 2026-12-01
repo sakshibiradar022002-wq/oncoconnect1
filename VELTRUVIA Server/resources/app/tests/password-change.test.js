@@ -94,6 +94,7 @@ before(async () => {
       VELTRUVIA_DEMO: 'true',
       VELTRUVIA_DEMO_PASSWORD: 'testdoc123',
       VELTUVIA_TEST_MODE: '1',
+      ELECTRON_RUN: '1',
     },
     stdio: ['ignore', 'ignore', 'pipe'],
   });
@@ -115,6 +116,7 @@ after(async () => { await stopServer(); });
 
 describe('Password change: no password held by server', { concurrency: 1 }, () => {
   let doctorCookie = '';
+  let doctor2Cookie = '';
   let patientCookie = '';
   let requestId = '';
   let otp = '';
@@ -193,6 +195,23 @@ describe('Password change: no password held by server', { concurrency: 1 }, () =
     assert.equal(res.status, 200);
     assert.equal(res.body.completed, true);
     assert.equal(res.body.newPassword, undefined, 'no password returned');
+  });
+
+  it('a second doctor cannot read another doctor\'s request', async () => {
+    // Register a second doctor (email verification skipped via ELECTRON_RUN).
+    const reg = await request('POST', '/api/auth/register', {
+      name: 'Other Doctor', email: 'other@example.com', password: 'otherdoc1234',
+      emailVerificationToken: 'dummy',
+    });
+    assert.ok(reg.status === 201 || reg.status === 409, 'second doctor registered or exists');
+    const login = await request('POST', '/api/auth/login', {
+      email: 'other@example.com', password: 'otherdoc1234',
+    });
+    assert.equal(login.status, 200, 'second doctor can log in');
+    doctor2Cookie = extractCookie(login.setCookie);
+
+    const res = await request('POST', '/api/sync/password-change-retrieve', { requestId }, doctor2Cookie);
+    assert.equal(res.status, 404, 'cross-doctor access denied');
   });
 
   it('no password is stored in password_change_requests (at rest)', async () => {
