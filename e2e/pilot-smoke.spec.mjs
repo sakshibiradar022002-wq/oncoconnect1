@@ -55,24 +55,29 @@ const _creds = resolveCreds();
 const USER = _creds ? _creds.user : (process.env.VELTRUVIA_ADMIN_USER || '');
 const PASS = _creds ? _creds.pass : (process.env.VELTRUVIA_ADMIN_PASS || '');
 
+async function login(page) {
+  await page.goto('/');
+  await page.fill('#li-email', USER);
+  await page.fill('#li-pass', PASS);
+  await page.click('[data-action="doLogin"]');
+  try {
+    await expect(page.locator('#app')).toBeVisible({ timeout: 15000 });
+  } catch (e) {
+    const msg = (await page.locator('#login-msg').textContent().catch(() => '')) || '';
+    throw new Error(`login failed for ${USER}: ${msg.trim() || '(no message)'}${msg.trim().toLowerCase().includes('totp') ? ' — TOTP required' : ''}`);
+  }
+}
+
 test.describe('pilot smoke', () => {
   test.skip(!USER || !PASS, 'VELTRUVIA admin credentials not found — skipping');
 
   test('admin login lands on dashboard', async ({ page }) => {
-    await page.goto('/');
-    await page.fill('#li-email', USER);
-    await page.fill('#li-pass', PASS);
-    await page.click('[data-action="doLogin"]');
-    await expect(page.locator('#app')).toBeVisible({ timeout: 15000 });
+    await login(page);
     await expect(page.locator('#auth-screen')).toBeHidden({ timeout: 15000 });
   });
 
   test('patient list renders at least one row', async ({ page }) => {
-    await page.goto('/');
-    await page.fill('#li-email', USER);
-    await page.fill('#li-pass', PASS);
-    await page.click('[data-action="doLogin"]');
-    await expect(page.locator('#app')).toBeVisible({ timeout: 15000 });
+    await login(page);
     await page.click('button[data-action*="showPanel:patients"]');
     const rows = page.locator('#pat-list .patient-row');
     await expect(rows.first()).toBeVisible({ timeout: 15000 });
@@ -80,11 +85,7 @@ test.describe('pilot smoke', () => {
   });
 
   test('clinical note can be saved and survives reopen', async ({ page }) => {
-    await page.goto('/');
-    await page.fill('#li-email', USER);
-    await page.fill('#li-pass', PASS);
-    await page.click('[data-action="doLogin"]');
-    await expect(page.locator('#app')).toBeVisible({ timeout: 15000 });
+    await login(page);
     await page.click('button[data-action*="showPanel:patients"]');
     const firstRow = page.locator('#pat-list .patient-row').first();
     await expect(firstRow).toBeVisible({ timeout: 15000 });
@@ -102,11 +103,7 @@ test.describe('pilot smoke', () => {
   });
 
   test('logout returns to login', async ({ page }) => {
-    await page.goto('/');
-    await page.fill('#li-email', USER);
-    await page.fill('#li-pass', PASS);
-    await page.click('[data-action="doLogin"]');
-    await expect(page.locator('#app')).toBeVisible({ timeout: 15000 });
+    await login(page);
     await page.click('.logout-btn');
     await expect(page.locator('#auth-screen')).toBeVisible({ timeout: 15000 });
     await expect(page.locator('#app')).toBeHidden({ timeout: 15000 });
