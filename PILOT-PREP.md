@@ -17,7 +17,7 @@
 | ③ | Demo credential rotation | ✅ **Done** | Rotated creds live; originals rejected. Rotate again immediately after pilot account provisioning (§4) |
 | ④ | Offsite backup | ✅ **Done + hardened** | Nightly `~/veltruvia/vm-backup.sh` rebuilt WAL-safe (`node:sqlite`) 2026-10-07 after the WAL-orphan corruption incident; tar manifest fixed; first scheduled run on the hardened script succeeded 2026-10-07 02:15 UTC. Offsite pull + 36 h staleness guard active |
 | ⑤ | Spot audits | ⚠️ **Mostly done** | Accessibility: axe 0 violations (6 public pages + 16 logged-in doctor panels × 2 themes), keyboard + 400 %/200 % zoom verified — **manual NVDA pass still open**. Security: internal pen-test 17/17 — third-party pen test still to commission (not a pilot blocker) |
-| ⑥ | Playwright smoke book | ⚠️ **Harness added (2026-12-02)** | `e2e/pilot-smoke.spec.mjs` + `e2e/playwright.config.ts` (4 flows: login → patient list → consultation → logout). Run: `npm i -D @playwright/test && npx playwright install chromium && npx playwright test --config=e2e/playwright.config.ts`. Gate closes once a dated green run is recorded here |
+| ⑥ | Playwright smoke book | ✅ **Done (2026-12-02)** | `e2e/pilot-smoke.spec.mjs` + `e2e/playwright.config.ts` — 4/4 green on https://veltruvia.duckdns.org (login → patient list → consultation note persists → logout), 19.2s, Chromium 159. Dated green run recorded. |
 | ⑦ | Real clinic users | ❌ **Open — this pack** | The pilot itself closes it |
 
 ---
