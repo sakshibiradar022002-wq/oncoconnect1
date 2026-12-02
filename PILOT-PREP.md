@@ -122,4 +122,17 @@
 | IT/security lead | | | |
 | VELTRUVIA ops (maintainer) | | | |
 
+## 10. What is still open — the compliance chain, in deadline order
+
+None of this is code. Most of it is somebody else's decision, and three of the four cannot be closed by committing anything.
+
+| # | Item | Owner | Clock | Where |
+|---|---|---|---|---|
+| 1 | **S8 breach decision** — discovery date (Decision A) and low-probability determination (Decision B) | counsel | **2027-01-13** on the earliest defensible discovery date (2026-11-14) | `reports/S8-COUNSEL-BRIEF.md` — draft cover email in its appendix. Rule text: https://www.hhs.gov/hipaa/for-professionals/breach-notification/index.html · 45 CFR 164.410: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-D/section-164.410 · India DPDP Act 2023 (stricter: "without delay", no 60-day cushion): https://www.meity.gov.in/ and https://www.indiacode.nic.in/ |
+| 2 | **BAA with every subprocessor** — email, SMS, hosting | clinic + ops | before any real PHI | Required clauses: https://www.hhs.gov/hipaa/for-professionals/privacy/guidance/business-associates/index.html · current status in `DATA-GOVERNANCE.md` |
+| 3 | **Pentest** | ops | nothing blocks it, can run today | `PENTEST-SCOPE.md` — ZAP passive baseline, authenticated baseline (session cookie in a file), API scan from the shipped OpenAPI spec. The S10 external-URL trap is already fixed. Tool: https://www.zaproxy.org/ |
+| 4 | **Certificate** | vendor | last, depends on 1–3 | `CERT-PATH.md` |
+
+S9 (share links) is closed in 7.0.3: expiry returns 410, `DELETE /api/images/share/:token` revokes immediately, re-sharing and image deletion both kill the link, and tokens resolve through an index keyed by `sha256(token)` rather than a decrypt-and-scan.
+
 *Pilot starts only when §2 is fully ☑ and §3 decisions are locked. This pack is versioned with the suite; update the gate table as items close.*

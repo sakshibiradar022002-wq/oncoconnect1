@@ -1,6 +1,6 @@
 {
   "name": "veltruvia-lab",
-  "version": "2.7.2",
+  "version": "7.0.3",
   "description": "VELTRUVIA neuro-oncology EMR - Lab portal",
   "type": "module",
   "main": "electron/main-lab.js",
