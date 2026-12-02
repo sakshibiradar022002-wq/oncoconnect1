@@ -5,11 +5,12 @@
  *   node scripts/rotate-secrets.mjs                 # show what would change
  *   node scripts/rotate-secrets.mjs --yes           # rotate JWT_SECRET, drop dead SES/AWS keys
  *   node scripts/rotate-secrets.mjs --yes --turn    # also rotate TURN_SECRET (update coturn too!)
- *   node scripts/rotate-secrets.mjs --yes --anchor  # also replace ANCHOR_PRIVATE_KEY with a fresh wallet
  *
  * Never prints a secret value. Always writes a 0600 backup of the old .env next
- * to it. PHI_ENCRYPTION_KEY is refused by design: src/crypto.js has no key
- * versioning, so rotating it would make existing PHI unreadable.
+ * to it. PHI keys are no longer handled here: src/crypto.js now has a key ring
+ * (PHI_KEYS=v1:…,v2:…), so a PHI rotation is add-new-version → run
+ * scripts/reencrypt-phi.mjs --apply → scripts/verify-phi.mjs, not a blind
+ * replacement that would orphan every existing blob.
  *
  * Restart afterwards:  sudo systemctl restart veltruvia
  */
@@ -29,7 +30,6 @@ function arg(name, fallback = null) {
 const ENV_PATH = resolve(arg('--env', join(APP_DIR, '.env')));
 const CONFIRMED = process.argv.includes('--yes');
 const DO_TURN = process.argv.includes('--turn');
-const DO_ANCHOR = process.argv.includes('--anchor');
 
 if (!existsSync(ENV_PATH)) {
   console.error(`[rotate] no .env at ${ENV_PATH} (pass --env <path>)`);
@@ -54,18 +54,19 @@ const newJwt = randomBytes(32).toString('hex');
 const jwtIdx = find('JWT_SECRET');
 const newTurn = DO_TURN ? randomBytes(32).toString('hex') : null;
 const turnIdx = find('TURN_SECRET');
-const newAnchor = DO_ANCHOR ? '0x' + randomBytes(32).toString('hex') : null;
-const anchorIdx = find('ANCHOR_PRIVATE_KEY');
 
 changes.push(['JWT_SECRET', jwtIdx > -1 ? 'replaced' : 'added', '64 hex chars']);
 if (DO_TURN) changes.push(['TURN_SECRET', turnIdx > -1 ? 'replaced' : 'added', '64 hex chars — update coturn static-auth-secret to match']);
-if (DO_ANCHOR) changes.push(['ANCHOR_PRIVATE_KEY', anchorIdx > -1 ? 'replaced' : 'added', 'fresh secp256k1 key, no funds']);
+// Phase 5: the anchoring key is retired. Remove it from .env rather than rotate it.
+const anchorIdx = find('ANCHOR_PRIVATE_KEY');
+if (anchorIdx > -1) changes.push(['ANCHOR_PRIVATE_KEY', 'removed', 'anchoring retired (Phase 5)']);
+const deadWithAnchor = anchorIdx > -1 ? [...dead, anchorIdx] : dead;
 for (const i of dead) changes.push([lines[i].split('=')[0], 'removed', 'credential no longer used']);
 
 console.log(`[rotate] ${ENV_PATH}`);
 for (const [key, action, note] of changes) console.log(`  ${key.padEnd(20)} ${action.padEnd(9)} ${note}`);
 const phiIdx = find('PHI_ENCRYPTION_KEY');
-console.log(`  ${'PHI_ENCRYPTION_KEY'.padEnd(20)} kept      ${phiIdx > -1 ? 'cannot rotate without key versioning' : 'not present — check the app is reading one'}`);
+console.log(`  ${'PHI_ENCRYPTION_KEY'.padEnd(20)} kept      ${phiIdx > -1 ? 'rotate via PHI_KEYS + reencrypt-phi.mjs, not here' : 'not present — check the app is reading one'}`);
 
 if (!CONFIRMED) {
   console.log('\n[rotate] dry run — nothing changed. Re-run with --yes to rotate.');
@@ -85,8 +86,7 @@ const set = (key, value) => {
 
 set('JWT_SECRET', newJwt);
 if (newTurn) set('TURN_SECRET', newTurn);
-if (newAnchor) set('ANCHOR_PRIVATE_KEY', newAnchor);
-for (const i of dead.sort((a, b) => b - a)) lines.splice(i, 1);
+for (const i of deadWithAnchor.sort((a, b) => b - a)) lines.splice(i, 1);
 
 const body = lines.filter((l, i, arr) => !(l === '' && arr[i - 1] === '')).join('\n');
 writeFileSync(ENV_PATH, body, { mode: 0o600 });

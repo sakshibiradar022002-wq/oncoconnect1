@@ -28,6 +28,20 @@ function flowFor(method, path) {
   return null; // uninteresting paths (static assets, health) are not counted
 }
 
+// Allowlist of fields permitted to leave the process in a log line.
+// Anything else — patient names, MRNs, notes, DOBs, request bodies, headers —
+// is dropped before serialisation. A future `...req.body` added to the line
+// therefore cannot leak PHI to stdout, the log shipper, or a support bundle.
+const LOG_FIELDS = new Set(['t', 'rid', 'method', 'path', 'status', 'ms', 'flow', 'actor', 'role']);
+
+export function redactLogLine(obj) {
+  const out = {};
+  for (const k of Object.keys(obj || {})) {
+    if (LOG_FIELDS.has(k)) out[k] = obj[k];
+  }
+  return out;
+}
+
 function record(flow, ms, isError) {
   let f = flows.get(flow);
   if (!f) { f = { count: 0, errors: 0, totalMs: 0, maxMs: 0 }; flows.set(flow, f); }
@@ -59,7 +73,8 @@ export function observability(req, res, next) {
       actor: req.auth?.subjectId, role: req.auth?.role,
     };
     // 5xx to stderr, everything else to stdout — hosts split these streams.
-    (res.statusCode >= 500 ? console.error : console.log)(JSON.stringify(line));
+    // redactLogLine() is the allowlist gate; nothing outside it is written.
+    (res.statusCode >= 500 ? console.error : console.log)(JSON.stringify(redactLogLine(line)));
   });
   next();
 }

@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { db, writeAudit } from '../db/index.js';
 import {
-  hashPassword, verifyPassword, encryptPHI, decryptPHI, randomToken,
+  hashPassword, verifyPassword, rehashPassword, encryptPHI, decryptPHI, randomToken,
   generateTotpSecret, verifyTotp, verifyTotpCounter,
 } from '../crypto.js';
 import {
@@ -134,7 +134,8 @@ authRouter.post('/login', validate(loginSchema), asyncHandler(async (req, res) =
   const user = await db.prepare('SELECT * FROM users WHERE email = ? AND active = 1').get(email);
 
   // Constant-ish behaviour whether or not the user exists.
-  const ok = user && verifyPassword(password, user.password_hash);
+  const pwResult = user ? verifyPassword(password, user.password_hash) : { ok: false, needsRehash: false };
+  const ok = pwResult.ok;
   if (!ok) {
     // Show specific error for inactive accounts
     if (existingUser && !existingUser.active) {
@@ -151,6 +152,14 @@ authRouter.post('/login', validate(loginSchema), asyncHandler(async (req, res) =
 
   // Successful login — clear lockout
   await clearLoginAttempts('auth:' + email);
+
+  // Rehash password if iterations are below current standard (cost increase).
+  if (pwResult.needsRehash && user) {
+    try {
+      const newHash = rehashPassword(password);
+      await db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(newHash, user.id);
+    } catch { /* non-fatal: old hash still works */ }
+  }
 
   // Second factor, if the account has enabled it.
   const totp = decryptPHI(user.totp_enc);
@@ -216,7 +225,7 @@ authRouter.post('/totp/setup', authenticate, validate(totpSetupSchema), asyncHan
   if (req.auth.subjectType !== 'user') return res.status(403).json({ error: 'Accounts only' });
   const u = await db.prepare('SELECT email, password_hash, totp_enc FROM users WHERE id = ?').get(req.auth.subjectId);
   if (!u) return res.status(404).json({ error: 'Not found' });
-  if (!verifyPassword(req.valid.password, u.password_hash)) {
+  if (!verifyPassword(req.valid.password, u.password_hash).ok) {
     await writeAudit({ actorId: req.auth.subjectId, actorRole: req.auth.role, action: 'totp.setup_refused', targetId: req.auth.subjectId, ip: req.ip });
     return res.status(401).json({ error: 'Password incorrect' });
   }

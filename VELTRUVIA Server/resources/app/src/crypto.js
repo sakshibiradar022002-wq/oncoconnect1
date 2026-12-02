@@ -5,11 +5,89 @@
 import crypto from 'node:crypto';
 import { config } from './config.js';
 
-const PHI_KEY = Buffer.from(config.phiKeyHex, 'hex'); // 32 bytes
+// ── PHI key ring ──────────────────────────────────────────────────
+// Supports PHI_KEYS env var: "v1:hexkey1,v2:hexkey2" for key rotation.
+// Falls back to single PHI_ENCRYPTION_KEY (treated as v1).
+// Decrypt by the blob's version prefix; encrypt with the newest key.
+
+function parsePhiKeys() {
+  const ring = {};
+  const envKeys = process.env.PHI_KEYS;
+  if (envKeys) {
+    for (const pair of envKeys.split(',')) {
+      const [ver, hex] = pair.trim().split(':');
+      if (ver && hex && /^[0-9a-fA-F]{64}$/.test(hex)) {
+        ring[ver.trim()] = Buffer.from(hex.trim(), 'hex');
+      }
+    }
+  }
+  // Fallback: single key from config
+  if (Object.keys(ring).length === 0) {
+    ring['v1'] = Buffer.from(config.phiKeyHex, 'hex');
+  }
+  return ring;
+}
+
+const PHI_KEYS = parsePhiKeys();
+// Newest key = highest version number
+const PHI_KEY_VERSIONS = Object.keys(PHI_KEYS).sort();
+const PHI_KEY_NEWEST = PHI_KEY_VERSIONS[PHI_KEY_VERSIONS.length - 1];
+const PHI_KEY = PHI_KEYS[PHI_KEY_NEWEST];
+
+// Export for re-encryption scripts
+export function getPhiKeys() { return { ...PHI_KEYS }; }
+export function getPhiKeyVersions() { return [...PHI_KEY_VERSIONS]; }
+export function getNewestPhiKeyVersion() { return PHI_KEY_NEWEST; }
 
 // ── Password hashing ──────────────────────────────────────────────
+//
+// Two formats are accepted, one is written:
+//
+//   argon2id$v=19$m=<KiB>,t=<passes>,p=<lanes>$<salt_hex>$<hash_hex>   (preferred)
+//   pbkdf2$<iterations>$<salt_hex>$<hash_hex>                          (legacy)
+//
+// argon2id comes from @noble/hashes — pure JS, MIT, no native build. It is a
+// regular dependency, so it ships in production; if it is ever unavailable the
+// module falls back to PBKDF2 rather than failing login entirely. Existing
+// pbkdf2 hashes still verify and are upgraded on the next successful login
+// (verifyPassword returns needsRehash: true), so no migration script is needed.
+
+let argon2id = null;
+try {
+  ({ argon2id } = await import('@noble/hashes/argon2'));
+} catch {
+  console.warn('[crypto] @noble/hashes/argon2 unavailable — password hashing stays on PBKDF2');
+}
+
+// OWASP 2024 baseline for argon2id: 19 MiB memory, 2 passes, 1 lane.
+const ARGON2_OPTS = { m: 19456, t: 2, p: 1 };
+
+export function argon2Available() { return Boolean(argon2id); }
+
+function hashArgon2(plain) {
+  const salt = crypto.randomBytes(16);
+  const hash = argon2id(Buffer.from(String(plain), 'utf8'), salt, ARGON2_OPTS);
+  return `argon2id$v=19$m=${ARGON2_OPTS.m},t=${ARGON2_OPTS.t},p=${ARGON2_OPTS.p}$${salt.toString('hex')}$${Buffer.from(hash).toString('hex')}`;
+}
+
+function verifyArgon2(plain, stored) {
+  const parts = stored.split('$');
+  // argon2id $ v=19 $ m=..,t=..,p=.. $ salt $ hash
+  if (parts.length !== 5) return { ok: false, needsRehash: false };
+  const params = Object.fromEntries(parts[2].split(',').map(kv => kv.split('=')));
+  const opts = { m: +params.m, t: +params.t, p: +params.p };
+  if (!opts.m || !opts.t || !opts.p) return { ok: false, needsRehash: false };
+  const salt = Buffer.from(parts[3], 'hex');
+  const expected = Buffer.from(parts[4], 'hex');
+  const actual = Buffer.from(argon2id(Buffer.from(String(plain), 'utf8'), salt, opts));
+  const ok = actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
+  // Rehash when the stored cost is below the current baseline.
+  const needsRehash = ok && (opts.m < ARGON2_OPTS.m || opts.t < ARGON2_OPTS.t);
+  return { ok, needsRehash };
+}
 
 export function hashPassword(plain) {
+  if (argon2id) return hashArgon2(plain);
   const salt = crypto.randomBytes(16);
   const hash = crypto.pbkdf2Sync(plain, salt, config.pbkdf2Iterations, 64, 'sha512');
   // Stored format: pbkdf2$iterations$salt_hex$hash_hex
@@ -17,14 +95,27 @@ export function hashPassword(plain) {
 }
 
 export function verifyPassword(plain, stored) {
-  if (!stored || !stored.startsWith('pbkdf2$')) return false;
+  if (!stored) return { ok: false, needsRehash: false };
+  if (stored.startsWith('argon2id$')) {
+    if (!argon2id) return { ok: false, needsRehash: false }; // cannot verify without the module
+    return verifyArgon2(plain, stored);
+  }
+  if (!stored.startsWith('pbkdf2$')) return { ok: false, needsRehash: false };
   const [, iterStr, saltHex, hashHex] = stored.split('$');
   const iterations = parseInt(iterStr, 10);
   const salt = Buffer.from(saltHex, 'hex');
   const expected = Buffer.from(hashHex, 'hex');
   const actual = crypto.pbkdf2Sync(plain, salt, iterations, expected.length, 'sha512');
-  // Constant-time comparison to prevent timing attacks.
-  return actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
+  const ok = actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
+  // Upgrade a legacy PBKDF2 hash to argon2id (when available) or to a higher
+  // PBKDF2 cost. This is what makes the migration zero-touch.
+  const needsRehash = ok && (Boolean(argon2id) || iterations < config.pbkdf2Iterations);
+  return { ok, needsRehash };
+}
+
+// Rehash a password with the current algorithm and cost.
+export function rehashPassword(plain) {
+  return hashPassword(plain);
 }
 
 // ── TOTP (RFC 6238) — dependency-free, for doctor 2FA ─────────────
@@ -93,26 +184,33 @@ export function encryptPHI(value) {
   const cipher = crypto.createCipheriv('aes-256-gcm', PHI_KEY, iv);
   const ciphertext = Buffer.concat([cipher.update(plaintext), cipher.final()]);
   const tag = cipher.getAuthTag();
-  return `v1.${iv.toString('base64')}.${tag.toString('base64')}.${ciphertext.toString('base64')}`;
+  return `${PHI_KEY_NEWEST}.${iv.toString('base64')}.${tag.toString('base64')}.${ciphertext.toString('base64')}`;
 }
 
 export function decryptPHI(blob) {
   if (!blob) return null;
   try {
     const [version, ivB64, tagB64, ctB64] = blob.split('.');
-    if (version !== 'v1') throw new Error('Unknown PHI blob version');
+    const key = PHI_KEYS[version];
+    if (!key) throw new Error('Unknown PHI blob version: ' + version);
     const iv = Buffer.from(ivB64, 'base64');
     const tag = Buffer.from(tagB64, 'base64');
     const ct = Buffer.from(ctB64, 'base64');
-    const decipher = crypto.createDecipheriv('aes-256-gcm', PHI_KEY, iv);
+    const decipher = crypto.createDecipheriv('aes-256-gcm', key, iv);
     decipher.setAuthTag(tag);
     const plaintext = Buffer.concat([decipher.update(ct), decipher.final()]);
     return JSON.parse(plaintext.toString('utf8'));
   } catch {
     // Authentication failure = tampered or wrong key. Never leak details.
-    // SECURITY: Do not log error message as it may reveal key/data structure info
     return null;
   }
+}
+
+// Returns the version prefix of a PHI blob (e.g. "v1", "v2").
+export function phiBlobVersion(blob) {
+  if (!blob) return null;
+  const dot = blob.indexOf('.');
+  return dot > 0 ? blob.slice(0, dot) : null;
 }
 
 // ── Random identifiers ────────────────────────────────────────────

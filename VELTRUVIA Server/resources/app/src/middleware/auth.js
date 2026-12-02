@@ -173,6 +173,10 @@ export async function authenticate(req, res, next) {
 }
 
 // ── Role gate ─────────────────────────────────────────────────────
+// requireAuth is the default authentication gate (alias for authenticate).
+// Mounted by default on the router; public routes are listed explicitly.
+export const requireAuth = authenticate;
+
 export function requireRole(...roles) {
   return (req, res, next) => {
     if (!req.auth) return res.status(401).json({ error: 'Not authenticated' });
