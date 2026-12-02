@@ -5,8 +5,10 @@
 // never restored is a hope, not a backup.
 //
 // What it does, in order, and refuses to skip:
-//   1. Picks the newest backup (or the one you name) and copies it to a
-//      scratch directory. The live DB is never the target.
+//   1. Picks the newest backup (or the one you name) and materialises the DB
+//      in a scratch directory. Accepts a bare *.db or the nightly
+//      veltruvia-backup-*.tar.gz archive (the DB is extracted from it).
+//      The live DB is never the target.
 //   2. Opens the copy read-only and runs PRAGMA integrity_check.
 //   3. Restores it through scripts/restore-backup.mjs into the scratch dir,
 //      which is the same code path a real recovery uses.
@@ -36,6 +38,7 @@ import { existsSync, mkdirSync, copyFileSync, readFileSync, readdirSync, statSyn
   appendFileSync, writeFileSync, rmSync } from 'node:fs';
 import { join, resolve, dirname, basename } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { spawnSync } from 'node:child_process';
 import { createDecipheriv } from 'node:crypto';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -67,19 +70,44 @@ if (backup) {
 } else {
   if (!existsSync(SOURCE)) die(`backup source not found: ${SOURCE}`, 2);
   const candidates = readdirSync(SOURCE)
-    .filter(f => /\.(db|tar\.gz)$/i.test(f) && /\.db$/i.test(f))
+    .filter(f => /\.(db|tar\.gz)$/i.test(f))
     .map(f => ({ f, m: statSync(join(SOURCE, f)).mtimeMs }))
     .sort((a, b) => b.m - a.m);
-  if (!candidates.length) die(`no *.db backups in ${SOURCE}`, 2);
+  if (!candidates.length) die(`no *.db or *.tar.gz backups in ${SOURCE}`, 2);
   backup = join(SOURCE, candidates[0].f);
 }
 if (!existsSync(backup)) die(`backup not found: ${backup}`, 2);
 log(`backup: ${backup} (${(statSync(backup).size / 1024).toFixed(0)} KB)`);
 
-// ── 2. Scratch copy + sql.js ─────────────────────────────────────────────
+// ── 2. Materialise the DB + load sql.js ──────────────────────────────────
 mkdirSync(DATA_DIR, { recursive: true });
-const seeded = join(DATA_DIR, basename(backup));
-copyFileSync(backup, seeded);
+
+function findFile(dir, re) {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    const st = statSync(p);
+    if (st.isDirectory()) { const hit = findFile(p, re); if (hit) return hit; }
+    else if (re.test(name)) return p;
+  }
+  return null;
+}
+
+let seeded;
+if (/\.tar\.gz$/i.test(backup)) {
+  // The nightly veltruvia-backup.timer writes a tarball, not a bare .db.
+  const extractDir = join(SCRATCH, 'extract');
+  mkdirSync(extractDir, { recursive: true });
+  const r = spawnSync('tar', ['-xzf', backup, '-C', extractDir], { encoding: 'utf8' });
+  if (r.status !== 0) die(`tar failed to extract ${basename(backup)}: ${r.stderr || r.stdout}`);
+  const found = findFile(extractDir, /\.db$/i);
+  if (!found) die(`archive ${basename(backup)} contains no .db file`);
+  seeded = join(DATA_DIR, basename(found));
+  copyFileSync(found, seeded);
+  log(`archive: ${basename(backup)} -> ${basename(found)}`);
+} else {
+  seeded = join(DATA_DIR, basename(backup));
+  copyFileSync(backup, seeded);
+}
 
 const sqlWasm = join(APP, 'node_modules', 'sql.js', 'dist', 'sql-wasm.js');
 if (!existsSync(sqlWasm)) die('sql.js not installed in the Server bundle — run npm ci there first', 2);
@@ -107,7 +135,6 @@ const notes = [];
 
 // ── 4. Restore through the real recovery path ────────────────────────────
 {
-  const { spawnSync } = await import('node:child_process');
   const r = spawnSync(process.execPath, [
     join(ROOT, 'scripts', 'restore-backup.mjs'), seeded,
     '--data-dir', DATA_DIR, '--yes',
