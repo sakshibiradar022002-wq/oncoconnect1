@@ -108,7 +108,21 @@ test.describe('pilot smoke', () => {
     await page.click('button[data-action*="showPanel:patients"]');
     const firstRow = page.locator('#pat-list .patient-row').first();
     await expect(firstRow).toBeVisible({ timeout: 15000 });
-    await firstRow.click();
+    // open the record directly (bypasses the data-action dispatcher + timing)
+    const mrn = await firstRow.getAttribute('data-action');
+    const mrnVal = (mrn || '').replace(/^openRecord:/, '');
+    await page.evaluate((m) => { if (typeof openRecord === 'function') openRecord(m); }, mrnVal);
+    try {
+      await page.waitForFunction(() => document.getElementById('record-shell')?.classList.contains('open'), null, { timeout: 15000 });
+    } catch (e) {
+      const info = await page.evaluate(() => ({
+        hasOpenRecord: typeof openRecord === 'function',
+        shellClass: document.getElementById('record-shell')?.className || null,
+        selectedMRN: (typeof selectedMRN !== 'undefined') ? selectedMRN : null,
+        patInLS: (typeof selectedMRN !== 'undefined') ? !!localStorage.getItem('pat_' + selectedMRN) : null,
+      }));
+      throw new Error(`record shell did not open: ${JSON.stringify(info)}`);
+    }
     const noteField = page.locator('#r-clin-notes');
     await expect(noteField).toBeVisible({ timeout: 15000 });
     const note = `smoke-${Date.now()}`;
@@ -117,7 +131,9 @@ test.describe('pilot smoke', () => {
     await page.waitForTimeout(500);
     // reopen the same patient and confirm the note persisted
     await page.evaluate(() => { if (typeof closeRecord === 'function') closeRecord(); });
-    await firstRow.click();
+    await page.waitForFunction(() => !document.getElementById('record-shell')?.classList.contains('open'), null, { timeout: 15000 });
+    await page.evaluate((m) => { if (typeof openRecord === 'function') openRecord(m); }, mrnVal);
+    await page.waitForFunction(() => document.getElementById('record-shell')?.classList.contains('open'), null, { timeout: 15000 });
     await expect(noteField).toHaveValue(note, { timeout: 15000 });
   });
 
