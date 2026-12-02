@@ -131,13 +131,20 @@ test.describe('pilot smoke', () => {
       const el = document.getElementById('r-clin-notes');
       if (el) el.value = n;
     }, note);
+    const before = await page.evaluate(() => ({
+      selectedMRN: (typeof selectedMRN !== 'undefined') ? selectedMRN : null,
+      fieldValue: (document.getElementById('r-clin-notes') || {}).value,
+      hasSaveRecord: typeof saveRecord === 'function',
+    }));
     await page.evaluate(async () => { if (typeof saveRecord === 'function') await saveRecord(); });
     await page.waitForTimeout(500);
-    const saved = await page.evaluate((m) => {
-      try { return JSON.parse(localStorage.getItem('pat_' + m) || '{}').clinNotes; }
-      catch { return null; }
-    }, mrnVal);
-    if (saved !== note) throw new Error(`note did not persist: got ${JSON.stringify(saved)}`);
+    const after = await page.evaluate((m) => ({
+      selectedMRN: (typeof selectedMRN !== 'undefined') ? selectedMRN : null,
+      lsClinNotes: (() => { try { return JSON.parse(localStorage.getItem('pat_' + m) || '{}').clinNotes; } catch { return 'PARSE_ERR'; } })(),
+      lsKeys: Object.keys(localStorage).filter(k => k.startsWith('pat_')).length,
+    }), mrnVal);
+    const saved = after.lsClinNotes;
+    if (saved !== note) throw new Error(`note did not persist: got ${JSON.stringify(saved)}; before=${JSON.stringify(before)} after=${JSON.stringify(after)} mrnVal=${mrnVal}`);
     // reopen the same patient and confirm the note survived
     await page.evaluate(() => { if (typeof closeRecord === 'function') closeRecord(); });
     await page.waitForFunction(() => !document.getElementById('record-shell')?.classList.contains('open'), null, { timeout: 15000 });
