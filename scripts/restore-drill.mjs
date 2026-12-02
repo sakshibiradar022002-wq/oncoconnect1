@@ -14,14 +14,18 @@
 //   5. Decrypts one PHI blob with the live key, proving the backup is usable
 //      and not just structurally intact. Without a key it reports SKIPPED
 //      rather than pretending it passed.
-//   6. Appends one TSV row to data/restore-drill.log and, with --ledger,
-//      one Markdown row to STANDBY-RUNBOOK.md §7.
+//   6. Appends one TSV row to data/restore-drill.log and, with --ledger, one
+//      Markdown row to data/restore-drill-ledger.md. Both live under data/,
+//      which is gitignored, so a cron run never leaves the repo dirty (a
+//      dirty tree would block the next `git pull --ff-only` deploy). Use
+//      --runbook only by hand when you want the tracked §7 table updated.
 //
 // Usage (on the VM, from the repo):
 //   node scripts/restore-drill.mjs                       # newest backup
 //   node scripts/restore-drill.mjs --backup <file.db>
 //   node scripts/restore-drill.mjs --source /home/ubuntu/veltruvia-backups
-//   node scripts/restore-drill.mjs --ledger              # also append §7 row
+//   node scripts/restore-drill.mjs --ledger              # also append a Markdown row (gitignored)
+//   node scripts/restore-drill.mjs --runbook             # also append the tracked §7 row (manual use)
 //   node scripts/restore-drill.mjs --keep                # keep scratch dir
 //
 // Cron (weekly, Sunday 03:30 — after the 02:15 backup and 02:45 offsite):
@@ -47,6 +51,7 @@ const flag = name => process.argv.includes(name);
 
 const KEEP = flag('--keep');
 const LEDGER = flag('--ledger');
+const RUNBOOK = flag('--runbook');
 const SOURCE = resolve(arg('--source', join(process.env.HOME || '/home/ubuntu', 'veltruvia-backups')));
 const STAMP = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
 const SCRATCH = resolve(arg('--scratch', join('/tmp', `veltruvia-drill-${STAMP}`)));
@@ -172,15 +177,27 @@ mkdirSync(dirname(drillLog), { recursive: true });
 appendFileSync(drillLog, row + '\n');
 log(`appended to ${drillLog}`);
 
+const mdRow = `| ${new Date().toISOString().slice(0, 10)} | \`${basename(backup)}\` | restored to scratch, integrity ok | restore-drill.mjs | ${notes.join(', ')} |`;
+
 if (LEDGER) {
+  // Gitignored ledger: safe to write from cron.
+  const ledger = join(ROOT, 'data', 'restore-drill-ledger.md');
+  mkdirSync(dirname(ledger), { recursive: true });
+  if (!existsSync(ledger)) {
+    appendFileSync(ledger, '# Restore drill ledger\n\n| Date | Snapshot | Result | Run by | Notes |\n|---|---|---|---|---|\n');
+  }
+  appendFileSync(ledger, mdRow + '\n');
+  log(`appended ledger row to ${ledger}`);
+}
+
+if (RUNBOOK) {
   const md = join(ROOT, 'STANDBY-RUNBOOK.md');
   if (existsSync(md)) {
-    const mdRow = `| ${new Date().toISOString().slice(0, 10)} | \`${basename(backup)}\` | restored to scratch, integrity ok | restore-drill.mjs | ${notes.join(', ')} |`;
     const src = readFileSync(md, 'utf8');
     // Insert above the "_pending_" placeholder row, keeping the table intact.
     if (src.includes('| _pending_ |')) {
       writeFileSync(md, src.replace('| _pending_ |', `${mdRow}\n| _pending_ |`));
-      log('appended §7 row to STANDBY-RUNBOOK.md');
+      log('appended §7 row to STANDBY-RUNBOOK.md (tracked file — commit it)');
     } else {
       log('STANDBY-RUNBOOK.md has no _pending_ placeholder — skipped §7 row');
     }
