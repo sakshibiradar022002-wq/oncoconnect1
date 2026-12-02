@@ -109,6 +109,30 @@ if (/\.tar\.gz$/i.test(backup)) {
   copyFileSync(backup, seeded);
 }
 
+let fail = 0;
+const notes = [];
+
+// ── chain.json assertion (item 5) ──────────────────────────────────────
+// The nightly tarball also carries chain.json. Prove it restores and is
+// parseable, so a silent chain reset surfaces in the drill instead of only
+// in /health?deep=1. A bare .db backup has no chain.json — skipped.
+let chainBlocks = null;
+const extractDir = join(SCRATCH, 'extract');
+if (existsSync(extractDir)) {
+  const chainFile = join(extractDir, 'chain.json');
+  if (existsSync(chainFile)) {
+    try {
+      const parsed = JSON.parse(readFileSync(chainFile, 'utf8'));
+      chainBlocks = Array.isArray(parsed.chain) ? parsed.chain.length : 0;
+      log(`chain.json: ${chainBlocks} blocks (genesis ${parsed.chain?.[0]?.timestamp ?? 'n/a'})`);
+      notes.push(`chain=${chainBlocks}`);
+      if (chainBlocks < 1) { fail++; notes.push('chain_empty'); }
+    } catch (e) { fail++; notes.push(`chain_parse_error=${e.message}`); }
+  } else {
+    log('chain.json: not present in archive (skipped)');
+  }
+}
+
 const sqlWasm = join(APP, 'node_modules', 'sql.js', 'dist', 'sql-wasm.js');
 if (!existsSync(sqlWasm)) die('sql.js not installed in the Server bundle — run npm ci there first', 2);
 const initSqlJs = (await import(pathToFileURL(sqlWasm).href)).default;
@@ -118,9 +142,6 @@ function open(path) { return new SQL.Database(readFileSync(path)); }
 function one(db, sql) {
   try { const r = db.exec(sql); return r.length ? r[0].values[0][0] : null; } catch { return null; }
 }
-
-let fail = 0;
-const notes = [];
 
 // ── 3. integrity_check on the copy ───────────────────────────────────────
 {

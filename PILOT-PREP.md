@@ -17,7 +17,7 @@
 | ③ | Demo credential rotation | ✅ **Done** | Rotated creds live; originals rejected. Rotate again immediately after pilot account provisioning (§4) |
 | ④ | Offsite backup | ✅ **Done + hardened** | Nightly `~/veltruvia/vm-backup.sh` rebuilt WAL-safe (`node:sqlite`) 2026-10-07 after the WAL-orphan corruption incident; tar manifest fixed; first scheduled run on the hardened script succeeded 2026-10-07 02:15 UTC. Offsite pull + 36 h staleness guard active |
 | ⑤ | Spot audits | ⚠️ **Mostly done** | Accessibility: axe 0 violations (6 public pages + 16 logged-in doctor panels × 2 themes), keyboard + 400 %/200 % zoom verified — **manual NVDA pass still open**. Security: internal pen-test 17/17 — third-party pen test still to commission (not a pilot blocker) |
-| ⑥ | Playwright smoke book | ❌ **Open** | Commit the scripted smoke book so each pilot morning starts with a 2-minute green/red signal |
+| ⑥ | Playwright smoke book | ⚠️ **Harness added (2026-12-02)** | `e2e/pilot-smoke.spec.mjs` + `e2e/playwright.config.ts` (4 flows: login → patient list → consultation → logout). Run: `npm i -D @playwright/test && npx playwright install chromium && npx playwright test --config=e2e/playwright.config.ts`. Gate closes once a dated green run is recorded here |
 | ⑦ | Real clinic users | ❌ **Open — this pack** | The pilot itself closes it |
 
 ---
@@ -27,7 +27,7 @@
 | ✅ | Check | Command / where | Pass criterion |
 |---|---|---|---|
 | ☐ | Server healthy | `curl -s https://veltruvia.duckdns.org/api/health` | `{"ok":true,...}` |
-| ☐ | Deep health (DB ok) | `curl -s https://veltruvia.duckdns.org/api/health/deep` (auth) | db ok |
+| ☐ | Deep health (DB ok) | `curl -s 'https://veltruvia.duckdns.org/health?deep=1'` | db ok, auditChain not 'gap'/'invalid' |
 | ☐ | Disk headroom | `ssh … 'df -h /home/ubuntu'` | < 70 % used |
 | ☐ | RAM headroom | `ssh … 'free -m; uptime'` | load ≲ 1.0 on the ~1 GB instance |
 | ☐ | Nightly backup current | `ssh … 'ls -lt ~/veltruvia-backups/ \| head -3'` | newest tarball < 36 h old |
@@ -36,7 +36,7 @@
 | ☐ | TLS cert valid | `curl -vI https://veltruvia.duckdns.org 2>&1 \| grep -E "expire\|subject"` | > 14 days validity |
 | ☐ | TURN probe from clinic network | `%TEMP%\vel-turn-probe.py` **run at the clinic** | relay candidates present |
 | ☐ | Rate-limit sanity | 30 rapid failed logins from one IP | 429s fire (authLimiter) |
-| ☐ | Blockchain anchor live | `curl -s https://veltruvia.duckdns.org/api/blockchain/status` | entries incrementing |
+| ☐ | Blockchain anchor live | `curl -s 'https://veltruvia.duckdns.org/health?deep=1'` (auditChain / auditEntryCount) | auditChain not 'gap'/'invalid'; entryCount tracks since last reset |
 
 **Standing ops rules (learned 2026-10-07):**
 - **Never open the live `chemocure.db` with `@libsql/client` while the server runs** — it unlinks the live WAL/SHM and corrupts reads. Use `node:sqlite` (`DatabaseSync`) or stop the server first.
@@ -134,5 +134,7 @@ None of this is code. Most of it is somebody else's decision, and three of the f
 | 4 | **Certificate** | vendor | last, depends on 1–3 | `CERT-PATH.md` |
 
 S9 (share links) is closed in 7.0.3: expiry returns 410, `DELETE /api/images/share/:token` revokes immediately, re-sharing and image deletion both kill the link, and tokens resolve through an index keyed by `sha256(token)` rather than a decrypt-and-scan.
+
+Audit chain (v7.0.3 hardening): `chain.json` resets are now loud — `fileAppend` quarantines a corrupt/empty file to `chain.json.corrupt-<ts>` and warns, and `/health?deep=1` reports `auditChain: 'gap'` when `auditEntryCount < auditEntries` instead of 'valid'. The live chain was reset on 2026-12-01T18:18 (251 → 2 blocks) by an external file operation while the app was live; copies are preserved (`chain.json.old-2026-11-21` = 1070 blocks, Nov 25–Dec 1 tarballs = 251, `chain.before-restart.json` = 13). Do not `rm`/`mv` `chain.json` without recording it — it is a first-class artifact.
 
 *Pilot starts only when §2 is fully ☑ and §3 decisions are locked. This pack is versioned with the suite; update the gate table as items close.*

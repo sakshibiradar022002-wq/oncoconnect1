@@ -256,7 +256,15 @@ app.get('/health', async (req, res) => {
     try {
       const { default: blockchain } = await import('./blockchain/index.js');
       const stats = await blockchain.getStats();
-      health.auditChain = stats.chainValid ? 'valid' : 'invalid';
+      if (stats.chainValid) {
+        // A chain that no longer covers every audit_log row has been reset
+        // (or truncated) since it was last continuous. Surface that as 'gap'
+        // instead of 'valid' so a silent reset can't pass a health check.
+        const auditRows = Number.isFinite(health.auditEntries) ? health.auditEntries : stats.entryCount;
+        health.auditChain = (stats.entryCount < auditRows) ? 'gap' : 'valid';
+      } else {
+        health.auditChain = 'invalid';
+      }
       health.auditEntryCount = stats.entryCount;
     } catch (e) {
       health.auditChain = 'error';

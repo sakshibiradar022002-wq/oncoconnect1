@@ -298,6 +298,13 @@ swap() {
   printf '%s\n' "$backup" >"$STATE_DIR/LATEST"
   ok "rollback point recorded in $STATE_DIR/LATEST"
 
+  # Audit-chain guard: a quarantined or shrunken chain means something touched
+  # chain.json since the last deploy — investigate before overwriting source.
+  if ls "$APP_DIR"/chain.json.corrupt-* >/dev/null 2>&1; then
+    die "chain.json was quarantined since last deploy (chain.json.corrupt-*) — investigate before swapping"
+  fi
+  echo "  live chain blocks: $(node -e 'const fs=require("fs");try{console.log(JSON.parse(fs.readFileSync(process.argv[1],"utf8")).chain.length)}catch(e){console.log("UNREADABLE")}' "$APP_DIR/chain.json")"
+
   say "Installing hardened source"
   rsync -a --delete "$APP_SRC/src/" "$APP_DIR/src/"
   # public/downloads holds the built installers/APKs on the VM — never delete it

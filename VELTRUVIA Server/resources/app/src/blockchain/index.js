@@ -53,8 +53,23 @@ function writeChain(chain) {
 }
 
 function fileAppend(data, app = 'server') {
+  const file = chainFilePath();
   let chain = readChain();
   if (!chain) {
+    // Never silently overwrite a chain file that exists but can't be read
+    // (corrupt/empty/truncated). Quarantine it so the reset is visible and
+    // reversible, and log loudly instead of creating a fresh genesis quietly.
+    if (existsSync(file)) {
+      const quarantine = `${file}.corrupt-${new Date().toISOString().replace(/[:.]/g, '-')}`;
+      try {
+        renameSync(file, quarantine);
+        console.warn(`[blockchain] ⚠ chain.json present but unreadable/empty — quarantined to ${quarantine}`);
+      } catch (e) {
+        console.warn(`[blockchain] ⚠ chain.json present but unreadable/empty and could not be quarantined: ${e.message}`);
+      }
+    } else {
+      console.warn('[blockchain] ⚠ chain.json absent — creating a new genesis chain');
+    }
     const genesis = {
       index: 0,
       timestamp: new Date().toISOString(),
