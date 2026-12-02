@@ -123,18 +123,28 @@ test.describe('pilot smoke', () => {
       }));
       throw new Error(`record shell did not open: ${JSON.stringify(info)}`);
     }
-    const noteField = page.locator('#r-clin-notes');
-    await expect(noteField).toBeVisible({ timeout: 15000 });
     const note = `smoke-${Date.now()}`;
-    await noteField.fill(note);
+    // The clinical-notes textarea lives in the identity tab which may not be
+    // the active tab after openRecord; set + save via evaluate to avoid a
+    // visibility race, then verify persistence through localStorage.
+    await page.evaluate((n) => {
+      const el = document.getElementById('r-clin-notes');
+      if (el) el.value = n;
+    }, note);
     await page.evaluate(async () => { if (typeof saveRecord === 'function') await saveRecord(); });
     await page.waitForTimeout(500);
-    // reopen the same patient and confirm the note persisted
+    const saved = await page.evaluate((m) => {
+      try { return JSON.parse(localStorage.getItem('pat_' + m) || '{}').clinNotes; }
+      catch { return null; }
+    }, mrnVal);
+    if (saved !== note) throw new Error(`note did not persist: got ${JSON.stringify(saved)}`);
+    // reopen the same patient and confirm the note survived
     await page.evaluate(() => { if (typeof closeRecord === 'function') closeRecord(); });
     await page.waitForFunction(() => !document.getElementById('record-shell')?.classList.contains('open'), null, { timeout: 15000 });
     await page.evaluate((m) => { if (typeof openRecord === 'function') openRecord(m); }, mrnVal);
     await page.waitForFunction(() => document.getElementById('record-shell')?.classList.contains('open'), null, { timeout: 15000 });
-    await expect(noteField).toHaveValue(note, { timeout: 15000 });
+    const reopened = await page.evaluate(() => document.getElementById('r-clin-notes')?.value);
+    if (reopened !== note) throw new Error(`note did not survive reopen: got ${JSON.stringify(reopened)}`);
   });
 
   test('logout returns to login', async ({ page }) => {
