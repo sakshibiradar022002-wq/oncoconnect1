@@ -22,7 +22,7 @@
     "nodemailer": "^10.6.2",
     "sql.js": "^1.14.2",
     "web-push": "^3.6.7",
-    "ws": "^8.18.0",
+    "ws": "^8.23.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
