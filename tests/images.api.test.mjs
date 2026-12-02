@@ -149,6 +149,38 @@ test('share token serves bytes with no session and no identifiers', async () => 
   assert.equal(bad.status, 404);
 });
 
+test('a share link can be revoked, and re-sharing kills the previous token', async () => {
+  const mint = async () => {
+    const r = await fetch(`${base}/api/images/share`, {
+      method: 'POST', headers: { cookie, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ imageId, expiresInDays: 2 }),
+    });
+    return r.json();
+  };
+
+  const first = await mint();
+  assert.equal((await fetch(`${base}${first.shareUrl}`)).status, 200, 'fresh link works');
+
+  // Re-sharing replaces the link: the old token must stop serving bytes.
+  const second = await mint();
+  assert.equal((await fetch(`${base}${first.shareUrl}`)).status, 404, 're-sharing revokes the previous link');
+  assert.equal((await fetch(`${base}${second.shareUrl}`)).status, 200);
+
+  // Revocation needs a session and the chart.
+  assert.equal((await fetch(`${base}/api/images/share/${second.shareToken}`, { method: 'DELETE' })).status, 401);
+
+  const rev = await fetch(`${base}/api/images/share/${second.shareToken}`, { method: 'DELETE', headers: { cookie } });
+  assert.equal(rev.status, 200, JSON.stringify(await rev.clone().json().catch(() => ({}))));
+  assert.equal((await fetch(`${base}${second.shareUrl}`)).status, 404, 'revoked link serves nothing');
+
+  // Revoking twice, and revoking a token that never existed, are the same 404.
+  assert.equal((await fetch(`${base}/api/images/share/${second.shareToken}`, { method: 'DELETE', headers: { cookie } })).status, 404);
+
+  // The gallery no longer advertises a share window for this image.
+  const g = await (await fetch(`${base}/api/images?mrn=12345`, { headers: { cookie } })).json();
+  assert.equal(g.images.find((i) => i.id === imageId)?.sharedUntil ?? null, null);
+});
+
 test('delete removes the image and its bytes', async () => {
   const d = await fetch(`${base}/api/images/${imageId}`, { method: 'DELETE', headers: { cookie } });
   assert.equal(d.status, 200, JSON.stringify(await d.clone().json().catch(() => ({}))));

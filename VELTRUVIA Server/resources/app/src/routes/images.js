@@ -6,7 +6,7 @@
 //   • Uploads are RAW-BODY (no multer): the client sends the image bytes as
 //     the request body with x-filename / Content-Type headers.
 //   • Files live OUTSIDE the web root under data/images and are only
-//     reachable through authenticated routes (or a single-use share token).
+//     reachable through authenticated routes (or a time-limited share token).
 //   • Metadata is stored encrypted (PHI key) in kv_store as `img_<id>`, so
 //     a stolen DB file leaks no patient names, MRNs or filenames.
 //   • Every byte read is verified against the SHA-256 recorded at upload.
@@ -136,6 +136,39 @@ async function listMrnImages(mrn, owner) {
   return metas;
 }
 
+// ── Share-token index ─────────────────────────────────────────────
+// `imgshare_<sha256(token)>` → encrypted { imageId, mrn, expiresAt }.
+// Keying by the hash means the database never stores a usable bearer token in
+// plaintext, and the public route resolves a token with one indexed row read
+// instead of decrypting every image record on each unauthenticated request.
+// Deleting the row is revocation.
+const SHARE_PREFIX = 'imgshare_';
+const shareKey = (token) => SHARE_PREFIX + createHash('sha256').update(String(token)).digest('hex');
+
+async function writeShareIndex(token, meta) {
+  const rec = { imageId: meta.id, mrn: meta.mrn, expiresAt: meta.share.expiresAt, createdBy: meta.share.createdBy };
+  const v = encryptPHI(JSON.stringify(rec));
+  const existing = await db.prepare('SELECT k FROM kv_store WHERE k = ?').get(shareKey(token));
+  if (existing) {
+    await db.prepare("UPDATE kv_store SET v_enc = ?, updated_at = datetime('now') WHERE k = ?")
+      .run(v, shareKey(token));
+  } else {
+    await db.prepare("INSERT INTO kv_store (owner_id, k, v_enc, updated_at) VALUES ('system', ?, ?, datetime('now'))")
+      .run(shareKey(token), v);
+  }
+}
+
+async function readShareIndex(token) {
+  const row = await db.prepare('SELECT v_enc FROM kv_store WHERE k = ?').get(shareKey(token));
+  if (!row) return null;
+  try { return JSON.parse(decryptPHI(row.v_enc)); } catch { return null; }
+}
+
+async function deleteShareIndex(token) {
+  if (!token) return;
+  await db.prepare('DELETE FROM kv_store WHERE k = ?').run(shareKey(token));
+}
+
 // Public shape — never expose the on-disk filename or share token in listings.
 function publicMeta(m) {
   return {
@@ -203,14 +236,40 @@ imagesRouter.post('/share', authenticate, requireRole('doctor', 'admin'), asyncH
 
   const token = randomToken(16);
   const expiresAt = new Date(Date.now() + days * 86400000).toISOString();
+  // Re-sharing replaces the previous link; drop its index row so the old
+  // token stops working immediately instead of lingering until its expiry.
+  const previousToken = meta.share?.token;
   meta.share = { token, expiresAt, createdBy: req.auth.subjectId, createdAt: new Date().toISOString() };
   await writeMeta(meta);
+  await deleteShareIndex(previousToken);
+  await writeShareIndex(token, meta);
   writeAudit({
     actorId: req.auth.subjectId, actorRole: req.auth.role, action: 'image.shared',
     targetId: meta.mrn, detail: { id: meta.id, expiresAt }, ip: req.ip,
   });
 
   res.json({ ok: true, shareToken: token, shareUrl: `/api/images/shared/${token}`, expiresAt });
+}));
+
+// 0b. Revoke a share link — DELETE /api/images/share/:token
+//     Declared before DELETE /:id so "share" is never treated as an image id.
+imagesRouter.delete('/share/:token', authenticate, requireRole('doctor', 'admin'), asyncHandler(async (req, res) => {
+  const token = String(req.params.token || '');
+  const rec = await readShareIndex(token);
+  if (!rec) return res.status(404).json({ error: 'Share link not found' });
+  if (!(await canAccessMrn(req, rec.mrn))) return res.status(403).json({ error: 'Forbidden' });
+
+  const meta = await readMeta(rec.imageId);
+  if (meta?.share?.token === token) {
+    delete meta.share;
+    await writeMeta(meta);
+  }
+  await deleteShareIndex(token);
+  writeAudit({
+    actorId: req.auth.subjectId, actorRole: req.auth.role, action: 'image.share_revoked',
+    targetId: rec.mrn, detail: { id: rec.imageId }, ip: req.ip,
+  });
+  res.json({ ok: true, message: 'Share link revoked' });
 }));
 
 // ═══════════════════════════════════════════════════════════════
@@ -279,23 +338,23 @@ imagesRouter.get('/shared/:token', asyncHandler(async (req, res) => {
   // randomToken() produces base64url — 16 bytes → 22 chars.
   if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) return res.status(404).json({ error: 'Not found' });
 
-  const rows = await db.prepare("SELECT v_enc FROM kv_store WHERE k LIKE 'img_%'").all();
-  for (const r of rows) {
-    let m;
-    try { m = JSON.parse(decryptPHI(r.v_enc)); } catch { continue; }
-    if (!m?.share || m.share.token !== token) continue;
-    if (!m.share.expiresAt || Date.parse(m.share.expiresAt) < Date.now()) {
-      return res.status(410).json({ error: 'Share link expired' });
-    }
-    const p = filePath(m);
-    if (!existsSync(p)) return res.status(404).json({ error: 'Not found' });
-    const buf = readFileSync(p);
-    if (createHash('sha256').update(buf).digest('hex') !== m.sha256) {
-      return res.status(500).json({ error: 'Integrity check failed — image may be corrupted' });
-    }
-    return sendBytes(res, buf, m.mimeType, 'shared' + m.ext);
+  // One indexed row read. Unknown, revoked and never-existed all 404 alike, so
+  // a prober cannot tell a revoked token from a random one.
+  const rec = await readShareIndex(token);
+  if (!rec) return res.status(404).json({ error: 'Not found' });
+  if (!rec.expiresAt || Date.parse(rec.expiresAt) < Date.now()) {
+    return res.status(410).json({ error: 'Share link expired' });
   }
-  return res.status(404).json({ error: 'Not found' });
+
+  const m = await readMeta(rec.imageId);
+  if (!m) return res.status(404).json({ error: 'Not found' });
+  const p = filePath(m);
+  if (!existsSync(p)) return res.status(404).json({ error: 'Not found' });
+  const buf = readFileSync(p);
+  if (createHash('sha256').update(buf).digest('hex') !== m.sha256) {
+    return res.status(500).json({ error: 'Integrity check failed — image may be corrupted' });
+  }
+  return sendBytes(res, buf, m.mimeType, 'shared' + m.ext);
 }));
 
 // ═══════════════════════════════════════════════════════════════════
@@ -358,6 +417,7 @@ imagesRouter.delete('/:id', authenticate, requireRole('doctor', 'admin'), asyncH
 
   try { if (statSync(filePath(meta)).isFile()) unlinkSync(filePath(meta)); } catch {}
   await db.prepare('DELETE FROM kv_store WHERE k = ?').run('img_' + meta.id);
+  await deleteShareIndex(meta.share?.token);
   try { await removeFromIndex(meta); } catch { /* index self-heals on next read */ }
   writeAudit({
     actorId: req.auth.subjectId, actorRole: req.auth.role, action: 'image.deleted',
