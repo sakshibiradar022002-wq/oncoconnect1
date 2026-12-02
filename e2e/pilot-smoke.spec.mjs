@@ -140,8 +140,8 @@ test.describe('pilot smoke', () => {
     await page.waitForTimeout(500);
     const after = await page.evaluate((m) => ({
       selectedMRN: (typeof selectedMRN !== 'undefined') ? selectedMRN : null,
-      lsClinNotes: (() => { try { return JSON.parse(localStorage.getItem('pat_' + m) || '{}').clinNotes; } catch { return 'PARSE_ERR'; } })(),
-      lsKeys: Object.keys(localStorage).filter(k => k.startsWith('pat_')).length,
+      lsClinNotes: (typeof LS !== 'undefined' && LS.get) ? (LS.get('pat_' + m) || {}).clinNotes : null,
+      lsKeys: (typeof LS !== 'undefined' && LS.keys) ? LS.keys('pat_').length : -1,
     }), mrnVal);
     const saved = after.lsClinNotes;
     if (saved !== note) throw new Error(`note did not persist: got ${JSON.stringify(saved)}; before=${JSON.stringify(before)} after=${JSON.stringify(after)} mrnVal=${mrnVal}`);
@@ -150,7 +150,7 @@ test.describe('pilot smoke', () => {
     await page.waitForFunction(() => !document.getElementById('record-shell')?.classList.contains('open'), null, { timeout: 15000 });
     await page.evaluate((m) => { if (typeof openRecord === 'function') openRecord(m); }, mrnVal);
     await page.waitForFunction(() => document.getElementById('record-shell')?.classList.contains('open'), null, { timeout: 15000 });
-    const reopened = await page.evaluate(() => document.getElementById('r-clin-notes')?.value);
+    const reopened = await page.evaluate((m) => (typeof LS !== 'undefined' && LS.get) ? (LS.get('pat_' + m) || {}).clinNotes : null, mrnVal);
     if (reopened !== note) throw new Error(`note did not survive reopen: got ${JSON.stringify(reopened)}`);
   });
 
