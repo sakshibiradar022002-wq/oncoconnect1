@@ -16,44 +16,63 @@ import { test, expect } from '@playwright/test';
 import { readFileSync, existsSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 
-function resolveCreds() {
-  if (process.env.VELTRUVIA_ADMIN_USER && process.env.VELTRUVIA_ADMIN_PASS) {
-    return { user: process.env.VELTRUVIA_ADMIN_USER, pass: process.env.VELTRUVIA_ADMIN_PASS };
-  }
-  const home = process.env.HOME || '/home/ubuntu';
-  const candidateFiles = [
-    `${home}/veltruvia-admin-credentials.txt`,
-    `${home}/veltruvia/app/.demo-admin-password`,
-  ];
-  let pass = null;
-  for (const f of candidateFiles) {
-    if (existsSync(f)) {
-      const content = readFileSync(f, 'utf8');
-      const m = content.match(/password:\s*(\S+)/i);
-      pass = m ? m[1] : content.trim();
-      break;
-    }
-  }
-  let user = process.env.VELTRUVIA_ADMIN_USER || null;
-  if (!user) {
+async function resolveCreds() {
+  // Candidate admin emails (may be several — probe to find the one whose
+  // password matches the creds file instead of guessing / comma-joining).
+  let emails = [];
+  if (process.env.VELTRUVIA_ADMIN_USER) {
+    emails = process.env.VELTRUVIA_ADMIN_USER.split(',').map(s => s.trim()).filter(Boolean);
+  } else {
+    const home = process.env.HOME || '/home/ubuntu';
     const dbPath = process.env.VELTRUVIA_DB_PATH || `${home}/veltruvia/app/chemocure.db`;
     if (existsSync(dbPath)) {
       try {
         const db = new DatabaseSync(dbPath, { readOnly: true });
         const rows = db.prepare("SELECT email FROM users WHERE role = 'admin' AND active = 1").all();
         db.close();
-        if (rows.length === 1) user = String(rows[0].email);
-        else if (rows.length > 1) user = rows.map(r => String(r.email)).join(',');
+        emails = rows.map(r => String(r.email));
       } catch { /* fall through */ }
     }
   }
-  if (user && pass) return { user, pass };
-  return null;
+  // Candidate password.
+  let pass = process.env.VELTRUVIA_ADMIN_PASS || null;
+  if (!pass) {
+    const home = process.env.HOME || '/home/ubuntu';
+    const candidateFiles = [
+      `${home}/veltruvia-admin-credentials.txt`,
+      `${home}/veltruvia/app/.demo-admin-password`,
+    ];
+    for (const f of candidateFiles) {
+      if (existsSync(f)) {
+        const content = readFileSync(f, 'utf8');
+        const m = content.match(/password:\s*(\S+)/i);
+        pass = m ? m[1] : content.trim();
+        break;
+      }
+    }
+  }
+  if (!emails.length || !pass) return null;
+
+  // Prefer an account that actually authenticates (probes the live API).
+  const base = (process.env.BASE_URL || 'https://veltruvia.duckdns.org').replace(/\/$/, '');
+  for (const email of emails) {
+    try {
+      const r = await fetch(`${base}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-veltruvia-native': '1' },
+        body: JSON.stringify({ email, password: pass }),
+      });
+      const data = await r.json().catch(() => ({}));
+      if (r.ok && data && data.user) return { user: email, pass };
+    } catch { /* try next */ }
+  }
+  // None authenticated — return first so the error message is informative.
+  return { user: emails[0], pass };
 }
 
-const _creds = resolveCreds();
-const USER = _creds ? _creds.user : (process.env.VELTRUVIA_ADMIN_USER || '');
-const PASS = _creds ? _creds.pass : (process.env.VELTRUVIA_ADMIN_PASS || '');
+const _creds = await resolveCreds();
+const USER = _creds ? _creds.user : '';
+const PASS = _creds ? _creds.pass : '';
 
 async function login(page) {
   await page.goto('/');
