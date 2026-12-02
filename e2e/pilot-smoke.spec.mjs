@@ -112,4 +112,3 @@ test.describe('pilot smoke', () => {
     await expect(page.locator('#app')).toBeHidden({ timeout: 15000 });
   });
 });
-EOF
