@@ -1,4 +1,5 @@
 import { ArrowRight, Lock } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router'
 
 import { BANK_WORD_TOTAL, LEVELS, WORD_BANKS } from '../../shared/curriculum'
@@ -14,6 +15,7 @@ export function Library() {
   const { data, isLoading } = useDecks()
   const dailyGoal = Number(localStorage.getItem('sori_daily_goal') ?? '20')
   const decks = data?.items ?? []
+  const [showAll, setShowAll] = useState(false)
 
   const placement = Number(localStorage.getItem('sori_placement') ?? '0')
 
@@ -224,30 +226,25 @@ export function Library() {
       <div className="mt-10 flex flex-col gap-10">
         {isLoading &&
           Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-[168px] rounded-card" />)}
-        {byLevel.map(({ level, decks: units }) => {
-          const passed = units.filter((d) => d.mastery >= 80).length
-          return (
-            <section key={level.level}>
-              <div className="flex flex-wrap items-end justify-between gap-3">
-                <div>
-                  <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-accent">
-                    Level {level.level} · {level.topik}
-                  </p>
-                  <h2 className="mt-1 text-[20px] font-bold tracking-[-0.02em]">{level.name}</h2>
-                  <p className="mt-0.5 text-[13.5px] text-muted">
-                    {level.cefr} · {level.vocabTarget} · {level.weeks} · {passed}/{units.length} units mastered
-                  </p>
-                </div>
-                <div className="h-2 w-40 overflow-hidden rounded-[2px] bg-raised">
-                  <div
-                    className="h-full rounded-[2px] bg-accent transition-[width] duration-500"
-                    style={{ width: `${units.length ? (passed / units.length) * 100 : 0}%` }}
-                  />
-                </div>
+        {!showAll ? (
+          <section>
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-accent">Up next</p>
+                <h2 className="mt-1 text-[20px] font-bold tracking-[-0.02em]">Your next {Math.min(3, courseDecks.length)} units</h2>
+                <p className="mt-0.5 text-[13.5px] text-muted">Start with the first one; the rest unlock as you go.</p>
               </div>
-              <p className="mt-2 max-w-2xl text-[13.5px] text-muted">{level.blurb}</p>
-              <ul className="mt-4 flex flex-col gap-2">
-                {units.map((deck) => {
+              <button type="button" onClick={() => setShowAll(true)} className="inline-flex h-9 items-center gap-1.5 rounded-control border border-line bg-surface px-3 text-[13.5px] font-medium">
+                View full syllabus
+              </button>
+            </div>
+            <ul className="mt-4 flex flex-col gap-2">
+              {courseDecks
+                .slice(
+                  Math.max(0, courseDecks.findIndex((d) => d.id === next?.id)),
+                  Math.max(0, courseDecks.findIndex((d) => d.id === next?.id)) + 3,
+                )
+                .map((deck) => {
                   const isUnlocked = unlocked.get(deck.id) ?? false
                   const inner = (
                     <div
@@ -271,17 +268,14 @@ export function Library() {
                         <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-muted">
                           <span>{deck.cardCount} words</span>
                           {deck.dueCount > 0 && <span className="text-accent">{deck.dueCount} due</span>}
-                          {deck.dueCount === 0 && deck.newCount > 0 && <span>{deck.newCount} new</span>}
                           {deck.lastStudiedAt && <span>Studied recently</span>}
                           {!isUnlocked && (() => {
                             const pm = prevMasteryMap.get(deck.id) ?? 0
-                            const remaining = Math.max(0, 60 - pm)
                             return (
-                              <span className="inline-flex items-center gap-2">
+                              <span className="inline-flex items-center gap-2" title={`Unlocks at 60% mastery of the previous unit (currently ${pm}%).`}>
                                 <span className="h-1.5 w-20 overflow-hidden rounded-full bg-raised">
                                   <span className="block h-full rounded-full bg-warning" style={{ width: `${Math.min(100, (pm / 60) * 100)}%` }} />
                                 </span>
-                                <span>{pm}% mastered · {remaining}% to unlock</span>
                               </span>
                             )
                           })()}
@@ -299,10 +293,93 @@ export function Library() {
                     </li>
                   )
                 })}
-              </ul>
-            </section>
-          )
-        })}
+            </ul>
+          </section>
+        ) : (
+          <>
+            {byLevel.map(({ level, decks: units }) => {
+              const passed = units.filter((d) => d.mastery >= 80).length
+              return (
+                <section key={level.level}>
+                  <div className="flex flex-wrap items-end justify-between gap-3">
+                    <div>
+                      <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-accent">
+                        Level {level.level} · {level.topik}
+                      </p>
+                      <h2 className="mt-1 text-[20px] font-bold tracking-[-0.02em]">{level.name}</h2>
+                      <p className="mt-0.5 text-[13.5px] text-muted">
+                        {level.cefr} · {level.vocabTarget} · {level.weeks} · {passed}/{units.length} units mastered
+                      </p>
+                    </div>
+                    <div className="h-2 w-40 overflow-hidden rounded-[2px] bg-raised">
+                      <div
+                        className="h-full rounded-[2px] bg-accent transition-[width] duration-500"
+                        style={{ width: `${units.length ? (passed / units.length) * 100 : 0}%` }}
+                      />
+                    </div>
+                  </div>
+                  <p className="mt-2 max-w-2xl text-[13.5px] text-muted">{level.blurb}</p>
+                  <ul className="mt-4 flex flex-col gap-2">
+                    {units.map((deck) => {
+                      const isUnlocked = unlocked.get(deck.id) ?? false
+                      const inner = (
+                        <div
+                          className={cx(
+                            'group grid grid-cols-[40px_1fr_auto] items-center gap-4 rounded-card bg-surface px-5 py-3.5 shadow-card transition-[box-shadow,transform]',
+                            isUnlocked ? 'hover:-translate-y-0.5 hover:shadow-pop' : 'opacity-60',
+                          )}
+                        >
+                          <span className="grid size-10 place-items-center rounded-[13px] text-[14px] font-bold text-white" style={{ background: `linear-gradient(135deg, hsl(${deck.hue} 70% 60%), hsl(${deck.hue + 30} 70% 48%))` }}>
+                            {isUnlocked ? deck.unit : <Lock className="size-4" />}
+                          </span>
+                          <div className="min-w-0">
+                            <p className="truncate text-[15px] font-semibold">
+                              {deck.title}
+                              {deck.unit > 0 && deck.unit % 5 === 0 && (
+                                <span className="ml-2 inline-flex items-center rounded-full bg-warning-soft px-2 py-0.5 text-[10.5px] font-semibold text-warning">
+                                  Checkpoint
+                                </span>
+                              )}
+                            </p>
+                            <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-muted">
+                              <span>{deck.cardCount} words</span>
+                              {deck.dueCount > 0 && <span className="text-accent">{deck.dueCount} due</span>}
+                              {deck.lastStudiedAt && <span>Studied recently</span>}
+                              {!isUnlocked && (() => {
+                                const pm = prevMasteryMap.get(deck.id) ?? 0
+                                return (
+                                  <span className="inline-flex items-center gap-2" title={`Unlocks at 60% mastery of the previous unit (currently ${pm}%).`}>
+                                    <span className="h-1.5 w-20 overflow-hidden rounded-full bg-raised">
+                                      <span className="block h-full rounded-full bg-warning" style={{ width: `${Math.min(100, (pm / 60) * 100)}%` }} />
+                                    </span>
+                                  </span>
+                                )
+                              })()}
+                            </p>
+                          </div>
+                          <div className="relative grid place-items-center">
+                            <ProgressRing value={deck.mastery} size={40} stroke={4} hue={deck.hue} />
+                            <span className="absolute text-[10px] font-semibold tabular-nums">{deck.mastery}%</span>
+                          </div>
+                        </div>
+                      )
+                      return (
+                        <li key={deck.id}>
+                          {isUnlocked ? <Link to={`/decks/${deck.id}`}>{inner}</Link> : inner}
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </section>
+              )
+            })}
+            <div className="flex justify-center">
+              <button type="button" onClick={() => setShowAll(false)} className="inline-flex h-9 items-center gap-1.5 rounded-control border border-line bg-surface px-3 text-[13.5px] font-medium">
+                Collapse syllabus
+              </button>
+            </div>
+          </>
+        )}
         <section className="mt-12 rounded-card border border-line bg-surface/60 p-6">
           <h3 className="text-[16px] font-semibold">How Sori works</h3>
           <ul className="mt-3 grid gap-2 text-[13.5px] text-muted sm:grid-cols-2">
