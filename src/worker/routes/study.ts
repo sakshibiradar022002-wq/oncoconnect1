@@ -87,7 +87,6 @@ study.post('/generate', async (c) => {
           { role: 'user', content: userPrompt },
         ],
         response_format: { type: 'json_object' },
-        temperature: 0.4,
       }),
     })
     if (!res.ok) {
