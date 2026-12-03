@@ -1,6 +1,6 @@
 {
   "name": "veltruvia-suite",
-  "version": "7.0.3",
+  "version": "2.7.2",
   "private": true,
   "type": "module",
   "description": "VELTRUVIA neuro-oncology EMR desktop suite — quality gate, verification, and docs",
