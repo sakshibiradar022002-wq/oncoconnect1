@@ -709,6 +709,7 @@
       <button class="rnav-item" data-action="showRTab:rt-imaging,@this">🖼 Imaging</button>
       <button class="rnav-item" data-action="showRTab:rt-logs">📋 Daily Logs</button>
       <button class="rnav-item" data-action="showRTab:rt-trends">📉 Trends</button>
+      <button class="rnav-item" data-action="showRTab:rt-mdt,@this">🏛 Tumor Board</button>
       <button class="rnav-item" data-action="showRTab:rt-notes,@this">📝 Notes</button>
       <button class="rnav-item" data-action="showRTab:rt-docs,@this">📎 Docs</button>
       <div style="font-size:9px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--text-dim);padding:14px 14px 4px;">Tracking</div>
@@ -750,13 +751,13 @@
     <div class="g2">
       <div class="fg"><label>Full Name *</label><input id="ap-name" placeholder="Patient name"></div>
       <div class="fg"><label>Email</label><input id="ap-email" type="email" placeholder="patient@email.com"></div>
-      <div class="fg"><label>Date of Birth</label><input type="date" id="ap-dob" data-action-input="calcAddPatAge"></div>
+      <div class="fg"><label for="ap-dob">Date of Birth</label><input type="date" id="ap-dob" data-action-input="calcAddPatAge"></div>
       <div class="fg"><label>Age</label><input id="ap-age" readonly placeholder="Auto"></div>
-      <div class="fg"><label>Gender</label><select id="ap-gender"><option>Male</option><option>Female</option><option>Other</option></select></div>
-      <div class="fg"><label>Blood Group</label><select id="ap-blood"><option>O+</option><option>O-</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>Unknown</option></select></div>
+      <div class="fg"><label for="ap-gender">Gender</label><select id="ap-gender"><option>Male</option><option>Female</option><option>Other</option></select></div>
+      <div class="fg"><label for="ap-blood">Blood Group</label><select id="ap-blood"><option>O+</option><option>O-</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>Unknown</option></select></div>
       <div class="fg"><label>Phone</label><input id="ap-phone" placeholder="+1 234 567 890"></div>
       <div class="fg"><label>Diagnosis *</label><input id="ap-diag" placeholder="e.g. Glioblastoma"></div>
-      <div class="fg"><label>Treatment Phase</label><select id="ap-phase"><option>Diagnosis</option><option>Pre-Treatment</option><option>Treatment Phase</option><option>Post-Treatment</option><option>Monitoring</option><option>Palliative</option></select></div>
+      <div class="fg"><label for="ap-phase">Treatment Phase</label><select id="ap-phase"><option>Diagnosis</option><option>Pre-Treatment</option><option>Treatment Phase</option><option>Post-Treatment</option><option>Monitoring</option><option>Palliative</option></select></div>
     </div>
     <div style="display:flex;gap:8px;margin-top:8px;">
       <button class="btn btn-ghost" style="flex:1;" data-action="closeOverlay:add-pat-modal">Cancel</button>

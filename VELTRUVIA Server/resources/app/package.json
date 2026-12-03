@@ -1,6 +1,6 @@
 {
   "name": "veltruvia-server",
-  "version": "7.0.3",
+  "version": "7.0.4",
   "description": "VELTRUVIA neuro-oncology EMR — secure backend (Node + Express + SQLite)",
   "author": "VELTRUVIA <support@veltruvia.example>",
   "type": "module",

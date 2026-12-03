@@ -1,0 +1,27 @@
+# Version labels
+
+Two labels exist in this project and they are **not** interchangeable. This file is the
+single place where they are mapped; `tests/version-labels.test.mjs` fails when they drift.
+
+| Product version (`package.json`, `/health`, desktop updater) | Report edition (`VELTRUVIA-Build-Report-v*.pdf`) | Date | Commit |
+|---|---|---|---|
+| 7.0.4 | 2.7.13 | 2026-12-03 | 4d15fee |
+
+## Rules
+
+1. **Product version** is the shipped artefact version. It lives in six `package.json`
+   files (`VELTRUVIA Server/Doctor/Patient/Lab/resources/app`, `mobile/patient`,
+   `mobile/lab`) and is reported by `GET /health`. It must be identical in all six and
+   must only move forward.
+2. **Report edition** is the document set. The `v2.7.x` numbers belong to the PDF series
+   started in 2.7.0 and kept for continuity with documents already circulated; a new
+   product release does not renumber them, and a new report does not bump the product.
+3. When either changes, add a row above. The test requires the newest row to carry the
+   current product version and an edition matching the newest report PDF on disk.
+
+## History
+
+- `2.7.0`, `2.7.1` — report editions published while the product was 7.0.2 / 7.0.3.
+  Recorded here so the mismatch is documented rather than discovered by an auditor.
+- `2.7.13` — Part 9 (pages 52–57) appended; product bumped to 7.0.4 for the same batch
+  of work, because the delivered code changed.
