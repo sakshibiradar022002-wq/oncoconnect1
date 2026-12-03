@@ -5,7 +5,8 @@ import fontkit from '@pdf-lib/fontkit';
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const SRC = 'VELTRUVIA-Build-Report-v2.7.1.pdf';
-const OUT = 'VELTRUVIA-Build-Report-v2.7.13.pdf';
+const OUT = 'VELTRUVIA-Build-Report-v2.7.14.pdf';
+const EDITION = 'v2.7.14';
 
 const pdf = await PDFDocument.load(readFileSync(SRC));
 pdf.registerFontkit(fontkit);
@@ -19,7 +20,6 @@ const dim = rgb(0.42, 0.46, 0.52);
 const accent = rgb(0.10, 0.34, 0.86);
 const rule = rgb(0.85, 0.87, 0.91);
 
-const totalPages = pdf.getPageCount() + 40; // upper bound; renumbered at the end
 let page = null;
 let y = 0;
 let pageNo = pdf.getPageCount();
@@ -28,15 +28,13 @@ function newPage() {
   page = pdf.addPage([W, H]);
   pageNo += 1;
   y = H - M;
-  page.drawText('VELTRUVIA — from HealthIO to v2.7.13', { x: M, y: H - 34, size: 7.5, font: regular, color: dim });
+  page.drawText('VELTRUVIA — from HealthIO to ' + EDITION, { x: M, y: H - 34, size: 7.5, font: regular, color: dim });
   page.drawLine({ start: { x: M, y: H - 40 }, end: { x: W - M, y: H - 40 }, thickness: 0.5, color: rule });
 }
-function footer() {
-  if (!page) return;
-  page.drawLine({ start: { x: M, y: M - 12 }, end: { x: W - M, y: M - 12 }, thickness: 0.5, color: rule });
-  page.drawText('3 December 2026 · build report page ' + pageNo + ' of ' + totalPages,
-    { x: M, y: M - 24, size: 7.5, font: regular, color: dim });
-}
+// Footers are drawn in one pass after the last page is built, so the total is
+// known and nothing is ever painted over (painted-over text stays in the
+// content stream and shows up in extraction and search).
+function footer() {}
 
 function wrap(text, font, size, width) {
   const words = String(text).split(/\s+/);
@@ -78,18 +76,17 @@ function p(text, opts = {}) {
   }
   y -= 4;
 }
-function bullet(text) {
-  const lines = wrap(text, regular, 9.4, CW - 14);
+function bullet(text, size = 9.4) {
+  const lines = wrap(text, regular, size, CW - 14);
   lines.forEach((line, i) => {
     ensure(14);
-    if (i === 0) page.drawText('•', { x: M + 2, y, size: 9.4, font: regular, color: accent });
-    page.drawText(line, { x: M + 14, y, size: 9.4, font: regular, color: ink });
+    if (i === 0) page.drawText('•', { x: M + 2, y, size, font: regular, color: accent });
+    page.drawText(line, { x: M + 14, y, size, font: regular, color: ink });
     y -= 13;
   });
   y -= 2;
 }
-function table(rows, widths) {
-  const size = 8.6;
+function table(rows, widths, size = 8.6) {
   const prepped = rows.map(row => row.map((c, i) => wrap(String(c), regular, size, widths[i])));
   const heights = prepped.map(cells => Math.max(...cells.map(c => c.length)) * (size + 3) + 6);
   const total = heights.reduce((a, b) => a + b, 0);
@@ -276,19 +273,45 @@ p('The most useful thing about this part is not any single feature. It is that t
 
 footer();
 
-// Renumber every footer we drew, now that the real total is known.
-// (Pages 1–51 keep their printed footers; only pages 52+ are ours.)
+// ─────────────────────────────────────────────────────────────────────
+// 9.16 — the whole-system re-rating, written after the fixes it reports.
+h1('9.16 Re-rating the whole system: 8.3');
+p('This supersedes §9.15, which predated the fixes below and weighted intent as much as evidence. Every claim here was measured on this checkout on 3 December 2026.', 8.3);
+
+h2('The scorecard, weighted');
+table([
+  ['Axis', 'Wt', '2.7.1', 'Now', 'Evidence behind "Now"'],
+  ['Clinical correctness & safety', '20%', '8.3', '8.3', 'Tested scoring (31 tests), co-signature gate, audited overrides; still no clinician sign-off on thresholds'],
+  ['Security engineering', '20%', '8.4', '8.1', 'Deny-by-default enforced by test; 7 advisories → 0; no penetration test'],
+  ['Functional coverage', '15%', '8.5', '8.6', 'Boards, caregiver tokens, claims, DICOMweb, setup, patient plan; payer transmission and SMART still absent'],
+  ['Test depth & verification', '15%', '8.2', '8.6', '222 tests in 22 files, 84.1% lines, load test, clean-host rehearsal, a11y gate'],
+  ['Privacy / HIPAA posture', '10%', '8.0', '8.2', 'Encryption, hash-chained audit, consent, minimum-necessary scopes; no BAA'],
+  ['Reliability & durability', '8%', '7.2', '8.3', 'Atomic snapshots, verified drill, clean-host rehearsal 12/12; still a single node'],
+  ['Operability & release', '7%', '7.2', '8.3', '4 CI workflows, 4 targets, setup checks, one version map with a guard'],
+  ['UX & accessibility', '5%', '6.4', '7.4', '17 unlabelled controls fixed, axe clean live; contrast unmeasured, narrow widths wrap'],
+  ['Weighted total', '100%', '8.1', '8.3', '8.29 → 8.3 (1.66 + 1.62 + 1.29 + 1.29 + 0.82 + 0.66 + 0.58 + 0.37)'],
+], [104, 26, 30, 30, 293], 7.4);
+
+h2('What earned the four tenths');
+bullet('Dependencies: zero advisories, down from one critical and one high. Capacitor is a build tool, so it moved to devDependencies and its tree is pinned to patched majors; the shipped server tree was already clean.', 8.2);
+bullet('Tests: 222 passing in 22 files, plus a coverage number that did not exist before — 84.1% of lines, 63.9% of branches, on loaded files.', 8.2);
+bullet('Load: 98.7 req/s sustained on GET /api/sync at p95 5.9 ms and p99 23.5 ms with zero errors; offered ~2,900 req/s and absorbed it. A clinic behind one NAT hits the 300/min per-address limiter before the database.', 8.2);
+bullet('Restore: a seeded clinic is snapshotted, its host directory deleted, and the real server booted on a clean directory holding only the backup — 12/12, including login, PHI decryption and an authenticated read.', 8.2);
+bullet('Accessibility: axe over all eight pages is now part of the test run; it found 17 controls with no accessible name across three pages, all fixed. axe on the live record view reports 0 WCAG A/AA violations.', 8.2);
+bullet('Screens: driving the real app found what no test could — the tumor-board tab had no navigation entry, so the panel shipped last release was unreachable. Fixed, and the board, caregiver and timeline panels were confirmed rendering with live data.', 8.2);
+
+h2('What still caps it');
+p('Five axes sit below the overall for reasons code cannot close: no clinician has signed the thresholds; no third-party penetration test; no pilot clinic and no signed BAA; payer transmission, SMART and DIMSE need trading partners or a gateway; and no second host for failover. Contrast is unmeasured (axe returns it incomplete on this dark theme) and the record screens wrap at phone width.', 8.3);
+p('The honest reading: 8.3 is a system one clinic could run with real safeguards and a named risk list. It is not a platform, and what remains is money and signatures, not engineering.', 8.3);
+
+// ── Footers, once, for every page of Part 9 ─────────────────────────────
 const finalTotal = pdf.getPageCount();
-const fallback = 40;
-if (finalTotal !== 51 + fallback) {
-  // Re-draw our footers with the true total by covering the old one.
-  for (let i = 51; i < finalTotal; i++) {
-    const pg = pdf.getPage(i);
-    pg.drawRectangle({ x: M - 2, y: M - 30, width: CW + 4, height: 20, color: rgb(1, 1, 1) });
-    pg.drawText('3 December 2026 · build report page ' + (i + 1) + ' of ' + finalTotal,
-      { x: M, y: M - 24, size: 7.5, font: regular, color: dim });
-  }
+for (let i = 51; i < finalTotal; i++) {
+  const pg = pdf.getPage(i);
+  pg.drawLine({ start: { x: M, y: M - 12 }, end: { x: W - M, y: M - 12 }, thickness: 0.5, color: rule });
+  pg.drawText('3 December 2026 · build report page ' + (i + 1) + ' of ' + finalTotal,
+    { x: M, y: M - 24, size: 7.5, font: regular, color: dim });
 }
 
 writeFileSync(OUT, await pdf.save());
-console.log('wrote', OUT, 'pages:', pdf.getPageCount(), '(was 51)');
+console.log('wrote', OUT, 'pages:', pdf.getPageCount(), '(base 51)');

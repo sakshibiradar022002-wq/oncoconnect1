@@ -5,7 +5,7 @@ single place where they are mapped; `tests/version-labels.test.mjs` fails when t
 
 | Product version (`package.json`, `/health`, desktop updater) | Report edition (`VELTRUVIA-Build-Report-v*.pdf`) | Date | Commit |
 |---|---|---|---|
-| 7.0.4 | 2.7.13 | 2026-12-03 | 4d15fee |
+| 7.0.4 | 2.7.14 | 2026-12-03 | af7ab96 |
 
 ## Rules
 
@@ -25,3 +25,5 @@ single place where they are mapped; `tests/version-labels.test.mjs` fails when t
   Recorded here so the mismatch is documented rather than discovered by an auditor.
 - `2.7.13` — Part 9 (pages 52–57) appended; product bumped to 7.0.4 for the same batch
   of work, because the delivered code changed.
+- `2.7.14` — page 58 added (§9.16, the whole-system re-rating), and Part 9 regenerated in
+  one pass so every page carries a single correct footer.
