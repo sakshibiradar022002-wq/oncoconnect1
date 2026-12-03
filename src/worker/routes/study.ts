@@ -6,7 +6,7 @@ import type { AppContext } from '../env'
 
 export const study = new Hono<AppContext>()
 
-const PROMPT_VERSION = 'v1'
+const PROMPT_VERSION = 'v2'
 const DEFAULT_BASE_URL = 'https://freebuff.com/api/v1/paid'
 const DEFAULT_MODEL = 'gpt-4o-mini'
 
@@ -64,12 +64,12 @@ study.post('/generate', async (c) => {
   const baseUrl = (c.env as unknown as Record<string, string | undefined>).OPENAI_BASE_URL || DEFAULT_BASE_URL
   const model = (c.env as unknown as Record<string, string | undefined>).OPENAI_MODEL || DEFAULT_MODEL
 
-  const system = 'You create concise study materials for a Korean-language textbook page. Return ONLY valid JSON. No markdown.'
+  const system = 'You create study materials for an English-speaking learner of Korean. Explanations, questions, answers, and descriptions must be in clear English. Korean words may appear as the term being studied, but every definition, option, explanation, and summary must be English. Return ONLY valid JSON. No markdown.'
   const userPrompt = `Page text:\n${text.slice(0, 12000)}\n\nGenerate only these keys: ${missing.join(', ')}.\n` +
-    'flashcards: array of {term, definition} (5-12 items).\n' +
-    'quiz: array of {question, options:[4 strings], answerIndex:number, explanation} (4-8 items).\n' +
-    'mindmap: {title, children:[{label, children?}]}.\n' +
-    'cheatsheet: {title, items:[string]} (6-12 short items).\n' +
+    'flashcards: array of {term, definition} where term is the Korean word/phrase and definition is in English (5-12 items).\n' +
+    'quiz: array of {question, options:[4 strings], answerIndex:number, explanation} in English (4-8 items).\n' +
+    'mindmap: {title, children:[{label, children?}]} in English.\n' +
+    'cheatsheet: {title, items:[string]} (6-12 short English items).\n' +
     'Return a JSON object with exactly the requested keys.'
 
   let generated: Record<string, unknown> = {}

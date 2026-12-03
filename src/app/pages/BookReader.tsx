@@ -169,7 +169,15 @@ export function BookReader() {
             <div className="mt-3">
               {!pagesText && <p className="text-[13.5px] text-muted">Loading page text…</p>}
               {pagesText && !hasText && <p className="text-[13.5px] text-muted">No extractable text on this page (it may be scanned/image-based).</p>}
-              {hasText && <pre className="max-h-[68vh] overflow-auto whitespace-pre-wrap text-[13px] leading-relaxed text-fg">{pageText}</pre>}
+              {hasText && (
+                <>
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                    <p className="text-[12.5px] text-muted">Select/copy text here if the PDF viewer does not allow selection.</p>
+                    <button type="button" onClick={() => navigator.clipboard?.writeText(pageText)} className="inline-flex h-8 items-center rounded-control border border-line bg-surface px-2.5 text-[12.5px] font-medium">Copy page text</button>
+                  </div>
+                  <pre className="max-h-[68vh] overflow-auto whitespace-pre-wrap text-[13px] leading-relaxed text-fg">{pageText}</pre>
+                </>
+              )}
             </div>
           )}
 
