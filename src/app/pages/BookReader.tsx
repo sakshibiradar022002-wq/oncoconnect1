@@ -7,7 +7,7 @@ import pdfWorkerSrc from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerSrc
 
 import { DEFAULT_BOOKS, type BookProgress, loadProgress } from './Books'
-import { generateStudy, type StudyPayload } from '../lib/api'
+import { generateStudy, loadStudy, type StudyPayload } from '../lib/api'
 
 const PROGRESS_KEY = 'ewha_book_progress'
 
@@ -49,6 +49,15 @@ export function BookReader() {
       .then((data: unknown) => setPagesText(Array.isArray(data) ? (data as string[]) : []))
       .catch(() => setPagesText([]))
   }, [file])
+
+  // Load any previously generated study for this page.
+  useEffect(() => {
+    if (!file) return
+    setStudy(null)
+    loadStudy(file, page)
+      .then((res) => { if (res.cached) setStudy(res.items) })
+      .catch(() => {})
+  }, [file, page])
 
   useEffect(() => {
     if (!file) return

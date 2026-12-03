@@ -102,3 +102,7 @@ export function generateStudy(file: string, page: number, text: string, types: s
     json: { file, page, text, types },
   })
 }
+
+export function loadStudy(file: string, page: number) {
+  return api<{ items: StudyPayload; cached: boolean }>(`/study?file=${encodeURIComponent(file)}&page=${page}`)
+}

@@ -19,6 +19,27 @@ interface GenerateBody {
 
 const ALLOWED_TYPES = new Set(['flashcards', 'quiz', 'mindmap', 'cheatsheet'])
 
+study.get('/', async (c) => {
+  const db = c.get('db')
+  const owner = c.get('user').sub
+  const file = (c.req.query('file') ?? '').trim()
+  const page = Number(c.req.query('page'))
+  if (!file || !Number.isInteger(page) || page < 1) {
+    return c.json({ error: 'file and page are required.' }, 400)
+  }
+  const items: Record<string, unknown> = {}
+  for (const type of ALLOWED_TYPES) {
+    const row = await db
+      .prepare('SELECT payload FROM study_items WHERE owner_sub = ? AND book_file = ? AND page = ? AND type = ? AND prompt_version = ?')
+      .bind(owner, file, page, type, PROMPT_VERSION)
+      .first<{ payload: string }>()
+    if (row?.payload) {
+      try { items[type] = JSON.parse(row.payload) } catch { /* skip */ }
+    }
+  }
+  return privateJson(c, { items, cached: Object.keys(items).length > 0 })
+})
+
 study.post('/generate', async (c) => {
   const db = c.get('db')
   const owner = c.get('user').sub
