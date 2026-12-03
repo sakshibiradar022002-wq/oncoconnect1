@@ -388,7 +388,7 @@ export function Library() {
             <li>• Mastery = 80%+ correct on a card across sessions; units show a checkpoint every 5 units.</li>
             <li>• Review caps daily load so due counts never balloon (set your cap in Review).</li>
             <li>• Freebuff account keeps progress synced across devices.</li>
-            <li>• Audio uses your device's Korean voice, falling back to server TTS.</li>
+            <li>• Audio uses a consistent server-side Korean voice (Google TTS) for correct batchim/pronunciation, falling back to a device voice if unavailable.</li>
           </ul>
         </section>
 
