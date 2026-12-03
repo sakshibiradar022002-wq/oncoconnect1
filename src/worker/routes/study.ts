@@ -95,8 +95,19 @@ study.post('/generate', async (c) => {
       return c.json({ error: 'ai_request_failed', message: `AI request failed (${res.status}). ${errText.slice(0, 200)}` }, 502)
     }
     const data = (await res.json()) as { choices?: { message?: { content?: string } }[] }
-    const content = data.choices?.[0]?.message?.content ?? '{}'
-    generated = JSON.parse(content) as Record<string, unknown>
+    const rawContent = data.choices?.[0]?.message?.content ?? '{}'
+    // Some OpenAI-compatible providers (incl. Gemini) may wrap JSON in markdown fences.
+    const cleaned = rawContent.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim()
+    let parsed: unknown
+    try {
+      parsed = JSON.parse(cleaned)
+    } catch {
+      // Fall back to extracting the first JSON object/array in the text.
+      const match = cleaned.match(/[\[{][\s\S]*[\]}]/)
+      if (!match) throw new Error('AI response was not valid JSON.')
+      parsed = JSON.parse(match[0])
+    }
+    generated = (parsed && typeof parsed === 'object' ? parsed : {}) as Record<string, unknown>
   } catch (e) {
     return c.json({ error: 'ai_parse_failed', message: e instanceof Error ? e.message : 'Failed to parse AI response.' }, 502)
   }
