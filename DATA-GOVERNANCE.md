@@ -49,7 +49,8 @@
 | Nightly DB backups (server) | Kept while disk allows (currently ~9 retained) | `veltruvia-backup.timer`, 02:15 UTC |
 | Offsite backup copies | **Newest 30** (auto-pruned) | Daily pull to a second machine |
 | Clinical records | **Indefinite until the operator deletes them** | TODO: formal retention schedule per jurisdictional law (e.g., India DPDP / record-retention rules) once legal counsel is engaged |
-| Patient/user deprovisioning | Admin removes the account; related rows and store entries removable | TODO: scripted one-click "erase subject" bundle for GDPR/DPDP-style requests |
+| Patient/user deprovisioning | Admin removes the account; related rows and store entries removable | **Scripted**: `scripts/erase-subject.mjs --mrn <MRN>` reports what names the patient and deletes nothing without `--apply`, which requires a stated `--reason`, takes a `VACUUM INTO` backup first, removes the rows and `kv_store` keys, writes a `privacy.erase_subject` audit entry and leaves a JSON report |
+| Erasure scope | Audit rows and hash-only chain anchors survive an erasure | `audit_log` is the evidence that access happened, and blockchain anchors are append-only hashes with no identifiers (RISK-REGISTER S8). Both are disclosed to patients; the report prints exactly what was kept |
 | Audit (blockchain) hashes | Permanent, append-only | Not personal data as stored (hashes); deletion requests cannot unwrite chain entries — this is by design and must be disclosed to patients |
 
 **Right to export:** CSV (per-patient), FHIR resources, HL7 v2 messages, and raw SQL backups — no proprietary formats.

@@ -279,6 +279,13 @@ app.get('/health', async (req, res) => {
     } catch (e) {
       health.auditChain = 'error';
     }
+
+    // External audit sink (AUDIT_WEBHOOK_URL): visible so a forwarder that has
+    // been failing for a week is noticed by the health check, not an audit.
+    try {
+      const { sinkStats } = await import('./audit-sink.js');
+      health.auditSink = sinkStats();
+    } catch (e) { /* non-fatal */ }
     
     if (!health.ok) {
       return res.status(503).json(health);

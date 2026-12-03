@@ -130,6 +130,58 @@ const RCLONE = arg('--rclone');
 const KEEP = Number(arg('--keep', 12));
 const DRY = flag('--dry-run');
 
+// ── Preflight (--check) ────────────────────────────────────────────
+// O1's remaining gap was never the code — it was that no destination was ever
+// configured, so nobody found out until a restore was needed. This reports
+// every requirement at once and writes nothing.
+if (flag('--check')) {
+  const checks = [];
+  const add = (ok, label, detail) => checks.push({ ok, label, detail });
+
+  try { loadKey(); add(true, 'encryption key', 'key loaded'); }
+  catch (err) { add(false, 'encryption key', err.message); }
+
+  add(existsSync(SOURCE), 'source directory', SOURCE);
+  if (existsSync(SOURCE)) {
+    const re0 = new RegExp('^' + PATTERN.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') + '$');
+    const files = readdirSync(SOURCE).filter(f => re0.test(f));
+    add(files.length > 0, 'matching backup',
+      files.length ? `${files.length} file(s) match ${PATTERN}` : `nothing matches ${PATTERN} in ${SOURCE}`);
+  }
+
+  if (DEST) {
+    const dest = resolve(DEST);
+    try {
+      mkdirSync(dest, { recursive: true });
+      const probe = join(dest, `.offsite-write-test-${process.pid}`);
+      writeFileSync(probe, 'ok');
+      unlinkSync(probe);
+      add(true, 'destination', `${dest} (writable)`);
+    } catch (err) {
+      add(false, 'destination', `${dest}: ${err.message}`);
+    }
+  }
+  if (RCLONE) {
+    const remote = RCLONE.replace(/\/+$/, '');
+    try {
+      execFileSync('rclone', ['lsd', remote], { stdio: 'pipe' });
+      add(true, 'rclone remote', remote);
+    } catch (err) {
+      add(false, 'rclone remote', `${remote}: ${String(err.message).split('\n')[0]}`);
+    }
+  }
+  if (!DEST && !RCLONE) add(false, 'destination', 'pass --dest <dir> or --rclone <remote:path>');
+
+  // Custody is not checkable from here, so it is stated rather than ticked.
+  console.log('ℹ️  key custody: keep a copy of the key OFF this host — archives whose only key lives on the VM are lost with the VM');
+  for (const c of checks) console.log(`${c.ok ? '✅' : '❌'} ${c.label}: ${c.detail}`);
+  const missing = checks.filter(c => !c.ok);
+  console.log(missing.length
+    ? `\n✖ ${missing.length} requirement(s) missing — nothing was copied`
+    : '\n✅ offsite copy is configured; run without --check to copy');
+  process.exit(missing.length ? 1 : 0);
+}
+
 if (!DEST && !RCLONE) {
   console.error('❌ pass --dest <dir> or --rclone <remote:path>');
   process.exit(1);

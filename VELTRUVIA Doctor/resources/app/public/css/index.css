@@ -8,6 +8,9 @@
   --border:#1e2d4a;--border2:#2a3d5e;
   --blue:#5f9ff0;--blue2:#2563eb;--blue-light:#6ba3ef;--blue-pale:rgba(74,144,226,0.08);
   --blue-glow:rgba(74,144,226,0.15);--cyan:#4ecdc4;--red:#ff6b6b;--orange:#feca57;--green:#48c774;--purple:#a78bfa;
+  /* Label colour on an --orange background (nav badge). Measured in
+     scripts/measure-contrast.mjs, not chosen by eye. */
+  --on-orange:#1f2937;
   --text:#e2e8f0;--text-muted:#8494b2;--text-dim:#8494b2;
   --amber-text:#feca57;--ok-text:#48c774;
   --shadow:0 2px 8px rgba(0,0,0,0.35);--shadow-lg:0 12px 40px rgba(0,0,0,0.45);
@@ -22,7 +25,11 @@
   --bg:#FAFAFA;--surface:#ffffff;--surface2:#f8faff;--surface3:#eef3fd;
   --border:#dde5f3;--border2:#c0cfe0;
   --blue:#2563eb;--blue2:#1d4ed8;--blue-light:#3b82f6;--blue-pale:rgba(37,99,235,0.06);
-  --blue-glow:rgba(37,99,235,0.08);--cyan:#0e7490;--red:#dc2626;--orange:#d97706;--green:#059669;--purple:#7c3aed;
+  --blue-glow:rgba(37,99,235,0.08);--cyan:#0e7490;--red:#dc2626;
+  /* #d97706 and #059669 were 3.06:1 and 3.61:1 against white — below AA for
+     the 11–12px labels that use them. Darkened to the measured AA values. */
+  --orange:#b45309;--green:#047857;--purple:#7c3aed;
+  --on-orange:#ffffff;
   --text:#1a2740;--text-muted:#5a6d8e;--text-dim:#5a6d8e;
   --amber-text:#b45309;--ok-text:#047857;
   --shadow:0 1px 4px rgba(37,99,235,0.06);--shadow-lg:0 8px 32px rgba(37,99,235,0.08);
@@ -75,7 +82,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px var(--blue-glow);bo
 .nav-item.active{background:var(--blue-pale);color:var(--blue);font-weight:600;}
 .nav-item.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:55%;background:linear-gradient(180deg,var(--blue),var(--blue2));border-radius:0 6px 6px 0;box-shadow:0 0 8px rgba(74,144,226,0.3);}
 .nav-item .ni{width:18px;font-size:15px;text-align:center;flex-shrink:0;}
-.nav-badge{margin-left:auto;background:linear-gradient(135deg,var(--orange),#f59e0b);color:#1f2937;font-size:10px;padding:2px 8px;border-radius:10px;font-weight:700;box-shadow:0 2px 8px rgba(245,158,11,0.3);}
+.nav-badge{margin-left:auto;background:linear-gradient(135deg,var(--orange),#f59e0b);color:var(--on-orange);font-size:10px;padding:2px 8px;border-radius:10px;font-weight:700;box-shadow:0 2px 8px rgba(245,158,11,0.3);}
 
 
 .billing-stat-card{padding:16px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;}
@@ -357,6 +364,22 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px var(--blue-glow);bo
   .chat-container{flex-direction:column!important;height:auto!important;}
   .chat-sidebar{width:auto!important;max-height:200px;}
   .chat-main{min-height:320px;}
+}
+
+/* Phone widths (≤600px). The record view is the screen a clinician actually
+   opens on a phone: the side navigation becomes a horizontal strip, the content
+   loses its 36px gutter, wide tables scroll inside the panel instead of
+   stretching the page, and two/three-column grids stack. */
+@media(max-width:600px){
+  .record-body{flex-direction:column;}
+  .record-nav{width:100%;display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;border-right:none;border-bottom:1px solid var(--border);padding:10px 12px;}
+  .record-nav .rnav-item{flex:0 0 auto;white-space:nowrap;}
+  .record-content{padding:18px 14px;}
+  .record-topbar{padding:12px 14px;}
+  .record-topbar > *{min-width:0;}
+  .record-content table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  .record-content .g2,.record-content .g3,.record-content .g4{grid-template-columns:1fr;}
+  .stats-row{grid-template-columns:1fr 1fr;}
 }
 #nav-fab:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(59,130,246,0.5);}
 

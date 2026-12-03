@@ -9,6 +9,7 @@ import { z } from 'zod';
 import { db, writeAudit } from '../db/index.js';
 import { authenticate, requireRole } from '../middleware/auth.js';
 import { asyncHandler } from '../middleware/validate.js';
+import { randomToken } from '../crypto.js';
 
 export const fhirRouter = Router();
 
@@ -108,6 +109,7 @@ fhirRouter.get('/metadata', asyncHandler(async (req, res) => {
           interaction: [
             { code: 'read' },
             { code: 'search-type' },
+            { code: 'create' },
           ],
           searchParam: [
             { name: 'patient', type: 'reference' },
@@ -321,6 +323,114 @@ fhirRouter.get('/AllergyIntolerance', asyncHandler(async (req, res) => {
   };
 
   res.json(bundle);
+}));
+
+// ── Import AllergyIntolerance resources ────────────────────────────
+// The CDS allergy check is only as good as the list behind it, and that list
+// used to depend on someone retyping allergies. This accepts a single
+// AllergyIntolerance or a Bundle of them — what a hospital FHIR export
+// actually looks like — so the list can be loaded instead.
+//
+// Nothing is invented and nothing is silently dropped: a resource with no
+// patient reference or no drug name comes back in `rejected` with a reason.
+// The row id is derived from the FHIR resource id, so re-importing the same
+// bundle updates rather than duplicates.
+const ALLERGY_SEVERITIES = new Set(['mild', 'moderate', 'severe', 'anaphylaxis']);
+
+function mrnFromAllergy(resource) {
+  const ref = resource?.patient?.reference || resource?.subject?.reference;
+  if (typeof ref === 'string' && /^Patient\//i.test(ref)) {
+    const mrn = ref.slice('Patient/'.length).trim().toUpperCase();
+    if (mrn) return mrn;
+  }
+  const ident = (resource?.patient?.identifier || resource?.identifier || [])[0];
+  const value = ident?.value;
+  return value ? String(value).trim().toUpperCase() : null;
+}
+
+function drugFromAllergy(resource) {
+  const direct = resource?.code?.text;
+  if (direct && String(direct).trim()) return String(direct).toLowerCase().trim();
+  const coding = Array.isArray(resource?.code?.coding) ? resource.code.coding : [];
+  const display = coding.map(c => c?.display || c?.code).filter(Boolean)[0];
+  return display ? String(display).toLowerCase().trim() : null;
+}
+
+function severityFromAllergy(resource) {
+  const manifestations = (Array.isArray(resource?.reaction) ? resource.reaction : [])
+    .flatMap(r => (Array.isArray(r?.manifestation) ? r.manifestation : []))
+    .map(m => String(m?.text || ''))
+    .join(' ')
+    .toLowerCase();
+  if (manifestations.includes('anaphylaxis')) return 'anaphylaxis';
+  const sev = String(resource?.reaction?.[0]?.severity || '').toLowerCase();
+  if (ALLERGY_SEVERITIES.has(sev)) return sev;
+  if (resource?.criticality === 'high') return 'severe';
+  return 'moderate';
+}
+
+fhirRouter.post('/AllergyIntolerance', asyncHandler(async (req, res) => {
+  const body = req.body || {};
+  const resources = body.resourceType === 'Bundle'
+    ? (Array.isArray(body.entry) ? body.entry : []).map(e => e?.resource).filter(r => r?.resourceType === 'AllergyIntolerance')
+    : (body.resourceType === 'AllergyIntolerance' ? [body] : []);
+
+  if (!resources.length) {
+    return res.status(400).json({
+      resourceType: 'OperationOutcome',
+      issue: [{
+        severity: 'error', code: 'invalid',
+        diagnostics: 'Send an AllergyIntolerance resource, or a Bundle whose entries are AllergyIntolerance resources',
+      }],
+    });
+  }
+  if (resources.length > 2000) {
+    return res.status(413).json({ error: 'Import at most 2000 AllergyIntolerance resources per request' });
+  }
+
+  const imported = [];
+  const rejected = [];
+  for (const [index, r] of resources.entries()) {
+    const mrn = mrnFromAllergy(r);
+    const drugName = drugFromAllergy(r);
+    if (!mrn) { rejected.push({ index, reason: 'no Patient/<mrn> reference and no patient identifier value' }); continue; }
+    if (mrn.length > 40) { rejected.push({ index, mrn, reason: 'MRN longer than 40 characters' }); continue; }
+    if (!drugName) { rejected.push({ index, mrn, reason: 'no code.text and no coding display/code to name the substance' }); continue; }
+    if (drugName.length > 200) { rejected.push({ index, mrn, reason: 'substance name longer than 200 characters' }); continue; }
+
+    const reactionText = (Array.isArray(r.reaction) ? r.reaction : [])
+      .flatMap(x => (Array.isArray(x?.manifestation) ? x.manifestation : []))
+      .map(m => m?.text).filter(Boolean).join('; ').slice(0, 500) || null;
+    const severity = severityFromAllergy(r);
+    const id = typeof r.id === 'string' && r.id.trim() && r.id.length <= 64
+      ? `fhir-${r.id.trim()}`
+      : randomToken(16);
+
+    await db.prepare(`
+      INSERT OR REPLACE INTO patient_allergies (id, patient_mrn, drug_name, reaction, severity)
+      VALUES (?, ?, ?, ?, ?)
+    `).run(id, mrn, drugName, reactionText, severity);
+    imported.push({ id, mrn, drugName, severity });
+  }
+
+  if (imported.length) {
+    const mrns = [...new Set(imported.map(x => x.mrn))];
+    await writeAudit({
+      actorId: req.auth.subjectId, actorRole: req.auth.role,
+      action: 'cds.allergy_import', targetId: mrns.slice(0, 20).join(','),
+      detail: { imported: imported.length, rejected: rejected.length, patients: mrns.length, source: 'fhir' },
+      ip: req.ip,
+    });
+  }
+
+  res.status(imported.length ? 201 : 400).json({
+    ok: imported.length > 0,
+    imported, rejected,
+    total: resources.length,
+    message: imported.length
+      ? `${imported.length} of ${resources.length} allergies imported${rejected.length ? `, ${rejected.length} rejected` : ''}.`
+      : 'Nothing imported — every resource was missing a patient reference or a substance name.',
+  });
 }));
 
 // ── Bundle resource (aggregate patient data) ───────────────────────

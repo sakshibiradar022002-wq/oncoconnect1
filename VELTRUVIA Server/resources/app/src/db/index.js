@@ -274,12 +274,13 @@ export async function initTestData() {
 
 export async function writeAudit({ actorId, actorRole, action, targetId, detail, ip }) {
   const now = new Date().toISOString();
-  
+  const auditId = randomToken(12);
+
   // Write to database (primary storage)
   await db.prepare(
     'INSERT INTO audit_log (id, actor_id, actor_role, action, target_id, detail_enc, ip, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
   ).run(
-    randomToken(12), actorId || null, actorRole || null, action,
+    auditId, actorId || null, actorRole || null, action,
     targetId || null, detail ? encryptPHI(detail) : null, ip || null,
     now
   );
@@ -297,4 +298,15 @@ export async function writeAudit({ actorId, actorRole, action, targetId, detail,
   } catch (err) {
     // Blockchain not available, continue without it
   }
+
+  // Optional external sink (AUDIT_WEBHOOK_URL). Fire-and-forget by design: the
+  // row above is the record, the forward is a second copy. A sink that is down
+  // or slow must never delay or fail the request that produced the event.
+  try {
+    const { enqueueAuditEvent } = await import('../audit-sink.js');
+    enqueueAuditEvent({
+      id: auditId, ts: now, actorId: actorId || null, actorRole: actorRole || null,
+      action, targetId: targetId || null, ip: ip || null,
+    });
+  } catch { /* sink module unavailable — the row is already written */ }
 }

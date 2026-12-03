@@ -102,8 +102,9 @@ flowchart LR
 
 - Second geographically separate backup copy (currently one operator PC).
 - FHIR AllergyIntolerance import (C3 residual).
-- Formal retention/deletion pipeline for DPDP/GDPR erase requests
-  (see `DATA-GOVERNANCE.md` §4).
+- A formal retention *schedule* (how long each data class is kept) — erasure
+  itself is now scripted (`scripts/erase-subject.mjs`, see `DATA-GOVERNANCE.md`
+  §4); choosing the retention periods needs legal counsel.
 
 Implemented since this section was written, and no longer open: automated
 audit-log anomaly alerting (S6) — `scripts/audit-anomaly.mjs` + the alerting
