@@ -346,3 +346,32 @@ async function submitBatchCSV() {
   renderLabUpload();
   refreshLabTasks();
 }
+
+// ═══════════════════════════════════════════════════════════════
+// CARE PLAN + PLAIN-LANGUAGE RESULTS (patient's own view)
+// ═══════════════════════════════════════════════════════════════
+const _origRenderProfileCP=window.renderProfile;
+window.renderProfile=function(){
+  if(_origRenderProfileCP)_origRenderProfileCP();
+  const el=document.getElementById('profile-content');if(!el)return;
+  const card=document.createElement('div');
+  card.style.cssText='background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin-top:12px;';
+  card.innerHTML='<div style="font-weight:800;font-size:14px;margin-bottom:8px;">🧭 What happens next</div><div id="cp-body" style="font-size:12.5px;color:var(--text-muted);">Loading…</div>';
+  el.appendChild(card);
+  loadCarePlan();
+};
+async function loadCarePlan(){
+  const body=document.getElementById('cp-body');if(!body)return;
+  try{
+    const r=await api('/care/patient-plan');
+    const items=(r.plan&&r.plan.items)||[];
+    let h='<div style="font-weight:600;color:var(--text);margin-bottom:8px;">'+esc(r.plan.headline)+'</div>';
+    h+=items.map(i=>'<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);"><span>'+esc(i.title)+'</span><span style="color:var(--text-dim);white-space:nowrap;">'+esc(i.date)+'</span></div>').join('');
+    const labs=(r.labs||[]).slice(-4).reverse();
+    if(labs.length){
+      h+='<div style="font-weight:700;margin:12px 0 6px;">Your latest results</div>';
+      h+=labs.map(l=>'<div style="padding:6px 0;border-bottom:1px solid var(--border);"><b>'+esc(l.name)+'</b> '+esc(String(l.value))+'<div style="font-size:11px;color:var(--text-dim);line-height:1.4;">'+esc(l.explanation||'')+'</div></div>').join('');
+    }
+    body.innerHTML=h;
+  }catch(e){body.innerHTML='<span style="color:var(--text-dim);">Care plan unavailable: '+esc(e.message)+'</span>';}
+}

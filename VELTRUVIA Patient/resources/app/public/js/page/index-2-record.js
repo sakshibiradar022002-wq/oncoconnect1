@@ -11,7 +11,7 @@ function openRecord(mrn){
   document.querySelectorAll('.rtab').forEach(t=>t.classList.remove('active'));
   document.querySelector('.rnav-item').classList.add('active');
   document.getElementById('rt-identity').classList.add('active');
-  setTimeout(()=>{rCalcBP();rCalcBMI();rCalcAge();rCalcSpO2();rCalcTemp();calcEQD2();renderAllergyTags();renderLabsTable();renderMedList();renderRecordLogs(mrn);loadTrendsTab(mrn);renderRecordAppts(mrn);renderQuickSummary();checkDrugAllergyWarning();rCalcEGFR();renderMDTNotes(mrn);renderImagingReports(mrn);renderDrugInteractionBanner(mrn);renderRecordClinicalSupport(mrn);importLabSubs(mrn);renderLabReqs(mrn);rRxLoadAllergySummary();rRxLoadServerPrescriptions();rNotesLoad();rChemoLoad();rRefLoad();rDocsLoad();rOutLoad();loadNCCNTab(mrn);loadPatientBilling(mrn);rDssInit();rAlertLoad(mrn);},50);
+  setTimeout(()=>{rCalcBP();rCalcBMI();rCalcAge();rCalcSpO2();rCalcTemp();calcEQD2();renderAllergyTags();renderLabsTable();renderMedList();renderRecordLogs(mrn);loadTrendsTab(mrn);renderRecordAppts(mrn);renderQuickSummary();checkDrugAllergyWarning();rCalcEGFR();renderMDTNotes(mrn);renderImagingReports(mrn);renderDrugInteractionBanner(mrn);renderRecordClinicalSupport(mrn);importLabSubs(mrn);renderLabReqs(mrn);rRxLoadAllergySummary();rRxLoadServerPrescriptions();rNotesLoad();rChemoLoad();rRefLoad();rDocsLoad();rOutLoad();loadNCCNTab(mrn);loadPatientBilling(mrn);rDssInit();rAlertLoad(mrn);renderTumorBoard();renderTimeline();renderCaregiver();renderBillingOps();},50);
 }
 
 function buildRecordTabs(p){
@@ -65,6 +65,10 @@ function buildRecordTabs(p){
         <div class="fg"><label>Phone</label><input id="r-emergency-phone" value="${esc(p.emergencyPhone||'')}"></div>
         <div class="fg"><label>Relationship</label><select id="r-emergency-rel">${['Spouse','Parent','Child','Sibling','Friend','Caregiver','Other'].map(o=>`<option${(p.emergencyRel||'')===o?' selected':''}>${o}</option>`).join('')}</select></div>
       </div>
+    </div>
+    <div class="rt-section">
+      <div class="rt-title">Caregiver Access</div>
+      <div id="r-caregiver" style="font-size:12px;">Loading…</div>
     </div>
     <div class="rt-section">
       <div class="rt-title">Insurance</div>
@@ -596,6 +600,7 @@ function buildRecordTabs(p){
 
   <!-- ══ TAB 9: MDT NOTES ══ -->
   <div id="rt-mdt" class="rtab">
+    <div id="r-tb" style="margin-bottom:18px;"></div>
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
       <div class="rt-title" style="margin:0;padding:0;border:none;">Tumor Board / MDT Notes</div>
       <button class="btn btn-primary btn-sm" data-action="showFormDate:r-mdt-form,mdt-date">+ Add Meeting</button>
@@ -651,6 +656,7 @@ function buildRecordTabs(p){
 
   <!-- ══ TAB 11: HEALTH LOGS ══ -->
   <div id="rt-logs" class="rtab">
+    <div id="r-timeline" style="margin-bottom:18px;"></div>
     <div class="rt-title">Patient Health Logs</div>
     <div id="r-logs-trends" style="display:none;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:14px;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
@@ -784,6 +790,7 @@ function buildRecordTabs(p){
 
   <!-- ══ BILLING (per-patient) ══ -->
   <div id="rt-billing" class="rtab">
+    <div id="r-billing-ops" style="margin-bottom:14px;"></div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
       <div class="rt-title" style="margin:0;padding:0;border:none;">💰 Billing &amp; Insurance</div>
       <div style="display:flex;gap:6px;"><button class="btn btn-ghost btn-sm" data-action="printLatestInvoice:@v:selectedMRN">🖨 Print latest</button><button class="btn btn-primary btn-sm" data-action="createPatientInvoice">+ New Invoice</button></div>
@@ -1831,4 +1838,115 @@ async function rAlertLoad(mrn){
 
 async function rAlertAck(id){
   try{await api('/clinical/alerts/'+id+'/ack',{method:'POST',body:JSON.stringify({status:'acknowledged'})});rAlertLoad(selectedMRN);flash('Alert acknowledged');}catch(e){AppDialog.alert(e.message)}
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TUMOR BOARD — sessions, frozen case snapshots, consensus
+// ═══════════════════════════════════════════════════════════════
+async function renderTumorBoard(){
+  const el=document.getElementById('r-tb');if(!el)return;
+  el.innerHTML='<div style="font-size:11px;color:var(--text-muted);">Loading boards…</div>';
+  try{
+    const r=await api('/tb/sessions?limit=8');
+    const sessions=(r&&r.sessions)||[];
+    let h='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><div class="rt-title" style="margin:0;padding:0;border:none;">Scheduled Boards</div><button class="btn btn-primary btn-sm" data-action="tbNewSession">+ New Session</button></div>';
+    if(!sessions.length){h+='<div class="empty-card">No tumor board sessions scheduled.</div>';}
+    h+=sessions.map(s=>'<div class="info-card" style="padding:10px 14px;margin-bottom:6px;"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;"><div><b>'+esc(s.title)+'</b><div style="font-size:11px;color:var(--text-dim);">'+esc(s.scheduledFor)+' · '+esc(s.location||'—')+' · '+Number(s.caseCount||0)+' case(s)'+(s.chair?' · '+esc(s.chair):'')+'</div></div><div style="display:flex;gap:6px;align-items:center;"><span class="badge" style="background:var(--surface2);color:var(--text-muted);">'+esc(s.status)+'</span>'+(s.status!=='closed'&&s.status!=='cancelled'?'<button class="btn btn-ghost btn-sm" data-action="tbAddCase:'+s.id+'">Add this patient</button>':'')+'<button class="btn btn-ghost btn-sm" data-action="tbOpen:'+s.id+'">Open</button></div></div><div id="tb-detail-'+s.id+'"></div></div>').join('');
+    el.innerHTML=h;
+  }catch(e){el.innerHTML='<div class="empty-card">Could not load tumor boards: '+esc(e.message)+'</div>';}
+}
+async function tbNewSession(){
+  const date=await AppDialog.prompt('Session date (YYYY-MM-DD)',new Date().toISOString().slice(0,10));
+  if(!date)return;
+  const title=await AppDialog.prompt('Title','Neuro-Oncology Tumor Board');
+  if(title===null)return;
+  try{await api('/tb/sessions',{method:'POST',body:JSON.stringify({scheduledFor:date,title:title||'Tumor Board'})});flash('Session created');renderTumorBoard();}catch(e){AppDialog.alert(e.message)}
+}
+async function tbAddCase(id){
+  const q=await AppDialog.prompt('Question for the board (optional)','Review plan and next imaging');
+  try{await api('/tb/sessions/'+id+'/cases',{method:'POST',body:JSON.stringify({mrn:selectedMRN,question:q||undefined})});flash('Case added — record snapshot frozen');renderTumorBoard();}catch(e){AppDialog.alert(e.message)}
+}
+async function tbOpen(id){
+  const box=document.getElementById('tb-detail-'+id);if(!box)return;
+  box.innerHTML='<div style="font-size:11px;color:var(--text-dim);">Loading cases…</div>';
+  try{
+    const r=await api('/tb/sessions/'+id);
+    const cases=(r&&r.cases)||[];
+    if(!cases.length){box.innerHTML='<div style="font-size:11px;color:var(--text-dim);margin-top:8px;">No cases on this session yet.</div>';return;}
+    box.innerHTML='<div style="margin-top:10px;border-top:1px solid var(--border);padding-top:8px;">'+cases.map(c=>{
+      const s=c.snapshot||{};
+      return '<div style="padding:8px 0;border-bottom:1px solid var(--border);"><div style="display:flex;justify-content:space-between;gap:8px;"><div style="font-size:12px;"><b>'+esc(s.name||c.mrn)+'</b> <span style="color:var(--text-dim);">MRN '+esc(c.mrn)+'</span><div style="font-size:11px;color:var(--text-dim);">'+esc(s.diag||'—')+(s.whoGrade?' · '+esc(s.whoGrade):'')+(s.recist?' · RECIST '+esc(s.recist):'')+'</div>'+(c.question?'<div style="font-size:11px;color:var(--orange);margin-top:2px;">Q: '+esc(c.question)+'</div>':'')+(c.decision?'<div style="font-size:11px;color:var(--green);margin-top:2px;">Decision: '+esc(c.decision)+'</div>':'')+'</div><div style="display:flex;gap:4px;align-items:flex-start;"><span class="badge" style="background:var(--surface2);color:var(--text-muted);">'+esc(c.status)+'</span>'+(c.status!=='decided'?'<button class="btn btn-primary btn-sm" data-action="tbDecide:'+c.id+'">Record decision</button>':'')+'</div></div></div>';
+    }).join('')+'</div>';
+  }catch(e){box.innerHTML='<div style="font-size:11px;color:var(--red);">'+esc(e.message)+'</div>';}
+}
+async function tbDecide(caseId){
+  const decision=await AppDialog.prompt('Board consensus decision','');
+  if(!decision)return;
+  try{await api('/tb/cases/'+caseId,{method:'PATCH',body:JSON.stringify({status:'decided',decision})});flash('Decision recorded');renderTumorBoard();}catch(e){AppDialog.alert(e.message)}
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PER-PATIENT AUDIT TIMELINE
+// ═══════════════════════════════════════════════════════════════
+async function renderTimeline(){
+  const el=document.getElementById('r-timeline');if(!el)return;
+  try{
+    const r=await api('/care/timeline/'+encodeURIComponent(selectedMRN)+'?limit=60');
+    const ev=(r&&r.events)||[];
+    const col={clinical_audit:'var(--blue)',co_signature:'var(--orange)',alert:'var(--red)',chemo:'var(--green)',tumor_board:'var(--cyan)',caregiver:'var(--text-muted)'};
+    let h='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--text-muted);">Who did what, in order</div><span style="font-size:11px;color:var(--text-dim);">'+ev.length+' events</span></div>';
+    if(!ev.length)h+='<div class="empty-card">No recorded events yet.</div>';
+    h+=ev.map(e=>'<div style="display:grid;grid-template-columns:132px 104px 1fr;gap:8px;padding:5px 0;border-bottom:1px solid var(--border);font-size:11.5px;align-items:start;"><span style="color:var(--text-dim);font-family:var(--mono);font-size:10.5px;">'+esc(String(e.at||'').replace('T',' ').slice(0,19))+'</span><span style="color:'+(col[e.source]||'var(--text-muted)')+';font-size:10.5px;">'+esc(e.source)+'</span><span><b>'+esc(e.action)+'</b>'+(e.detail?'<div style="color:var(--text-dim);font-size:10.5px;">'+esc(typeof e.detail==='string'?e.detail:JSON.stringify(e.detail)).slice(0,220)+'</div>':'')+'</span></div>').join('');
+    el.innerHTML=h;
+  }catch(e){el.innerHTML='<div class="empty-card">Timeline unavailable: '+esc(e.message)+'</div>';}
+}
+
+// ═══════════════════════════════════════════════════════════════
+// CAREGIVER DELEGATED ACCESS
+// ═══════════════════════════════════════════════════════════════
+async function renderCaregiver(){
+  const el=document.getElementById('r-caregiver');if(!el)return;
+  try{
+    const r=await api('/care/caregiver/'+encodeURIComponent(selectedMRN));
+    const links=(r&&r.links)||[];
+    let h='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><span style="color:var(--text-muted);font-size:11.5px;">Scoped, revocable access to the care plan and results. Notes and imaging are never shared.</span><button class="btn btn-primary btn-sm" data-action="cgGrant">+ Grant access</button></div>';
+    if(!links.length)h+='<div style="font-size:11.5px;color:var(--text-dim);">No caregiver has been granted access.</div>';
+    h+=links.map(l=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);"><div><b>'+esc(l.name)+'</b>'+(l.relationship?' <span style="color:var(--text-dim);">('+esc(l.relationship)+')</span>':'')+'<div style="font-size:10.5px;color:var(--text-dim);">'+esc(l.scopes)+' · '+Number(l.accessCount||0)+' read(s)'+(l.lastAccessAt?' · last '+esc(String(l.lastAccessAt).slice(0,10)):'')+'</div></div><div style="display:flex;gap:6px;align-items:center;"><span class="badge" style="background:'+(l.status==='revoked'?'rgba(220,38,38,.12)':'rgba(5,150,105,.12)')+';color:'+(l.status==='revoked'?'var(--red)':'var(--green)')+';">'+esc(l.status)+'</span>'+(l.status==='active'?'<button class="btn btn-ghost btn-sm" data-action="cgRevoke:'+l.id+'">Revoke</button>':'')+'</div></div>').join('');
+    el.innerHTML=h;
+  }catch(e){el.innerHTML='<div style="font-size:11.5px;color:var(--text-dim);">Caregiver access unavailable: '+esc(e.message)+'</div>';}
+}
+async function cgGrant(){
+  const name=await AppDialog.prompt('Caregiver name','');
+  if(!name)return;
+  const rel=await AppDialog.prompt('Relationship (optional)','Daughter');
+  const ok=await AppDialog.confirm('Record that the patient has consented to share their care plan and results with '+name+'?',{okLabel:'Consent recorded'});
+  if(!ok)return;
+  try{
+    const r=await api('/care/caregiver',{method:'POST',body:JSON.stringify({mrn:selectedMRN,name,relationship:rel||undefined,scopes:'plan,results',consent:true})});
+    await AppDialog.alert('Access token (shown once):\n\n'+r.token+'\n\nGive this to '+name+'. It cannot be viewed again.',{title:'Caregiver token'});
+    renderCaregiver();
+  }catch(e){AppDialog.alert(e.message)}
+}
+async function cgRevoke(id){
+  if(!await AppDialog.confirm('Revoke this caregiver\'s access immediately?',{danger:true,okLabel:'Revoke'}))return;
+  try{await api('/care/caregiver/'+id+'/revoke',{method:'POST',body:'{}'});flash('Access revoked');renderCaregiver();}catch(e){AppDialog.alert(e.message)}
+}
+
+// ═══════════════════════════════════════════════════════════════
+// BILLING — X12 837P export
+// ═══════════════════════════════════════════════════════════════
+function renderBillingOps(){
+  const el=document.getElementById('r-billing-ops');if(!el)return;
+  el.innerHTML='<div class="info-card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;"><div style="font-size:11.5px;color:var(--text-muted);">Export unpaid claims as an X12 837P file (005010X222A1). Claims without service lines are skipped and named.</div><button class="btn btn-primary btn-sm" data-action="export837p">Export 837P</button></div>';
+}
+async function export837p(){
+  try{
+    const r=await fetch('/api/interop/claims/837p',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({})});
+    if(!r.ok){const e=await r.json().catch(()=>({error:r.statusText}));throw new Error((e.problems||[]).join(' ')||e.error||'Export failed');}
+    const skipped=r.headers.get('X-Skipped-Claims');
+    const text=await r.text();
+    const blob=new Blob([text],{type:'text/plain'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='veltruvia-837p-'+new Date().toISOString().slice(0,10)+'.edi';a.click();
+    flash('837P exported'+(skipped?' — skipped: '+skipped:''));
+  }catch(e){AppDialog.alert(e.message)}
 }

@@ -151,12 +151,37 @@ function flash(msg){const d=document.createElement('div');d.style.cssText='posit
 // Returns true when the server accepted the changes, false when it could not
 // be reached. Callers that show a success message to the user MUST use this
 // result — a toast that says "saved" after a failed push is a lie.
+// ── Offline write queue ──
+// A record saved while the server is unreachable is not lost and not silently
+// forgotten: the change set is queued locally and replayed, in order, when the
+// connection returns. Queued changes are merged, never replaced, so two saves
+// in one outage both land.
+const OFFLINE_QUEUE_KEY='vlt_offline_sync_queue';
+function offlineQueueRead(){try{return JSON.parse(localStorage.getItem(OFFLINE_QUEUE_KEY)||'[]')||[]}catch(e){return[]}}
+function offlineQueueWrite(q){try{localStorage.setItem(OFFLINE_QUEUE_KEY,JSON.stringify(q.slice(-200)))}catch(e){}}
+function queueOfflineChanges(changes){const q=offlineQueueRead();q.push({changes,at:Date.now()});offlineQueueWrite(q);return q.length}
+function offlineQueueSize(){return offlineQueueRead().length}
+async function flushOfflineQueue(){
+  const q=offlineQueueRead();if(!q.length)return 0;
+  const remaining=[];
+  for(const item of q){
+    try{await api('/sync',{method:'PUT',body:JSON.stringify({changes:item.changes})});}
+    catch(e){remaining.push(item);}
+  }
+  offlineQueueWrite(remaining);
+  if(!remaining.length&&window.AppDialog&&AppDialog.toast)AppDialog.toast('✅ Offline changes synced — '+q.length+' save(s) delivered');
+  return remaining.length;
+}
+window.addEventListener('online',()=>{flushOfflineQueue();});
+window.addEventListener('load',()=>{setTimeout(()=>{flushOfflineQueue();},3000);});
+
 async function pushToServer(changes){
   try{await api('/sync',{method:'PUT',body:JSON.stringify({changes})});return true}
   catch(e){
     console.warn('[sync] push failed:',e.message);
-    if(window.AppDialog&&AppDialog.toast)AppDialog.toast('📴 Server unreachable — saved on this computer, will sync when connection returns');
-    else flash('⚠️ Server unreachable — saved locally only');
+    const pending=queueOfflineChanges(changes);
+    if(window.AppDialog&&AppDialog.toast)AppDialog.toast('📴 Server unreachable — queued on this computer ('+pending+' pending), will sync when connection returns');
+    else flash('⚠️ Server unreachable — '+pending+' change(s) queued locally');
     return false;
   }
 }

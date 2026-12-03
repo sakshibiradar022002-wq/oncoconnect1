@@ -49,6 +49,10 @@ import { clinicalRouter, seedDrugInteractions } from './routes/clinical-support.
 import { prescriptionRouter } from './routes/prescriptions.js';
 import { clinicalFeaturesRouter, seedProtocols } from './routes/clinical-features.js';
 import { clinicalScoringRouter } from './routes/clinical-scoring.js';
+import { tumorBoardRouter } from './routes/tumor-board.js';
+import { careOpsRouter } from './routes/care-ops.js';
+import { interopRouter } from './routes/interop.js';
+import { adminOpsRouter } from './routes/admin-ops.js';
 import { telehealthRouter, startTelehealthCleanup } from './routes/telehealth.js';
 import { emailOtpRouter } from './routes/email-otp.js';
 import billingNccnHipaaRouter from './routes/billing-nccn-hipaa.js';
@@ -117,6 +121,11 @@ app.use('/api/x/attachments', express.raw({ limit: '10mb', type: () => true }));
 app.use('/api/images', express.raw({
   limit: '10mb',
   type: (req) => req.method === 'POST' && !/json/i.test(String(req.headers['content-type'] || '')),
+}));
+// DICOMweb STOW-RS posts raw DICOM (or multipart/related) up to 50 MB.
+app.use('/api/interop/dicom', express.raw({
+  limit: '50mb',
+  type: () => true,
 }));
 app.use(express.json({ limit: '8mb' })); // lab file uploads (base64) can be large
 app.use(cookieParser());
@@ -314,6 +323,10 @@ app.use('/api/cds', apiLimiter, clinicalRouter);
 app.use('/api/rx', apiLimiter, prescriptionRouter);
 app.use('/api/features', apiLimiter, clinicalFeaturesRouter);
 app.use('/api/clinical', apiLimiter, clinicalScoringRouter);
+app.use('/api/tb', apiLimiter, tumorBoardRouter);
+app.use('/api/care', apiLimiter, careOpsRouter);
+app.use('/api/interop', apiLimiter, interopRouter);
+app.use('/api/ops', apiLimiter, adminOpsRouter);
 app.use('/api/telehealth', apiLimiter, telehealthRouter);
 app.use('/api/auth/otp', authLimiter, emailOtpRouter);
 app.use('/api/hl7', apiLimiter, hl7Router);

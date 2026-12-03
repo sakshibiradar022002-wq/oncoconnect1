@@ -131,6 +131,20 @@ input:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-pale);outli
       </div>
     </div>
     <div class="card">
+      <h2>🚀 First-run setup</h2>
+      <div id="setup-status" style="font-size:12.5px;line-height:1.7;">Loading…</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+        <label class="btn-g" style="font-size:11px;cursor:pointer;">📥 Import patients (CSV)<input type="file" id="csv-file" accept=".csv,text/csv" style="display:none;"></label>
+      </div>
+      <div id="setup-import-result" style="font-size:12px;margin-top:10px;line-height:1.6;"></div>
+    </div>
+    <div class="card">
+      <h2>💾 Backups</h2>
+      <div id="backup-status" style="font-size:12.5px;line-height:1.7;">Loading…</div>
+      <button class="btn-g" data-action="verifyBackup" style="font-size:11px;margin-top:10px;">Verify newest backup</button>
+      <div id="backup-report" style="font-size:12px;margin-top:10px;line-height:1.6;"></div>
+    </div>
+    <div class="card">
       <h2>👥 Accounts</h2>
       <div class="tbl-scroll" role="region" aria-label="Accounts table" tabindex="0"><table>
         <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th class="hide-sm">Role</th><th scope="col">Status</th><th class="hide-sm">Last login</th><th scope="col">Actions</th></tr></thead>

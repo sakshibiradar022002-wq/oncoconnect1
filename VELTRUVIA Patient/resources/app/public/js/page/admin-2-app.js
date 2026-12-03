@@ -28,6 +28,7 @@ async function loadAll(){
   _auditData=a.entries||[];
   document.getElementById('users-body').innerHTML=u.users.map(x=>`<tr><td><b>${esc(x.name||'—')}</b></td><td>${esc(x.email)}</td><td class="hide-sm">${esc(x.role)}</td><td><span class="badge ${x.active?'b-on':'b-off'}">${x.active?'Active':'Awaiting approval'}</span></td><td class="hide-sm">${x.lastLogin?new Date(x.lastLogin).toLocaleString():'never'}</td><td>${x.active?`<button class="btn-r" data-action="setActive:${esc(x.id)},false">Deactivate</button>`:`<button class="btn-g" data-action="setActive:${esc(x.id)},true">Approve ✓</button>`}</td></tr>`).join('');
   document.getElementById('audit-body').innerHTML=_auditData.slice(0,100).map(e=>`<tr><td>${new Date(e.ts).toLocaleString()}</td><td>${esc(e.actorRole||'')}</td><td><b>${esc(e.action)}</b></td><td class="hide-sm" style="font-family:monospace;font-size:11px;">${esc((e.targetId||'—').slice(0,14))}</td><td class="hide-sm">${esc(e.ip||'')}</td></tr>`).join('');
+  loadSetup();
 }
 // ── Approve / deactivate a user account ───────────────────────────
 async function setActive(id, active){
@@ -112,3 +113,51 @@ function renderStorage(dash){
     '<div>Last 7 days: <b>'+dash.audit.last7Days+' events</b></div>';
 }
 
+
+// ═══════════════════════════════════════════════════════════════
+// FIRST-RUN SETUP + BACKUPS
+// ═══════════════════════════════════════════════════════════════
+async function loadSetup(){
+  const el=document.getElementById('setup-status');if(!el)return;
+  try{
+    const s=await api('/ops/setup/status');
+    el.innerHTML='<div style="margin-bottom:6px;font-weight:700;">'+s.completed+' of '+s.total+' checks complete</div>'+
+      s.steps.map(st=>'<div style="display:flex;gap:8px;align-items:flex-start;padding:3px 0;"><span style="color:'+(st.done?'var(--green)':'var(--orange)')+';">'+(st.done?'✓':'○')+'</span><span><b>'+esc(st.label)+'</b> <span style="color:var(--dim);">— '+esc(st.detail)+'</span></span></div>').join('');
+  }catch(e){el.textContent='Setup status unavailable: '+e.message;}
+  const b=document.getElementById('backup-status');
+  if(b){
+    try{
+      const r=await api('/ops/backups');
+      b.innerHTML=r.count
+        ? '<div>'+r.count+' backup(s) in <code>backups/</code></div>'+r.files.slice(0,4).map(f=>'<div style="color:var(--dim);font-size:11.5px;">'+esc(f.file)+' — '+(f.bytes/1024/1024).toFixed(1)+' MB — '+esc(f.modifiedAt.slice(0,19).replace('T',' '))+'</div>').join('')
+        : '<div style="color:var(--orange);">No backups yet. A boot snapshot is written on every start.</div>';
+    }catch(e){b.textContent='Backups unavailable: '+e.message;}
+  }
+}
+async function verifyBackup(){
+  const el=document.getElementById('backup-report');if(!el)return;
+  el.innerHTML='Running restore drill…';
+  try{
+    const r=await api('/ops/backups/verify',{method:'POST',body:'{}'});
+    el.innerHTML='<div style="font-weight:700;color:'+(r.ok?'var(--green)':'var(--red)')+';">'+(r.ok?'✓ Backup verified':'✗ Backup failed verification')+' — '+esc(r.file)+'</div>'+
+      (r.checks||[]).map(c=>'<div style="font-size:11.5px;"><span style="color:'+(c.ok?'var(--green)':'var(--red)')+';">'+(c.ok?'✓':'✗')+'</span> '+esc(c.name)+': '+esc(c.detail)+'</div>').join('')+
+      (r.error?'<div style="color:var(--red);font-size:11.5px;">'+esc(r.error)+'</div>':'');
+  }catch(e){el.innerHTML='<div style="color:var(--red);">Drill failed: '+esc(e.message)+'</div>';}
+}
+document.getElementById('csv-file')?.addEventListener('change',async function(){
+  const file=this.files&&this.files[0];if(!file)return;
+  const out=document.getElementById('setup-import-result');
+  out.textContent='Importing '+file.name+'…';
+  try{
+    const csv=await file.text();
+    const r=await api('/ops/setup/import-patients',{method:'POST',body:JSON.stringify({csv})});
+    if(!r.created){out.innerHTML='<span style="color:var(--orange);">No patients created.</span> '+(r.skipReasons||[]).map(s=>esc(s.reason)).join(', ');return;}
+    const rows=r.patients.map(p=>p.mrn+','+p.name.replace(/,/g,' ')+','+p.password).join('\n');
+    out.innerHTML='<div style="color:var(--green);font-weight:700;">'+r.created+' patient(s) created — passwords shown once.</div>'+
+      '<div style="font-size:11px;color:var(--orange);margin:4px 0;">Download and hand these out securely, then delete the file.</div>'+
+      '<a class="btn-g" style="font-size:11px;display:inline-block;text-decoration:none;" download="veltruvia-import-credentials.csv" href="data:text/csv;charset=utf-8,'+encodeURIComponent('mrn,name,password\n'+rows)+'">⬇ Download credentials CSV</a>'+
+      (r.skipped?'<div style="font-size:11.5px;color:var(--dim);margin-top:6px;">'+r.skipped+' row(s) skipped.</div>':'');
+    loadSetup();
+  }catch(e){out.innerHTML='<span style="color:var(--red);">'+esc(e.message)+'</span>';}
+  this.value='';
+});

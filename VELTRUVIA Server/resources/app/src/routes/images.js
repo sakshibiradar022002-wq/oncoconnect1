@@ -276,6 +276,44 @@ imagesRouter.delete('/share/:token', authenticate, requireRole('doctor', 'admin'
 // 1. Upload  POST /api/images/:mrn   (raw body, x-filename header)
 //    NOTE: declared AFTER /share so the literal segment is never swallowed
 //    by the :mrn parameter.
+// Shared write path: the upload route and the DICOM ingest route both use it,
+// so a scanner-filed study lands in exactly the same store, index and shape
+// as a hand-uploaded image.
+export async function ingestImageBytes({ mrn, buf, originalName, uploadedBy, note, capturedAt, forceExt, maxBytes }) {
+  const limit = maxBytes || MAX_IMAGE_BYTES;
+  const declaredName = String(originalName || 'image').replace(/[^\w.\- ()]/g, '_').slice(0, 120);
+  const ext = forceExt || sniffImageExt(buf, extname(declaredName));
+  if (!ext) return { error: 'Unsupported image type (png, jpg, gif, webp, bmp, dcm)', status: 415 };
+  if (buf.length > limit) return { error: `File too large (max ${Math.round(limit / 1024 / 1024)} MB)`, status: 413 };
+
+  const id = randomToken(12);
+  const sha256 = createHash('sha256').update(buf).digest('hex');
+  const meta = {
+    id, mrn, ext,
+    originalName: declaredName.toLowerCase().endsWith(ext) ? declaredName : declaredName + ext,
+    mimeType: MIME_BY_EXT[ext] || 'application/octet-stream',
+    sizeBytes: buf.length,
+    sha256,
+    note: String(note || '').slice(0, 300),
+    capturedAt: capturedAt || null,
+    uploadedBy,
+    createdAt: new Date().toISOString(),
+    share: null,
+  };
+
+  // File first, metadata second, with cleanup: a failed metadata write must
+  // not leave an unlisted file on disk.
+  writeFileSync(filePath(meta), buf);
+  try {
+    await writeMeta(meta);
+    await addToIndex(meta);
+  } catch (err) {
+    try { unlinkSync(filePath(meta)); } catch {}
+    return { error: 'Could not store image metadata', status: 500 };
+  }
+  return { image: publicMeta(meta), sha256, meta };
+}
+
 imagesRouter.post('/:mrn', authenticate, requireRole('doctor', 'admin'), asyncHandler(async (req, res) => {
   const mrn = String(req.params.mrn || '').toUpperCase();
   if (!(await canAccessMrn(req, mrn))) return res.status(403).json({ error: 'Forbidden' });
@@ -289,44 +327,21 @@ imagesRouter.post('/:mrn', authenticate, requireRole('doctor', 'admin'), asyncHa
   }
   if (!buf.length) return res.status(400).json({ error: 'Empty body — send the image bytes' });
 
-  const declaredName = String(req.headers['x-filename'] || 'image').replace(/[^\w.\- ()]/g, '_').slice(0, 120);
-  const ext = sniffImageExt(buf, extname(declaredName));
-  if (!ext) return res.status(415).json({ error: 'Unsupported image type (png, jpg, gif, webp, bmp, dcm)' });
-  if (buf.length > MAX_IMAGE_BYTES) return res.status(413).json({ error: 'Image too large (max 10 MB)' });
-
-  const id = randomToken(12);
-  const sha256 = createHash('sha256').update(buf).digest('hex');
-  const meta = {
-    id,
-    mrn,
-    ext,
-    originalName: declaredName.toLowerCase().endsWith(ext) ? declaredName : declaredName + ext,
-    mimeType: MIME_BY_EXT[ext] || 'application/octet-stream',
-    sizeBytes: buf.length,
-    sha256,
-    note: String(req.headers['x-note'] || '').slice(0, 300),
-    capturedAt: req.headers['x-captured-at'] || null,
+  const result = await ingestImageBytes({
+    mrn, buf,
+    originalName: req.headers['x-filename'] || 'image',
     uploadedBy: req.auth.subjectId,
-    createdAt: new Date().toISOString(),
-    share: null,
-  };
+    note: req.headers['x-note'] || '',
+    capturedAt: req.headers['x-captured-at'] || null,
+  });
+  if (result.error) return res.status(result.status || 500).json({ error: result.error });
 
-  // File first, metadata second, with cleanup: a failed metadata write must
-  // not leave an unlisted file on disk.
-  writeFileSync(filePath(meta), buf);
-  try {
-    await writeMeta(meta);
-    await addToIndex(meta);
-  } catch (err) {
-    try { unlinkSync(filePath(meta)); } catch {}
-    return res.status(500).json({ error: 'Could not store image metadata' });
-  }
   writeAudit({
     actorId: req.auth.subjectId, actorRole: req.auth.role, action: 'image.uploaded',
-    targetId: mrn, detail: { id, bytes: buf.length, mimeType: meta.mimeType }, ip: req.ip,
+    targetId: mrn, detail: { id: result.image.id, bytes: buf.length, mimeType: result.image.mimeType }, ip: req.ip,
   });
 
-  res.status(201).json({ ok: true, image: publicMeta(meta), sha256 });
+  res.status(201).json({ ok: true, image: result.image, sha256: result.sha256 });
 }));
 
 // ═══════════════════════════════════════════════════════════════════
