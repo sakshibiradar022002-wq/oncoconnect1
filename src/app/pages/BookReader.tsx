@@ -1,6 +1,10 @@
 import { ArrowLeft, ChevronLeft, ChevronRight, CheckCircle2, Eye, EyeOff, Sparkles, Undo2 } from 'lucide-react'
 import { Link, useParams } from 'react-router'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import * as pdfjsLib from 'pdfjs-dist'
+import pdfWorkerSrc from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
+
+pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerSrc
 
 import { DEFAULT_BOOKS, type BookProgress, loadProgress } from './Books'
 import { generateStudy, type StudyPayload } from '../lib/api'
@@ -153,7 +157,7 @@ export function BookReader() {
       <div className={`mt-4 grid gap-4 ${showPdf ? 'lg:grid-cols-2' : 'grid-cols-1'}`}>
         {showPdf && (
           <div className="overflow-hidden rounded-card border border-line bg-surface shadow-card">
-            <iframe key={`${file}-${page}`} src={`/books/${book.file}#page=${page}`} title={book.label} className="h-[78vh] w-full" />
+            <PdfViewer src={`/books/${book.file}`} page={page} />
           </div>
         )}
         <div className="rounded-card border border-line bg-surface p-4 shadow-card">
@@ -255,6 +259,56 @@ export function BookReader() {
         </a>{' '}
         in a new tab.
       </p>
+    </div>
+  )
+}
+
+function PdfViewer({ src, page }: { src: string; page: number }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const renderTaskRef = useRef<any>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    setLoading(true)
+    setError(null)
+    const loadingTask = pdfjsLib.getDocument({ url: src } as any)
+    loadingTask.promise
+      .then(async (doc: any) => {
+        if (cancelled) return
+        const pdfPage = await doc.getPage(page)
+        if (cancelled) return
+        const viewport = pdfPage.getViewport({ scale: 1.15 })
+        const canvas = canvasRef.current
+        if (!canvas) return
+        const context = canvas.getContext('2d')
+        canvas.width = viewport.width
+        canvas.height = viewport.height
+        try { renderTaskRef.current?.cancel() } catch { /* ignore */ }
+        const task = pdfPage.render({ canvasContext: context, viewport })
+        renderTaskRef.current = task
+        await task.promise
+        if (!cancelled) setLoading(false)
+      })
+      .catch((e: any) => {
+        if (cancelled) return
+        if (e?.name === 'RenderingCancelledException') return
+        setError(e?.message || 'Failed to load PDF.')
+        setLoading(false)
+      })
+    return () => {
+      cancelled = true
+      try { renderTaskRef.current?.cancel() } catch { /* ignore */ }
+      try { loadingTask.destroy() } catch { /* ignore */ }
+    }
+  }, [src, page])
+
+  return (
+    <div className="relative h-[78vh] overflow-auto bg-surface p-2">
+      {loading && <p className="p-4 text-[13.5px] text-muted">Loading PDF page…</p>}
+      {error && <p className="p-4 text-[13.5px] text-danger">{error}</p>}
+      <canvas ref={canvasRef} className="mx-auto block max-w-full" />
     </div>
   )
 }
