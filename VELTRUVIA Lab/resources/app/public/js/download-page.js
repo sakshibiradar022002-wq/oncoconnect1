@@ -98,37 +98,6 @@
     setInterval(tick, 30000);
   })();
 
-  // ── PWA install (beforeinstallprompt) ─────────────────────────────
-  const banner = document.getElementById('pwa-banner');
-  const installBtn = document.getElementById('pwa-install');
-  const iosHint = document.getElementById('pwa-ios-hint');
-  const chromeHint = document.getElementById('pwa-chrome-hint');
-  let deferredPrompt = null;
-
-  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  const isStandalone = window.matchMedia('(display-mode: standalone)').matches ||
-    window.navigator.standalone === true;
-
-  if (!isStandalone) {
-    if (isIOS && iosHint) { iosHint.hidden = false; if (banner) banner.hidden = false; }
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      if (chromeHint) chromeHint.hidden = false;
-      if (installBtn) installBtn.hidden = false;
-      if (banner) banner.hidden = false;
-    });
-    if (installBtn) {
-      installBtn.addEventListener('click', async () => {
-        if (!deferredPrompt) return;
-        deferredPrompt.prompt();
-        try { await deferredPrompt.userChoice; } catch (e) { /* dismissed */ }
-        deferredPrompt = null;
-        installBtn.hidden = true;
-      });
-    }
-  }
-
   // ── Checksums table from SHA256SUMS.txt ───────────────────────────
   fetch('/downloads/SHA256SUMS.txt')
     .then(r => (r.ok ? r.text() : Promise.reject(r.status)))
