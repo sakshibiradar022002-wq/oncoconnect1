@@ -74,24 +74,38 @@ study.post('/generate', async (c) => {
 
   let generated: Record<string, unknown> = {}
   try {
-    const res = await fetch(`${baseUrl.replace(/\/$/, '')}/chat/completions`, {
-      method: 'POST',
-      headers: {
-        authorization: `Bearer ${apiKey}`,
-        'content-type': 'application/json',
-      },
-      body: JSON.stringify({
-        model,
-        messages: [
-          { role: 'system', content: system },
-          { role: 'user', content: userPrompt },
-        ],
-        response_format: { type: 'json_object' },
-      }),
+    const requestBody = JSON.stringify({
+      model,
+      messages: [
+        { role: 'system', content: system },
+        { role: 'user', content: userPrompt },
+      ],
+      response_format: { type: 'json_object' },
     })
-    if (!res.ok) {
-      const errText = await res.text().catch(() => '')
-      return c.json({ error: 'ai_request_failed', message: `AI request failed (${res.status}). ${errText.slice(0, 200)}` }, 502)
+    // Transient provider errors (high demand / rate limits) are retried with backoff.
+    const MAX_ATTEMPTS = 4
+    let res: Response | undefined
+    let lastErrText = ''
+    for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+      res = await fetch(`${baseUrl.replace(/\/$/, '')}/chat/completions`, {
+        method: 'POST',
+        headers: {
+          authorization: `Bearer ${apiKey}`,
+          'content-type': 'application/json',
+        },
+        body: requestBody,
+      })
+      if (res.ok) break
+      lastErrText = await res.text().catch(() => '')
+      const transient = res.status === 429 || res.status === 500 || res.status === 502 || res.status === 503 || res.status === 504
+      if (!transient || attempt === MAX_ATTEMPTS - 1) {
+        return c.json({ error: 'ai_request_failed', message: `AI request failed (${res.status}). ${lastErrText.slice(0, 200)}` }, 502)
+      }
+      // Backoff: 1s, 2s, 4s
+      await new Promise((r) => setTimeout(r, 1000 * Math.pow(2, attempt)))
+    }
+    if (!res || !res.ok) {
+      return c.json({ error: 'ai_request_failed', message: `AI request failed. ${lastErrText.slice(0, 200)}` }, 502)
     }
     const data = (await res.json()) as { choices?: { message?: { content?: string } }[] }
     const rawContent = data.choices?.[0]?.message?.content ?? '{}'
