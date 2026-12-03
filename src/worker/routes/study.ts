@@ -1,0 +1,118 @@
+import { Hono } from 'hono'
+
+import { privateJson } from '../auth'
+import { id, now } from '../db'
+import type { AppContext } from '../env'
+
+export const study = new Hono<AppContext>()
+
+const PROMPT_VERSION = 'v1'
+const DEFAULT_BASE_URL = 'https://freebuff.com/api/v1/paid'
+const DEFAULT_MODEL = 'gpt-4o-mini'
+
+interface GenerateBody {
+  file?: string
+  page?: number
+  text?: string
+  types?: string[]
+}
+
+const ALLOWED_TYPES = new Set(['flashcards', 'quiz', 'mindmap', 'cheatsheet'])
+
+study.post('/generate', async (c) => {
+  const db = c.get('db')
+  const owner = c.get('user').sub
+  const body = (await c.req.json<GenerateBody>().catch(() => ({}))) as GenerateBody
+
+  const file = typeof body.file === 'string' ? body.file.trim() : ''
+  const page = Number(body.page)
+  const text = typeof body.text === 'string' ? body.text.trim() : ''
+  const types = Array.isArray(body.types) ? body.types.filter((t) => ALLOWED_TYPES.has(t)) : [...ALLOWED_TYPES]
+
+  if (!file || !Number.isInteger(page) || page < 1 || !text) {
+    return c.json({ error: 'file, page and text are required.' }, 400)
+  }
+  if (types.length === 0) return c.json({ error: 'No valid types.' }, 400)
+
+  const apiKey = c.env.OPENAI_API_KEY
+  if (!apiKey) {
+    return c.json({
+      error: 'ai_not_configured',
+      message: 'Set OPENAI_API_KEY to enable AI study generation.',
+    }, 503)
+  }
+
+  // Check cache first.
+  const cached: Record<string, unknown> = {}
+  const missing: string[] = []
+  for (const type of types) {
+    const row = await db
+      .prepare('SELECT payload FROM study_items WHERE owner_sub = ? AND book_file = ? AND page = ? AND type = ? AND prompt_version = ?')
+      .bind(owner, file, page, type, PROMPT_VERSION)
+      .first<{ payload: string }>()
+    if (row?.payload) {
+      try { cached[type] = JSON.parse(row.payload) } catch { missing.push(type) }
+    } else {
+      missing.push(type)
+    }
+  }
+
+  if (missing.length === 0) {
+    return privateJson(c, { items: cached, cached: true })
+  }
+
+  const baseUrl = (c.env as unknown as Record<string, string | undefined>).OPENAI_BASE_URL || DEFAULT_BASE_URL
+  const model = (c.env as unknown as Record<string, string | undefined>).OPENAI_MODEL || DEFAULT_MODEL
+
+  const system = 'You create concise study materials for a Korean-language textbook page. Return ONLY valid JSON. No markdown.'
+  const userPrompt = `Page text:\n${text.slice(0, 12000)}\n\nGenerate only these keys: ${missing.join(', ')}.\n` +
+    'flashcards: array of {term, definition} (5-12 items).\n' +
+    'quiz: array of {question, options:[4 strings], answerIndex:number, explanation} (4-8 items).\n' +
+    'mindmap: {title, children:[{label, children?}]}.\n' +
+    'cheatsheet: {title, items:[string]} (6-12 short items).\n' +
+    'Return a JSON object with exactly the requested keys.'
+
+  let generated: Record<string, unknown> = {}
+  try {
+    const res = await fetch(`${baseUrl.replace(/\/$/, '')}/chat/completions`, {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${apiKey}`,
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify({
+        model,
+        messages: [
+          { role: 'system', content: system },
+          { role: 'user', content: userPrompt },
+        ],
+        response_format: { type: 'json_object' },
+        temperature: 0.4,
+      }),
+    })
+    if (!res.ok) {
+      const errText = await res.text().catch(() => '')
+      return c.json({ error: 'ai_request_failed', message: `AI request failed (${res.status}). ${errText.slice(0, 200)}` }, 502)
+    }
+    const data = (await res.json()) as { choices?: { message?: { content?: string } }[] }
+    const content = data.choices?.[0]?.message?.content ?? '{}'
+    generated = JSON.parse(content) as Record<string, unknown>
+  } catch (e) {
+    return c.json({ error: 'ai_parse_failed', message: e instanceof Error ? e.message : 'Failed to parse AI response.' }, 502)
+  }
+
+  const t = now()
+  const items: Record<string, unknown> = { ...cached }
+  for (const type of missing) {
+    const value = generated[type]
+    if (value === undefined) continue
+    items[type] = value
+    const itemId = id()
+    await db
+      .prepare('INSERT INTO study_items (id, owner_sub, book_file, page, type, payload, prompt_version, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(itemId, owner, file, page, type, JSON.stringify(value), PROMPT_VERSION, t)
+      .run()
+  }
+
+  return privateJson(c, { items, cached: false })
+})

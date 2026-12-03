@@ -80,6 +80,17 @@ const SCHEMA = [
     created_at INTEGER NOT NULL
   )`,
   `CREATE INDEX IF NOT EXISTS book_files_owner ON book_files(owner_sub, folder_id)`,
+  `CREATE TABLE IF NOT EXISTS study_items (
+    id TEXT PRIMARY KEY,
+    owner_sub TEXT NOT NULL,
+    book_file TEXT NOT NULL,
+    page INTEGER NOT NULL,
+    type TEXT NOT NULL,
+    payload TEXT NOT NULL,
+    prompt_version TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS study_items_lookup ON study_items(owner_sub, book_file, page, type, prompt_version)`,
 ]
 
 const ready = new WeakMap<D1Database, Promise<void>>()

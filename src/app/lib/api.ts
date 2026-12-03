@@ -88,3 +88,17 @@ export async function uploadCardImage(deckId: string, cardId: string, file: File
   form.set('file', file)
   await api(`/decks/${deckId}/cards/${cardId}/image`, { method: 'PUT', body: form })
 }
+
+export interface StudyPayload {
+  flashcards?: { term: string; definition: string }[]
+  quiz?: { question: string; options: string[]; answerIndex: number; explanation?: string }[]
+  mindmap?: { title: string; children?: any[] }
+  cheatsheet?: { title: string; items: string[] }
+}
+
+export function generateStudy(file: string, page: number, text: string, types: string[]) {
+  return api<{ items: StudyPayload; cached: boolean }>(`/study/generate`, {
+    method: 'POST',
+    json: { file, page, text, types },
+  })
+}

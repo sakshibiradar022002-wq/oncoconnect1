@@ -6,6 +6,7 @@ import type { AppContext, Env } from './env'
 import { account } from './routes/account'
 import { books } from './routes/books'
 import { decks } from './routes/decks'
+import { study } from './routes/study'
 
 const app = new Hono<AppContext>()
 
@@ -20,6 +21,7 @@ api.use('*', requireUser, requireDb)
 api.route('/', account)
 api.route('/books', books)
 api.route('/decks', decks)
+api.route('/study', study)
 // Server-side text-to-speech proxy (Korean). Used as a fallback when the
 // browser has no Korean voice for the Web Speech API.
 app.get('/api/tts', async (c) => {

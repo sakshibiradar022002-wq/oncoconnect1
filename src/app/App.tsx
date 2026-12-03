@@ -20,6 +20,7 @@ import { SetupNeeded, SignIn } from './pages/SignIn'
 import { StatsPage } from './pages/Stats'
 import { Topik } from './pages/Topik'
 import { Books } from './pages/Books'
+import { BookReader } from './pages/BookReader'
 import { Vocabulary } from './pages/Vocabulary'
 import { Writing } from './pages/Writing'
 
@@ -47,6 +48,7 @@ function Gate() {
         <Route path="vocabulary" element={<Vocabulary />} />
         <Route path="topik" element={<Topik />} />
         <Route path="books" element={<Books />} />
+      <Route path="books/read/:file" element={<BookReader />} />
         <Route path="writing" element={<Writing />} />
         <Route path="speaking" element={<Speaking />} />
         <Route path="listening" element={<Listening />} />
