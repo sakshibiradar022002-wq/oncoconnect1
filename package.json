@@ -34,6 +34,7 @@
     "test:coverage": "node --test --experimental-test-coverage --test-force-exit tests/*.test.mjs",
     "test:a11y": "node --test --test-force-exit tests/a11y.test.mjs",
     "contrast:check": "node scripts/measure-contrast.mjs",
+    "audit:styles": "node scripts/audit-inline-styles.mjs",
     "privacy:erase": "node scripts/erase-subject.mjs",
     "drill:rehearsal": "node scripts/restore-rehearsal.mjs",
     "load:test": "node scripts/load-test.mjs"
