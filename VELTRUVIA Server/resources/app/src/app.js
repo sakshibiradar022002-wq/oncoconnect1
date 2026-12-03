@@ -352,6 +352,32 @@ app.all('/api/*', (req, res) => {
   res.status(404).json({ error: 'Endpoint not found', path: req.originalUrl });
 });
 
+// ── Download proxy (same-origin, CSP-safe) ────────────────────────
+// Proxies GitHub release assets through this server so downloads work
+// without cross-origin navigation (which iframes/browsers may block).
+// Filename is strictly validated to prevent path traversal / SSRF.
+app.get('/dl/:name', async (req, res) => {
+  const name = req.params.name;
+  if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(name)) {
+    return res.status(400).send('Invalid filename');
+  }
+  const url = 'https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.7.1/' + encodeURIComponent(name);
+  try {
+    const upstream = await fetch(url, { redirect: 'follow' });
+    if (!upstream.ok) {
+      return res.status(upstream.status).send('Upstream error: ' + upstream.status);
+    }
+    res.setHeader('Content-Disposition', 'attachment; filename="' + name + '"');
+    res.setHeader('Content-Type', upstream.headers.get('content-type') || 'application/octet-stream');
+    const cl = upstream.headers.get('content-length');
+    if (cl) res.setHeader('Content-Length', cl);
+    const { Readable } = await import('node:stream');
+    Readable.fromWeb(upstream.body).pipe(res);
+  } catch (e) {
+    if (!res.headersSent) res.status(502).send('Proxy error: ' + (e && e.message ? e.message : e));
+  }
+});
+
 // ── Serve the frontend (built HTML apps) ──────────────────────────
 app.use(express.static(join(__dirname, '..', 'public')));
 
