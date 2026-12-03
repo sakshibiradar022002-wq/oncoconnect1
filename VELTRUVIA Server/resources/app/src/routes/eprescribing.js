@@ -10,7 +10,7 @@ import { db, writeAudit } from '../db/index.js';
 import { authenticate, requireRole } from '../middleware/auth.js';
 import { validate, asyncHandler } from '../middleware/validate.js';
 import { randomToken } from '../crypto.js';
-import { getDrugInfo } from '../db/drug-database.js';
+import { getDrugInfo, DRUG_DATABASE } from '../db/drug-database.js';
 
 export const eprescribingRouter = Router();
 
@@ -82,26 +82,28 @@ eprescribingRouter.post('/prescriptions', authenticate, requireRole('doctor', 'a
       }
     }
 
-    // EPCS compliance checks
+    // ── Controlled substances are refused, not simulated ──────────────
+    // Transmitting a Schedule II–V prescription requires a DEA registration,
+    // certified identity proofing and a two-factor signing credential (EPCS).
+    // This server has none of those, and it used to answer 201 with a
+    // "DEA-TODO" placeholder and transmissionStatus 'ready' — a claim it could
+    // not back. Until an EPCS integration exists, say no.
     const epcsFlags = [];
     if (controlledSchedule) {
       const rules = CONTROLLED_SCHEDULES[controlledSchedule];
       epcsFlags.push({ rule: 'controlled_substance', schedule: controlledSchedule, ...rules });
-
-      if (p.daysSupply > rules.maxDaysSupply) {
-        return res.status(400).json({
-          error: `Schedule ${controlledSchedule} substances limited to ${rules.maxDaysSupply} days supply`,
-          epcsFlags,
-        });
-      }
-
-      if (rules.requiresTwoProviders) {
-        // Check for co-signature (in production, would require second provider)
-        epcsFlags.push({
-          rule: 'co_signature_required',
-          message: 'Schedule II prescriptions require co-signature from a second DEA-registered provider',
-        });
-      }
+      await writeAudit({
+        actorId: req.auth.subjectId, actorRole: req.auth.role,
+        action: 'eprescribe.controlled_refused', targetId: p.patientMrn,
+        detail: { medication: medLower, schedule: controlledSchedule },
+        ip: req.ip,
+      });
+      return res.status(422).json({
+        error: `Controlled-substance prescribing is not enabled on this server. ${p.medication} is a Schedule ${controlledSchedule} drug, and EPCS needs a DEA registration, identity proofing and a two-factor signing credential before it may be transmitted. Nothing was created.`,
+        code: 'EPCS_NOT_ENROLLED',
+        schedule: controlledSchedule,
+        epcsFlags,
+      });
     }
 
     // Drug info: curated database first, NLM label reference as fallback.
@@ -144,7 +146,8 @@ eprescribingRouter.post('/prescriptions', authenticate, requireRole('doctor', 'a
         // Prescriber
         prescriberId: req.auth.subjectId,
         prescriberRole: req.auth.role,
-        deaNumber: controlledSchedule ? 'DEA-TODO' : null,
+        // No controlled substance reaches this point (refused above).
+        deaNumber: null,
         // Prescription
         drugName: drugInfo?.brand || p.medication,
         drugStrength: p.dosage,
@@ -186,9 +189,7 @@ eprescribingRouter.post('/prescriptions', authenticate, requireRole('doctor', 'a
       ePrescription,
       epcsFlags,
       transmissionStatus: 'ready',
-      message: controlledSchedule
-        ? `⚠️ Schedule ${controlledSchedule} prescription created. EPCS compliance required before transmission.`
-        : 'Prescription created and ready for pharmacy transmission.',
+      message: 'Prescription created and ready for pharmacy transmission.',
     });
   })
 );

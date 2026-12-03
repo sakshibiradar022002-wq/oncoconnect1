@@ -645,6 +645,11 @@
           </div>
         </div>
         <div class="settings-section">
+          <h3>🔐 Two-Factor Coverage</h3>
+          <div style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">Privileged accounts (doctor, admin, specialist, lab) and whether they hold an authenticator. Set <code>REQUIRE_PRIVILEGED_2FA=true</code> to make enrolment mandatory — a privileged session then reaches nothing but the authenticator setup until it is enrolled.</div>
+          <div id="settings-2fa-list"></div>
+        </div>
+        <div class="settings-section">
           <h3>🧪 Lab Reference Ranges</h3>
           <div style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">Age/sex-aware normal bands used by delta-check &amp; result flagging. Edits are audit-logged.</div>
           <div id="settings-ranges-list" style="max-height:280px;overflow:auto;"></div>

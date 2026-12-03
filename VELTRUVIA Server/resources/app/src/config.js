@@ -97,4 +97,18 @@ export const config = {
   // When true, doctor accounts after the first one start deactivated and an
   // admin must set users.active = 1 before they can sign in.
   requireDoctorApproval: process.env.REQUIRE_DOCTOR_APPROVAL === 'true',
+
+  // When true, an account in privilegedRoles cannot use the API until TOTP is
+  // enrolled: login succeeds but the session is marked enrolment-pending and
+  // only the enrolment endpoints (plus logout) answer. Off by default because
+  // switching it on locks out every account that has not enrolled yet — that
+  // is a deployment decision, not a silent upgrade.
+  requirePrivileged2fa: process.env.REQUIRE_PRIVILEGED_2FA === 'true',
+  privilegedRoles: ['doctor', 'admin', 'specialist'],
+
+  // Optional external audit sink (risk S6). Empty = no forwarding. The
+  // webhook receives one JSON object per audit event, HMAC-SHA256 signed in
+  // the X-Veltruvia-Signature header when a secret is configured.
+  auditWebhookUrl: process.env.AUDIT_WEBHOOK_URL || '',
+  auditWebhookSecret: process.env.AUDIT_WEBHOOK_SECRET || '',
 };

@@ -11,13 +11,25 @@ import {
   generateTotpSecret, verifyTotp, verifyTotpCounter,
 } from '../crypto.js';
 import {
-  createSession, revokeSession, clearSessionCookie, authenticate, requireRole,
+  createSession, revokeSession, revokeAllSessions, clearSessionCookie, authenticate, requireRole,
 } from '../middleware/auth.js';
 import { validate, asyncHandler } from '../middleware/validate.js';
 import { config } from '../config.js';
 import { verifyRegistrationToken } from './email-otp.js';
 
 export const authRouter = Router();
+
+// ── Privileged 2FA mandate (REQUIRE_PRIVILEGED_2FA=true) ──────────
+// A privileged account without TOTP is not refused a session — it gets an
+// enrolment-only session, so the gap has a reachable fix. The gate itself
+// lives in authenticate(), not here, so every route inherits it.
+const PRIVILEGED_ROLES = new Set(config.privilegedRoles || []);
+const enrolmentPending = (role, totp) =>
+  config.requirePrivileged2fa && PRIVILEGED_ROLES.has(role) && !totp?.enabled;
+
+const passwordSchema = z.string().min(10).max(200)
+  .refine(p => /[A-Za-z]/.test(p) && /\d/.test(p),
+    { message: 'Password must be at least 10 characters and include a letter and a number' });
 
 // ── Brute-force lockout (DB-backed, survives restarts) ──────────
 const MAX_ATTEMPTS = 5;
@@ -187,12 +199,22 @@ authRouter.post('/login', validate(loginSchema), asyncHandler(async (req, res) =
     }
   }
 
+  // A privileged account with no authenticator gets a session that can only
+  // enrol one (see authenticate()). Flagged in the reply so the UI can go
+  // straight to setup instead of failing on the first dashboard request.
+  const twoFactorPending = enrolmentPending(user.role, totp);
+
   await db.prepare('UPDATE users SET last_login = ? WHERE id = ?').run(new Date().toISOString(), user.id);
-  const session = await createSession(res, { subjectId: user.id, subjectType: 'user', role: user.role });
+  const session = await createSession(res, { subjectId: user.id, subjectType: 'user', role: user.role, twoFactorPending });
   await writeAudit({ actorId: user.id, actorRole: user.role, action: 'user.login', targetId: user.id, ip: req.ip });
+  if (twoFactorPending) {
+    await writeAudit({ actorId: user.id, actorRole: user.role, action: 'user.login_totp_enrolment_required', targetId: user.id, ip: req.ip });
+  }
 
   res.json({
     ok: true,
+    // The session is enrolment-only until an authenticator is bound.
+    totpEnrolmentRequired: twoFactorPending,
     // Bearer token ONLY for native clients (mobile APKs) that don't persist
     // cookies — keeps browser responses free of exfiltratable credentials.
     ...(req.headers['x-veltruvia-native'] === '1' ? { token: session.token } : {}),
@@ -266,12 +288,38 @@ authRouter.post('/totp/enable', authenticate, validate(totpCodeSchema), asyncHan
   await db.prepare('UPDATE users SET totp_enc = ?, totp_last_counter = ? WHERE id = ?')
     .run(encryptPHI({ secret: totp.secret, enabled: true }), enrolCounter, req.auth.subjectId);
   await writeAudit({ actorId: req.auth.subjectId, actorRole: req.auth.role, action: 'totp.enable', targetId: req.auth.subjectId, ip: req.ip });
+
+  // The session that enrolled was marked enrolment-only. Mint a normal one so
+  // the account is usable immediately, instead of making the user log in again
+  // with the code they just spent.
+  if (req.auth.twoFactorPending) {
+    await revokeSession(req.auth.jti);
+    const fresh = await createSession(res, {
+      subjectId: req.auth.subjectId, subjectType: 'user', role: req.auth.role,
+    });
+    await writeAudit({ actorId: req.auth.subjectId, actorRole: req.auth.role, action: 'user.session_after_enrolment', targetId: req.auth.subjectId, ip: req.ip });
+    return res.json({
+      ok: true,
+      message: '2FA enabled. Codes will be required at login.',
+      session: { expiresAt: fresh.expiresAt, lifetimeMinutes: fresh.lifetimeMinutes },
+    });
+  }
+
   res.json({ ok: true, message: '2FA enabled. Codes will be required at login.' });
 }));
 
 // Disable (requires a valid current code).
 authRouter.post('/totp/disable', authenticate, validate(totpCodeSchema), asyncHandler(async (req, res) => {
   if (req.auth.subjectType !== 'user') return res.status(403).json({ error: 'Accounts only' });
+  // Disabling would be the way around the mandate, so a privileged account on
+  // a deployment that requires 2FA cannot turn it off.
+  if (config.requirePrivileged2fa && PRIVILEGED_ROLES.has(req.auth.role)) {
+    await writeAudit({ actorId: req.auth.subjectId, actorRole: req.auth.role, action: 'totp.disable_refused', targetId: req.auth.subjectId, ip: req.ip });
+    return res.status(409).json({
+      error: 'Two-factor authentication is required for this role and cannot be disabled here.',
+      code: 'TOTP_MANDATED',
+    });
+  }
   const u = await db.prepare('SELECT totp_enc FROM users WHERE id = ?').get(req.auth.subjectId);
   const totp = decryptPHI(u?.totp_enc);
   if (!totp?.enabled) return res.status(400).json({ error: '2FA not enabled' });
@@ -280,6 +328,45 @@ authRouter.post('/totp/disable', authenticate, validate(totpCodeSchema), asyncHa
   await db.prepare('UPDATE users SET totp_enc = NULL, totp_last_counter = NULL WHERE id = ?').run(req.auth.subjectId);
   await writeAudit({ actorId: req.auth.subjectId, actorRole: req.auth.role, action: 'totp.disable', targetId: req.auth.subjectId, ip: req.ip });
   res.json({ ok: true });
+}));
+
+// ── Change your own password ──────────────────────────────────────
+// A new password that leaves every other device signed in is not a rotation.
+// This verifies the current password, rehashes, then kills every session the
+// account holds (including this one) so the next request needs the new
+// credential.
+const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1).max(200),
+  newPassword: passwordSchema,
+});
+authRouter.post('/change-password', authenticate, validate(changePasswordSchema), asyncHandler(async (req, res) => {
+  if (req.auth.subjectType !== 'user') return res.status(403).json({ error: 'Accounts only' });
+  const { currentPassword, newPassword } = req.valid;
+  const u = await db.prepare('SELECT password_hash FROM users WHERE id = ?').get(req.auth.subjectId);
+  if (!u) return res.status(404).json({ error: 'Not found' });
+
+  if (!verifyPassword(currentPassword, u.password_hash).ok) {
+    await writeAudit({ actorId: req.auth.subjectId, actorRole: req.auth.role, action: 'user.password_change_refused', targetId: req.auth.subjectId, ip: req.ip });
+    return res.status(401).json({ error: 'Current password is incorrect' });
+  }
+  if (currentPassword === newPassword) {
+    return res.status(400).json({ error: 'The new password must differ from the current one' });
+  }
+
+  await db.prepare('UPDATE users SET password_hash = ? WHERE id = ?')
+    .run(hashPassword(newPassword), req.auth.subjectId);
+  const revoked = await revokeAllSessions(req.auth.subjectId);
+  clearSessionCookie(res);
+  await writeAudit({
+    actorId: req.auth.subjectId, actorRole: req.auth.role,
+    action: 'user.password_change', targetId: req.auth.subjectId,
+    detail: { sessionsRevoked: revoked }, ip: req.ip,
+  });
+  res.json({
+    ok: true,
+    sessionsRevoked: revoked,
+    message: `Password changed. ${revoked} session${revoked === 1 ? '' : 's'} signed out; sign in again with the new password.`,
+  });
 }));
 
 // ── Logout: revoke the session server-side, not just client-side ──

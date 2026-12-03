@@ -101,10 +101,13 @@ flowchart LR
 ## 6. Open flows (TODO, not implemented)
 
 - Second geographically separate backup copy (currently one operator PC).
-- Automated audit-log anomaly alerting (S6 in `RISK-REGISTER.md`).
 - FHIR AllergyIntolerance import (C3 residual).
 - Formal retention/deletion pipeline for DPDP/GDPR erase requests
   (see `DATA-GOVERNANCE.md` §4).
+
+Implemented since this section was written, and no longer open: automated
+audit-log anomaly alerting (S6) — `scripts/audit-anomaly.mjs` + the alerting
+wrapper run on cron every 15 minutes.
 
 ---
 

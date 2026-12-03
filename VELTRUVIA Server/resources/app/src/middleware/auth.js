@@ -7,6 +7,16 @@ import { randomToken } from '../crypto.js';
 
 const COOKIE_NAME = 'cc_session';
 
+// The only endpoints a twoFactorPending (enrolment-only) session may reach.
+// Exact match on the path without its query string — no prefix matching, so a
+// future route cannot inherit an exemption by accident.
+const ENROLMENT_PATHS = new Set([
+  '/api/auth/totp/setup',
+  '/api/auth/totp/enable',
+  '/api/auth/logout',
+  '/api/health',
+]);
+
 // ── Issue a session ───────────────────────────────────────────────
 // Returns { jti, token } — the token lets native apps (Capacitor APKs)
 // authenticate via the Authorization header where cookies aren't ideal.
@@ -16,7 +26,7 @@ const COOKIE_NAME = 'cc_session';
 //                       after sessionIdleMinutes (30 min) without a request
 //   stay logged in    → sessionTtlMinutes (7 days), sliding refresh, no idle cap
 //                       (desktop software + native apps only)
-export async function createSession(res, { subjectId, subjectType, role, stayLoggedIn } = {}) {
+export async function createSession(res, { subjectId, subjectType, role, stayLoggedIn, twoFactorPending } = {}) {
   const jti = randomToken(16);
   const now = new Date();
   // Callers may decide explicitly; otherwise the client decides: the desktop
@@ -40,8 +50,10 @@ export async function createSession(res, { subjectId, subjectType, role, stayLog
     VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?)
   `).run(jti, subjectId, subjectType, role, now.toISOString(), expires.toISOString(), now.toISOString(), stay ? 1 : 0);
 
+  // `p2fa` marks a session that may only be used to enrol in TOTP. It lives in
+  // the signed token, so a client cannot clear it by editing a request.
   const token = jwt.sign(
-    { sub: subjectId, type: subjectType, role, jti },
+    { sub: subjectId, type: subjectType, role, jti, p2fa: twoFactorPending ? 1 : 0 },
     config.jwtSecret,
     { expiresIn: `${lifetimeMinutes}m`, algorithm: 'HS256' }
   );
@@ -67,6 +79,15 @@ export async function createSession(res, { subjectId, subjectType, role, stayLog
 // ── Revoke (logout) ───────────────────────────────────────────────
 export async function revokeSession(jti) {
   await db.prepare('UPDATE sessions SET revoked = 1 WHERE id = ?').run(jti);
+}
+
+// ── Revoke every session a subject holds ─────────────────────────
+// Used when a credential changes: a password reset that leaves other devices
+// signed in is not a rotation. Returns how many live sessions were killed so
+// the caller can report it honestly.
+export async function revokeAllSessions(subjectId) {
+  const r = await db.prepare('UPDATE sessions SET revoked = 1 WHERE subject_id = ? AND revoked = 0').run(subjectId);
+  return r?.changes || 0;
 }
 
 export function clearSessionCookie(res) {
@@ -132,7 +153,7 @@ export async function authenticate(req, res, next) {
     const now = new Date();
     const expires = new Date(now.getTime() + config.sessionTtlMinutes * 60 * 1000);
     const fresh = jwt.sign(
-      { sub: payload.sub, type: payload.type, role: payload.role, jti: payload.jti },
+      { sub: payload.sub, type: payload.type, role: payload.role, jti: payload.jti, p2fa: payload.p2fa ? 1 : 0 },
       config.jwtSecret,
       { expiresIn: `${config.sessionTtlMinutes}m`, algorithm: 'HS256' }
     );
@@ -168,7 +189,23 @@ export async function authenticate(req, res, next) {
     subjectType: payload.type,   // 'user' | 'patient'
     role: payload.role,          // 'doctor' | 'lab' | 'admin' | 'patient'
     jti: payload.jti,
+    twoFactorPending: payload.p2fa === 1,
   };
+
+  // A privileged account that has not enrolled in TOTP reaches exactly the
+  // endpoints needed to enrol, and nothing else. The block is inside
+  // authenticate (not a router) so no route can be added later that forgets
+  // about it; the allowlist is the only way past.
+  if (req.auth.twoFactorPending) {
+    const url = String(req.originalUrl || '').split('?')[0];
+    const allowed = ENROLMENT_PATHS.has(url);
+    if (!allowed) {
+      return res.status(403).json({
+        error: 'Two-factor authentication must be enabled before this account can be used.',
+        code: 'TOTP_ENROLMENT_REQUIRED',
+      });
+    }
+  }
   next();
 }
 

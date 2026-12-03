@@ -31,7 +31,7 @@ request** by `requireRole(...)`; UI hiding is never the control.
 | Session | Live | httpOnly signed cookie, server-side revocable, logout invalidates (tested) |
 | Brute-force throttle | Live | Persistent `login_attempts` lockout (per-identifier counter + `locked_until`) on doctor/admin login; `authLimiter` on `/api/auth`; `loginLimiter` on patient/lab login; `apiLimiter` 300 req/min API-wide |
 | Admin approval gate | Live (opt-in) | `REQUIRE_DOCTOR_APPROVAL=true` → new accounts `active=0` until approved; login then returns 403 "pending admin approval" (tested) |
-| TOTP 2FA | Code-complete | Optional per account; **TODO: mandate for all privileged roles** (90-day roadmap #1) |
+| TOTP 2FA | Live | Optional per account by default. Set `REQUIRE_PRIVILEGED_2FA=true` and a doctor/admin/specialist session is **enrolment-only** until an authenticator is bound (`code: TOTP_ENROLMENT_REQUIRED` on every other endpoint, enforced inside `authenticate` so no route can opt out); disabling 2FA is then refused with 409. Login returns `totpEnrolmentRequired: true`, and `GET /api/admin/2fa-coverage` lists who is still unenrolled |
 | CSRF | Live | Cross-origin `Origin` on writes → 403 (tested) |
 | SSO / SCIM / passkeys | **TODO** | Not implemented |
 
@@ -58,7 +58,12 @@ request** by `requireRole(...)`; UI hiding is never the control.
   `audit_log` table (actor, role, action, target, IP, timestamp).
 - Audit events are hash-chained and anchored to Sepolia for tamper evidence
   (hashes only — no PHI on chain).
-- **TODO:** automated anomaly alerting on the audit stream (risk S6).
+- **Live:** automated anomaly alerting on the audit stream (risk S6) —
+  `scripts/audit-anomaly.mjs` (strict by default) and `scripts/anomaly-alert.mjs`
+  (announces the verdict to Healthchecks) run on cron every 15 minutes.
+- **Opt-in:** forwarding of audit events to an external sink — set
+  `AUDIT_WEBHOOK_URL` (and `AUDIT_WEBHOOK_SECRET` to HMAC-sign each batch).
+  Until it is set, the audit chain lives only on this host.
 
 ## 5. Session lifecycle
 
@@ -66,7 +71,7 @@ request** by `requireRole(...)`; UI hiding is never the control.
 |---|---|
 | Logout | Session revoked server-side; cookie cleared (tested) |
 | Deactivate account | Login blocked immediately with pending-approval message (tested); live sessions rejected at `authenticate` |
-| Password change | Session rotation (TODO: force re-login on all devices — open) |
+| Password change | `POST /api/auth/change-password` verifies the current password, rehashes, and revokes **every** session the account holds (reported as `sessionsRevoked`), then clears the cookie — so the next request needs the new password. `POST /api/auth/reset-password` already did this |
 | Idle expiry | Two lifetimes since 2.7.1. Browser sessions: idle-killed after `SESSION_IDLE_MIN` (default 30 min — the row is revoked, so a replayed cookie cannot come back) and hard-capped at `SESSION_ABSOLUTE_MIN` (default 720 = 12 h from login). Stay-logged-in clients only (desktop software via Electron user agent, native apps via `x-veltruvia-native`, or an explicit `stayLoggedIn: true`): 7-day TTL (`SESSION_TTL_MIN`, 10 080) with sliding refresh past ⅔ of lifetime, no idle cap. Before 2.7.1 every session, browser included, was good for 7 idle days |
 
 ## 6. Review & offboarding
@@ -81,7 +86,8 @@ request** by `requireRole(...)`; UI hiding is never the control.
 
 ## 7. Honest gaps (not yet implemented)
 
-- MFA not yet mandatory for privileged roles.
+- MFA is mandatory only where `REQUIRE_PRIVILEGED_2FA=true`; the default
+  deployment still allows a privileged account with a password alone.
 - No IP allow-listing / device binding.
 - No automated access-recertification workflow.
 - No separate break-glass account procedure.

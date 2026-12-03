@@ -437,6 +437,14 @@ async function doLogin(){
       document.getElementById('doc-role').textContent=r.user.meta?.specialty||'Doctor';
       document.getElementById('doc-av').textContent=r.user.name.charAt(0);
       document.getElementById('greet-text').textContent='Welcome back, '+r.user.name.split(' ')[0];
+      // Enrolment-only session (REQUIRE_PRIVILEGED_2FA): every data call would
+      // answer 403, so do not sync the record — open the authenticator setup
+      // instead, which is the only thing this session may do.
+      if(r.totpEnrolmentRequired){
+        showMsg('login-msg','Two-factor authentication is required before this account can be used. Set it up now — a code will be needed at every sign-in.');
+        try{ if(typeof show2FASetup==='function') show2FASetup(); }catch(e){ /* dialog is a convenience, the server still enforces */ }
+        return;
+      }
       refreshAll();
       return;
     }

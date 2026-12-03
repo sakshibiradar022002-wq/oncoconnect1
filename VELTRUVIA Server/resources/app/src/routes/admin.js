@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { db, writeAudit } from '../db/index.js';
 import { decryptPHI } from '../crypto.js';
 import { authenticate } from '../middleware/auth.js';
+import { config } from '../config.js';
 import { validate, asyncHandler } from '../middleware/validate.js';
 
 export const adminRouter = Router();
@@ -21,13 +22,36 @@ adminRouter.use(requireAdmin);
 
 // ── List users ────────────────────────────────────────────────────
 adminRouter.get('/users', asyncHandler(async (req, res) => {
-  const rows = await db.prepare('SELECT id, email, role, active, created_at, last_login, name_enc FROM users ORDER BY created_at DESC').all();
+  const rows = await db.prepare('SELECT id, email, role, active, created_at, last_login, name_enc, totp_enc FROM users ORDER BY created_at DESC').all();
   res.json({
     users: rows.map(u => ({
       id: u.id, email: u.email, role: u.role, active: !!u.active,
       createdAt: u.created_at, lastLogin: u.last_login,
       name: decryptPHI(u.name_enc),
+      // A boolean, never the secret or the pending enrolment material.
+      twoFactorEnabled: !!decryptPHI(u.totp_enc)?.enabled,
     })),
+  });
+}));
+
+// ── Who can still reach PHI without a second factor ───────────────
+// The list an admin needs when the 2FA mandate is switched on (or to justify
+// switching it on). Counts and identities only — no secrets.
+adminRouter.get('/2fa-coverage', asyncHandler(async (req, res) => {
+  const rows = await db.prepare("SELECT id, email, role, active, name_enc, totp_enc FROM users WHERE role IN ('doctor','admin','specialist','lab') ORDER BY role, created_at").all();
+  const privileged = rows.map(u => ({
+    id: u.id, email: u.email, role: u.role, active: !!u.active,
+    name: decryptPHI(u.name_enc),
+    twoFactorEnabled: !!decryptPHI(u.totp_enc)?.enabled,
+  }));
+  const active = privileged.filter(u => u.active);
+  const enrolled = active.filter(u => u.twoFactorEnabled);
+  res.json({
+    ok: true,
+    mandated: !!config.requirePrivileged2fa,
+    activePrivileged: active.length,
+    enrolled: enrolled.length,
+    notEnrolled: active.filter(u => !u.twoFactorEnabled),
   });
 }));
 

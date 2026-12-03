@@ -2009,6 +2009,24 @@ async function renderSettingsPanel(){
       <label style="font-size:10px;display:flex;align-items:center;gap:4px;"><input type="checkbox" ${r.auto_archive?'checked':''}> Archive</label>
     </div>`).join('');
     document.getElementById('settings-breakglass-log').innerHTML='<div style="font-size:12px;color:var(--text-dim);padding:8px 0;">No break-the-glass events recorded.</div>';
+    // Who can still reach PHI with a password alone. Admin-only endpoint, so a
+    // doctor's 403 must not take the rest of the settings panel down with it.
+    try{
+      const cov=await api('/admin/2fa-coverage');
+      const covEl=document.getElementById('settings-2fa-list');
+      if(covEl){
+        const head=`<div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">${cov.enrolled} of ${cov.activePrivileged} active privileged accounts have an authenticator. ${cov.mandated?'<b style="color:var(--green);">Mandated on this deployment.</b>':'<b style="color:#f59e0b;">Optional on this deployment.</b>'}</div>`;
+        const rows=(cov.notEnrolled||[]).map(u=>`<div style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:6px;">
+          <div style="width:10px;height:10px;border-radius:50%;background:#f59e0b;"></div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-weight:600;font-size:12px;">${esc(u.name||u.email)}</div>
+            <div style="font-size:10px;color:var(--text-dim);">${esc(u.email)} · ${esc(u.role)}${u.active?'':' · inactive'}</div>
+          </div>
+          <span style="font-size:10px;padding:2px 6px;border-radius:4px;background:rgba(245,158,11,.12);color:#f59e0b;">No authenticator</span>
+        </div>`).join('');
+        covEl.innerHTML=head+(rows||'<div style="font-size:12px;color:var(--text-dim);">Every active privileged account is enrolled.</div>');
+      }
+    }catch(e){ /* not an admin — endpoint is 403 by design */ }
     rngRender();
   }catch(e){console.error('settings',e);}
 }
