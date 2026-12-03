@@ -100,6 +100,19 @@ export async function initSchema() {
     }
   }
 
+  // Catch-up pass: a database bootstrapped from a pre-migration schema is
+  // stamped at v1 by the branch above and would otherwise never receive a
+  // migration added later (v2, v3, …). Re-read the version and apply the rest.
+  {
+    const appliedRow = await db.prepare('PRAGMA user_version').get();
+    const applied = Number(appliedRow && appliedRow.user_version) || 0;
+    for (const file of migrationFiles) {
+      const num = parseInt(file.slice(0, 3), 10);
+      if (num <= applied) continue;
+      await runMigration(file);
+    }
+  }
+
   // Backfill: ensure user_version is at least 1 after bootstrap
   const vRow = await db.prepare('PRAGMA user_version').get();
   const v = Number(vRow && vRow.user_version) || 0;

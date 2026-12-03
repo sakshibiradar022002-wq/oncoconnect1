@@ -11,7 +11,7 @@ function openRecord(mrn){
   document.querySelectorAll('.rtab').forEach(t=>t.classList.remove('active'));
   document.querySelector('.rnav-item').classList.add('active');
   document.getElementById('rt-identity').classList.add('active');
-  setTimeout(()=>{rCalcBP();rCalcBMI();rCalcAge();rCalcSpO2();rCalcTemp();calcEQD2();renderAllergyTags();renderLabsTable();renderMedList();renderRecordLogs(mrn);loadTrendsTab(mrn);renderRecordAppts(mrn);renderQuickSummary();checkDrugAllergyWarning();rCalcEGFR();renderMDTNotes(mrn);renderImagingReports(mrn);renderDrugInteractionBanner(mrn);renderRecordClinicalSupport(mrn);importLabSubs(mrn);renderLabReqs(mrn);rRxLoadAllergySummary();rRxLoadServerPrescriptions();rNotesLoad();rChemoLoad();rRefLoad();rDocsLoad();rOutLoad();loadNCCNTab(mrn);loadPatientBilling(mrn);},50);
+  setTimeout(()=>{rCalcBP();rCalcBMI();rCalcAge();rCalcSpO2();rCalcTemp();calcEQD2();renderAllergyTags();renderLabsTable();renderMedList();renderRecordLogs(mrn);loadTrendsTab(mrn);renderRecordAppts(mrn);renderQuickSummary();checkDrugAllergyWarning();rCalcEGFR();renderMDTNotes(mrn);renderImagingReports(mrn);renderDrugInteractionBanner(mrn);renderRecordClinicalSupport(mrn);importLabSubs(mrn);renderLabReqs(mrn);rRxLoadAllergySummary();rRxLoadServerPrescriptions();rNotesLoad();rChemoLoad();rRefLoad();rDocsLoad();rOutLoad();loadNCCNTab(mrn);loadPatientBilling(mrn);rDssInit();rAlertLoad(mrn);},50);
 }
 
 function buildRecordTabs(p){
@@ -242,6 +242,12 @@ function buildRecordTabs(p){
           </div>
         </div>
       </div>
+    </div>
+
+    <div id="r-dss-alerts"></div>
+    <div class="info-card" id="r-dss-card">
+      <div class="info-card-title">Decision Support <span style="font-size:10px;font-weight:400;color:var(--text-dim);text-transform:none;letter-spacing:0;">computed from the fields above — suggested, not signed</span></div>
+      <div id="r-dss" style="font-size:12px;"></div>
     </div>
   </div>
 
@@ -692,6 +698,7 @@ function buildRecordTabs(p){
       <div class="fg" style="margin:0 0 10px;"><label>Notes</label><textarea id="r-chemo-notes" rows="2" placeholder="Additional notes..."></textarea></div>
       <div style="display:flex;gap:6px;"><button class="btn btn-ghost btn-sm" data-action="hide:r-chemo-form">Cancel</button><button class="btn btn-primary btn-sm" data-action="rChemoSave">🚀 Start Protocol</button></div>
     </div>
+    <div id="r-cosign-pending"></div>
     <div id="r-chemo-list"></div>
   </div>
 
@@ -1255,8 +1262,17 @@ async function saveRecord(){
   for(const[field,inputId]of Object.entries(fields)){const val=v(inputId);if(val!==undefined)p[field]=val;}
   p.allergies=rAllergies;p.meds=rMeds;
   const cbs=document.querySelectorAll('.comor-cb:checked');p.comorbidities=Array.from(cbs).map(cb=>cb.value);
+  // Longitudinal series that decision support and alerting read back.
+  // RECIST baseline stays a deliberate one-time action (rDssSetBaseline).
+  const dNow=new Date().toISOString().slice(0,10);
+  const mmseNow=parseFloat(v('r-mmse'));
+  if(Number.isFinite(mmseNow)){p.mmseHistory=p.mmseHistory||[];const lastM=p.mmseHistory[p.mmseHistory.length-1];if(!lastM||lastM.score!==mmseNow||lastM.date!==dNow)p.mmseHistory.push({date:dNow,score:mmseNow});}
+  const wtNow=parseFloat(v('r-w'));
+  if(Number.isFinite(wtNow)){p.weightHistory=p.weightHistory||[];const lastW=p.weightHistory[p.weightHistory.length-1];if(!lastW||lastW.value!==wtNow||lastW.date!==dNow)p.weightHistory.push({date:dNow,value:wtNow});}
+  const tgtNow=rDssNum('r-target');
+  if(tgtNow!=null&&tgtNow>0&&p.recistBaseline==null)p.recistBaseline=tgtNow;
   p.updatedAt=Date.now();LS.set('pat_'+selectedMRN,p);pushToServer({['pat_'+selectedMRN]:p});flash('Record saved ✓');
-  refreshOverview();
+  refreshOverview();rDssCompute();rAlertEvaluate(selectedMRN);
 }
 
 // ── Export ──
@@ -1674,3 +1690,145 @@ setTimeout(function(){
     window.rDocsLoad=function(){_rDocsLoad();rAttLoad();};
   }
 },0);
+
+// ═══════════════════════════════════════════════════════════════
+// DECISION SUPPORT — computed RECIST / TNM / WHO CNS 2021 / MMSE
+// ═══════════════════════════════════════════════════════════════
+// These mirror the server module (src/clinical/scoring.js) so the panel
+// works offline; the server endpoints stay authoritative for anything
+// that leaves the record (co-signature, alert persistence).
+// Rule: show the working, never invent a category.
+
+function rDssNum(id){const el=document.getElementById(id);if(!el)return null;const n=parseFloat(el.value);return Number.isFinite(n)?n:null;}
+function rDssGrade(raw){if(raw==null)return null;const s=String(raw).toLowerCase();const m=s.match(/\b(iv|iii|ii|i)\b/);if(m)return{i:1,ii:2,iii:3,iv:4}[m[1]];const n=parseFloat(raw);return Number.isFinite(n)?n:null;}
+
+function rDssRecist(){
+  const current=rDssNum('r-target');
+  const p=LS.get('pat_'+selectedMRN)||{};
+  const baseline=(p.recistBaseline!=null)?Number(p.recistBaseline):null;
+  const prior=Array.isArray(p.recistHistory)?p.recistHistory.map(x=>Number(x.sum)).filter(Number.isFinite):[];
+  const newLesions=(document.getElementById('r-newlesions')||{}).value==='Present';
+  if(current==null||current<0)return{code:'NE',label:'Not evaluable',colour:'var(--text-dim)',reason:'Enter the current sum of target-lesion diameters.',mismatch:null};
+  if(baseline==null||!(baseline>0))return{code:'NE',label:'No baseline',colour:'var(--text-dim)',reason:'No baseline sum recorded yet — set one from the current measurement to start RECIST tracking.',mismatch:null,needsBaseline:true};
+  const nadir=Math.min(baseline,current,...(prior.length?prior:[baseline]));
+  const pctB=((current-baseline)/baseline)*100;
+  const pctN=((current-nadir)/nadir)*100;
+  const r1=n=>Math.round(n*10)/10;
+  const base={pctB:r1(pctB),pctN:r1(pctN),nadir};
+  const formCat=((document.getElementById('r-recist')||{}).value||'').slice(0,2).trim();
+  const check=(code,label,colour,reason)=>{
+    const mismatch=(formCat&&formCat!==code)?formCat:null;
+    return Object.assign(base,{code,label,colour,reason,mismatch});
+  };
+  if(newLesions)return check('PD','Progressive disease','var(--red)','A new lesion is progressive disease by definition.');
+  if(current===0)return check('CR','Complete response','var(--green)','Sum of diameters 0 with no new lesions.');
+  if(pctN>=20&&(current-nadir)>=5)return check('PD','Progressive disease','var(--red)','Sum rose '+r1(pctN)+'% from nadir ('+nadir+' → '+current+' mm).');
+  if(pctB<=-30)return check('PR','Partial response','var(--blue)','Sum fell '+r1(Math.abs(pctB))+'% from baseline.');
+  if(pctN>=20)return check('SD','Stable disease','var(--cyan)','Sum rose '+r1(pctN)+'% but by less than the 5 mm floor — not PD.');
+  return check('SD','Stable disease','var(--cyan)','Sum is '+r1(Math.abs(pctB))+'% '+(pctB<=0?'below':'above')+' baseline.');
+}
+
+function rDssWho(){
+  const val=id=>((document.getElementById(id)||{}).value||'').toLowerCase();
+  const idh=val('r-idh1'),cod=val('r-cod'),atrx=val('r-atrx'),h3=val('r-h3k27m'),tert=val('r-tert'),egfr=val('r-egfrmol'),braf=val('r-braf'),cdkn=val('r-cdkn');
+  const grade=rDssGrade((document.getElementById('r-who')||{}).value);
+  const idhMut=/mutant/.test(idh)&&!/wild/.test(idh),idhWt=/wild/.test(idh);
+  const coDel=/co-?del/.test(cod),coInt=/intact/.test(cod),atrxLost=/lost/.test(atrx);
+  const note='Suggested only — confirmed by neuro-pathology and signed by the clinician.';
+  if(/mutant/.test(h3))return{dx:'Diffuse midline glioma, H3 K27-altered',grade:4,conf:'high',missing:[],notes:[note,'H3 K27-altered diffuse midline glioma is grade 4 by definition.']};
+  if(idhMut&&coDel)return{dx:'Oligodendroglioma, IDH-mutant and 1p/19q-codeleted',grade:(grade===2||grade===3)?grade:null,conf:'high',missing:[],notes:[note,(grade===2||grade===3)?'Grade '+grade+' taken from the entered WHO grade.':'Grade 2 vs 3 needs mitotic count / microvascular proliferation.']};
+  if(idhMut&&(coInt||atrxLost))return{dx:'Astrocytoma, IDH-mutant',grade:(grade===4||/homozygous/.test(cdkn))?4:(grade===3?3:(grade===2?2:null)),conf:'high',missing:[],notes:[note,/homozygous/.test(cdkn)?'CDKN2A/B homozygous deletion upgrades to grade 4.':'Grade 4 needs necrosis, microvascular proliferation or CDKN2A/B homozygous deletion.']};
+  if(idhWt&&(/mutant/.test(tert)||(/amplified/.test(egfr)&&!/not/.test(egfr))))return{dx:'Glioblastoma, IDH-wildtype',grade:4,conf:'high',missing:[],notes:[note,'IDH-wildtype with TERT promoter mutation or EGFR amplification is glioblastoma, grade 4, even without necrosis.']};
+  if(idhWt&&/mutant/.test(braf))return{dx:'Diffuse glioma, IDH-wildtype with BRAF V600E — consider circumscribed astrocytic/glioneuronal tumour',grade:grade||null,conf:'medium',missing:['Histology review'],notes:[note,'BRAF V600E in an IDH-wildtype tumour should prompt review for PXA, ganglioglioma or pilocytic astrocytoma.']};
+  if(idhWt)return{dx:null,grade:grade||null,conf:'low',missing:['TERT promoter','EGFR amplification','+7 / −10'],notes:[note,'IDH-wildtype glioma needs those markers before it can be called "astrocytoma, IDH-wildtype".']};
+  return{dx:null,grade:grade||null,conf:'low',missing:['IDH1/2','1p/19q','H3 K27M'],notes:[note,'Not enough molecular results to suggest an integrated diagnosis.']};
+}
+
+function rDssMmse(){
+  const p=LS.get('pat_'+selectedMRN)||{};
+  const hist=(p.mmseHistory||[]).filter(x=>Number.isFinite(Number(x.score))).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  const cur=rDssNum('r-mmse');
+  if(cur!=null&&(!hist.length||hist[hist.length-1].score!==cur))hist.push({date:new Date().toISOString().slice(0,10),score:cur});
+  if(hist.length<2)return{text:'One score — a trend needs at least two dated assessments.',flag:'none'};
+  const prev=hist[hist.length-2],last=hist[hist.length-1],delta=last.score-prev.score;
+  if(delta<=-3)return{text:'Fell '+Math.abs(delta)+' points since '+prev.date+' (28→'+last.score+') — meets the ≥3-point decline threshold.',flag:'decline'};
+  if(delta>=3)return{text:'Rose '+delta+' points since '+prev.date+'.',flag:'improved'};
+  return{text:'Change of '+delta+' points since '+prev.date+' — within the 3-point meaningful-change threshold.',flag:'stable'};
+}
+
+function rDssCompute(){
+  const el=document.getElementById('r-dss');if(!el)return;
+  const r=rDssRecist(),w=rDssWho(),m=rDssMmse();
+  const row=(k,val,col,sub)=>'<div style="display:grid;grid-template-columns:110px 1fr;gap:4px 12px;padding:7px 0;border-bottom:1px solid var(--border);"><div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.03em;">'+k+'</div><div><div style="font-weight:700;font-size:12.5px;color:'+col+';">'+esc(val)+'</div>'+(sub?'<div style="font-size:11px;color:var(--text-dim);margin-top:2px;line-height:1.4;">'+esc(sub)+'</div>':'')+'</div></div>';
+  let h='';
+  h+=row('RECIST 1.1',r.label,r.colour,r.reason+(r.pctB!=null?' (baseline '+r.pctB+'%, nadir '+r.pctN+'%)':''));
+  if(r.mismatch)h+='<div style="margin:6px 0;padding:6px 10px;border-radius:6px;background:rgba(217,119,6,.12);color:var(--orange);font-size:11px;">⚠ The form says '+esc(r.mismatch)+' but the measurements compute to '+esc(r.code)+'.</div>';
+  if(r.needsBaseline)h+='<button class="btn btn-ghost btn-sm" style="margin-top:6px;" data-action="rDssSetBaseline">Set current as baseline</button>';
+  h+=row('TNM',(w&&false)||'Not applicable','var(--text-muted)','AJCC TNM does not stage CNS tumours — use WHO grade plus the molecular diagnosis.');
+  h+=row('WHO CNS 2021',w.dx||('Awaiting: '+w.missing.join(', ')),w.dx?(w.grade?'var(--green)':'var(--cyan)'):'var(--orange)',(w.grade?'Grade '+w.grade+'. ':'')+w.notes.join(' '));
+  h+=row('MMSE trend',m.flag==='decline'?'Decline':m.flag==='improved'?'Improved':m.flag==='stable'?'Stable':'Not enough data',m.flag==='decline'?'var(--red)':m.flag==='improved'?'var(--green)':'var(--text-muted)',m.text);
+  el.innerHTML=h;
+}
+
+function rDssSetBaseline(){
+  const cur=rDssNum('r-target');if(cur==null||cur<=0){AppDialog.alert('Enter the current sum of target-lesion diameters first.');return;}
+  const p=LS.get('pat_'+selectedMRN);if(!p)return;
+  p.recistBaseline=cur;p.recistHistory=p.recistHistory||[];
+  p.recistHistory.push({date:(v('r-lass')||new Date().toISOString().slice(0,10)),sum:cur});
+  LS.set('pat_'+selectedMRN,p);pushToServer({['pat_'+selectedMRN]:p});rDssCompute();flash('RECIST baseline set at '+cur+' mm');
+}
+
+function rDssInit(){
+  ['r-target','r-tnmt','r-tnmn','r-tnmm','r-newlesions','r-recist','r-mmse','r-idh1','r-cod','r-atrx','r-h3k27m','r-tert','r-egfrmol','r-braf','r-cdkn','r-who'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el&&!el._dssWired){el._dssWired=true;el.addEventListener('input',rDssCompute);el.addEventListener('change',rDssCompute);}
+  });
+  rDssCompute();
+}
+
+// ── Alerts shown in the record ─────────────────────────────────
+function rDssMetricsFromRecord(p){
+  const metrics={};
+  const today=new Date().toISOString().slice(0,10);
+  const put=(k,date,value)=>{const n=Number(value);if(!Number.isFinite(n))return;(metrics[k]=metrics[k]||[]).push({date:date||today,value:n});};
+  put('temperature',today,p.temp);
+  put('spo2',today,p.spo2);
+  (p.weightHistory||[]).forEach(x=>put('weight',x.date,x.value));
+  if(Number.isFinite(Number(p.weight)))put('weight',today,p.weight);
+  (p.mmseHistory||[]).forEach(x=>put('mmse',x.date,x.score));
+  (p.labs||[]).forEach(l=>{
+    const name=String(l.name||'').toUpperCase();
+    const val=parseFloat(String(l.value==null?'':l.value).replace(/[^0-9.\-]/g,''));
+    if(!Number.isFinite(val))return;
+    if(/^(ANC|ABSOLUTE NEUTROPHIL)/.test(name))put('anc',l.date,val);
+    else if(/PLATELET/.test(name))put('platelets',l.date,val);
+    else if(/^(HGB|HB|HEMOGLOBIN)/.test(name))put('hemoglobin',l.date,val);
+    else if(/SEIZURE/.test(name))put('seizures',l.date,val);
+  });
+  return metrics;
+}
+
+async function rAlertEvaluate(mrn){
+  const p=LS.get('pat_'+mrn);if(!p)return;
+  const metrics=rDssMetricsFromRecord(p);
+  if(!Object.keys(metrics).length){rAlertLoad(mrn);return;}
+  try{await api('/clinical/alerts/evaluate',{method:'POST',body:JSON.stringify({mrn,metrics})});}catch(e){}
+  rAlertLoad(mrn);
+}
+
+async function rAlertLoad(mrn){
+  const el=document.getElementById('r-dss-alerts');if(!el)return;
+  try{
+    const r=await api('/clinical/alerts?mrn='+encodeURIComponent(mrn)+'&status=open');
+    const list=(r&&r.alerts)||[];
+    if(!list.length){el.innerHTML='';return;}
+    el.innerHTML=list.map(a=>{
+      const col=a.severity==='critical'?'var(--red)':a.severity==='warning'?'var(--orange)':'var(--blue)';
+      return '<div style="display:flex;gap:10px;align-items:flex-start;padding:9px 12px;margin-bottom:6px;border-left:3px solid '+col+';background:'+col+'11;border-radius:8px;"><div style="flex:1;font-size:12px;color:var(--text);line-height:1.45;">'+esc(a.message)+'<div style="font-size:10.5px;color:var(--text-dim);margin-top:2px;">'+esc(a.created_at||'')+'</div></div><button class="btn btn-ghost btn-sm" style="font-size:11px;" data-action="rAlertAck:'+a.id+'">Acknowledge</button></div>';
+    }).join('');
+  }catch(e){el.innerHTML='';}
+}
+
+async function rAlertAck(id){
+  try{await api('/clinical/alerts/'+id+'/ack',{method:'POST',body:JSON.stringify({status:'acknowledged'})});rAlertLoad(selectedMRN);flash('Alert acknowledged');}catch(e){AppDialog.alert(e.message)}
+}

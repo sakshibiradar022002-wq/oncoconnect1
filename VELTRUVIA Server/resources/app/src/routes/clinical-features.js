@@ -334,6 +334,41 @@ clinicalFeaturesRouter.post('/chemo', requireRole('doctor', 'admin'), asyncHandl
 
 clinicalFeaturesRouter.patch('/chemo/:id', requireRole('doctor', 'admin'), asyncHandler(async (req, res) => {
   const { currentCycle, status, doseModifications, cumulativeTox, notes } = req.body;
+
+  const cycleRow = await db.prepare(
+    'SELECT id, patient_mrn, current_cycle FROM chemo_cycles WHERE id = ?'
+  ).get(req.params.id);
+  if (!cycleRow) return res.status(404).json({ error: 'Chemotherapy cycle not found' });
+
+  // Dose-administration gate. Advancing a cycle is the point where the plan
+  // is acted on, so it needs a second clinician's signature. A clinic with a
+  // single prescriber can still proceed, but only by recording a reason that
+  // is written to the clinical audit trail as chemo.cycle_override.
+  const advancing = currentCycle !== undefined && Number(currentCycle) > Number(cycleRow.current_cycle);
+  let overrideUsed = false;
+  if (advancing) {
+    const signed = await db.prepare(
+      "SELECT id FROM co_signatures WHERE kind = 'chemo_protocol' AND ref_id = ? AND status = 'signed' ORDER BY signed_at DESC LIMIT 1"
+    ).get(req.params.id);
+    if (!signed) {
+      const reason = String(req.body?.overrideReason || '').trim();
+      if (!req.body?.override || !reason) {
+        return res.status(409).json({
+          error: 'Advancing chemotherapy requires a co-signature from a second clinician.',
+          coSignatureRequired: true,
+          hint: 'Request a co-signature in the record, or record an override with { "override": true, "overrideReason": "…" }.',
+        });
+      }
+      overrideUsed = true;
+      await writeClinicalAudit({
+        doctorId: req.auth.subjectId, patientMrn: cycleRow.patient_mrn || '',
+        action: 'chemo.cycle_override', category: 'prescription',
+        targetId: req.params.id,
+        detail: { from: cycleRow.current_cycle, to: currentCycle, reason }, ip: req.ip,
+      });
+    }
+  }
+
   const updates = ['updated_at = ?'];
   const params = [new Date().toISOString()];
 
@@ -346,13 +381,13 @@ clinicalFeaturesRouter.patch('/chemo/:id', requireRole('doctor', 'admin'), async
   params.push(req.params.id);
   await db.prepare(`UPDATE chemo_cycles SET ${updates.join(', ')} WHERE id = ?`).run(...params);
 
-  writeClinicalAudit({
-    doctorId: req.auth.subjectId, patientMrn: req.body.patientMrn || '',
+  await writeClinicalAudit({
+    doctorId: req.auth.subjectId, patientMrn: cycleRow.patient_mrn || req.body.patientMrn || '',
     action: 'chemo.update', category: 'prescription',
-    targetId: req.params.id, detail: req.body, ip: req.ip,
+    targetId: req.params.id, detail: { ...req.body, overrideUsed }, ip: req.ip,
   });
 
-  res.json({ ok: true });
+  res.json({ ok: true, overrideUsed });
 }));
 
 // ═══════════════════════════════════════════════════════════════════

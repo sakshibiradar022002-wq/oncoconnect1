@@ -1655,15 +1655,29 @@ async function rChemoLoad(){
         <div>Cycle length: <strong>${c.cycle_length_days} days</strong></div>
         <div>Regimen: <strong>${(c.regimen||'').substring(0,50)}${(c.regimen||'').length>50?'...':''}</strong></div>
       </div>
-      ${c.status==='active'?`<div style="display:flex;gap:6px;margin-top:10px;">
-        <button class="btn btn-ghost btn-sm" data-action="rChemoAdvance:${c.id},${c.current_cycle}">➡️ Advance Cycle</button>
-        <button class="btn btn-danger btn-sm" data-action="rChemoUpdateStatus:${c.id},paused">⏸ Pause</button>
-      </div>`:''}
+      <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;align-items:center;">
+        ${c.status==='active'?`<button class="btn btn-ghost btn-sm" data-action="rChemoAdvance:${c.id},${c.current_cycle}">➡️ Advance Cycle</button><button class="btn btn-danger btn-sm" data-action="rChemoUpdateStatus:${c.id},paused">⏸ Pause</button>`:''}
+        <span id="cosign-badge-${c.id}" class="badge" style="background:var(--surface2);color:var(--text-muted);">Checking co-signature…</span>
+        <button class="btn btn-ghost btn-sm" data-action="rCosignRequest:${c.id}">✍️ Request co-sign</button>
+      </div>
     </div>`;}).join('');
+    r.cycles.forEach(c=>rCosignBadgeLoad(c.id));
+    rCosignPendingLoad();
   }catch(e){el.innerHTML='<div class="empty-card">Error loading chemo cycles</div>'}
 }
 async function rChemoAdvance(id,current){
-  try{await api('/features/chemo/'+id,{method:'PATCH',body:JSON.stringify({currentCycle:current+1})});rChemoLoad();}catch(e){AppDialog.alert(e.message)}
+  try{await api('/features/chemo/'+id,{method:'PATCH',body:JSON.stringify({currentCycle:current+1})});rChemoLoad();}
+  catch(e){
+    if(/co-signature/i.test(e.message||'')){
+      const ok=await AppDialog.confirm('Advancing this cycle needs a co-signature from a second clinician.\n\nRecord a single-prescriber override instead? It is written to the clinical audit trail with your reason.',{danger:true,okLabel:'Record override'});
+      if(!ok)return;
+      const reason=await AppDialog.prompt('Override reason (audited)','');
+      if(!reason)return;
+      try{await api('/features/chemo/'+id,{method:'PATCH',body:JSON.stringify({currentCycle:current+1,override:true,overrideReason:reason})});flash('Cycle advanced (override recorded)');rChemoLoad();}catch(e2){AppDialog.alert(e2.message)}
+      return;
+    }
+    AppDialog.alert(e.message);
+  }
 }
 async function rChemoUpdateStatus(id,status){
   try{await api('/features/chemo/'+id,{method:'PATCH',body:JSON.stringify({status})});rChemoLoad();}catch(e){AppDialog.alert(e.message)}
@@ -2556,3 +2570,62 @@ async function admitThQueue(roomCode){
 // refresh the queue whenever the telehealth panel opens
 const _origRenderTelehealthPanel=renderTelehealthPanel;
 renderTelehealthPanel=function(){_origRenderTelehealthPanel();loadThQueue();};
+
+// ═══════════════════════════════════════════════════════════════
+// CO-SIGNATURES — a second clinician must attest before a
+// chemotherapy protocol is acted on. The server refuses a signature
+// from the clinician who raised the request.
+// ═══════════════════════════════════════════════════════════════
+async function rCosignBadgeLoad(cycleId){
+  const el=document.getElementById('cosign-badge-'+cycleId);if(!el)return;
+  try{
+    const r=await api('/clinical/cosign/status/chemo_protocol/'+encodeURIComponent(cycleId));
+    const st=(r&&r.status)||'none';
+    const map={signed:['Co-signed ✓','var(--green)','rgba(5,150,105,.14)'],pending:['Awaiting co-sign','var(--orange)','rgba(217,119,6,.14)'],declined:['Co-sign declined','var(--red)','rgba(220,38,38,.14)'],none:['Not co-signed','var(--text-muted)','var(--surface2)']};
+    const m=map[st]||map.none;
+    el.textContent=m[0];el.style.background=m[2];el.style.color=m[1];
+  }catch(e){el.textContent='Not co-signed';}
+}
+
+async function rCosignPendingLoad(){
+  const el=document.getElementById('r-cosign-pending');if(!el||!selectedMRN)return;
+  try{
+    const r=await api('/clinical/cosign/pending?mrn='+encodeURIComponent(selectedMRN));
+    const list=(r&&r.requests)||[];
+    if(!list.length){el.innerHTML='';return;}
+    el.innerHTML='<div class="info-card" style="border-left:3px solid var(--orange);"><div class="info-card-title" style="color:var(--orange);">Co-signature queue</div>'+list.map(q=>{
+      const label=q.kind.replace(/_/g,' ');
+      const actions=q.canSign
+        ? '<button class="btn btn-primary btn-sm" data-action="rCosignSign:'+q.id+'">✍️ Sign</button><button class="btn btn-ghost btn-sm" data-action="rCosignDecline:'+q.id+'">Decline</button>'
+        : '<span style="font-size:11px;color:var(--text-muted);">Raised by you — needs a different clinician</span>';
+      return '<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);"><div style="font-size:12px;"><strong>'+esc(label)+'</strong><div style="color:var(--text-dim);font-size:11px;">'+esc(q.summary||'')+' · raised '+esc((q.requestedAt||'').slice(0,10))+(q.requestedByEmail?' by '+esc(q.requestedByEmail):'')+'</div></div><div style="display:flex;gap:6px;">'+actions+'</div></div>';
+    }).join('')+'</div>';
+  }catch(e){el.innerHTML='';}
+}
+
+async function rCosignRequest(cycleId){
+  if(!selectedMRN)return;
+  const summary=await AppDialog.prompt('What is being co-signed? (shown to the second clinician)','Chemotherapy protocol for '+selectedMRN);
+  if(summary===null)return;
+  try{
+    await api('/clinical/cosign',{method:'POST',body:JSON.stringify({kind:'chemo_protocol',refId:cycleId,mrn:selectedMRN,summary})});
+    flash('Co-signature requested');rCosignBadgeLoad(cycleId);rCosignPendingLoad();
+  }catch(e){AppDialog.alert(e.message)}
+}
+
+async function rCosignSign(id){
+  const note=await AppDialog.prompt('Signature note (optional)','Reviewed and agreed with the plan.');
+  try{
+    await api('/clinical/cosign/'+id+'/sign',{method:'POST',body:JSON.stringify({note:note||''})});
+    flash('Co-signed ✓');rChemoLoad();
+  }catch(e){AppDialog.alert(e.message)}
+}
+
+async function rCosignDecline(id){
+  const reason=await AppDialog.prompt('Reason for declining (required)','');
+  if(!reason)return;
+  try{
+    await api('/clinical/cosign/'+id+'/decline',{method:'POST',body:JSON.stringify({reason})});
+    flash('Co-signature declined');rChemoLoad();
+  }catch(e){AppDialog.alert(e.message)}
+}
