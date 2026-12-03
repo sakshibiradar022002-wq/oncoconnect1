@@ -1,0 +1,17 @@
+node_modules
+dist
+.wrangler
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.DS_Store
+*.log
+public/books/
+korean ewha/
+.bun-cache/
+.freebuff/
+.freebuff-desktop/
+.wrangler/
+node_modules/
+dist/
+.cloud-attachments/
