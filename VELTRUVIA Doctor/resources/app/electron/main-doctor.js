@@ -1,9 +1,15 @@
 /**
- * VELTRUVIA Doctor — Standalone Desktop App
- * 
- * Fully self-contained. Runs its own local Express API + SQLite database.
- * Linked to Patient and Lab apps via blockchain.
- * NO server app needed — just open and use.
+ * VELTRUVIA Doctor — Desktop App with an embedded backend
+ *
+ * Two modes in one executable:
+ *   normal        — the Doctor window, connected to whichever backend it finds
+ *   --veltruvia-backend — headless: hosts the Express API + SQLite in the
+ *                   background, no window and no tray
+ *
+ * Discovery order is unchanged (VELTRUVIA_SERVER_URL → shared config → port
+ * scan). When none answers, Doctor starts the backend that ships inside its
+ * own installer, detached, so it keeps running after the window closes.
+ * Nobody has to install, open or babysit a separate Server app.
  */
 
 import { app, BrowserWindow, shell, ipcMain, Menu, dialog, safeStorage } from 'electron';
@@ -17,11 +23,13 @@ app.commandLine.appendSwitch('disable-gpu');
 
 import { createServer } from 'node:http';
 import https from 'node:https';
-import { createReadStream, existsSync, readFileSync, writeFileSync, statSync, mkdirSync } from 'node:fs';
+import { createReadStream, existsSync, readFileSync, writeFileSync, statSync, mkdirSync, openSync, closeSync } from 'node:fs';
+import { spawn } from 'node:child_process';
 import net from 'node:net';
 import http from 'node:http';
 import blockchain from './blockchain.js';
 import { getServerUrl } from './shared-config.js';
+import { BACKEND_FLAG, hasBackendFlag, pickDataRoot, ensureEnvFile, probeHealth, chooseBackendEndpoint } from './backend-supervisor.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
@@ -33,6 +41,11 @@ let centralServerUrl = null;
 let expressApp = null;
 let serverPort = 0;
 let dbInfo = { readOnly: false, impl: 'unknown' };
+
+// This process was launched with BACKEND_FLAG: run the API headlessly and
+// never create a window (see runEmbeddedBackend).
+const BACKEND_MODE = hasBackendFlag();
+const BACKEND_PORTS = [3000, 3002, 3003];
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -170,11 +183,131 @@ async function tryLoadExpress(port) {
     return;
   }
 
-  // Thin client: no embedded server. API calls require a central Server.
-  // Configure it via VELTRUVIA_SERVER_URL or the shared config file.
-  console.warn('[app] No central Server found — running as a thin client (API calls will fail until a Server is configured).');
+  // 3) Nothing answered — start the backend bundled in this installer.
+  //    A configured VELTRUVIA_SERVER_URL means a real central deployment that
+  //    is merely unreachable right now; starting a second, empty local
+  //    database there would split the clinic's records, so never do it.
+  if (!process.env.VELTRUVIA_SERVER_URL) {
+    const started = await startEmbeddedBackend();
+    if (started) {
+      centralServerUrl = started;
+      console.log(`[doctor] ✅ Embedded backend at ${started}`);
+      expressApp = null;
+      return;
+    }
+  }
+
+  // Last resort: thin client, API calls fail until a backend is reachable.
+  console.warn('[app] No backend available — running as a thin client (API calls will fail).');
   expressApp = null;
   dbInfo = { readOnly: true, impl: 'thin-client (no local DB)' };
+}
+
+/**
+ * Register the headless backend to start with Windows/macOS login. Only the
+ * backend is registered — Doctor itself still opens when the user clicks it.
+ */
+function registerBackendAutostart() {
+  try {
+    const args = app.isPackaged ? [BACKEND_FLAG] : [app.getAppPath(), BACKEND_FLAG];
+    if (app.getLoginItemSettings({ path: process.execPath, args }).openAtLogin) return;
+    app.setLoginItemSettings({ openAtLogin: true, path: process.execPath, args });
+    console.log('[doctor] Embedded backend registered to start at login');
+  } catch (e) {
+    console.warn('[doctor] Could not register backend autostart:', e.message);
+  }
+}
+
+/**
+ * Launch the bundled backend as a detached child and wait until it answers
+ * /api/health. Detached matters: the API must survive the Doctor window
+ * closing, so Patient and Lab keep reaching the same database.
+ *
+ * @returns {Promise<string|null>} base URL of the backend, or null
+ */
+async function startEmbeddedBackend() {
+  const endpoint = await chooseBackendEndpoint(BACKEND_PORTS);
+  if (!endpoint) {
+    console.error('[doctor] No free port for the embedded backend');
+    return null;
+  }
+  if (endpoint.existing) {
+    console.log(`[doctor] Existing backend already on port ${endpoint.port}`);
+    return endpoint.url;
+  }
+
+  const dataRoot = pickDataRoot({
+    installRoot: dirname(process.execPath),
+    appDataDir: app.getPath('appData'),
+  });
+  try { mkdirSync(dataRoot, { recursive: true }); } catch {}
+  ensureEnvFile(dataRoot);
+
+  let logFd = null;
+  try { logFd = openSync(join(dataRoot, 'server.log'), 'a'); } catch {}
+
+  // Packaged: the exe runs this same file. Dev: the electron binary needs the
+  // app directory as its first argument.
+  const args = app.isPackaged ? [BACKEND_FLAG] : [app.getAppPath(), BACKEND_FLAG];
+  let child;
+  try {
+    child = spawn(process.execPath, args, {
+      detached: true,
+      windowsHide: true,
+      stdio: logFd === null ? 'ignore' : ['ignore', logFd, logFd],
+      env: {
+        ...process.env,
+        VELTRUVIA_DATA_DIR: dataRoot,
+        VELTRUVIA_BACKEND_CHILD: '1',
+        HOST: '127.0.0.1',
+        PORT: String(endpoint.port),
+      },
+    });
+    child.unref();
+  } catch (e) {
+    console.error('[doctor] Could not spawn the embedded backend:', e.message);
+    return null;
+  } finally {
+    if (logFd !== null) { try { closeSync(logFd); } catch {} }
+  }
+
+  // First boot has to open/create the database; give it up to 20 s.
+  for (let i = 0; i < 40; i++) {
+    await new Promise((r) => setTimeout(r, 500));
+    if (await probeHealth(endpoint.url)) {
+      registerBackendAutostart();
+      console.log(`[doctor] Embedded backend ready (pid ${child.pid}) data=${dataRoot}`);
+      return endpoint.url;
+    }
+  }
+
+  console.error(`[doctor] Embedded backend did not answer /api/health within 20 s — see ${join(dataRoot, 'server.log')}`);
+  return null;
+}
+
+/**
+ * Headless mode: host the API in this process. src/server.js does the work
+ * (listen, telehealth WebSocket, reminders, backups, graceful shutdown).
+ */
+async function runEmbeddedBackend() {
+  const dataRoot = pickDataRoot({
+    installRoot: dirname(app.getPath('exe')),
+    appDataDir: app.getPath('appData'),
+  });
+  try { mkdirSync(dataRoot, { recursive: true }); } catch {}
+  ensureEnvFile(dataRoot);
+
+  // Keep the DB, attachments, backups and .env together in the data root, and
+  // make it the cwd so dotenv picks up that .env.
+  try { process.chdir(dataRoot); } catch {}
+  process.env.DB_PATH = process.env.DB_PATH || join(dataRoot, 'veltruvia.db');
+  process.env.HOST = process.env.HOST || '127.0.0.1';
+  process.env.PORT = process.env.PORT || '3000';
+  process.env.ELECTRON_RUN = '1';
+
+  try { if (app.dock) app.dock.hide(); } catch {}
+  console.log(`[backend] data root ${dataRoot}`);
+  await import(pathToFileURL(join(ROOT, 'src', 'server.js')).href);
 }
 
 function createWindow() {
@@ -255,6 +388,17 @@ ipcMain.handle('blockchain:records', (_, mrn) => blockchain.getPatientRecords(mr
 
 // App lifecycle
 app.whenReady().then(async () => {
+  // Headless backend: no window, no tray, no menu.
+  if (BACKEND_MODE) {
+    try {
+      await runEmbeddedBackend();
+    } catch (err) {
+      console.error('[backend] failed to start:', err && err.message ? err.message : err);
+      app.exit(1);
+    }
+    return;
+  }
+
   try {
     // Auto-update via GitHub Releases (no-op in dev / before first release)
     try { setupAutoUpdate({ channel: 'latest-doctor' }); } catch {}
@@ -311,5 +455,10 @@ app.whenReady().then(async () => {
   }
 });
 
-app.on('window-all-closed', () => { if (httpServer) httpServer.close(); app.quit(); });
+app.on('window-all-closed', () => {
+  // Backend mode never owns a window; it must outlive the Doctor UI.
+  if (BACKEND_MODE) return;
+  if (httpServer) httpServer.close();
+  app.quit();
+});
 app.on('before-quit', () => { if (httpServer) httpServer.close(); });

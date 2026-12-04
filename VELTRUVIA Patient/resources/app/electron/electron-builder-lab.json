@@ -8,6 +8,7 @@
     "public/**/*",
     "!public/downloads/**/*",
     "electron/**/*",
+    "src/**/*",
     "package.json",
     "node_modules/**/*",
     "!node_modules/**/{test,__tests__,tests,spec,__mocks__,example,examples,docs,doc,bench,benchmark,benchmarks}/**",

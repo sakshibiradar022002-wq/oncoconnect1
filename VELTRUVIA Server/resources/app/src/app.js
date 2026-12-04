@@ -361,11 +361,19 @@ app.get('/dl/:name', async (req, res) => {
   if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(name)) {
     return res.status(400).send('Invalid filename');
   }
-  const url = 'https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.7.1/' + encodeURIComponent(name);
+  // Newest first. The older tag stays as a fallback so a version bump can
+  // never take downloads offline while the release build is still running
+  // (or if a release asset is ever withdrawn).
+  const tags = ['v2.7.5', 'v2.7.1'];
+  let upstream = null;
   try {
-    const upstream = await fetch(url, { redirect: 'follow' });
-    if (!upstream.ok) {
-      return res.status(upstream.status).send('Upstream error: ' + upstream.status);
+    for (const tag of tags) {
+      const url = 'https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/' + tag + '/' + encodeURIComponent(name);
+      const attempt = await fetch(url, { redirect: 'follow' });
+      if (attempt.ok) { upstream = attempt; break; }
+    }
+    if (!upstream) {
+      return res.status(404).send('Release asset not found: ' + name);
     }
     res.setHeader('Content-Disposition', 'attachment; filename="' + name + '"');
     res.setHeader('Content-Type', upstream.headers.get('content-type') || 'application/octet-stream');
