@@ -31,14 +31,70 @@
 <article class="release" id="v2.7.5">
   <h2>v2.7.5</h2>
   <div class="rel-meta">v2.7.5 · 4 December 2026 · latest · <a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/tag/v2.7.5">release page</a></div>
-  <div class="rel-notes">
-<p>VELTRUVIA 2.7.5</p>
-<p>Downloads work end to end. The download page streams release files through this server instead of navigating to GitHub, so a browser or embedded view that blocks cross-origin navigation no longer turns the download buttons into dead clicks. The proxy falls back to the previous release if the newest asset is missing.</p>
-<p>VELTRUVIA Doctor ships its own backend. Installing Doctor also installs the API and the database with it: on first launch Doctor starts the backend headlessly, keeps it running after the window closes, and registers it to start at login. There is no separate Server app to install or open. Data, keys and backups live in one data directory, and the encryption keys are generated once on first run so encrypted records stay readable across restarts.</p>
-<p>Removed: the "install this portal as an app" banner and its install prompt on the download page.</p>
-  </div>
+  <div class="rel-notes"><p>VELTRUVIA 2.7.5 — Release Notes</p>
+<p>===============================</p>
+<p>Downloads work end to end. The download page streams release files through</p>
+<p>this server instead of navigating to GitHub, so a browser or embedded view</p>
+<p>that blocks cross-origin navigation no longer turns the download buttons</p>
+<p>into dead clicks. The proxy falls back to the previous release if the newest</p>
+<p>asset is missing.</p>
+<p>VELTRUVIA Doctor ships its own backend. Installing Doctor also installs the</p>
+<p>API and the database with it: on first launch Doctor starts the backend</p>
+<p>headlessly, keeps it running after the window closes, and registers it to</p>
+<p>start at login. There is no separate Server app to install or open. Data,</p>
+<p>keys and backups live in one data directory, and the encryption keys are</p>
+<p>generated once on first run so encrypted records stay readable across</p>
+<p>restarts.</p>
+<p>Removed: the &quot;install this portal as an app&quot; banner and its install prompt</p>
+<p>on the download page.</p></div>
+  <div class="assets"><ul><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.7.5/latest-doctor.yml">latest-doctor.yml <span class="sz">9 KB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.7.5/latest.yml">latest.yml <span class="sz">9 KB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.7.5/SHA256SUMS.txt">SHA256SUMS.txt <span class="sz">924 B</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.7.5/VELTRUVIA-Doctor-Portable.zip">VELTRUVIA-Doctor-Portable.zip <span class="sz">112.0 MB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.7.5/VELTRUVIA-Doctor-Setup.exe">VELTRUVIA-Doctor-Setup.exe <span class="sz">88.2 MB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.7.5/VELTRUVIA-Lab-Portable.zip">VELTRUVIA-Lab-Portable.zip <span class="sz">112.0 MB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.7.5/VELTRUVIA-Lab-Setup.exe">VELTRUVIA-Lab-Setup.exe <span class="sz">88.2 MB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.7.5/VELTRUVIA-Lab.apk">VELTRUVIA-Lab.apk <span class="sz">6.0 MB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.7.5/VELTRUVIA-Patient-Portable.zip">VELTRUVIA-Patient-Portable.zip <span class="sz">112.0 MB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.7.5/VELTRUVIA-Patient-Setup.exe">VELTRUVIA-Patient-Setup.exe <span class="sz">88.2 MB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.7.5/VELTRUVIA-Patient.apk">VELTRUVIA-Patient.apk <span class="sz">6.1 MB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.7.5/VELTRUVIA-Server-Portable.zip">VELTRUVIA-Server-Portable.zip <span class="sz">112.0 MB</span></a></li><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.7.5/VELTRUVIA-Server-Setup.exe">VELTRUVIA-Server-Setup.exe <span class="sz">88.2 MB</span></a></li></ul></div>
 </article>
-
+<article class="release" id="v7.0.3">
+  <h2>VELTRUVIA v7.0.3</h2>
+  <div class="rel-meta">v7.0.3 · 2 December 2026 · <a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/tag/v7.0.3">release page</a></div>
+  <div class="rel-notes"><h4>VELTRUVIA 7.0.3 — hardening pass</h4>
+<p>Closes the last open security item and moves all four desktop apps, both mobile</p>
+<p>apps and the site to the 7.0.3 line.</p>
+<h5>Security</h5>
+<ul>
+<li><strong>Revocable image share links (S9).</strong> <code>DELETE /api/images/share/:token</code> revokes</li>
+</ul>
+<p>  immediately and audits <code>image.share_revoked</code>. Re-sharing and image deletion both</p>
+<p>  kill the link at once. An expired token returns 410; unknown and revoked tokens</p>
+<p>  both return 404, so a prober cannot tell them apart.</p>
+<ul>
+<li>Share tokens now resolve through an index keyed by <code>sha256(token)</code> — one row read</li>
+</ul>
+<p>  instead of decrypting every image record on each unauthenticated request, and the</p>
+<p>  database never holds a usable bearer token in plaintext.</p>
+<ul>
+<li>argon2id passwords (pure JS) with PBKDF2 fallback and rehash-on-login.</li>
+<li>Single-use password-reset tokens stored encrypted.</li>
+<li>Log-field allowlist on every log line; local-only audit chain.</li>
+</ul>
+<h5>Reliability</h5>
+<ul>
+<li>Versioned schema migrations via <code>PRAGMA user_version</code>; silent migration failures</li>
+</ul>
+<p>  are now fatal.</p>
+<ul>
+<li>Thin desktop clients: no bundled <code>src/</code>.</li>
+<li>PHI key ring with <code>scripts/reencrypt-phi.mjs</code>; restore drill proves backups restore.</li>
+</ul>
+<h5>Docs</h5>
+<ul>
+<li><code>PILOT-PREP.md</code> §10 records the compliance chain: S8 breach decision due</li>
+</ul>
+<p>  <strong>2027-01-13</strong>, BAAs with every subprocessor, pentest, certificate.</p>
+<h5>Verification</h5>
+<ul>
+<li>Server suite 42/42, root suite 137/137.</li>
+<li><code>npm audit --omit=dev</code>: 0 vulnerabilities.</li>
+</ul>
+<p><strong>Known gaps:</strong> no installer assets on this release (built separately by CI); no</p>
+<p>pilot clinic yet; no OV/EV code-signing certificate.</p></div>
+  
+</article>
 <article class="release" id="v2.7.1">
   <h2>v2.7.1</h2>
   <div class="rel-meta">v2.7.1 · 30 November 2026 · <a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/tag/v2.7.1">release page</a></div>
@@ -193,7 +249,7 @@
 </ul></div>
   <div class="assets"><ul><li><a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v1.0.0/OncoConnect-Pro-Windows.zip">OncoConnect-Pro-Windows.zip <span class="sz">317.6 MB</span></a></li></ul></div>
 </article>
-    <p class="small muted">Generated 1 December 2026 from <a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases">sakshibiradar022002-wq/oncoconnect1</a>.</p>
+    <p class="small muted">Generated 4 December 2026 from <a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/releases">sakshibiradar022002-wq/oncoconnect1</a>.</p>
   </div>
 </main>
 
