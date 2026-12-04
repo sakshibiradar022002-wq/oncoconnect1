@@ -192,7 +192,10 @@ h1 {
 .download-card.server { --accent: #f59e0b; --accent-glow: rgba(245,158,11,0.12); }
 
 .card-header {
-  display: flex; align-items: center; gap: 20px; margin-bottom: 24px;
+  display: flex; align-items: center; gap: 16px; margin-bottom: 24px;
+}
+.card-header-text {
+  flex: 1 1 auto; min-width: 0;
 }
 .card-icon {
   width: 54px; height: 54px; border-radius: 16px; flex: 0 0 auto;
@@ -238,10 +241,12 @@ h1 {
   font-size: 10px; letter-spacing: 0.04em;
 }
 .card-badge {
-  position: absolute; top: 26px; right: 26px; font-size: 10px; font-weight: 700;
+  flex: 0 0 auto; align-self: flex-start;
+  font-size: 10px; font-weight: 700;
   padding: 5px 12px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.12em;
   background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: var(--text-muted);
   -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  margin-left: auto;
 }
 .card-badge.required { color: #ff6b6b; border-color: rgba(255,107,107,0.3); background: rgba(255,107,107,0.08); }
 .card-badge.optional { color: var(--green2); border-color: rgba(72,199,116,0.3); background: rgba(72,199,116,0.07); }
@@ -503,13 +508,13 @@ button.download-btn{cursor:pointer;font-family:inherit;font-size:0.95rem;}
 
     <!-- Doctor -->
     <div class="download-card doctor">
-      <div class="card-badge optional">For Doctors</div>
       <div class="card-header">
         <div class="card-icon"><img src="/icons/brand/veltruvia-doc.jpg" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"></div>
-        <div>
+        <div class="card-header-text">
           <div class="card-title">VELTRUVIA Doc</div>
           <div class="card-subtitle">Windows · EMR &amp; Patient Management</div>
         </div>
+        <div class="card-badge optional">For Doctors</div>
       </div>
       <div class="card-desc">
         Full EMR dashboard with patient records, appointment scheduling, clinical notes, lab management, billing, and video calls. Now ships its own clinic backend — install Doctor and the database, sync service and API start automatically, no separate Server app needed. Register with your email and a 6-digit verification code.
@@ -531,13 +536,13 @@ button.download-btn{cursor:pointer;font-family:inherit;font-size:0.95rem;}
 
     <!-- Lab -->
     <div class="download-card lab">
-      <div class="card-badge optional">For Labs</div>
       <div class="card-header">
         <div class="card-icon"><img src="/icons/brand/veltruvia-lab.jpg" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"></div>
-        <div>
+        <div class="card-header-text">
           <div class="card-title">VELTRUVIA Lab</div>
           <div class="card-subtitle">Windows &amp; Android · Test Management &amp; Results</div>
         </div>
+        <div class="card-badge optional">For Labs</div>
       </div>
       <div class="card-desc">
         Manage lab test orders, upload results, and track sample status. Install the Windows software on the lab computer, or the Android app on any phone — task lists arrive from the doctor in real time.
@@ -569,13 +574,13 @@ button.download-btn{cursor:pointer;font-family:inherit;font-size:0.95rem;}
 
     <!-- Patient -->
     <div class="download-card patient">
-      <div class="card-badge optional">For Patients</div>
       <div class="card-header">
         <div class="card-icon"><img src="/icons/brand/veltruvia-patient.jpg" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"></div>
-        <div>
+        <div class="card-header-text">
           <div class="card-title">VELTRUVIA Patient</div>
           <div class="card-subtitle">Windows &amp; Android · Symptom Tracker &amp; Care</div>
         </div>
+        <div class="card-badge optional">For Patients</div>
       </div>
       <div class="card-desc">
         Log daily symptoms, track medications, view appointments, and message your care team — right from your phone. Register yourself with your email, verify with the 6-digit code we send, and you're in.
