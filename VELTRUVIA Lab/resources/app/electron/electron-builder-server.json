@@ -62,7 +62,7 @@
         ]
       }
     ],
-    "icon": "public/icons/server-512.png"
+    "icon": "public/icons/server.ico"
   },
   "mac": {
     "target": "dmg",

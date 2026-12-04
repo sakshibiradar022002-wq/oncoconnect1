@@ -56,7 +56,7 @@
         ]
       }
     ],
-    "icon": "public/icons/patient-512.png"
+    "icon": "public/icons/patient.ico"
   },
   "mac": {
     "target": "dmg",

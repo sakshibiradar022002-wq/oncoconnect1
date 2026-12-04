@@ -62,7 +62,7 @@
         ]
       }
     ],
-    "icon": "public/icons/doctor-512.png"
+    "icon": "public/icons/doctor.ico"
   },
   "mac": {
     "target": "dmg",

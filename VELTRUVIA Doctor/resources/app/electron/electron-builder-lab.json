@@ -56,7 +56,7 @@
         ]
       }
     ],
-    "icon": "public/icons/lab-512.png"
+    "icon": "public/icons/lab.ico"
   },
   "mac": {
     "target": "dmg",
