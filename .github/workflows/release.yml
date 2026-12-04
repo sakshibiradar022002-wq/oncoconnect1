@@ -310,6 +310,25 @@ jobs:
             fi
             rm -rf android
             npx cap add android
+            # Re-inject the release signing config that npx cap add android
+            # wiped (the tracked android/ project carried it, the generated
+            # one does not). Without it gradle emits an unsigned APK and the
+            # Stage step fails.
+            python3 - "$app" << 'PYINJ'
+import sys
+app = sys.argv[1]
+path = "android/app/build.gradle"
+src = open(path).read()
+signing = "    signingConfigs {\n        release {\n            storeFile file(System.getenv(\"VELTRUVIA_KEYSTORE\") ?: rootProject.file(\"../../../veltruvia-release.keystore\").absolutePath)\n            storePassword System.getenv(\"VELTRUVIA_KEYSTORE_PASSWORD\")\n            keyAlias \"veltruvia\"\n            keyPassword System.getenv(\"VELTRUVIA_KEYSTORE_PASSWORD\")\n        }\n    }\n"
+src = src.replace("    buildTypes {", signing + "    buildTypes {", 1)
+src = src.replace(
+    "        release {\n            minifyEnabled false",
+    "        release {\n            signingConfig signingConfigs.release\n            minifyEnabled false",
+    1
+)
+open(path, "w").write(src)
+print("injected signing config into " + path)
+PYINJ
             if [ -d /tmp/mipmap-backup-$app ]; then
               cp -r /tmp/mipmap-backup-$app/mipmap-* android/app/src/main/res/ 2>/dev/null || true
               mkdir -p android/app/src/main/res/values
@@ -320,6 +339,7 @@ jobs:
           (cd mobile/patient/android && ./gradlew assembleRelease)
           (cd mobile/lab/android && ./gradlew assembleRelease)
         env:
+          VELTRUVIA_KEYSTORE: ${{ github.workspace }}/veltruvia-release.keystore
           VELTRUVIA_KEYSTORE_PASSWORD: ${{ secrets.VELTRUVIA_KEYSTORE_PASSWORD }}
       - name: Stage APK assets
         shell: bash
