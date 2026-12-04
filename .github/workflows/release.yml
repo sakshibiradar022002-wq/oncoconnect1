@@ -297,15 +297,28 @@ jobs:
       - name: Build release APKs
         shell: bash
         run: |
-          # android/ is a generated project (gitignored) — create it on CI.
+          # android/ is a generated project — recreate it on CI so the full
+          # Gradle project exists (tracked mipmap files alone are incomplete).
+          # Preserve custom launcher icons across the recreation.
           for app in patient lab; do
             pushd "mobile/$app" >/dev/null
             npm ci --no-audit --no-fund
-            [ -d android ] || npx cap add android
+            if [ -d android/app/src/main/res ]; then
+              mkdir -p /tmp/mipmap-backup-$app
+              cp -r android/app/src/main/res/mipmap-* /tmp/mipmap-backup-$app/ 2>/dev/null || true
+              cp -r android/app/src/main/res/values/ic_launcher_background.xml /tmp/mipmap-backup-$app/ 2>/dev/null || true
+            fi
+            rm -rf android
+            npx cap add android
+            if [ -d /tmp/mipmap-backup-$app ]; then
+              cp -r /tmp/mipmap-backup-$app/mipmap-* android/app/src/main/res/ 2>/dev/null || true
+              mkdir -p android/app/src/main/res/values
+              cp /tmp/mipmap-backup-$app/ic_launcher_background.xml android/app/src/main/res/values/ 2>/dev/null || true
+            fi
             popd >/dev/null
           done
-          npm run apk:patient -- --release
-          npm run apk:lab -- --release
+          (cd mobile/patient/android && ./gradlew assembleRelease)
+          (cd mobile/lab/android && ./gradlew assembleRelease)
         env:
           VELTRUVIA_KEYSTORE_PASSWORD: ${{ secrets.VELTRUVIA_KEYSTORE_PASSWORD }}
       - name: Stage APK assets
