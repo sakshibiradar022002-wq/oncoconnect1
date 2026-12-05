@@ -511,24 +511,67 @@ button.download-btn{cursor:pointer;font-family:inherit;font-size:0.95rem;}
       <div class="card-header">
         <div class="card-icon"><img src="/icons/brand/veltruvia-doc.jpg" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"></div>
         <div class="card-header-text">
-          <div class="card-title">VELTRUVIA Doc</div>
-          <div class="card-subtitle">Windows · EMR &amp; Patient Management</div>
+          <div class="card-title">VELTRUVIA Doc + Server</div>
+          <div class="card-subtitle">Windows · EMR, Clinic Database &amp; Sync</div>
         </div>
         <div class="card-badge optional">For Doctors</div>
       </div>
       <div class="card-desc">
-        Full EMR dashboard with patient records, appointment scheduling, clinical notes, lab management, billing, and video calls. Now ships its own clinic backend — install Doctor and the database, sync service and API start automatically, no separate Server app needed. Register with your email and a 6-digit verification code.
+Full EMR dashboard with patient records, appointment scheduling, clinical notes, lab management, billing, and video calls — and it hosts the clinic database and sync service every other app connects to. Install once on the clinic computer and the rest of the suite finds it with nothing to configure. Register with your email and a 6-digit verification code.
       </div>
       <div class="ver-line" data-artifact="doctor" hidden><span class="v-badge"></span><span data-artifact-date></span></div>
       <div class="btn-row">
-        <a class="download-btn" href="/dl/VELTRUVIA-Doctor-Portable.zip">
+        <a class="download-btn" href="/dl/VELTRUVIA-Doctor-Setup.exe">
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" /></svg>
-          Download for Windows (no install)
+          Download installer (.exe)
+        </a>
+      </div>
+      <div class="btn-row">
+        <a class="download-btn btn-secondary" href="/dl/VELTRUVIA-Doctor-Portable.zip">
+          Portable (.zip)
+        </a>
+      </div>
+      <div class="download-meta">
+        <span>💻 Windows 10/11 64-bit</span>
+        <span>🩺 full EMR dashboard</span>
+        <span>🗄️ clinic database &amp; sync included</span>
+        <span>✉️ self-registration with email code</span>
+      </div>
+    </div>
+
+    <!-- Patient -->
+    <div class="download-card patient">
+      <div class="card-header">
+        <div class="card-icon"><img src="/icons/brand/veltruvia-patient.jpg" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"></div>
+        <div class="card-header-text">
+          <div class="card-title">VELTRUVIA Patient</div>
+          <div class="card-subtitle">Windows &amp; Android · Symptom Tracker &amp; Care</div>
+        </div>
+        <div class="card-badge optional">For Patients</div>
+      </div>
+      <div class="card-desc">
+        Log daily symptoms, track medications, view appointments, and message your care team — right from your phone. Register yourself with your email, verify with the 6-digit code we send, and you're in.
+      </div>
+      <div class="ver-line" data-artifact="patient" hidden><span class="v-badge"></span><span data-artifact-date></span></div>
+      <div class="btn-row">
+        <a class="download-btn" href="/dl/VELTRUVIA-Patient.apk">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" /></svg>
+          Download for Android
+        </a>
+        <button class="download-btn btn-secondary" type="button" data-qr="qr-patient">📱 Scan QR</button>
+      </div>
+      <div class="qr-wrap" id="qr-patient" hidden>
+        <img data-url="/dl/VELTRUVIA-Patient.apk" alt="Patient APK QR code" width="260" height="260">
+        <span>Scan with your phone camera to install</span>
+      </div>
+      <div class="btn-row">
+        <a class="download-btn btn-secondary" href="/dl/VELTRUVIA-Patient-Portable.zip">
+          💻 Download for Windows (no install)
         </a>
       </div>
       <div class="download-meta">
         <span>💻 Windows 10/11</span>
-        <span>🩺 full EMR dashboard</span>
+        <span>🤖 Android 8+</span>
         <span>✉️ self-registration with email code</span>
       </div>
     </div>
@@ -548,63 +591,30 @@ button.download-btn{cursor:pointer;font-family:inherit;font-size:0.95rem;}
       </div>
       <div class="ver-line" data-artifact="lab" hidden><span class="v-badge"></span><span data-artifact-date></span></div>
       <div class="btn-row">
-        <a class="download-btn" href="/dl/VELTRUVIA-Lab-Portable.zip">
+        <a class="download-btn" href="/dl/VELTRUVIA-Lab-Setup.exe">
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" /></svg>
-          Download for Windows (no install)
+          Download installer (.exe)
         </a>
       </div>
       <div class="btn-row">
-        <a class="download-btn btn-secondary" href="/downloads/VELTRUVIA-Lab.apk">
+        <a class="download-btn btn-secondary" href="/dl/VELTRUVIA-Lab.apk">
           📱 Download for Android
         </a>
         <button class="download-btn btn-secondary" type="button" data-qr="qr-lab">Scan QR</button>
       </div>
       <div class="qr-wrap" id="qr-lab" hidden>
-        <img data-url="/downloads/VELTRUVIA-Lab.apk" alt="Lab APK QR code" width="260" height="260">
+        <img data-url="/dl/VELTRUVIA-Lab.apk" alt="Lab APK QR code" width="260" height="260">
         <span>Scan with your phone camera to install</span>
+      </div>
+      <div class="btn-row">
+        <a class="download-btn btn-secondary" href="/dl/VELTRUVIA-Lab-Portable.zip">
+          Portable (.zip)
+        </a>
       </div>
       <div class="download-meta">
         <span>💻 Windows 10/11</span>
         <span>🤖 Android 8+</span>
         <span>🔑 login from the clinic</span>
-      </div>
-    </div>
-
-    <!-- Patient -->
-    <div class="download-card patient">
-      <div class="card-header">
-        <div class="card-icon"><img src="/icons/brand/veltruvia-patient.jpg" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"></div>
-        <div class="card-header-text">
-          <div class="card-title">VELTRUVIA Patient</div>
-          <div class="card-subtitle">Windows &amp; Android · Symptom Tracker &amp; Care</div>
-        </div>
-        <div class="card-badge optional">For Patients</div>
-      </div>
-      <div class="card-desc">
-        Log daily symptoms, track medications, view appointments, and message your care team — right from your phone. Register yourself with your email, verify with the 6-digit code we send, and you're in.
-      </div>
-      <div class="ver-line" data-artifact="patient" hidden><span class="v-badge"></span><span data-artifact-date></span></div>
-      <div class="btn-row">
-        <a class="download-btn" href="/downloads/VELTRUVIA-Patient.apk">
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" /></svg>
-          Download for Android
-        </a>
-        <button class="download-btn btn-secondary" type="button" data-qr="qr-patient">📱 Scan QR</button>
-      </div>
-      <div class="qr-wrap" id="qr-patient" hidden>
-        <img data-url="/downloads/VELTRUVIA-Patient.apk" alt="Patient APK QR code" width="260" height="260">
-        <span>Scan with your phone camera to install</span>
-      </div>
-      <div class="btn-row">
-        <a class="download-btn btn-secondary" href="/dl/VELTRUVIA-Patient-Portable.zip">
-          💻 Download for Windows (no install)
-        </a>
-      </div>
-      <div class="download-meta">
-        <span>💻 Windows 10/11</span>
-        <span>🤖 Android 8+</span>
-        <span>🍎 iPhone → web install below</span>
-        <span>✉️ self-registration with email code</span>
       </div>
     </div>
 
@@ -676,7 +686,7 @@ button.download-btn{cursor:pointer;font-family:inherit;font-size:0.95rem;}
 </div>
 
 <!-- ── Published checksums ──
-     Hidden until /downloads/SHA256SUMS.txt is actually published: this machine
+     Hidden until /dl/SHA256SUMS.txt is actually published: this machine
      has no release binaries, so the page must not imply digests exist. When the
      file loads, download-page.js fills #sha-rows and unhides the box. -->
 <div class="checksums" id="checksums" hidden>
