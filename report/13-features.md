@@ -1,6 +1,6 @@
 # Appendix D — Every app and what it actually contains
 
-An inventory built from the source and the docs rather than from memory, at product version **2.7.5**. The Server bundle is canonical and is mirrored into the three clients, so a feature described here exists in four byte-identical bundles unless it is web-only.
+An inventory built from the source and the docs rather than from memory, at product version **2.7.5.** The Server bundle is canonical and is mirrored into the three clients, so a feature described here exists in four byte-identical bundles unless it is web-only.
 
 This is a source-and-docs inventory: the running apps were not clicked through. A few capabilities exist only as mounted API surface rather than a visible screen — the breach-incident register, HIPAA role and retention admin, DICOM STOW and 837P export, and the FHIR AllergyIntolerance write. Some screens also differ between the desktop build and the deployed build, because the newest client changes are not deployed yet.
 
