@@ -101,8 +101,10 @@ Re-read **2026-12-06** against v2.7.5. ⬜ = wholly the clinic's, nothing in the
 
 ## Verification evidence — live instance, v2.6.8
 
-Re-verified against production on 2026-11-23/24. Each row below is something
-that was observed on the running system, not a claim from source reading.
+Re-verified against production on 2026-11-23/24, and the transport/header row
+re-run against it on **2026-12-06** (15 pass / 0 warn / 0 fail / 3 info on build
+2.7.5). Each row below is something that was observed on the running system, not a
+claim from source reading.
 
 | Control | Evidence |
 |---|---|
