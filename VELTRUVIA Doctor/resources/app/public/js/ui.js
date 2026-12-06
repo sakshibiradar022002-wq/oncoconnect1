@@ -593,3 +593,48 @@ html.vd-text-sm{font-size:92%}html.vd-text-lg{font-size:110%}html.vd-text-xl{fon
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wireVersionBadges);
   else wireVersionBadges();
 })();
+
+// ── Per-device audit chain → server ───────────────────────────────
+// Every desktop app appends audit blocks to a local hash chain (chain.json).
+// The server keeps its own chain, so a lost or reinstalled PC used to take that
+// history with it. This forwards each block the server has not seen — metadata
+// and hashes only, never the patient payload a block may carry — into the
+// server audit log, which also appends it to the server chain.
+// Best-effort by design: a 401 (not signed in yet) leaves the blocks pending
+// for the next attempt; nothing here can break the UI.
+(function () {
+  'use strict';
+  async function forwardAuditChain() {
+    try {
+      var app = window.app;
+      if (!app || typeof app.auditPending !== 'function') return;
+      var pending = await app.auditPending();
+      if (!Array.isArray(pending) || !pending.length) return;
+      var blocks = pending.map(function (b) {
+        var d = (b && b.data) || {};
+        return {
+          index: b.index,
+          timestamp: b.timestamp,
+          app: b.app || '',
+          type: d.type || '',
+          action: d.action || '',
+          mrn: d.mrn || null,
+          hash: b.hash,
+          previousHash: b.previousHash,
+        };
+      });
+      var res = await fetch('/api/sync/audit-chain', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ blocks: blocks }),
+      });
+      if (!res.ok) return;
+      await app.auditMarkUploaded(blocks.map(function (b) { return b.hash; }));
+    } catch (e) { /* never let audit forwarding break the UI */ }
+  }
+  if (window.app && window.app.isElectron) {
+    setTimeout(forwardAuditChain, 12000);
+    setInterval(forwardAuditChain, 15 * 60 * 1000);
+  }
+})();

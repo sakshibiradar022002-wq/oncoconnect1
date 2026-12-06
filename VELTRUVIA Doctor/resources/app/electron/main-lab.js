@@ -25,11 +25,10 @@ process.on('uncaughtException', (err) => {
 process.on('unhandledRejection', (reason) => {
   try { appendFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..', 'boot-error.log'), `[${new Date().toISOString()}] LAB REJECTION: ${reason && reason.stack || reason}\n\n`); } catch {}
 });
-import net from 'node:net';
 import http from 'node:http';
 import https from 'node:https';
 import blockchain from './blockchain.js';
-import { getServerUrl } from './shared-config.js';
+import { getServerUrl, DEFAULT_CLOUD_URL } from './shared-config.js';
 
 // Auto-update via GitHub Releases (no-op in dev / before first release)
 try { setupAutoUpdate({ channel: 'latest-lab' }); } catch {}
@@ -61,39 +60,37 @@ const MIME = {
   '.wasm': 'application/wasm',
 };
 
-// v2.5.1: prefer a STICKY local port so localStorage is stable across
-// restarts. A random port every launch makes each boot a *different origin*
-// (http://127.0.0.1:<random>), so "stay signed in", theme prefs and the
-// encrypted store appeared to vanish between sessions — the #1 cause of
-// "not staying logged in" in the desktop apps. The Server bundle reserves
-// fixed ports when it boots; falling back to a random port is last-resort.
-function findFreePort() {
-  const PREFERRED_PORTS = [13400, 13401, 13402];
-  return (async () => {
-    for (const p of PREFERRED_PORTS) {
-      try {
-        await new Promise((res, rej) => {
-          const testSrv = net.createServer();
-          testSrv.on('error', rej);
-          testSrv.listen(p, '127.0.0.1', () => {
-            // Release the probe BEFORE declaring the port free — a leaked
-            // test socket collides with the real listen below (EADDRINUSE).
-            testSrv.close(() => res());
-          });
-        });
-        return p;
-      } catch { /* in use — try next */ }
-    }
-    // All preferred ports busy (unlikely): pick a random free one.
-    return await new Promise((resolve, reject) => {
-      const srv = net.createServer();
-      srv.listen(0, '127.0.0.1', () => {
-        const port = srv.address().port;
-        srv.close(() => resolve(port));
+// Bind the REAL server to the first usable sticky port instead of
+// probing a port and binding later — the probe races the actual listen, and on
+// Windows a reserved TCP block (Hyper-V, WSL2 and Docker Desktop reserve port
+// ranges) or endpoint security fails the bind with EACCES
+// ("listen EACCES: permission denied 127.0.0.1:13400"), which used to abort
+// startup with a modal error dialog. Here a busy port (EADDRINUSE) or a blocked
+// one (EACCES) is skipped and the last attempt uses an OS-assigned port.
+// Sticky ports keep localStorage stable across restarts: a random port each
+// launch is a different origin, so "stay signed in", theme prefs and the
+// encrypted store appeared to vanish between sessions.
+async function listenOnPreferredPorts(server, host, preferred) {
+  let lastErr = null;
+  for (const port of [...preferred, 0]) {
+    try {
+      await new Promise((resolve, reject) => {
+        const onError = (err) => { server.off('listening', onListening); reject(err); };
+        const onListening = () => { server.off('error', onError); resolve(); };
+        server.once('error', onError);
+        server.once('listening', onListening);
+        server.listen(port, host);
       });
-      srv.on('error', reject);
-    });
-  })();
+      return server.address().port;
+    } catch (err) {
+      lastErr = err;
+      server.removeAllListeners('listening');
+      server.removeAllListeners('error');
+      if (port === 0) break;
+      console.warn(`[boot] port ${port} unavailable (${err.code || err.message}) — trying the next one`);
+    }
+  }
+  throw lastErr || new Error('No local port could be bound');
 }
 
 function serveStatic(req, res) {
@@ -139,15 +136,37 @@ async function probeServer(url, timeout = 2000) {
 }
 
 async function tryLoadExpress(port) {
-  // 1) Try shared config file first
+  // 1) An explicit choice wins: the saved shared-config URL.
   let serverUrl = getServerUrl();
   if (serverUrl) {
     const ok = await probeServer(serverUrl);
-    if (ok) { serverUrl = ok; } else { serverUrl = null; }
+    if (ok) {
+      centralServerUrl = ok;
+      console.log(`[lab] ✅ Connected to configured Server at ${ok}`);
+      expressApp = null;
+      return;
+    }
+    // Configured but unreachable: never route to another database behind the
+    // clinic's back — stay a thin client until it answers again.
+    console.warn(`[lab] Configured Server unreachable: ${serverUrl}`);
+    expressApp = null;
+    dbInfo = { readOnly: true, impl: 'thin-client (configured server unreachable)' };
+    return;
   }
 
-  // 2) If config didn't work, scan common ports for the Server
-  if (!serverUrl) {
+  // 2) No explicit choice — the clinic cloud is the default home of the data.
+  const cloudUrl = await probeServer(DEFAULT_CLOUD_URL);
+  if (cloudUrl) {
+    centralServerUrl = cloudUrl;
+    console.log(`[lab] ☁️ Connected to VELTRUVIA Cloud at ${cloudUrl}`);
+    expressApp = null;
+    return;
+  }
+  console.warn(`[lab] VELTRUVIA Cloud unreachable: ${DEFAULT_CLOUD_URL}`);
+
+  // 3) Cloud not reachable (offline clinic) — scan common ports for a Server
+  //    on this PC or LAN.
+  {
     const candidates = [3000, 3001, 3002, 3003, 4000, 5000, 8080];
     console.log('[lab] Scanning common ports for central Server...');
     for (const p of candidates) {
@@ -158,7 +177,7 @@ async function tryLoadExpress(port) {
 
   if (serverUrl) {
     centralServerUrl = serverUrl;
-    console.log(`[lab] ✅ Connected to central Server at ${serverUrl}`);
+    console.log(`[lab] ✅ Connected to local Server at ${serverUrl}`);
     // Step 3 (Phase 1): thin shell — load UI directly from central Server.
     expressApp = null;
     return;
@@ -231,6 +250,11 @@ function createWindow() {
 
 ipcMain.handle('app:getVersion', () => app.getVersion());
 ipcMain.handle('app:getPlatform', () => process.platform);
+// Which backend this window is talking to (cloud, LAN Server, or local).
+ipcMain.handle('app:getServerUrl', () => centralServerUrl || `http://127.0.0.1:${serverPort}`);
+// Local audit chain → server forwarding (see js/ui.js)
+ipcMain.handle('app:auditPending', () => blockchain.pendingForUpload());
+ipcMain.handle('app:auditMarkUploaded', (_, hashes) => blockchain.markUploaded(hashes));
 // ── safeStorage bridge: OS-protected wrapping for the client-side PHI key ──
 ipcMain.handle('app:safeStorageIsAvailable', () => {
   try { return safeStorage.isEncryptionAvailable(); } catch { return false; }
@@ -246,9 +270,8 @@ ipcMain.handle('blockchain:records', (_, mrn) => blockchain.getPatientRecords(mr
 
 app.whenReady().then(async () => {
   try {
-    serverPort = await findFreePort();
     httpServer = createServer(serveStatic);
-    await new Promise((resolve, reject) => { httpServer.listen(serverPort, '127.0.0.1', resolve); httpServer.on('error', reject); });
+    serverPort = await listenOnPreferredPorts(httpServer, '127.0.0.1', [13400, 13401, 13402]);
     console.log(`[lab] Local server on port ${serverPort}`);
 
     // Forward WebSocket upgrades (telehealth signaling) to the central Server.

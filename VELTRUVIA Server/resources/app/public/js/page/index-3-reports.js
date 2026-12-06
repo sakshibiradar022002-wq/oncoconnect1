@@ -232,6 +232,14 @@ function _generateQR(text,size){
 
 // Hospital letterhead config (stored in localStorage)
 function _getLetterhead(){
+  // The synced copy is the source of truth once one exists: settings_letterhead
+  // lives in SecureStore, so it is encrypted on disk and mirrored to the
+  // account's cloud keyspace like every other record. onco_letterhead stays as
+  // the legacy local copy so an older build still finds it.
+  try{
+    const synced=window.SecureStore?window.SecureStore.get('settings_letterhead'):null;
+    if(synced&&typeof synced==='object'&&Object.keys(synced).length)return synced;
+  }catch(e){}
   try{return JSON.parse(localStorage.getItem('onco_letterhead')||'{}');}catch(e){return {};}
 }
 function saveLetterhead(){
@@ -244,6 +252,9 @@ function saveLetterhead(){
     website:document.getElementById('lh-website')?.value||''
   };
   localStorage.setItem('onco_letterhead',JSON.stringify(lh));
+  // Mirror it into the synced keyspace (SecureStore → sync-client → /api/sync)
+  // so a second PC prints the same letterhead instead of a bare report.
+  try{ if(window.SecureStore) window.SecureStore.set('settings_letterhead', lh); }catch(e){}
   const msg=document.getElementById('lh-msg');
   if(msg){msg.style.display='block';msg.style.color='var(--green)';msg.textContent='Letterhead saved ✓';setTimeout(()=>msg.style.display='none',2000);}
 }

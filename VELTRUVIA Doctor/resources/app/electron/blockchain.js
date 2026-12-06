@@ -174,6 +174,37 @@ class Blockchain {
     return this.addBlock({ type: 'audit', action, details }, appName);
   }
 
+  /**
+   * Blocks the server has not received yet.
+   *
+   * The upload marker lives in its own file (`chain-uploaded.json` next to
+   * chain.json) so the chain itself stays byte-identical to what was hashed —
+   * annotating blocks would invalidate every stored hash.
+   */
+  uploadedFile() {
+    return join(dirname(chainFile()), 'chain-uploaded.json');
+  }
+  uploadedHashes() {
+    try {
+      const arr = JSON.parse(readFileSync(this.uploadedFile(), 'utf8'));
+      return Array.isArray(arr) ? arr : [];
+    } catch { return []; }
+  }
+  pendingForUpload(limit = 200) {
+    const done = new Set(this.uploadedHashes());
+    return this.chain
+      .filter(b => b && typeof b.hash === 'string' && b.index > 0 && !done.has(b.hash))
+      .slice(0, limit);
+  }
+  markUploaded(hashes) {
+    if (!Array.isArray(hashes) || hashes.length === 0) return 0;
+    const set = new Set(this.uploadedHashes());
+    for (const h of hashes) if (typeof h === 'string' && h.length === 64) set.add(h);
+    const arr = Array.from(set).slice(-20000);
+    try { writeFileSync(this.uploadedFile(), JSON.stringify(arr)); } catch { return set.size; }
+    return arr.length;
+  }
+
   getPatientRecords(mrn) {
     return this.chain.filter(b => b.data && b.data.mrn === mrn && b.data.type !== 'audit');
   }

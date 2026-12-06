@@ -7,6 +7,9 @@ contextBridge.exposeInMainWorld('app', {
   getVersion: () => ipcRenderer.invoke('app:getVersion'),
   getDBPath: () => ipcRenderer.invoke('app:getDBPath'),
   getPlatform: () => ipcRenderer.invoke('app:getPlatform'),
+  // The backend the window is actually using — the connection indicator in the
+  // page shows this so "where is my data going?" has a truthful answer.
+  getServerUrl: () => ipcRenderer.invoke('app:getServerUrl').catch(() => null),
   // DB mode info — used by the read-only banner in the Doctor app
   getDbMode: () => ipcRenderer.invoke('app:getDbMode').catch(() => null),
   isElectron: true,
@@ -15,6 +18,10 @@ contextBridge.exposeInMainWorld('app', {
   safeStorageIsAvailable: () => ipcRenderer.invoke('app:safeStorageIsAvailable'),
   safeStorageEncrypt: (text) => ipcRenderer.invoke('app:safeStorageEncrypt', text),
   safeStorageDecrypt: (b64) => ipcRenderer.invoke('app:safeStorageDecrypt', b64),
+  // Local audit-chain blocks the server has not received yet, and the marker
+  // that says they landed — see the forwarder at the end of js/ui.js.
+  auditPending: () => ipcRenderer.invoke('app:auditPending').catch(() => []),
+  auditMarkUploaded: (hashes) => ipcRenderer.invoke('app:auditMarkUploaded', hashes).catch(() => 0),
 });
 
 // ── Standalone Portal Isolation ──────────────────────────────────

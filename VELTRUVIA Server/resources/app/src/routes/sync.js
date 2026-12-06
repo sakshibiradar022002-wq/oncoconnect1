@@ -292,6 +292,47 @@ syncRouter.put('/', authenticate, requireRole('doctor', 'admin'), validate(pushS
   res.json({ ok: true, count, warnings: warnings.length > 0 ? warnings : undefined });
 }));
 
+// ── Desktop audit-chain import ────────────────────────────────────
+// Each desktop app keeps its own hash chain (data/chain.json). Until now that
+// history never left the PC, so a reinstall or a dead disk took the audit trail
+// with it. The app posts the blocks the server has not seen; each one is
+// written to audit_log (encrypted) and therefore appended to the server's own
+// chain. Only metadata and hashes are accepted — never the patient payload a
+// local block may carry — and target_id = block hash makes the import
+// idempotent, so a retry cannot duplicate history.
+const auditBlockSchema = z.object({
+  index: z.number().int().min(0).max(1e9),
+  timestamp: z.string().max(40),
+  app: z.string().max(40).optional().default(''),
+  type: z.string().max(60).optional().default(''),
+  action: z.string().max(80).optional().default(''),
+  mrn: z.string().max(64).nullable().optional(),
+  hash: z.string().length(64),
+  previousHash: z.string().length(64),
+});
+const auditChainSchema = z.object({ blocks: z.array(auditBlockSchema).min(1).max(500) });
+
+syncRouter.post('/audit-chain', authenticate, requireRole('doctor', 'admin'), validate(auditChainSchema), asyncHandler(async (req, res) => {
+  let imported = 0;
+  for (const b of req.valid.blocks) {
+    const seen = await db.prepare(
+      "SELECT 1 AS x FROM audit_log WHERE action = 'client_chain_block' AND target_id = ? LIMIT 1"
+    ).get(b.hash);
+    if (seen) continue;
+    await writeAudit({
+      actorId: req.auth.subjectId,
+      actorRole: req.auth.role,
+      action: 'client_chain_block',
+      targetId: b.hash,
+      detail: { ...b, source: 'desktop-chain' },
+      ip: req.ip,
+    });
+    imported++;
+  }
+  flushDb();
+  res.json({ ok: true, imported, received: req.valid.blocks.length });
+}));
+
 // ── Patient login against the synced records ──────────────────────
 // Password formats, oldest to newest:
 //   plaintext                              (legacy prototype records)

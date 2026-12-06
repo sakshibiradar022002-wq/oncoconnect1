@@ -426,8 +426,41 @@ async function doLogin(){
     const r=await api('/auth/login',{method:'POST',body:JSON.stringify(body)});
     if(r.ok&&r.user){
       currentDoc={docId:r.user.id,email:r.user.email,name:r.user.name,spec:r.user.meta?.specialty||'',institution:r.user.meta?.institution||'',role:r.user.role};
-      // Pull all doctor data from server into localStorage
-      try{const sync=await api('/sync');if(sync&&sync.keys){for(const[k,entry]of Object.entries(sync.keys)){if(entry&&entry.v!==undefined)LS.set(k,entry.v)}}}catch(e){/* sync pull failed, continue with local data */}
+      // Pull all doctor data from the server into localStorage, then upload
+      // every record that exists only on this computer. The cloud copy is the
+      // one every device reads, so a patient's full chart must not stay local.
+      try{
+        const sync=await api('/sync');
+        const remote=(sync&&sync.keys)||{};
+        for(const[k,entry]of Object.entries(remote)){if(entry&&entry.v!==undefined)LS.set(k,entry.v);}
+        // Letterhead: keep the legacy local copy in step with the synced one,
+        // and seed the synced copy from a PC that only has the local one.
+        try{
+          const remoteLh=remote.settings_letterhead&&remote.settings_letterhead.v;
+          if(remoteLh&&typeof remoteLh==='object'&&Object.keys(remoteLh).length){localStorage.setItem('onco_letterhead',JSON.stringify(remoteLh));}
+          else{
+            const localLh=JSON.parse(localStorage.getItem('onco_letterhead')||'null');
+            if(localLh&&typeof localLh==='object'&&Object.keys(localLh).length){
+              LS.set('settings_letterhead',localLh);
+              await api('/sync',{method:'PUT',body:JSON.stringify({changes:{settings_letterhead:localLh}})});
+            }
+          }
+        }catch(e){/* letterhead is best-effort, never block sign-in */}
+        const missing={};let n=0;
+        for(const k of LS.keys()){
+          if(k in remote)continue;
+          if(k.startsWith('doc_')||k.startsWith('doc_email_'))continue; // account cache, not clinic data
+          const val=LS.peek(k);
+          if(val===undefined||val===null)continue;
+          missing[k]=val;n++;
+        }
+        const keys=Object.keys(missing);
+        for(let i=0;i<keys.length;i+=200){ // server accepts 500 keys per push
+          const chunk={};keys.slice(i,i+200).forEach(k=>{chunk[k]=missing[k];});
+          await api('/sync',{method:'PUT',body:JSON.stringify({changes:chunk})});
+        }
+        if(n)console.log('[sync] uploaded '+n+' local-only record(s) to the server');
+      }catch(e){/* sync pull failed, continue with local data */}
       // Persist “stay signed in” for the desktop software too (was only
       // saved on the offline fallback path, so restarts always asked again).
       try{const cb=document.getElementById('stay-signed-in-doc');if(cb&&cb.checked&&window.VxSession)VxSession.remember({kind:'doctor',email:r.user.email,name:r.user.name||''});else if(window.VxSession)VxSession.forget();}catch(e){}

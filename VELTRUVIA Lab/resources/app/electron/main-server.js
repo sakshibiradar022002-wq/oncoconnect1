@@ -25,7 +25,6 @@ try { chdir(exeDir); } catch {}
 import { createServer } from 'node:http';
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import os from 'node:os';
-import net from 'node:net';
 import { saveServerUrl } from './shared-config.js';
 import { setupAutoUpdate } from './updater.js';
 
@@ -68,12 +67,32 @@ const MIME = {
   '.wasm': 'application/wasm',
 };
 
-function findFreePort() {
-  return new Promise((resolve, reject) => {
-    const srv = net.createServer();
-    srv.listen(0, '127.0.0.1', () => { const p = srv.address().port; srv.close(() => resolve(p)); });
-    srv.on('error', reject);
-  });
+// Bind the REAL server to the preferred port instead of probing it and
+// binding later — the probe races the actual listen, and on Windows a reserved
+// TCP block (Hyper-V, WSL2 and Docker Desktop reserve port ranges) or endpoint
+// security fails the bind with EACCES, which used to abort startup. A busy port
+// (EADDRINUSE) or a blocked one (EACCES) falls back to an OS-assigned port.
+async function listenOnPreferredPorts(server, host, preferred) {
+  let lastErr = null;
+  for (const port of [...preferred, 0]) {
+    try {
+      await new Promise((resolve, reject) => {
+        const onError = (err) => { server.off('listening', onListening); reject(err); };
+        const onListening = () => { server.off('error', onError); resolve(); };
+        server.once('error', onError);
+        server.once('listening', onListening);
+        server.listen(port, host);
+      });
+      return server.address().port;
+    } catch (err) {
+      lastErr = err;
+      server.removeAllListeners('listening');
+      server.removeAllListeners('error');
+      if (port === 0) break;
+      console.warn(`[boot] port ${port} unavailable (${err.code || err.message}) — trying the next one`);
+    }
+  }
+  throw lastErr || new Error('No local port could be bound');
 }
 
 function serveStatic(req, res) {
@@ -253,20 +272,8 @@ app.whenReady().then(async () => {
     // PORT wins when the environment sets one (CI smoke probes a dedicated
     // port; a service manager may pin one). Otherwise the product default 3000.
     const PREFERRED_PORT = Number(process.env.PORT) || 3000;
-    try {
-      const testSrv = net.createServer();
-      await new Promise((res, rej) => { testSrv.listen(PREFERRED_PORT, '0.0.0.0', res); testSrv.on('error', rej); });
-      testSrv.close();
-      serverPort = PREFERRED_PORT;
-    } catch (e) {
-      serverPort = await findFreePort();
-    }
-
     httpServer = createServer(serveStatic);
-    await new Promise((resolve, reject) => {
-      httpServer.listen(serverPort, '0.0.0.0', resolve);
-      httpServer.on('error', reject);
-    });
+    serverPort = await listenOnPreferredPorts(httpServer, '0.0.0.0', [PREFERRED_PORT]);
     console.log(`[server] Listening on port ${serverPort}`);
 
     // Save server URL for desktop client apps to discover
