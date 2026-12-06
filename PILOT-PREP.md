@@ -133,6 +133,9 @@ None of this is code. Most of it is somebody else's decision, and three of the f
 | 3 | **Pentest** | ops | nothing blocks it, can run today | `PENTEST-SCOPE.md` — ZAP passive baseline, authenticated baseline (session cookie in a file), API scan from the shipped OpenAPI spec. The S10 external-URL trap is already fixed. Tool: https://www.zaproxy.org/ |
 | 4 | **Certificate** | vendor | last, depends on 1–3 | `CERT-PATH.md` |
 
+The same four items with owners, dates and evidence links on one page: **`COMPLIANCE-CHAIN.md`**;
+per-vendor BAA execution status: **`BAA-TRACKER.md`**.
+
 S9 (share links) is closed in 7.0.3: expiry returns 410, `DELETE /api/images/share/:token` revokes immediately, re-sharing and image deletion both kill the link, and tokens resolve through an index keyed by `sha256(token)` rather than a decrypt-and-scan.
 
 Audit chain (v7.0.3 hardening): `chain.json` resets are now loud — `fileAppend` quarantines a corrupt/empty file to `chain.json.corrupt-<ts>` and warns, and `/health?deep=1` reports `auditChain: 'gap'` when `auditEntryCount < auditEntries` instead of 'valid'. The live chain was reset on 2026-12-01T18:18 (251 → 2 blocks) by an external file operation while the app was live; copies are preserved (`chain.json.old-2026-11-21` = 1070 blocks, Nov 25–Dec 1 tarballs = 251, `chain.before-restart.json` = 13). Do not `rm`/`mv` `chain.json` without recording it — it is a first-class artifact.

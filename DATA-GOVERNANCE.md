@@ -65,7 +65,11 @@
 | Sentry | Error telemetry (scrubbed) | Free tier; TODO: DPA review |
 | DuckDNS | DNS | Free service; no data processing of PHI |
 | Ethereum Sepolia (public testnet) | Anchoring audit hashes | **Not a processor and not contracted** — a public, permissionless testnet; writes are irreversible and world-readable, which is why only hashes may be written (see §3) |
-| Twilio / Gmail | Optional SMS/email reminders | Disabled by default; enable only with operator approval |
+| Twilio / Gmail | Optional SMS/email reminders | Disabled by default; enable only with operator approval. **Gmail app-password SMTP has no BAA path** — use Resend or Google Workspace under its HIPAA terms if mail is enabled |
+
+Request drafts, per-vendor status, the clauses a signed BAA must contain and the next
+action for each provider: **`BAA-TRACKER.md`**. Keep this table and that one in step —
+they are read together.
 
 ## 6. Secrets & credentials
 

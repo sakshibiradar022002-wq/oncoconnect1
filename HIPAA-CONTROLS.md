@@ -66,21 +66,37 @@ Full guide: `TLS-LAN.md`.
 
 ## §164.308/316 (Administrative) — checklist for the clinic
 
-- ⬜ Conduct a risk analysis (this file + a walkthrough of the deployment)
-- ⬜ Name a security officer
-- ⬜ Workforce training + sanctions policy
-- ⬜ Business Associate Agreements (Cloudflare tunnel, GitHub Releases hosting
-  artifacts, email provider if SMTP is added)
-- ⬜ Contingency plan: backups verified quarterly (restore test), restore drill
-- ⬜ Facility access controls: the server PC itself is physical PHI media —
-  lock the room, enable disk encryption (BitLocker) on the server PC
-- ⬜ Maintain the audit log for 6 years
+Re-read **2026-12-06** against v2.7.5. ⬜ = wholly the clinic's, nothing in the repo helps.
+🟡 = an artefact or dated evidence exists, the operational step does not.
+
+- 🟡 **Risk analysis** — input is ready: `RISK-REGISTER.md` (S1–S11, O1–O3, P1–P4) plus
+  this crosswalk. The signed walkthrough of the *actual* deployment is still open.
+- ⬜ **Security officer** — no name recorded anywhere; cannot be evidenced by software.
+- ⬜ **Workforce training + sanctions policy** — no training material or acknowledgement
+  record exists in the repo.
+- 🟡 **Business Associate Agreements** — AWS signed 2026-09-27 via AWS Artifact, covering
+  Lightsail compute + storage, which is where production sits. Cloudflare, Sentry, Resend
+  and Twilio are open; GitHub and DuckDNS need recording as reviewed-not-required; the
+  Gmail app-password mail path **has no BAA and must stay off any instance holding real
+  PHI**. Per-vendor status, required clauses and the next action for each: `BAA-TRACKER.md`.
+- 🟡 **Contingency plan** — nightly `VACUUM INTO` + tar (14 kept), daily offsite pull with a
+  36 h freshness guard (30 kept), `scripts/restore-backup.mjs` / `restore-drill.mjs` /
+  `restore-rehearsal.mjs`. One dated restore verification (2026-11-23: restored copy held
+  both users and 32 kv rows). The **quarterly cadence** is not scheduled anywhere.
+- ⬜ **Facility access controls** — the server PC is physical PHI media: lock the room,
+  enable BitLocker. File-level encryption does not survive an offline disk read.
+- 🟡 **Audit log retained 6 years** — append-only `audit_log` plus the chain-hashed trail,
+  no in-app expiry, and 30 offsite copies kept. But no 6-year retention schedule or legal
+  hold is written down (open TODO in `DATA-GOVERNANCE.md` §4), so retention is currently
+  "indefinite by default" rather than policy.
 
 ## Honest gaps (what software cannot do for you)
 
 1. **BitLocker / full-disk encryption** on the server PC — if the PC is stolen, file-
    level encryption of the DB does not protect against off-line attacks.
-2. **BAA with Cloudflare/GitHub** — both offer them on paid/business tiers.
+2. **BAA with Cloudflare** — offered on paid/business plans only, and the tunnel edge
+   decrypts traffic, so it is not a conduit. GitHub hosts binaries and checksums with no
+   PHI, so it is reviewed rather than contracted. Per-vendor detail: `BAA-TRACKER.md`.
 3. **Formal attestation** — a signed security assessment by a professional.
 
 ## Verification evidence — live instance, v2.6.8
@@ -99,11 +115,15 @@ that was observed on the running system, not a claim from source reading.
 | §164.308(a)(6) incident response | Dead-man's switch live since 2026-11-23 (cron every 5 min; pings only while the service answers, so a dead VM goes silent and alerts). Anomaly scanner over the audit stream; both documented in PENTEST-SCOPE §6 |
 | Audit trail durability | Append-only `audit_log` rows plus the chain-hashed local trail, verified at boot and by `npm run verify`; the one blocking gap was that Sepolia anchors carried identifiers instead of hashes — fixed in 2.6.8 and recorded as RISK-REGISTER S8 |
 
-**Still open, and it cannot be closed by software:** the active (attack-traffic)
-ZAP pass and the six manual auth flows in `PENTEST-SCOPE.md` §4 — the full pass
-needs a host with more RAM than the clinic VM. Administrative items (risk
-analysis sign-off, security officer, training, BAAs, restore drill, 6-year
-audit retention) remain the clinic's, per the checklist above.
+**What is still open on the technical side is no longer the scanning.** The active
+(attack-traffic) ZAP pass ran against the demo build on `localhost:3124` on 2026-11-24
+(~41 min, 1 Medium / 1 Low / 5 Informational, 120 active rules pass, no auth bypass), and
+the six manual auth flows in `PENTEST-SCOPE.md` §4 are automated at **35 pass / 0 warn /
+0 fail / 0 skip**, including OTP and reset-token expiry, reproduced on the VM against a
+fresh database. What remains is that all of it was run **by the operator** — no
+independent third party has tested this system, which is gate 3 in `COMPLIANCE-CHAIN.md`.
+The administrative items (risk-analysis sign-off, security officer, training, BAAs,
+quarterly restore cadence, 6-year retention) remain the clinic's, per the checklist above.
 
 ## Historical evidence (v2.0.5)
 
@@ -114,4 +134,6 @@ Those were source-level checks; none of them exercised the deployed host, which
 is why the 2026-11-23/24 pass above exists.
 
 ---
-*Crosswalk last verified against build **v2.6.8** (2026-11-24).*
+*Technical rows last verified against build **v2.6.8** (2026-11-24); administrative
+checklist re-read 2026-12-06 against v2.7.5. The chain of external gates — counsel, BAAs,
+pentest, certificate — is tracked on one page in `COMPLIANCE-CHAIN.md`.*
