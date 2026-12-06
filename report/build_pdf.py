@@ -665,7 +665,7 @@ def main():
     pdf.set_creator("build_pdf.py / fpdf2")
     pdf.set_keywords("VELTRUVIA, OncoConnect, HealthIO, release history, HIPAA, build report")
     cover(pdf)
-    pdf.insert_toc_placeholder(render_toc, pages=2)
+    pdf.insert_toc_placeholder(render_toc, pages=3)
     pdf.toc_page = False
     for path in sorted(glob.glob("report/[0-9]*.md")):
         render(pdf, path)

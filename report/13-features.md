@@ -1,0 +1,157 @@
+# Appendix D — Every app and what it actually contains
+
+An inventory built from the source and the docs rather than from memory, at product version **2.7.5**. The Server bundle is canonical and is mirrored into the three clients, so a feature described here exists in four byte-identical bundles unless it is web-only.
+
+This is a source-and-docs inventory: the running apps were not clicked through. A few capabilities exist only as mounted API surface rather than a visible screen — the breach-incident register, HIPAA role and retention admin, DICOM STOW and 837P export, and the FHIR AllergyIntolerance write. Some screens also differ between the desktop build and the deployed build, because the newest client changes are not deployed yet.
+
+## D.1 The system at a glance
+
+| Piece | What it is | Runs on |
+|---|---|---|
+| **VELTRUVIA Server** | Express + SQLite backend, sync service, tray status window | Windows exe / Linux host / Docker |
+| **VELTRUVIA Doctor** | The full EMR console (biggest app) | Windows desktop, also served at `/` |
+| **VELTRUVIA Patient** | Symptom tracker + care portal | Windows, Android APK, web `/patient.html` |
+| **VELTRUVIA Lab** | Lab order/result portal | Windows, Android APK, web `/lab.html` |
+| **Admin console** | Accounts, roles, audit, backups | Web `/admin.html` |
+| **Chain Verifier** | Audit-ledger + installer checksum verification | Web `/verify.html` |
+| **Docs / Download / Chain explorer** | Documentation, installers, ledger view | Web `/docs.html`, `/download.html`, `/blockchain.html` |
+| **Mobile shells** | Capacitor wrappers around Patient and Lab web UI | `mobile/patient`, `mobile/lab` → `com.veltruvia.patient`, `com.veltruvia.lab` |
+
+---
+
+## D.2 VELTRUVIA Server (backend — everything else sits on this)
+
+### Data and crypto
+
+- SQLite (sql.js) database with WAL, atomic snapshot writes (temp file → validate → rename, so a killed process cannot zero the DB), boot-time integrity check that quarantines a corrupt file and auto-restores the newest valid backup.
+- PHI columns and the `*-store.enc.json` stores encrypted with AES-256-GCM; passwords PBKDF2-SHA512, 210,000 iterations, per-user salt.
+- Automated snapshots every 6 h by default (30 kept), plus a restore point on every healthy boot.
+
+### Security and access control
+
+- Roles: `admin`, `doctor`, `specialist`, `lab`, `patient`/`kv-patient`, `kv-lab` — re-checked server-side on every request (`requireRole`), never merely hidden in the UI.
+- httpOnly signed session cookie, server-side revocation on logout and password change; idle timeout 30 min plus a 12 h absolute cap for browsers, 7-day sliding for "stay signed in" clients.
+- Optional TOTP 2FA (forceable for privileged roles), e-mail 6-digit OTP for doctor signup and reset, persistent brute-force lockout on `login_attempts`, rate limiters on auth/API/store routes, CSRF Origin check, Helmet CSP/HSTS, `trust proxy` for Caddy.
+- Admin approval gate for new doctors (`REQUIRE_DOCTOR_APPROVAL`), admin self-protection, `password_hash` never returned in listings.
+
+### Sync and offline
+
+- `/api/sync` keyspace sync for doctors, `/api/sync/patient`, `/api/sync/lab` scoped per role; merge by record id and timestamp, 500 keys and 200-character key caps, 8 MB JSON body.
+- Offline queue in the clients (`vlt_offline_sync_queue`) so a clinic with no link keeps working and pushes later.
+
+### Clinical and records API (routers mounted in `src/app.js`)
+
+`auth`, `email-otp`, `sync`, `schedule`, `rx` (prescriptions), `cds` (interactions/allergy/dosage), `features` (notes, chemo, protocols, referrals, documents, adherence, outcomes, export/erase), `telehealth`, `fhir`, `hl7`, `eprescribe`, `blockchain`, `hipaa`, `breach`, `x` (attachments, trends, lab reference ranges), `images`, `admin`, `team`, `push`, `email`, `billing`/`nccn`/`reports`, `docs` (OpenAPI).
+
+### Interop and compliance
+
+- FHIR R4 reads: Patient, Condition, MedicationRequest, Observation, AllergyIntolerance (GET + POST), Bundle, `/metadata`.
+- HL7 v2 intake (`/hl7/receive`, batch, patient and lab-result queries, message generation) with an optional MLLP TCP listener; DICOM STOW-RS endpoint; X12 837P claim export.
+- HIPAA tooling: consent capture/revoke/check, PHI access log per MRN, break-glass access, role definitions, retention records, breach-incident register with risk assessment.
+- Tamper-evident audit trail: hash-chained `audit_log`, chains anchored to Sepolia with **hashes only** (a guard rejects non-hash payloads), public `/api/blockchain/blocks` and `/status`.
+
+### Ops
+
+- `/health`, `/health?deep=1` (database round trip), `/api/health`, `/api/metrics`, `/api/docs` plus OpenAPI JSON.
+- Tray app with status and start/stop, auto-update via electron-updater, background DB backup, and a watchdog that retries a failed API load and self-heals a corrupt DB.
+
+---
+
+## D.3 VELTRUVIA Doctor (clinical console)
+
+**Navigation:** Dashboard · Patients · Appointments · Availability · Video Calls · Messages · Labs · Imaging · Billing · Reports · Settings · Audit Trail · Ctrl-K patient search · storage meter.
+
+### Patient record (`openRecord`, tabbed)
+
+- Demographics plus auto-calculated clinical values: age, BMI, BP, SpO₂, temperature, GCS, eGFR, BSA, HR, EQD2 dose.
+- Diagnosis with ICD lookup and filtering, comorbidity badge, allergies (add/remove, with a drug-allergy warning at prescribing time).
+- Clinical notes with templates, create/edit/**sign**, MDT notes; chemo protocol entries with load/advance/status; referrals; document upload/download/delete; outcomes; timelines.
+- Vitals and lab trends with sparklines; lab result entry, lab test catalogue, lab request creation and a request queue.
+- Imaging reports and an imaging gallery (upload, view, share links with token).
+- Caregiver access grants and revocation; data export (`exportAllData`), backup import, patient deletion.
+- Password: generate a new one, request a patient change by OTP, pending request list.
+- FHIR export and send to server.
+
+### Prescribing and decision support
+
+- Prescription creation, server-backed Rx list, live allergy check, drug-interaction banner, dosage calculator (`calcDrugDose`, BSA and renal), drug info lookup, interaction/allergy/dosage checks (`/cds/*`), Rx-TOTP (EPCS-style two-factor at signing), adherence cards and a RECIST timeline.
+
+### Clinical scoring and governance
+
+- RECIST, TNM, WHO 2021 grading, MMSE trend, DSS baseline and metrics.
+- Co-signature workflow (request / pending / sign / decline), alert rules with evaluate and acknowledge.
+- Tumor board: sessions, cases, decisions; attendance and queue for video.
+
+### Scheduling and communication
+
+- Appointment calendar (day/week), create/reschedule/status change, availability editor with slot preview, `.ics` feed, slot booking.
+- In-app messaging with unread badges, reminders, broadcast e-mail (EmailJS config plus test), web-push subscription.
+- Telehealth: room creation/join/end, mute and camera toggles, waiting-room queue (join/admit), WebRTC signalling (`/ws/telehealth`), TURN/STUN config.
+
+### Money, analytics, reporting
+
+- Billing: invoices (create/list/update), insurance per patient, claims (create/list/update, 837P export), payments, stats, ICD-10 and CPT lookup, patient-level billing tab, printable invoice.
+- Reports: financial, operational, quality, panel-health, cancer-registry, NCCN guidelines tab, biomarker entry, CDS panel.
+- Printing and exports: patient summary PDF, prescriptions, day sheet, latest invoice and Rx, letterhead (a synced setting), QR codes.
+
+### System
+
+- Settings panel: custom roles, lab reference ranges, 2FA enrolment, e-mail and broadcast config, storage info, data export/import/clear.
+- Audit trail panel with filtered entries and CSV export.
+
+---
+
+## D.4 VELTRUVIA Patient
+
+**Screens:** Symptoms · Treatment · Book · Rx · Messages · Profile.
+
+- **Symptom tracker**: 9 scored domains (cognition, seizures, vision/balance, headache, fatigue, nausea/vomiting, appetite, sleep, mood) with quick-select symptom chips, plus daily vitals (temperature, BP, weight, meds taken, notes); monthly calendar, day-detail view, log history and trends.
+- **FACT-Br** quality-of-life survey (0–4 per statement, past 7 days).
+- **Treatment plan** and **visits** views pushed from the doctor.
+- **Appointments**: available-slot booking by date with type and notes, "My appointments", cancel, and separate appointment requests (follow-up, MRI review, lab review, treatment planning, emergency, teleconsult).
+- **Prescriptions**: list, self-reported meds, adherence check-off with dose-time reminders (native scheduled notifications on Android), refill requests.
+- **Messages** to the care team.
+- **Video call**: join room, waiting room, mute/camera/end.
+- **Profile**: read-only record view, export my data, push-notification subscription, password-change approval via a 6-digit OTP from the doctor, forgot-password recovery, light/dark theme, "stay signed in".
+
+---
+
+## D.5 VELTRUVIA Lab
+
+**Screens:** Dashboard · Tasks · Upload · History · Settings.
+
+- Dashboard tiles: pending / completed / urgent / patients, date, HL7 **instrument feed status** (MLLP listener check), recent activity.
+- **Tasks**: doctor-assigned tests with search, task detail sheet, start upload.
+- **Results upload**: single result entry, abnormality classification, attachments; **batch CSV** upload (`MRN, Test Name, Date, Results, Notes`) with preview before submit.
+- **History**: past submissions, searchable, result detail view.
+- **Settings**: lab profile and preferences, theme.
+- Login by clinic-issued lab username and password, scoped to its own `labId`.
+
+---
+
+## D.6 Web surfaces
+
+- **`/` (Doctor web portal)** — the same UI as the desktop Doctor app in a browser, including login/register, RBAC, sessions, retention, break-glass, 2FA coverage, lab reference ranges, FHIR server panels.
+- **`/admin.html`** — metrics dashboard (users, active users, sessions, audit events over 7 days, logins in 24 h, uptime), 30-day activity chart, top actions, system health, storage; first-run setup status and patient CSV import; backup list with "verify newest backup"; account approve/deactivate; audit search and CSV export.
+- **`/verify.html`** — public ledger verifier (blocks, link integrity, tamper verdict, auto-refresh every 10 s) **and** local SHA-256 checksum verification of downloaded installers (the file is never uploaded).
+- **`/blockchain.html`** — chain explorer view.
+- **`/docs.html`** — apps and roles, sign-in model, sync model, the complete mounted API table, deployment, download verification.
+- **`/download.html`** — per-role installers: Doctor + Server (.exe/.zip), Patient (Windows and Android), Lab (.exe/.zip and Android), checksums.
+- **`site/`** — the standalone marketing site (`index`, `install`, `android`, `changelog`, `verify`, 404, checksum JSON, Cloudflare `_worker.js`).
+
+---
+
+## D.7 Mobile apps
+
+Capacitor Android shells for **Patient** (`com.veltruvia.patient`) and **Lab** (`com.veltruvia.lab`). They load the same web portal, talk to the server over HTTPS with a bearer token, bake in an API base at build time, and expose a ⚙ button to change the server address. Release APKs are signed with the project keystore.
+
+---
+
+## D.8 Cross-cutting features
+
+- **Cloud-first connection** (current code): explicit `VELTRUVIA_SERVER_URL` → saved `config/server-config.json` → cloud probe → LAN scan → embedded backend (Doctor only) → thin client.
+- **Secure local store** (AES-GCM in the renderer) mirroring every `cc_*` write to `/api/sync`, with an offline queue.
+- **Audit chain forwarding** from desktop clients (metadata and hashes only) into the server chain.
+- **E-mail/OTP, web-push, QR pairing** for phone↔desktop pairing.
+- **Auto-update** (6-hourly silent check, `latest-doctor` channel), NSIS + portable zip + macOS dmg targets per app.
+- **Support scripts**: migrate local→cloud, offsite backup with a freshness guard, restore drill and rehearsal, seed imaging, anomaly detection and alerting, load test, accessibility and contrast audits, pentest scripts, bundle guard and verify.
