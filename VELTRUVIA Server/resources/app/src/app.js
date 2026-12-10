@@ -366,7 +366,7 @@ app.get('/dl/:name', async (req, res) => {
   // bump never leaves this proxy serving the previous build. The pinned tags
   // stay behind it so a download cannot go offline while a release is being
   // published (or if an asset is ever withdrawn).
-  const tags = ['v2.7.6', 'v2.7.5', 'v2.7.1'];
+  const tags = ['v2.7.7', 'v2.7.6', 'v2.7.5', 'v2.7.1'];
   const urls = [
     'https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/latest/download/' + encodeURIComponent(name),
     ...tags.map((tag) => 'https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/' + tag + '/' + encodeURIComponent(name)),
