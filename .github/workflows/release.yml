@@ -171,10 +171,10 @@ jobs:
             [IO.File]::WriteAllText((Join-Path (Get-Location) $dest), $text, (New-Object System.Text.UTF8Encoding($false)))
             Write-Host "feed [$feedName] -> $dest"
           }
-          Copy-Feed (Join-Path $root 'server')  'latest-server.yml'  'dist/latest-server.yml'  'VELTRUVIA Server Setup [\d\.]+\.exe'  'VELTRUVIA-Server-Setup.exe'
-          Copy-Feed (Join-Path $root 'doctor')  'latest-doctor.yml'  'dist/latest-doctor.yml'  'VELTRUVIA Doctor Setup [\d\.]+\.exe'  'VELTRUVIA-Doctor-Setup.exe'
-          Copy-Feed (Join-Path $root 'patient') 'latest-patient.yml' 'dist/latest-patient.yml' 'VELTRUVIA Patient Setup [\d\.]+\.exe' 'VELTRUVIA-Patient-Setup.exe'
-          Copy-Feed (Join-Path $root 'lab')     'latest-lab.yml'     'dist/latest-lab.yml'     'VELTRUVIA Lab Setup [\d\.]+\.exe'     'VELTRUVIA-Lab-Setup.exe'
+          Copy-Feed (Join-Path $root 'server')  'latest-server.yml'  'dist/latest-server.yml'  'VELTRUVIA-Server-Setup-[\d\.]+\.exe'  'VELTRUVIA-Server-Setup.exe'
+          Copy-Feed (Join-Path $root 'doctor')  'latest-doctor.yml'  'dist/latest-doctor.yml'  'VELTRUVIA-Doctor-Setup-[\d\.]+\.exe'  'VELTRUVIA-Doctor-Setup.exe'
+          Copy-Feed (Join-Path $root 'patient') 'latest-patient.yml' 'dist/latest-patient.yml' 'VELTRUVIA-Patient-Setup-[\d\.]+\.exe' 'VELTRUVIA-Patient-Setup.exe'
+          Copy-Feed (Join-Path $root 'lab')     'latest-lab.yml'     'dist/latest-lab.yml'     'VELTRUVIA-Lab-Setup-[\d\.]+\.exe'     'VELTRUVIA-Lab-Setup.exe'
       - uses: actions/upload-artifact@v5
         with:
           name: desktop
