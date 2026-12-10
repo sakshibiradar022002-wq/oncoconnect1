@@ -474,7 +474,7 @@ jobs:
           d = pathlib.Path('dist')
           # Signing changes the exe bytes → re-stamp the sha512/size in both
           # electron-updater feeds, or auto-update would reject the signed exe.
-          for feed, exe in (('dist/latest.yml', 'VELTRUVIA-Server-Setup.exe'),
+          for feed, exe in (('dist/latest-server.yml', 'VELTRUVIA-Server-Setup.exe'),
                             ('dist/latest-doctor.yml', 'VELTRUVIA-Doctor-Setup.exe')):
               src = pathlib.Path('signed-overlay') / exe
               if not src.exists():
@@ -519,8 +519,10 @@ jobs:
             dist/VELTRUVIA-Patient.apk
             dist/VELTRUVIA-Lab.apk
             dist/SHA256SUMS.txt
-            dist/latest.yml
+            dist/latest-server.yml
             dist/latest-doctor.yml
+            dist/latest-patient.yml
+            dist/latest-lab.yml
           generate_release_notes: true
       - name: Refuse to publish without a green smoke test
         if: ${{ github.event.inputs.dry_run != 'true' && needs.smoke.result != 'success' }}
