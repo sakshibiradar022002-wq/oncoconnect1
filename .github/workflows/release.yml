@@ -324,25 +324,15 @@ jobs:
             fi
             rm -rf android
             npx cap add android
-            # Re-inject the release signing config that npx cap add android
-            # wiped (the tracked android/ project carried it, the generated
-            # one does not). Without it gradle emits an unsigned APK and the
-            # Stage step fails.
-            python3 - "$app" << 'PYINJ'
-import sys
-app = sys.argv[1]
-path = "android/app/build.gradle"
-src = open(path).read()
-signing = "    signingConfigs {\n        release {\n            storeFile file(System.getenv(\"VELTRUVIA_KEYSTORE\") ?: rootProject.file(\"../../../veltruvia-release.keystore\").absolutePath)\n            storePassword System.getenv(\"VELTRUVIA_KEYSTORE_PASSWORD\")\n            keyAlias \"veltruvia\"\n            keyPassword System.getenv(\"VELTRUVIA_KEYSTORE_PASSWORD\")\n        }\n    }\n"
-src = src.replace("    buildTypes {", signing + "    buildTypes {", 1)
-src = src.replace(
-    "        release {\n            minifyEnabled false",
-    "        release {\n            signingConfig signingConfigs.release\n            minifyEnabled false",
-    1
-)
-open(path, "w").write(src)
-print("injected signing config into " + path)
-PYINJ
+            # Re-stamp the release signing config and the version that
+            # `npx cap add android` resets (generated projects are versionCode
+            # 1 and unsigned). Without the signingConfig gradle emits an
+            # unsigned APK and the Stage step fails; without the version the
+            # APK would be a downgrade for phones on an earlier release.
+            # This helper is shared with build-apk.mjs. It must stay a plain
+            # command: a heredoc body cannot be indented inside a YAML block,
+            # and an unindented one breaks the whole workflow file.
+            node "$GITHUB_WORKSPACE/scripts/stamp-android.mjs" "$PWD"
             if [ -d /tmp/mipmap-backup-$app ]; then
               cp -r /tmp/mipmap-backup-$app/mipmap-* android/app/src/main/res/ 2>/dev/null || true
               mkdir -p android/app/src/main/res/values
