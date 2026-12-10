@@ -5,10 +5,11 @@ name: Release
 # (releases/latest/download/<name> needs a stable name across releases):
 #   VELTRUVIA-Server-Setup.exe / VELTRUVIA-Doctor-Setup.exe
 #   VELTRUVIA-Server-Portable.zip / VELTRUVIA-Doctor-Portable.zip
-#   VELTRUVIA-Patient.apk / VELTRUVIA-Lab.apk / SHA256SUMS.txt / latest.yml
+#   VELTRUVIA-Patient.apk / VELTRUVIA-Lab.apk / SHA256SUMS.txt
+#   latest-server.yml / latest-doctor.yml / latest-patient.yml / latest-lab.yml
 #
-# Auto-update: latest.yml (Server) is rewritten so its `path` points at the
-# stable installer name; sha512/size still match the identical installer bytes.
+# Auto-update: each feed is rewritten so its `path` points at the stable
+# installer name; sha512/size still match the identical installer bytes.
 on:
   push:
     tags: ['v*']
@@ -146,21 +147,34 @@ jobs:
             Copy-Item $zip.FullName "dist/VELTRUVIA-$app-Portable.zip"
           }
 
-          # electron-updater feeds. Each app's folder holds exactly one latest*.yml
-          # (its exact name follows that config's publish channel), so take
-          # whichever is there and point it at the stable installer name — the
-          # exe bytes are unchanged, so sha512/size stay valid. The Doctor exe
-          # must never read the Server feed, or it would install the Server
-          # over itself.
-          function Copy-Feed($appDir, $dest, $versioned, $stable) {
-            $feed = Get-ChildItem (Join-Path $appDir '*.yml') | Select-Object -First 1
-            if (-not $feed) { Write-Warning "no updater feed in $appDir - $dest omitted"; return }
-            $text = (Get-Content $feed.FullName -Raw) -replace $versioned, $stable
-            Set-Content $dest $text -Encoding utf8
-            Write-Host "feed [$appDir]: $($feed.Name) -> $dest"
+          # electron-updater feeds. The file name must be exactly `<publish.channel>.yml`
+          # — that is what electron-updater fetches (autoUpdater.channel in
+          # updater.js, wired per app in main-*.js):
+          #   Server → latest-server.yml   Doctor  → latest-doctor.yml
+          #   Patient → latest-patient.yml Lab     → latest-lab.yml
+          # Never glob `*.yml`: electron-builder also writes builder-debug.yml
+          # into the same folder, and shipping THAT as the feed leaves every
+          # installed app unable to parse an update (the v2.7.5 release did
+          # exactly this). Each feed is re-pointed at the stable asset name
+          # (CI uploads installers as VELTRUVIA-<App>-Setup.exe, not the
+          # versioned file electron-builder names); bytes are unchanged, so
+          # sha512/size stay valid. A feed that must never be crossed is a
+          # feed the app would install over itself.
+          function Copy-Feed($appDir, $feedName, $dest, $versioned, $stable) {
+            $feed = Join-Path $appDir $feedName
+            if (-not (Test-Path $feed)) { Write-Error "updater feed missing: $feed"; return }
+            $text = Get-Content $feed -Raw
+            $text = $text -replace $versioned, $stable
+            $text = $text -replace ($versioned -replace ' ', '%20'), $stable
+            if ($text -notmatch '(?m)^version:') { Write-Error "$feedName has no version: line - not an updater feed"; return }
+            # BOM-less UTF-8: electron-updater's YAML parser rejects a BOM.
+            [IO.File]::WriteAllText((Join-Path (Get-Location) $dest), $text, (New-Object System.Text.UTF8Encoding($false)))
+            Write-Host "feed [$feedName] -> $dest"
           }
-          Copy-Feed (Join-Path $root 'server') 'dist/latest.yml' 'VELTRUVIA-Server-Setup-[\d\.]+\.exe' 'VELTRUVIA-Server-Setup.exe'
-          Copy-Feed (Join-Path $root 'doctor') 'dist/latest-doctor.yml' 'VELTRUVIA-Doctor-Setup-[\d\.]+\.exe' 'VELTRUVIA-Doctor-Setup.exe'
+          Copy-Feed (Join-Path $root 'server')  'latest-server.yml'  'dist/latest-server.yml'  'VELTRUVIA Server Setup [\d\.]+\.exe'  'VELTRUVIA-Server-Setup.exe'
+          Copy-Feed (Join-Path $root 'doctor')  'latest-doctor.yml'  'dist/latest-doctor.yml'  'VELTRUVIA Doctor Setup [\d\.]+\.exe'  'VELTRUVIA-Doctor-Setup.exe'
+          Copy-Feed (Join-Path $root 'patient') 'latest-patient.yml' 'dist/latest-patient.yml' 'VELTRUVIA Patient Setup [\d\.]+\.exe' 'VELTRUVIA-Patient-Setup.exe'
+          Copy-Feed (Join-Path $root 'lab')     'latest-lab.yml'     'dist/latest-lab.yml'     'VELTRUVIA Lab Setup [\d\.]+\.exe'     'VELTRUVIA-Lab-Setup.exe'
       - uses: actions/upload-artifact@v5
         with:
           name: desktop

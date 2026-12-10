@@ -141,6 +141,7 @@ emailOtpRouter.post('/send', otpIpLimiter, otpEmailLimiter, validate(sendOtpSche
       deliveryMethod = 'email';
     } catch (e) {
       console.warn(`[OTP] Email send failed: ${e.message}`);
+      deliveryMethod = 'failed';
     }
   }
 
@@ -158,9 +159,15 @@ emailOtpRouter.post('/send', otpIpLimiter, otpEmailLimiter, validate(sendOtpSche
 
   res.json({
     ok: true,
+    // "configured" and "delivered" are different facts: a provider that rejects
+    // the login (expired app password, revoked API key) still leaves mail
+    // configured. Say so, or the caller tells the patient to check an inbox
+    // that will never receive anything.
     message: delivered
       ? `Verification code sent to ${email}`
-      : 'Email delivery is not configured on this server — contact your administrator.',
+      : deliveryMethod === 'failed'
+        ? 'The server could not send the verification code — its email provider rejected the message. Ask your administrator to check the server email settings.'
+        : 'Email delivery is not configured on this server — contact your administrator.',
     delivery: deliveryMethod,
   });
 }));

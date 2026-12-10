@@ -226,6 +226,88 @@
     }
   }
 
+  // ── Update notice (native builds only) ──────────────────────────
+  // This UI ships INSIDE the APK, so a new release needs a new APK — unlike
+  // the web/desktop UI, which is served by the server and refreshes itself.
+  // Ask the server for its version and, when it is newer than this build,
+  // point the user at /dl/<apk> (the server proxies the newest GitHub
+  // release asset). Android installs that APK over this one — same signing
+  // key, higher versionCode — so nothing is uninstalled and nothing is lost.
+  if (IS_NATIVE) {
+    var APP_VERSION = '';
+    try {
+      var vm = document.querySelector('meta[name="veltruvia-app-version"]');
+      if (vm) APP_VERSION = String(vm.getAttribute('content') || '').trim();
+    } catch (e) {}
+    // lab.html is the only Lab entry; anything else is the Patient portal.
+    var ROLE = /lab/i.test(location.pathname || '') ? 'Lab' : 'Patient';
+    var SEEN_KEY = 'veltruvia_update_dismissed';
+
+    function semverNewer(a, b) {
+      var pa = String(a || '').split('.'), pb = String(b || '').split('.');
+      for (var i = 0; i < 3; i++) {
+        var x = parseInt(pa[i], 10) || 0, y = parseInt(pb[i], 10) || 0;
+        if (x !== y) return x > y;
+      }
+      return false;
+    }
+
+    function openApk(url) {
+      try {
+        var B = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser;
+        if (B && B.open) { B.open({ url: url }); return; }
+      } catch (e) {}
+      // No Browser plugin in this shell: hand the link to the system browser.
+      try { window.open(url, '_blank', 'noopener'); } catch (e) {}
+    }
+
+    function showUpdateBanner(latest) {
+      if (document.getElementById('veltruvia-update-banner')) return;
+      var url = state.base + '/dl/VELTRUVIA-' + ROLE + '.apk';
+      var bar = document.createElement('div');
+      bar.id = 'veltruvia-update-banner';
+      bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99998;display:flex;gap:8px;'
+        + 'align-items:center;padding:10px 12px;background:#132a52;color:#e2e8f0;'
+        + 'font:13px system-ui,sans-serif;border-top:1px solid rgba(255,255,255,.18)';
+      var msg = document.createElement('div');
+      msg.style.cssText = 'flex:1;line-height:1.35';
+      msg.textContent = 'Update available: ' + latest + ' (you have ' + APP_VERSION + ')';
+      var later = document.createElement('button');
+      later.textContent = 'Later';
+      later.style.cssText = 'padding:7px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.3);'
+        + 'background:transparent;color:#cbd5e1;font:inherit';
+      later.addEventListener('click', function () {
+        try { localStorage.setItem(SEEN_KEY, APP_VERSION + '>' + latest); } catch (e) {}
+        bar.remove();
+      });
+      var go = document.createElement('button');
+      go.textContent = 'Update';
+      go.style.cssText = 'padding:7px 12px;border-radius:8px;border:0;background:#2f6fd0;color:#fff;font:600 13px system-ui';
+      go.addEventListener('click', function () { openApk(url); });
+      bar.appendChild(msg); bar.appendChild(later); bar.appendChild(go);
+      (document.body || document.documentElement).appendChild(bar);
+    }
+
+    function checkForUpdate() {
+      if (!state.base || !APP_VERSION) return;
+      var seen = lsGet(SEEN_KEY) || '';
+      fetch(state.base + '/health', { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (h) {
+          if (!h || !h.version) return;
+          if (!semverNewer(h.version, APP_VERSION)) return;
+          if (seen === APP_VERSION + '>' + h.version) return;
+          showUpdateBanner(h.version);
+        })
+        .catch(function () {});
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function () { setTimeout(checkForUpdate, 4000); });
+    } else {
+      setTimeout(checkForUpdate, 4000);
+    }
+  }
+
   // Debug/visibility hook for the native shell and diagnostics.
   window.VeltruviaMobile = {
     get apiBase() { return state.base; },

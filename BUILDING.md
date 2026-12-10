@@ -209,6 +209,12 @@ top-level folders:
       `VELTRUVIA-Lab-Setup.exe`, `VELTRUVIA-Lab-Portable.zip`, `VELTRUVIA-Lab.apk`,
       `VELTRUVIA-Patient.apk`. `download.html` links to that directory by name and
       the page 404s on every button when it is missing; binaries are never committed
+- [ ] Remember what can and cannot update itself: the **NSIS `Setup.exe`** apps
+      auto-update (electron-updater, `electron/updater.js`, channel per app); the
+      **portable zips** cannot — they are uninstalled folders, so hand out the new
+      zip and unzip it over the old folder (application data lives outside the
+      folder, so nothing is lost); **Android** prompts in-app and installs the new
+      APK over the old one (same keystore, higher `versionCode`)
 - [ ] The four updater manifests alongside them — `latest-server.yml`,
       `latest-doctor.yml`, `latest-patient.yml`, `latest-lab.yml`. electron-builder
       names each one after its config's `publish.channel` (`latest-server`, …), so

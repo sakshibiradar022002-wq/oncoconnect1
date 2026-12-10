@@ -361,14 +361,19 @@ app.get('/dl/:name', async (req, res) => {
   if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(name)) {
     return res.status(400).send('Invalid filename');
   }
-  // Newest first. The older tag stays as a fallback so a version bump can
-  // never take downloads offline while the release build is still running
-  // (or if a release asset is ever withdrawn).
+  // Newest first, without hard-coding a tag: GitHub redirects
+  // /releases/latest/download/<asset> to the current release, so a version
+  // bump never leaves this proxy serving the previous build. The pinned tags
+  // stay behind it so a download cannot go offline while a release is being
+  // published (or if an asset is ever withdrawn).
   const tags = ['v2.7.5', 'v2.7.1'];
+  const urls = [
+    'https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/latest/download/' + encodeURIComponent(name),
+    ...tags.map((tag) => 'https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/' + tag + '/' + encodeURIComponent(name)),
+  ];
   let upstream = null;
   try {
-    for (const tag of tags) {
-      const url = 'https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/' + tag + '/' + encodeURIComponent(name);
+    for (const url of urls) {
       const attempt = await fetch(url, { redirect: 'follow' });
       if (attempt.ok) { upstream = attempt; break; }
     }

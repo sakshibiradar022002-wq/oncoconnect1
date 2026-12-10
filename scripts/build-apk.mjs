@@ -35,6 +35,8 @@ const publicDir = join(root, 'VELTRUVIA Server', 'resources', 'app', 'public');
 const mobileDir = join(root, 'mobile', app);
 const wwwDir = join(mobileDir, 'www');
 const androidDir = join(mobileDir, 'android');
+// Read once: the version is baked into the UI (update check) and into gradle.
+const pkg = JSON.parse(readFileSync(join(mobileDir, 'package.json'), 'utf8'));
 
 console.log(`\n📱 Building VELTRUVIA ${app[0].toUpperCase() + app.slice(1)} APK`);
 console.log(`   Server baked in: ${apiBase || '(none — set in-app via ⚙)'}\n`);
@@ -73,7 +75,7 @@ if (!html.includes(marker)) {
   console.error(`   ❌ API-base marker not found in ${entry} — expected: ${marker}`);
   process.exit(1);
 }
-html = html.replace(marker, `<meta name="veltruvia-api-base" content="${apiBase}">`);
+html = html.replace(marker, `<meta name="veltruvia-api-base" content="${apiBase}">\n<meta name="veltruvia-app-version" content="${pkg.version}">`);
 writeFileSync(entryPath, html);
 
 // Role-specific app name and icons in the PWA manifest.
@@ -149,7 +151,6 @@ if (existsSync(manifestFile)) {
 // a fresh `cap add android` ships versionCode 1, which would be a *downgrade*
 // for phones already running an earlier release. Also ensures the release
 // signingConfig exists (generated projects have none → unsigned APK on CI).
-const pkg = JSON.parse(readFileSync(join(mobileDir, 'package.json'), 'utf8'));
 const gradleFile = join(androidDir, 'app', 'build.gradle');
 const stamped = stampGradle(readFileSync(gradleFile, 'utf8'), pkg.version);
 writeFileSync(gradleFile, stamped);

@@ -263,14 +263,24 @@ async function sendRegOtp(){
   // 30s visible cooldown between sends (server allows 5 per email per 10 min)
   const since=Date.now()-_otpLastSend;
   if(since<30000){
-    showMsg('reg-msg','Code already sent to '+email+' — check the inbox and Spam folder. You can resend in '+Math.ceil((30000-since)/1000)+'s.','ok');
+    showMsg('reg-msg','A code was already requested for '+email+' — check the inbox and Spam folder. You can resend in '+Math.ceil((30000-since)/1000)+'s.','ok');
     _otpStartCountdown(Math.ceil((30000-since)/1000));
     return;
   }
   _otpSendBusy=true;_otpLastSend=Date.now();
   _otpSetButtons(true,'Sending…');
   try{
-    await api('/auth/otp/send',{method:'POST',body:JSON.stringify({email,purpose:'register'})});
+    const r=await api('/auth/otp/send',{method:'POST',body:JSON.stringify({email,purpose:'register'})});
+    // Only claim the code was sent when the server actually delivered it.
+    // delivery 'failed' = provider rejected the login; 'none' = no email set up.
+    if(r&&r.delivery&&r.delivery!=='email'){
+      showMsg('reg-msg',r.message||'The server could not send the code — contact your administrator.');
+      const rs=document.getElementById('rg-resend-status');
+      if(rs)rs.textContent='';
+      _otpLastSend=0;
+      _otpSetButtons(false,'📧 Send Code Again');
+      return;
+    }
     document.getElementById('rg-verify-send').style.display='none';
     document.getElementById('rg-verify-input').style.display='block';
     document.getElementById('rg-otp').focus();

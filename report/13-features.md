@@ -41,14 +41,14 @@ This is a source-and-docs inventory: the running apps were not clicked through. 
 
 ### Clinical and records API (routers mounted in `src/app.js`)
 
-`auth`, `email-otp`, `sync`, `schedule`, `rx` (prescriptions), `cds` (interactions/allergy/dosage), `features` (notes, chemo, protocols, referrals, documents, adherence, outcomes, export/erase), `telehealth`, `fhir`, `hl7`, `eprescribe`, `blockchain`, `hipaa`, `breach`, `x` (attachments, trends, lab reference ranges), `images`, `admin`, `team`, `push`, `email`, `billing`/`nccn`/`reports`, `docs` (OpenAPI).
+Twenty-seven router modules across twenty-eight `/api` mounts: `auth`, `email-otp` (`/api/auth/otp`), `sync`, `schedule`, `rx` (prescriptions), `cds` (interactions/allergy/dosage), `features` (notes, chemo, protocols, referrals, documents, adherence, outcomes, export/erase), `clinical` (scoring), `tb` (tumour board), `care` (care-ops), `ops` (admin ops), `interop` (DICOM STOW, 837P), `telehealth`, `fhir`, `hl7`, `eprescribe`, `hipaa`, `breach`, `x` (attachments, trends, lab reference ranges), `images`, `admin` (core plus dashboard), `team`, `push`, `email`, `billing`/`nccn`/`reports`, `docs` (OpenAPI).
 
 ### Interop and compliance
 
 - FHIR R4 reads: Patient, Condition, MedicationRequest, Observation, AllergyIntolerance (GET + POST), Bundle, `/metadata`.
 - HL7 v2 intake (`/hl7/receive`, batch, patient and lab-result queries, message generation) with an optional MLLP TCP listener; DICOM STOW-RS endpoint; X12 837P claim export.
 - HIPAA tooling: consent capture/revoke/check, PHI access log per MRN, break-glass access, role definitions, retention records, breach-incident register with risk assessment.
-- Tamper-evident audit trail: hash-chained `audit_log`, chains anchored to Sepolia with **hashes only** (a guard rejects non-hash payloads), public `/api/blockchain/blocks` and `/status`.
+- Tamper-evident audit trail: hash-chained `audit_log`, plus a local append-only `chain.json` written by `src/blockchain/index.js` with a guard that rejects non-hash payloads. Outbound Sepolia anchoring was retired, so the chain is file-backed (`network: veltruvia-local-file`, `chainId: local`) and its state is exposed only through `/health` (`auditChain: valid | gap | invalid`). No HTTP blockchain endpoint exists — see D.9.
 
 ### Ops
 
@@ -133,8 +133,8 @@ This is a source-and-docs inventory: the running apps were not clicked through. 
 
 - **`/` (Doctor web portal)** — the same UI as the desktop Doctor app in a browser, including login/register, RBAC, sessions, retention, break-glass, 2FA coverage, lab reference ranges, FHIR server panels.
 - **`/admin.html`** — metrics dashboard (users, active users, sessions, audit events over 7 days, logins in 24 h, uptime), 30-day activity chart, top actions, system health, storage; first-run setup status and patient CSV import; backup list with "verify newest backup"; account approve/deactivate; audit search and CSV export.
-- **`/verify.html`** — public ledger verifier (blocks, link integrity, tamper verdict, auto-refresh every 10 s) **and** local SHA-256 checksum verification of downloaded installers (the file is never uploaded).
-- **`/blockchain.html`** — chain explorer view.
+- **`/verify.html`** — local SHA-256 checksum verification of downloaded installers (the file is never uploaded, nothing leaves the browser) and a ledger verifier. The checksum side works; the ledger side calls `/api/blockchain/blocks` and `/status`, which no router serves, so it cannot display a chain (D.9).
+- **`/blockchain.html`** — chain explorer view; the page loads, but its `/api/blockchain/{status,verify}` calls are unserved (D.9).
 - **`/docs.html`** — apps and roles, sign-in model, sync model, the complete mounted API table, deployment, download verification.
 - **`/download.html`** — per-role installers: Doctor + Server (.exe/.zip), Patient (Windows and Android), Lab (.exe/.zip and Android), checksums.
 - **`site/`** — the standalone marketing site (`index`, `install`, `android`, `changelog`, `verify`, 404, checksum JSON, Cloudflare `_worker.js`).
@@ -155,3 +155,15 @@ Capacitor Android shells for **Patient** (`com.veltruvia.patient`) and **Lab** (
 - **E-mail/OTP, web-push, QR pairing** for phone↔desktop pairing.
 - **Auto-update** (6-hourly silent check, `latest-doctor` channel), NSIS + portable zip + macOS dmg targets per app.
 - **Support scripts**: migrate local→cloud, offsite backup with a freshness guard, restore drill and rehearsal, seed imaging, anomaly detection and alerting, load test, accessibility and contrast audits, pentest scripts, bundle guard and verify.
+
+---
+
+## D.9 What is in the code but not reachable
+
+Each claim above was re-checked against the 2.7.5 source and a running server on 2026-12-06. The inventory is corrected where it disagreed; this section keeps the discrepancies on the record.
+
+- **The audit chain has no HTTP endpoint.** `src/app.js` mounts twenty-eight `/api` routers and none of them is a blockchain router (the line-83 comment hands it to `electron/blockchain.js`). `src/blockchain/index.js` exposes `recordAudit`, `verifyRecord`, `snapshot` and `getStats` only — no `verify`. The desktop shims do define `/api/blockchain/stats` and `/api/blockchain/verify` (`electron/main-doctor.js:111,116`, `main-lab.js:106`), but those checks sit after the generic `if (pathname.startsWith('/api/'))` pass-through in `serveStatic`, so Express answers first and the handlers never run. Live result: `/api/blockchain/blocks`, `/status` and `/verify` all return `404 {"error":"Endpoint not found"}`. Chain health is therefore visible only in `/health` (`auditChain: valid | gap | invalid`, `auditEntryCount`).
+- **The chain is not anchored to a public network.** Sepolia anchoring was retired; the chain is a local `chain.json` (`network: veltruvia-local-file`, `chainId: local`). The hash-only guard is real and still enforced.
+- **Two ledger screens depend on the missing endpoint.** `/verify.html` (its checksum half works) and `/blockchain.html` both fetch `/api/blockchain/*` and cannot render a chain as shipped.
+- **Router inventory.** The earlier draft of D.2 listed 23 names and omitted `clinical`, `tb`, `care` and `ops`, while including `blockchain`, which is not mounted. D.2 now lists the real 27 modules over 28 mounts.
+- **Contents pages.** Pages 2–3 of this document still end at Appendix C: the base edition's contents are static text and adding a line means editing pages already published byte-for-byte. The appendix itself is pages 54 onward.

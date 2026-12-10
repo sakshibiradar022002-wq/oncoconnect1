@@ -410,6 +410,13 @@ ipcMain.handle('blockchain:records', (_, mrn) => blockchain.getPatientRecords(mr
 
 // App lifecycle
 app.whenReady().then(async () => {
+  // Auto-update via GitHub Releases (no-op in dev / before first release).
+  // Before the BACKEND_MODE branch on purpose: the headless backend is the
+  // process that stays running between visits, and it must look for a new
+  // build too — otherwise a clinic that only ever autostarts the backend
+  // would never update.
+  try { setupAutoUpdate({ channel: 'latest-doctor' }); } catch {}
+
   // Headless backend: no window, no tray, no menu.
   if (BACKEND_MODE) {
     try {
@@ -422,9 +429,6 @@ app.whenReady().then(async () => {
   }
 
   try {
-    // Auto-update via GitHub Releases (no-op in dev / before first release)
-    try { setupAutoUpdate({ channel: 'latest-doctor' }); } catch {}
-
     httpServer = createServer(serveStatic);
     serverPort = await listenOnPreferredPorts(httpServer, '127.0.0.1', [13500, 13501, 13502]);
     console.log(`[doctor] Local server on port ${serverPort}`);

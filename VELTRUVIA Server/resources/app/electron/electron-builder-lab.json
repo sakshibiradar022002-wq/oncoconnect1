@@ -1,6 +1,12 @@
 {
   "appId": "com.veltruvia.lab",
   "productName": "VELTRUVIA Lab",
+  "publish": {
+    "provider": "github",
+    "owner": "sakshibiradar022002-wq",
+    "repo": "oncoconnect1",
+    "channel": "latest-lab"
+  },
   "directories": {
     "output": "dist-desktop"
   },

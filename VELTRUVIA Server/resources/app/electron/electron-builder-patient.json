@@ -1,6 +1,12 @@
 {
   "appId": "com.veltruvia.patient",
   "productName": "VELTRUVIA Patient",
+  "publish": {
+    "provider": "github",
+    "owner": "sakshibiradar022002-wq",
+    "repo": "oncoconnect1",
+    "channel": "latest-patient"
+  },
   "directories": {
     "output": "dist-desktop"
   },
