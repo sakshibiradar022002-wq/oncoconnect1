@@ -323,6 +323,13 @@ jobs:
               cp -r android/app/src/main/res/values/ic_launcher_background.xml /tmp/mipmap-backup-$app/ 2>/dev/null || true
             fi
             rm -rf android
+            # www/ is gitignored (generated), so a fresh checkout has none. Without
+            # it `cap add` skips its sync step, which is what writes
+            # capacitor.settings.gradle and capacitor.build.gradle — gradle then
+            # dies with "Could not read script 'capacitor.settings.gradle'".
+            # build-apk.mjs copies public/ into www/ and stops there while
+            # android/ is absent, so it only prepares the web payload here.
+            node "$GITHUB_WORKSPACE/scripts/build-apk.mjs" "$app"
             npx cap add android
             # Re-stamp the release signing config and the version that
             # `npx cap add android` resets (generated projects are versionCode
