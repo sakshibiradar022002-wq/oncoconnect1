@@ -3,7 +3,7 @@
   "release": "v2.7.7",
   "releasedAt": "2026-12-10T12:34:07Z",
   "source": "https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.7.7/SHA256SUMS.txt",
-  "generatedAt": "2026-12-10T12:40:00.000Z",
+  "generatedAt": "2026-12-11T07:21:58.133Z",
   "files": [
     {
       "name": "VELTRUVIA-Doctor-Setup.exe",
@@ -14,7 +14,7 @@
     },
     {
       "name": "VELTRUVIA-Lab-Setup.exe",
-      "sha256": "2c64e0fcc7d7554f7bfe1c56ab7753809efd2ff59a3c3ae7da5ea6497d8002",
+      "sha256": "142c64e0fcc7d7554f7bfe1c56ab7753809efd2ff59a3c3ae7da5ea6497d8002",
       "size": 92864229,
       "sizeLabel": "88.6 MB",
       "url": "https://github.com/sakshibiradar022002-wq/oncoconnect1/releases/download/v2.7.7/VELTRUVIA-Lab-Setup.exe"
