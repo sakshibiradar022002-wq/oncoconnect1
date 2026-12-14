@@ -344,6 +344,9 @@ document.addEventListener('visibilitychange',()=>{
   if(!document.hidden&&(currentPat||currentLab)){
     const endpoint=currentPat?'/api/sync/patient':'/api/sync/lab';
     fetch(endpoint,{credentials:'include'}).catch(()=>{});
+    // v2.8: re-arm the native appointment alarms on every return to the app.
+    // A tablet has no Web Push, so the device is the only scheduler it has.
+    try{if(currentPat)scheduleNativeAppointmentReminders();}catch(e){}
   }
 });
 
@@ -1161,6 +1164,7 @@ async function submitApptRequest(){
   try{await api('/sync/save-appointment',{method:'POST',body:JSON.stringify({mrn:currentPat.mrn,appointment:appt})})}catch(e){delivered=false;console.warn('[appt] save to store failed:',e.message)}
   closeSheet('appt-sheet');
   AppDialog.alert(delivered?'Appointment request submitted! ✓':'⚠️ Saved on this device — the server was unreachable, so your doctor may not see it yet. It will show in Visits.');
+  try{scheduleNativeAppointmentReminders();}catch(e){}
   renderVisits();
   };
   const btn=document.querySelector('[data-action="submitApptRequest"]');
@@ -1523,13 +1527,28 @@ async function scheduleNativeAppointmentReminders(){
       if(!a||!a.date||(a.status&&['Cancelled','Declined','Completed'].indexOf(a.status)>=0))return;
       const when=new Date(a.date+'T'+((a.time&&/^\d{1,2}:\d{2}/.test(a.time))?a.time:'09:00'));
       if(isNaN(when.getTime())||when<=now)return;
-      const dayBefore=new Date(when.getTime()-86400000);
-      if(dayBefore<=now)return; // less than a day out — not worth a heads-up alarm
+      // v2.8: a tablet only rescans while the app is open, so an appointment
+      // booked less than a day ahead used to get no alarm at all. Fall back
+      // to the closest useful lead time instead of skipping it: two hours
+      // before, then ten minutes before, and only give up inside those ten.
+      let fireAt=new Date(when.getTime()-86400000);
+      if(fireAt<=now){
+        fireAt=new Date(when.getTime()-2*3600000);
+        if(fireAt<=now)fireAt=new Date(when.getTime()-10*60000);
+        if(fireAt<=now)return;
+      }
+      const sameDay=fireAt.toDateString()===when.toDateString();
+      // v2.8: the id comes from the appointment, not its position in the list.
+      // Before this, re-sorting the list could move an alarm id onto a
+      // different visit. 2000-2899 stays clear of the medicine block (1000+).
+      const seed=String(a.id||'')+'|'+a.date+'|'+String(a.time||'')+'|'+String(a.type||'');
+      let hash=0;
+      for(let k=0;k<seed.length;k++)hash=(hash*31+seed.charCodeAt(k))|0;
       notifications.push({
-        id:2000+i,
-        title:'📅 Appointment tomorrow',
+        id:2000+(Math.abs(hash)%900),
+        title:sameDay?'📅 Appointment today':'📅 Appointment tomorrow',
         body:(a.type||'Visit')+' on '+a.date+(a.time?' at '+a.time:'')+'. Tap to review.',
-        schedule:{at:dayBefore.toISOString(),allowWhileIdle:true},
+        schedule:{at:fireAt.toISOString(),allowWhileIdle:true},
       });
     });
     let pending=[];

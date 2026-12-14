@@ -60,7 +60,7 @@ class Doc(FPDF):
         self.set_text_color(*MUTED)
         self.set_y(9.5)
         self.set_x(MARGIN)
-        self.cell(CONTENT_W * 0.55, 4, "VELTRUVIA — from HealthIO to v7.0.3", align="L")
+        self.cell(CONTENT_W * 0.55, 4, "VELTRUVIA — from HealthIO to v2.7.7", align="L")
         label = self.section
         if len(label) > 62:
             cut = label[:60].rsplit(" ", 1)[0]
@@ -78,7 +78,7 @@ class Doc(FPDF):
         self.set_font("DejaVu", "", 7.4)
         self.set_text_color(*MUTED)
         self.set_x(MARGIN)
-        self.cell(CONTENT_W / 2, 4, "1 December 2026  ·  build report", align="L")
+        self.cell(CONTENT_W / 2, 4, "11 December 2026  ·  build report", align="L")
         self.set_x(MARGIN + CONTENT_W / 2)
         self.cell(CONTENT_W / 2, 4, f"page {self.page_no()} of {{nb}}", align="R")
 
@@ -525,7 +525,7 @@ def cover(pdf: Doc):
     pdf.set_font("DejaVu", "", 14.5)
     pdf.set_text_color(226, 228, 245)
     pdf.set_xy(MARGIN, 48)
-    pdf.cell(0, 8, "From HealthIO to v7.0.3")
+    pdf.cell(0, 8, "From HealthIO to v2.7.7")
 
     pdf.set_font("DejaVu", "", 9.6)
     pdf.set_text_color(186, 190, 220)
@@ -542,7 +542,7 @@ def cover(pdf: Doc):
     pdf.set_font("DejaVu", "", 8.6)
     pdf.set_text_color(158, 163, 200)
     pdf.set_xy(MARGIN, 84)
-    pdf.cell(0, 5, "2 December 2026   ·   v7.0.3   ·   208 commits   ·   published")
+    pdf.cell(0, 5, "11 December 2026   ·   v2.7.7   ·   324 commits   ·   published")
 
     # at a glance
     pdf.set_text_color(*INK)
@@ -551,12 +551,12 @@ def cover(pdf: Doc):
     pdf.cell(0, 6, "At a glance")
 
     stats = [
-        ("211", "HTTP handlers, 24 routes"),
-        ("16,458", "lines of server source"),
+        ("230", "HTTP handlers, 29 routes"),
+        ("19,106", "lines of server source"),
         ("360", "feature checks, four apps"),
         ("1,008", "audit events on Sepolia"),
         ("39.3 MB", "payload per app, down from 87.9"),
-        ("8.1 / 10", "honest self-rating"),
+        ("8.5 / 10", "honest self-rating"),
     ]
     col_w = CONTENT_W / 3
     for idx, (big, small) in enumerate(stats):
@@ -588,7 +588,7 @@ def cover(pdf: Doc):
     pdf.set_xy(MARGIN, 265)
     pdf.set_font("DejaVu", "", 7.8)
     pdf.set_text_color(*MUTED)
-    pdf.cell(0, 5, "Repository: sakshibiradar022002-wq/oncoconnect1   ·   main   ·   v7.0.3 published")
+    pdf.cell(0, 5, "Repository: sakshibiradar022002-wq/oncoconnect1   ·   main   ·   v2.7.7 published")
 
     # hand the contents its own page
     pdf.toc_page = True
@@ -659,9 +659,9 @@ def render_toc(pdf: Doc, outline):
 
 def main():
     pdf = Doc()
-    pdf.set_title("VELTRUVIA — Build Report, HealthIO to v7.0.3")
+    pdf.set_title("VELTRUVIA — Build Report, HealthIO to v2.7.7")
     pdf.set_author("sakshibiradar022002-wq")
-    pdf.set_subject("Full build history, systems inventory and open risks, v1.0.0 to v7.0.3")
+    pdf.set_subject("Full build history, systems inventory and open risks, v1.0.0 to v2.7.7")
     pdf.set_creator("build_pdf.py / fpdf2")
     pdf.set_keywords("VELTRUVIA, OncoConnect, HealthIO, release history, HIPAA, build report")
     cover(pdf)
@@ -669,7 +669,7 @@ def main():
     pdf.toc_page = False
     for path in sorted(glob.glob("report/[0-9]*.md")):
         render(pdf, path)
-    out = "VELTRUVIA-Build-Report-v7.0.3.pdf"
+    out = "VELTRUVIA-Build-Report-v2.7.7.pdf"
     pdf.output(out)
     print(out, os.path.getsize(out), "bytes", pdf.page_no(), "pages")
 

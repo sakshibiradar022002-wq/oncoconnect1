@@ -29,8 +29,8 @@ None of this is code, and most of it is somebody else's decision. It is here bec
 | 5 | PHI key off the host (KMS/HSM) | Accepted risk S2 | Medium |
 | 6 | Warm standby | RTO 4–8 h today | Medium, one snapshot add-on to start |
 | 7 | Container in production | Deployed ≠ in repo today | Medium |
-| 8 | `nodemailer` and `zod` major upgrades | 2 high prod advisories, 0 critical (measured 30 Nov) | Medium, breaking changes |
-| 9 | Argon2id password migration | Better than PBKDF2 today | Medium |
+| 8 | `nodemailer` and `zod` major upgrades | 2 high prod advisories, 0 critical (measured 30 Nov) | **Done**: v2.7.2 — `nodemailer` 10.6.2, `zod` 4.6.7, `npm audit --omit=dev` clean, 237/237 |
+| 9 | Argon2id password migration | Better than PBKDF2 today | **Done**: 7.0.3 — argon2id (pure JS) with PBKDF2 fallback and rehash-on-login |
 | 10 | Multi-tenant support | Currently single-clinic by design | Large, architectural |
 
 ## 8.3 The two advisories, named
@@ -44,9 +44,14 @@ Zero critical. The critical one that was there earlier (`proxy-addr`) was patche
 
 ## 8.4 What I would ship next, in order
 
+This list was written forward-looking, and four of its items have since shipped: **2.7.2**,
+**2.7.5** (Doctor carries the backend), **2.7.6** (the update feeds) and **2.7.7** (the
+release that carries them). It is kept in the order it was written, because the order is
+the argument, and each item says what actually happened.
+
 **v2.7.1 — done, and it was not just the release loop.** It shipped the four fixes a hostile read of this report demanded: browser sessions capped (30 min idle / 12 h absolute, revoked on idle), `/health/anchor` plus a drift cron script, strict-by-default anomaly scanning, and `checked: false` with a dated, static-labelled CDS. It also closed the loop it was planned for: 13 assets published, site regenerated from the release, 10 checksums on the verify page, hero and changelog no longer advertising an older tag.
 
-**v2.7.2 — the two advisories, on their own branch.** `zod@4` and `nodemailer@10` are both major upgrades against two high-severity advisories measured on 1 December. They touch validation error shapes across 24 route files and the mail transport, so they get a branch, the full 139-test suite, the 360-check sweep and a smoke run before they go anywhere near `main`.
+**v2.7.2 — the two advisories, on their own branch.** `zod@4` and `nodemailer@10` are both major upgrades against two high-severity advisories measured on 1 December. They touch validation error shapes across 24 route files and the mail transport, so they get a branch, the full suite (139 tests then, 237 now), the 360-check sweep and a smoke run before they go anywhere near `main`.
 
 **v7.0.3 — the hardening pass.** Six phases off the rebuild plan: single-use password-reset tokens stored encrypted, silent migration failures made fatal, versioned schema migrations via `PRAGMA user_version`, thin desktop clients with no bundled `src/`, argon2id (pure JS, PBKDF2 fallback plus rehash on login), a PHI key ring with `reencrypt-phi.mjs`, local-only audit chain, an allowlist on every logged field, a restore drill that proves the backups restore, and — the last open security item — revocable share links.
 
@@ -82,11 +87,189 @@ Zero critical. The critical one that was there earlier (`proxy-addr`) was patche
 | v2.6.9 | never tagged | Size work, preflight/dry-run, keystore lifecycle, static site |
 | v2.7.0 | 2026-11-30 | Provenance stamp, advisory patch, smoke/publish fixes — published |
 | **v2.7.1** | 2026-12-01 | Session caps, anchor health, strict-by-default scan, honest CDS — published |
-| **v7.0.3** | 2026-12-02 | Desktop 7.0.3 line: reset-token encryption, versioned migrations, argon2id with rehash-on-login, log allowlist, restore drill, revocable share links (S9) — published |
+| **v7.0.3** | 2026-12-02 | Hardening pass: reset-token encryption, versioned migrations, argon2id with rehash-on-login, log allowlist, restore drill, revocable share links (S9) — published under a wrong label, corrected by 2.7.5 |
+| **v2.7.2** | 2026-12-03 | Both high advisories cleared, care gaps closed, version-label guard, re-rated 8.5 — published |
+| **v2.7.5** | 2026-12-04 | Doctor ships the backend; same-origin download proxy with fallback — published |
+| **v2.7.6** | 2026-12-10 | All four update feeds uploaded and matched to real filenames; Android job and workflow repaired — published |
+| **v2.7.7** | 2026-12-10 | The release that carries it: 15 assets, site changelog and checksums regenerated, APK links moved forward — published |
 
-## 8.6 The honest closing note
+## 8.6 The complete weakness ledger
 
-Three months, one person, 208 commits, four apps, 211 endpoints, 45 env vars, 2,928 lines of governance, 1,008 audit events on a public chain that should never have carried identifiers.
+Every weakness this report admits, gathered in one place so that a reader who
+wants the bad news does not have to assemble it from nine chapters. The IDs are
+the ones used in `RISK-REGISTER.md`; a row without an ID is an item from Part 8
+or Appendix D. "State" is what the code and the evidence say today, not what a
+release note says.
+
+How each row closes, in steps a person can follow — vendor, cost, and the evidence that counts as done — is in **`OWNER-ACTIONS.md`**, one section per item.
+
+Three rows carry the words **fixed in the working tree**: the missing
+Cross-Origin-Embedder-Policy, argon2id as the patient/lab default, and the three
+missing audit-chain endpoints. §8.6.1 records three more fixes in the tablet
+reminder path. They are real code changes with a green suite behind them, and
+they are not released and not in any installer or APK. Every other row is open,
+and it says who or what has to move for it to close.
+
+### Clinical safety
+
+| Item | State | What closes it |
+|---|---|---|
+| Dose ranges (C2) | Ranges exist for about 10 drugs. Every other drug returns `null` with no alert, so the dosing engine is silent for most oncology agents | Pharmacy review and a signed range table — not a code change |
+| Supportive-care text (C4) | 31 of 201 entries (84.6%) have monitoring and contraindication text; the suite locks the floor at 80% | Clinical input for the 31, then raise the floor |
+| Interaction data (C1) | 85 hand-curated rules, 37 severe. Every response carries `live: false`, so "no known interactions" is never current | A licensed feed, with the licence and the cost that implies |
+| Dosing arithmetic | The review still requires mg/m² with BSA, and some fields are free text where structured data would be safer | Structured fields plus a BSA calculator that refuses to guess |
+| Software used as clinical judgment (C5) | The CDS is labelled advisory; nothing prevents over-reliance on it | A use policy the clinic signs, and training — not code |
+
+### Security residuals
+
+| Item | State | What closes it |
+|---|---|---|
+| Share links (S9) | Bearer tokens: anyone with the URL gets in. Revocation shipped in 7.0.3. The owed expiry re-probe now passes: `tests/share-expiry.test.mjs` moves a stored expiry into the past and the same URL answers **410** | Run the same probe once against the deployed host and record the date |
+| No WAF (S5) | Credential stuffing is slowed only by rate limits and TOTP | A WAF in front of the VM, or an equivalent managed rule set |
+| PHI key on the host (S2) | The key sits in `.env` on the same machine as the database, so one host compromise yields ciphertext and key | KMS/HSM custody of the key ring |
+| Inline styles (S4) | CSP still allows `style-src 'unsafe-inline'`: 2,152 inline attributes and 11 style blocks. The rewrite never happened | Move styles to classes, then tighten the policy |
+| Cross-Origin-Embedder-Policy | **Fixed in the working tree.** `require-corp` now ships on every response. Every asset is same-origin and the two cross-origin calls are CORS fetches, so the policy should not block anything — but the six pages were not viewed in a browser after the change | A browser pass over the six pages |
+| Password hashing | **Fixed in the working tree.** argon2id is now the default for patient and lab accounts too, not only doctor accounts. Legacy PBKDF2 hashes upgrade on the next successful login, and the LEG001 migration test now asserts a strong hash instead of one specific format | Nothing — but the change is unreleased |
+
+### Reliability and operations
+
+| Item | State | What closes it |
+|---|---|---|
+| One VM, no standby (O3) | Single host, RPO ≤ 24 h, RTO 4–8 h — the largest availability gap in the report | A warm standby; a snapshot add-on is the first step |
+| Deployed ≠ in the repo | Production runs systemd and a checkout, not the Docker container in the repo; the two are separately verifiable claims | Run the container in production, or delete it from the repo |
+| Two renewal moving parts (O4) | Certificate renewal and DuckDNS are separate pieces where one would do | One managed DNS + certificate pair |
+| A failed deploy can brick the service (O5) | Restore-from-backup is the only rollback | A blue/green or image-tag rollback |
+| Data loss (O1) | Mitigated, not eliminated, by the freshness guard and offsite key custody | A restore drill on a timer, not on memory |
+
+### Distribution and trust
+
+| Item | State | What closes it |
+|---|---|---|
+| Unsigned Windows binaries (P4) | SmartScreen says "Unknown publisher"; SHA-256 verification on `verify.html` is a workaround | An OV/EV code-signing certificate |
+| Nothing installed, ever | No installer has been run, no APK installed, no auto-update observed. The update code path is reviewed, not proven | A clean machine and a real tablet, once each, with the result written down |
+| Deployed build drifts from the repo | The newest client changes are not in the deployed build, so the running screens and the shipped code disagree | A deploy of the current commit, then re-run the smoke test |
+| Version-label fragility | A 7.0.2–7.0.4 typing mistake and a 63-character "SHA-256" both slipped through before guards caught them | The guards are now in the suite; the lesson is that labels need tests too |
+
+### Business and compliance blockers
+
+| Item | State | What closes it |
+|---|---|---|
+| Never used by a real clinic (P3, high) | Every workflow claim is untested against real practice | A pilot, with a named clinic and a signed scope |
+| No BAAs | Resend/Gmail, Cloudflare, GitHub and Sentry all touch PHI-adjacent data unsigned; only AWS's BAA covers the region | A signed BAA per subprocessor |
+| No officer-signed risk analysis | No administrative checklist and no human pentest; only automated ZAP runs | A signed analysis and a scoped pentest |
+| S8 has a clock | Earliest defensible discovery date puts the HIPAA 60-day deadline at **2027-01-13**; counsel has not answered | Decisions A and B from counsel, then a notification decision |
+| Subprocessor transparency (P2) | EU/GDPR is explicitly out of scope | A DPIA and a subprocessor list before any EU clinic |
+
+### Architecture and maintainability
+
+| Item | State | What closes it |
+|---|---|---|
+| Single-clinic by design | "Just add another tenant" is not a config flag; multi-tenancy is a large architectural lift | v3.0, if the product goes that way |
+| Four byte-identical bundles | Every change propagates across 15 copies of the configs. The drift gate protects correctness at the cost of edit friction | A build step that generates the mirrors instead of copying them |
+| Container not used, apps not containerised | The Dockerfile is in the repo and not the runtime; the four Electron apps are not containerised at all | Pick one story and make it true |
+
+### Feature completeness gaps
+
+| Item | State | What closes it |
+|---|---|---|
+| API-only surfaces | The breach-incident register, HIPAA role and retention admin, DICOM STOW, 837P export and FHIR AllergyIntolerance write exist as mounted endpoints, not visible screens | A screen per surface, or stop advertising them |
+| Audit chain had no endpoint | **Fixed in the working tree.** `/api/blockchain/{status,blocks,verify}` now serve chain metadata and SHA-256 hashes. A block's `data` never leaves the server, because it holds the audit action, actor and target. Checked against a running server: status 200, blocks 200, verify `true` for a real hash, 400 for a bad one, and 404 before the fix | Deploy it, then open the two pages |
+| Inventory checked from source | Counts and routes were re-checked from source and a running server, not by clicking through the apps, so some advertised flows are unverified end to end | A click-through pass, recorded |
+| 58 environment variables | A wide configuration surface that is easy to misconfigure | Fewer variables with defaults, and a config check on boot |
+
+### 8.6.1 Appointment reminders on a tablet
+
+This is the one weakness in the ledger that the user of the product feels directly,
+so it gets its own note.
+
+The tablet app is the Android Patient app. An APK has no Web Push subscription,
+so the server's hourly reminder scan — the path that sends the 7-day, 24-hour and
+1-hour email and SMS reminders — cannot push into it. The server still sends those
+emails and SMS messages, and they reach a closed tablet. The appointment alarm on
+the device is a separate, local thing: the app asks Android for permission, then
+schedules a local notification for each upcoming appointment.
+
+What was wrong, and what the code now does — written in the working tree for the
+next build, not released and not in any APK yet:
+
+1. **An appointment booked less than a day ahead got no alarm at all.** The code
+   returned early when the day-before slot was already past. It now falls back to
+   two hours before, then ten minutes before, and only gives up inside that last
+   ten minutes. Same-day bookings therefore get a reminder where they used to get
+   silence.
+2. **The alarm list was only rebuilt when the app started or reminders were
+   switched on.** It is now also rebuilt when the app returns to the foreground
+   and after a patient submits an appointment request, so a booking made while the
+   tablet is in hand is armed without a restart.
+3. **The title was always "Appointment tomorrow".** It now says "Appointment
+   today" when the alarm and the appointment fall on the same date.
+4. **The server's own email and SMS reminders had the same short-notice gap.**
+   The nearest tier started at 30 minutes before the visit, so a booking made
+   inside that window got no mail or text either. It now starts at 5 minutes.
+
+What is still open, and cannot be closed by client code:
+
+- **If the patient never opens the app, the doctor's booking never becomes an
+  alarm.** The server cannot reach an APK. The honest options are a real push
+  channel (FCM through the Capacitor push plugin, which means a Firebase project
+  and a BAA question), or leaving email and SMS as the only channels that reach a
+  closed tablet. Until one of those is chosen, this is the gap.
+- **None of it has been observed on a device.** No APK has been installed on a
+  real tablet, so the schedule, the permission prompt and the fire time are
+  reviewed, not tested. `tests/` does not cover a Capacitor plugin that is not
+  present in the test environment.
+- ~~Alarm ids are positional~~ — **fixed in the working tree.** The id is now
+  derived from the appointment's `id`, date, time and type, so a re-ordered list
+  cannot move an alarm onto a different visit.
+
+### 8.6.2 Who closes each open item
+
+None of the rows below can be closed by code in this repository. Each one needs a
+person, a service, a certificate or a decision from outside it. The table says who
+that is. The steps to close each item, with the vendor and the evidence that counts
+as done, are in **`OWNER-ACTIONS.md`**.
+
+| Item | Who closes it |
+|---|---|
+| Dose ranges for ~10 drugs only | Pharmacy review. I will not invent doses. |
+| 31 of 201 supportive-care entries lack text | Clinician writes the text. |
+| 85 static interaction rules, never live | A licensed drug feed — money. |
+| Dosing needs mg/m² and BSA, some free text | Clinical sign-off on a design change. |
+| Over-reliance on advisory CDS | Clinic use policy and training. |
+| Share-link expiry re-probe | One probe against the deployed host is still owed. |
+| No WAF | A WAF service — money. |
+| PHI key on the same host | KMS/HSM — money. |
+| 2,152 inline styles, 11 style blocks | A ~2,000-edit rewrite. Plan exists in `docs/CSP-STYLE-MIGRATION.md`. |
+| One VM, RPO 24 h, RTO 4–8 h | A standby host — money. |
+| Production runs systemd, not the container | A deploy decision. I cannot reach the server. |
+| Certificate renewal + DuckDNS | DNS and certificate config. |
+| Failed deploy can brick, restore is the only rollback | A blue/green deploy. |
+| Data loss mitigated, not removed | A restore drill on a timer. |
+| Unsigned Windows binaries | A code-signing certificate — money. |
+| No installer, APK or update ever observed | A Windows PC and a tablet. |
+| Deployed build drifts from the repo | A deploy of this commit. |
+| Never used by a real clinic | A pilot clinic. |
+| No BAAs | Legal work. |
+| No signed risk analysis, no human pentest | People, then a date. |
+| S8 deadline 2027-01-13 | Counsel's two answers. |
+| EU/GDPR out of scope | A DPIA before any EU clinic. |
+| Single-clinic by design | v3.0, a large build. |
+| Four bundles, 15 copies of configs | A build step that generates them. |
+| Apps not containerised | Container work. |
+| API-only surfaces (breach register, HIPAA admin, DICOM STOW, 837P, FHIR allergy write) | A screen per surface. |
+| Inventory checked from source, not by clicking | A device click-through pass. |
+| 58 environment variables | A boot-time config check. |
+
+## 8.7 The honest closing note
+
+Three months, one person, 324 commits, four apps, 230 endpoints, 58 env vars, 3,337 lines of governance, 1,008 audit events on a public chain that should never have carried identifiers.
+
+The split in §8.6 is the whole story of the score. Nearly every engineering
+weakness is measured, dated and scheduled — the risk register even enforces that
+"closed requires evidence". The genuinely dangerous ones are external and cannot
+be fixed in code: the S8 notification deadline, the total absence of real-world
+use, the missing BAAs and the missing code-signing certificate. That is why the
+number is 8.5 and not higher.
 
 The thing I am most pleased with is not a feature. It is that the project now has a habit of asking "how do I know?" before "does it look done?". `check.mjs` is that habit. The `::error::` annotations are that habit. Refusing to publish on a red smoke is that habit. `build-info.json` is that habit. The 31 blank supportive-care entries are that habit too — the gap is visible instead of papered over.
 

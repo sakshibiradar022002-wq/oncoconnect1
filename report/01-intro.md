@@ -8,16 +8,27 @@ So this document is three things at once:
 2. An inventory — every system, every measured number, every file that matters.
 3. An honest status — what is done, what is half-done, and what I deliberately left open.
 
-It covers the whole arc: the first HealthIO/OncoConnect line in August 2026, the reset into VELTRUVIA in September, every 2.x release, the cloud from Vercel and Render to a real Lightsail VM in Mumbai, and finally v2.7.1 — the release that is published, verified and live on the website.
+If you want the bad news first, §8.6 is the complete weakness ledger: every
+clinical, security, operational, distribution, compliance, architectural and
+feature gap the report admits, in one table set, with what would close each one.
 
-**Since v2.7.1 the product moved to the 7.0.3 line.** The version number now matches
-what the four desktop installers report, and the release itself is the hardening pass:
-reset tokens stored encrypted, migration failures made fatal, versioned schema
-migrations, thin clients with no bundled `src/`, argon2id with rehash-on-login, a PHI
-key ring, an allowlist on every logged field, a restore drill that actually restores a
-backup, and revocable image share links. Nothing in this report was rearranged to suit
-the new number: the 2.x chapters are left as they were written, and the open items in
-Part 8 carry the current state.
+It covers the whole arc: the first HealthIO/OncoConnect line in August 2026, the reset into VELTRUVIA in September, every 2.x release, the cloud from Vercel and Render to a real Lightsail VM in Mumbai, and finally **v2.7.7** — the release that is published, verified and live on the website.
+
+**This edition is v2.7.7, and it corrects the record.** The 7.0.2–7.0.4 numbers that
+briefly sat in the manifests were a typing mistake, recorded in `docs/VERSIONS.md`; the
+correct line is 2.7.x, and 2.7.7 is the version on all six manifests and in `GET /health`.
+The hardening work published under 7.0.3 is still what it was — encrypted reset tokens,
+fatal migrations, versioned schema migrations, thin clients with no bundled `src/`,
+argon2id with rehash-on-login, a PHI key ring, an allowlist on every logged field, a
+restore drill that restores a backup, and revocable image share links — but the label on
+it was wrong, and the next release was 2.7.5, not 7.0.5.
+
+So this edition does two things. It leaves the 2.x history as it was written, and it adds
+the six releases that came after 2.7.1: **2.7.2** (the two advisories, the care gaps, the
+8.5 re-rating), **2.7.5** (Doctor ships the backend, same-origin downloads), **2.7.6**
+(the updater feeds actually shipped) and **2.7.7** (the release that carries all of it).
+There is no 2.7.3 or 2.7.4: the work in between was version-bump churn on the download
+page, not a release.
 
 # The short version
 
@@ -32,32 +43,38 @@ If you only read one page, read this one.
 - 2.6.9 was about weight and safety: the payload per app dropped from 87.9 MB to 39.3 MB, and the release job learned to refuse to publish without a green smoke test.
 - **2.7.0** is the first release where a binary can prove the commit it was built from (`/health` reports `commit`, and the tag is checked against the version before packing), and it exists because the previous release run failed in two places I could only see through public check-run annotations.
 - **2.7.1** answers a hostile read of that 2.7.0 report with four fixes rather than four paragraphs: browser sessions capped at 30 minutes idle / 12 hours absolute, a failed anchor turned into a 503 and a cron line, the anomaly scanner strict unless told otherwise, and an uncovered drug saying "not checked" instead of drawing a green pass.
+- **2.7.2** closed the two high advisories that the report had named (`nodemailer` 10.6.2, `zod` 4.6.7, `npm audit --omit=dev` clean) and the last care gaps — scoring, co-signatures, alerting, tumour boards, caregiver access, claims, DICOM, a setup wizard — then re-measured the project at **8.5 / 10**.
+- **2.7.5** stopped shipping a second program: Doctor starts the backend itself, headlessly, keeps it running after the window closes, and starts it at login. The same release put the download page on a same-origin `/dl` proxy with a fallback to the previous release, because a cross-origin download link that a browser blocks is a dead button.
+- **2.7.6** made auto-update work for every build: all four `latest-*.yml` feeds are uploaded, the dashed filenames electron-builder actually emits are the ones matched, the Android job prepares its web payload before `cap add`, and a failing workflow step stops hiding its exit code.
+- **2.7.7** is the release that carries all of it — six manifests at 2.7.7, installers, portable zips and both APKs published, and the changelog, checksums and APK links regenerated from the release itself rather than typed by hand.
 
-The honest score I gave myself at 2.6.8 was **7.8 / 10**; 2.7.0 was plumbing and did not move it; **2.7.1 is 8.1 / 10**, because the parts that were only quiet became checkable. The other half of that sentence has not changed: it is genuinely good for one clinic and one operator, and not yet a regulated multi-tenant product.
+The honest score I gave myself at 2.6.8 was **7.8 / 10**; 2.7.0 was plumbing and did not move it; 2.7.1 was **8.1 / 10**, because the parts that were only quiet became checkable; **2.7.2 is 8.5 / 10**, with both advisories gone and the care gaps closed. 2.7.5–2.7.7 are packaging and release work and do not move the number. The other half of that sentence has not changed: it is genuinely good for one clinic and one operator, and not yet a regulated multi-tenant product.
 
 # The numbers I can defend
 
-These are measured from this checkout on 1 December 2026, not remembered.
+Measured from this checkout on **11 December 2026** at v2.7.7, unless the row says
+otherwise. Rows that come from an earlier measurement name the date, because a number
+carried forward is a weaker claim than a number measured today.
 
 | Measure | Value | Where it comes from |
 |---|---|---|
-| Commits in the history | 208 | `git log --oneline \| wc -l` |
-| Commits since the published 2.6.8-r1 | 16 | `git log --oneline v2.6.8-r1..HEAD` |
-| Diff for those 16 commits | 133 files, +5,447 / −474 | `git diff --shortstat` |
-| Version tags | 12 local, 3 published since 2.6.9 | `git tag` |
-| Server source | 54 files, 16,458 lines | `find … src -name '*.js'` |
-| HTTP handlers | 211, across 24 route files | `grep 'router.\(get\|post\|put\|patch\|delete\)('` |
-| Page JavaScript | 8,470 lines in 13 page modules | `public/js/page/*.js` |
-| HTML pages | 2,766 lines | `public/*.html` |
-| Root test files | 18 | `tests/*.test.mjs` |
-| Environment variables read by code | 45 | `grep process.env` |
-| Root governance docs | 2,928 lines of Markdown | `cat *.md` |
-| Published assets on v2.7.1 | 13, with `SHA256SUMS.txt` | GitHub Releases API |
-| Payload per desktop app (2.6.9+) | 39.3 MB, down from 87.9 MB | `npm run measure:size` |
-| Root test suite | 139 / 139 | `npm test` at 2.7.1 |
-| Bundle API suite | 36 / 36 | `npm test` in the bundle |
-| Feature verification | 90 checks per app, 360 across four | `scripts/verify-app.mjs` |
-| Production advisories | 2 high, 0 critical | `npm audit --omit=dev` |
+| Commits in the history | 324 | `git rev-list --count HEAD` |
+| Commits since the v2.7.2 tag | 42 | `git log --oneline v2.7.2..HEAD \| wc -l` |
+| Diff for those 42 commits | 216 files, +30,261 / −1,405 | `git diff --shortstat v2.7.2..HEAD` |
+| Version tags | 19 local, 8 published since 2.7.0 | `git tag` |
+| Server source | 63 files, 19,106 lines | `find … src -name '*.js'` |
+| HTTP handlers | 230, across 29 route files | `grep '<name>Router\.(get\|post\|put\|patch\|delete)('` |
+| Page JavaScript | 9,049 lines in 13 page modules | `public/js/page/*.js` |
+| HTML pages | 2,778 lines | `public/*.html` |
+| Root test files | 29 | `tests/*.test.mjs` |
+| Environment variables read by code | 58 | `grep process.env` |
+| Root governance docs | 3,337 lines of Markdown | `cat *.md` |
+| Published assets on v2.7.7 | 15, with `SHA256SUMS.txt` | GitHub Releases API |
+| Payload per desktop app (2.6.9+) | 39.3 MB, down from 87.9 MB — measured at 2.6.9, not re-measured at 2.7.7 | `npm run measure:size` |
+| Root test suite | 238 / 238, 0 fail — run at 2.7.7 on 2026-12-11 | `npm test` |
+| Bundle API suite | 36 / 36 — measured at 2.7.2 | `npm test` in the bundle |
+| Feature verification | 90 checks on the Server bundle, 360 as designed across four | `scripts/verify-app.mjs` |
+| Production advisories | 0 — measured at 2.7.2 after the upgrades | `npm audit --omit=dev` |
 
 # What v2.7.0 was, and what 2.7.1 changed
 

@@ -1,29 +1,48 @@
 # Appendix C — Environment variables the code reads
 
-45 distinct variables, extracted from `process.env.*` across the Server bundle (was 42 at 2.6.8; 2.7.1 adds `SESSION_IDLE_MIN`, `SESSION_ABSOLUTE_MIN` and `ANCHOR_DRIFT_GRACE_MIN`). Most are optional; the two that are required in production are `JWT_SECRET` and `PHI_ENCRYPTION_KEY`.
+58 distinct variables, extracted from `process.env.*` across the Server bundle at v2.7.7 (was 45 at 2.7.1). Most are optional; the two that are required in production are `JWT_SECRET` and `PHI_ENCRYPTION_KEY`. Four that the earlier editions listed are gone because the code that read them is gone: `ANCHOR_DRIFT_GRACE_MIN`, `ANCHOR_PRIVATE_KEY`, `BLOCKCHAIN_MODE` and `SEPOLIA_RPC_URL` — anchoring was retired and the chain is a local file.
 
 | Variable | Variable | Variable |
 |---|---|---|
-| ANCHOR_DRIFT_GRACE_MIN | ANCHOR_PRIVATE_KEY | APP_COMMIT |
-| AWS_LAMBDA_FUNCTION_NAME | BACKUP_INTERVAL_MS | BLOCKCHAIN_MODE |
-| CAPACITOR_ORIGINS | CORS_ORIGINS | DB_EPHEMERAL |
-| DB_PATH | ELECTRON_RUN | EMAIL_FROM |
-| GMAIL_APP_PASSWORD | GMAIL_USER | HOST |
-| LIBSQL_URL | MLLP_ENABLED | MLLP_HOST |
-| MLLP_PORT | NETLIFY | NODE_ENV |
-| PHI_ENCRYPTION_KEY | PORT | REQUIRE_DOCTOR_APPROVAL |
-| RESEND_API_KEY | SENTRY_DSN | SEPOLIA_RPC_URL |
-| SESSION_ABSOLUTE_MIN | SESSION_IDLE_MIN | SESSION_TTL_MIN |
-| SMTP_FROM | TLS_CERT | TLS_KEY |
-| TLS_LAN_PORT | TURSO_AUTH_TOKEN | TURSO_DATABASE_URL |
-| TWILIO_ACCOUNT_SID | TWILIO_AUTH_TOKEN | TWILIO_FROM |
-| VAPID_PRIVATE_KEY | VAPID_PUBLIC_KEY | VELTRUVIA_DEMO |
-| VELTRUVIA_DEMO_PASSWORD | VELTRUVIA_TEST_MODE | VERCEL |
+| ALLOW_MIGRATION_ERRORS | LIBSQL_URL | TLS_CERT |
+| APP_COMMIT | MLLP_ENABLED | TLS_KEY |
+| AUDIT_WEBHOOK_SECRET | MLLP_HOST | TLS_LAN_PORT |
+| AUDIT_WEBHOOK_URL | MLLP_PORT | TURSO_AUTH_TOKEN |
+| AWS_LAMBDA_FUNCTION_NAME | NETLIFY | TURSO_DATABASE_URL |
+| BACKUP_INTERVAL_MS | NODE_ENV | TWILIO_ACCOUNT_SID |
+| CAPACITOR_ORIGINS | PHI_ENCRYPTION_KEY | TWILIO_AUTH_TOKEN |
+| CLINIC_NAME | PHI_KEYS | TWILIO_FROM |
+| CLINIC_NPI | PORT | VAPID_PRIVATE_KEY |
+| CLINIC_PHONE | REQUIRE_DOCTOR_APPROVAL | VAPID_PUBLIC_KEY |
+| CLINIC_TAX_ID | REQUIRE_PRIVILEGED_2FA | VELTRUVIA_DATA_DIR |
+| CORS_ORIGINS | RESEND_API_KEY | VELTRUVIA_DEMO |
+| DB_EPHEMERAL | SENTRY_DSN | VELTRUVIA_DEMO_PASSWORD |
+| DB_PATH | SESSION_ABSOLUTE_MIN | VELTRUVIA_SERVER_URL |
+| ELECTRON_RUN | SESSION_IDLE_MIN | VELTRUVIA_TEST_MODE |
+| EMAIL_FROM | SESSION_TTL_MIN | VERCEL |
+| GMAIL_APP_PASSWORD | SMART_AUTH_URL | X12_RECEIVER_ID |
+| GMAIL_USER | SMART_ISSUER | X12_RECEIVER_NAME |
+| HOST | SMART_TOKEN_URL | X12_SENDER_ID |
+| — | SMTP_FROM | — |
 
-The three that changed behaviour in 2.7.1:
+The ones added since 2.7.1, and why:
+
+| Variable | What it does |
+|---|---|
+| `REQUIRE_PRIVILEGED_2FA` | Forces TOTP enrolment for admin and doctor accounts; the release that added it also rotated existing sessions |
+| `PHI_KEYS` | The key ring: old and new PHI keys side by side, so rotation can re-encrypt rather than lose records |
+| `VELTRUVIA_DATA_DIR` | Where the database, keys and backups live, ahead of the install-root `data/` and `%APPDATA%/VELTRUVIA` defaults |
+| `VELTRUVIA_SERVER_URL` | The cloud server the client should use, ahead of the saved config file and the LAN scan |
+| `ALLOW_MIGRATION_ERRORS` | The escape hatch that turns a fatal migration failure back into a warning; default is fatal |
+| `AUDIT_WEBHOOK_URL` / `AUDIT_WEBHOOK_SECRET` | The external audit sink, so the audit trail leaves the host that writes it |
+| `CLINIC_NAME`, `CLINIC_NPI`, `CLINIC_PHONE`, `CLINIC_TAX_ID` | Letterhead and claim header identity, read from configuration instead of typed into a template |
+| `SMART_*` | SMART on FHIR endpoints for the interoperability path |
+| `X12_*` | 837P sender and receiver identity for claim export |
+
+The three that set session behaviour in 2.7.1 are unchanged:
 
 | Variable | Default | What it does |
 |---|---|---|
 | `SESSION_IDLE_MIN` | 30 | Minutes a non-stay-logged-in session may sit idle before the row is revoked and the next request gets `code: "idle_timeout"` |
 | `SESSION_ABSOLUTE_MIN` | 720 | Hard cap on a browser session's lifetime, counted from login |
-| `ANCHOR_DRIFT_GRACE_MIN` | 15 | How long the local chain head may disagree with the on-chain head before `/health/anchor` returns 503 |
+| `SESSION_TTL_MIN` | 10080 | The 7-day sliding TTL that desktop and native clients keep |

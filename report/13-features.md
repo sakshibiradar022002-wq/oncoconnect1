@@ -1,6 +1,6 @@
 # Appendix D — Every app and what it actually contains
 
-An inventory built from the source and the docs rather than from memory, at product version **2.7.5.** The Server bundle is canonical and is mirrored into the three clients, so a feature described here exists in four byte-identical bundles unless it is web-only.
+An inventory built from the source and the docs rather than from memory, at product version **2.7.7.** The Server bundle is canonical and is mirrored into the three clients, so a feature described here exists in four byte-identical bundles unless it is web-only.
 
 This is a source-and-docs inventory: the running apps were not clicked through. A few capabilities exist only as mounted API surface rather than a visible screen — the breach-incident register, HIPAA role and retention admin, DICOM STOW and 837P export, and the FHIR AllergyIntolerance write. Some screens also differ between the desktop build and the deployed build, because the newest client changes are not deployed yet.
 
@@ -8,7 +8,7 @@ This is a source-and-docs inventory: the running apps were not clicked through. 
 
 | Piece | What it is | Runs on |
 |---|---|---|
-| **VELTRUVIA Server** | Express + SQLite backend, sync service, tray status window | Windows exe / Linux host / Docker |
+| **VELTRUVIA Server** | Express + SQLite backend, sync service, tray status window. From 2.7.5 the same backend is embedded in Doctor, so a clinic installs one program, not two | Windows exe / Linux host / Docker |
 | **VELTRUVIA Doctor** | The full EMR console (biggest app) | Windows desktop, also served at `/` |
 | **VELTRUVIA Patient** | Symptom tracker + care portal | Windows, Android APK, web `/patient.html` |
 | **VELTRUVIA Lab** | Lab order/result portal | Windows, Android APK, web `/lab.html` |
@@ -48,7 +48,7 @@ Twenty-seven router modules across twenty-eight `/api` mounts: `auth`, `email-ot
 - FHIR R4 reads: Patient, Condition, MedicationRequest, Observation, AllergyIntolerance (GET + POST), Bundle, `/metadata`.
 - HL7 v2 intake (`/hl7/receive`, batch, patient and lab-result queries, message generation) with an optional MLLP TCP listener; DICOM STOW-RS endpoint; X12 837P claim export.
 - HIPAA tooling: consent capture/revoke/check, PHI access log per MRN, break-glass access, role definitions, retention records, breach-incident register with risk assessment.
-- Tamper-evident audit trail: hash-chained `audit_log`, plus a local append-only `chain.json` written by `src/blockchain/index.js` with a guard that rejects non-hash payloads. Outbound Sepolia anchoring was retired, so the chain is file-backed (`network: veltruvia-local-file`, `chainId: local`) and its state is exposed only through `/health` (`auditChain: valid | gap | invalid`). No HTTP blockchain endpoint exists — see D.9.
+- Tamper-evident audit trail: hash-chained `audit_log`, plus a local append-only `chain.json` written by `src/blockchain/index.js` with a guard that rejects non-hash payloads. Outbound Sepolia anchoring was retired, so the chain is file-backed (`network: veltruvia-local-file`, `chainId: local`). Chain state is served by `/api/blockchain/status|blocks|verify` (metadata and hashes only — a block's `data` is never returned) and summarised in `/health` (`auditChain: valid | gap | invalid`). Before this build those three routes answered 404; see D.9.
 
 ### Ops
 
@@ -109,6 +109,7 @@ Twenty-seven router modules across twenty-eight `/api` mounts: `auth`, `email-ot
 - **FACT-Br** quality-of-life survey (0–4 per statement, past 7 days).
 - **Treatment plan** and **visits** views pushed from the doctor.
 - **Appointments**: available-slot booking by date with type and notes, "My appointments", cancel, and separate appointment requests (follow-up, MRI review, lab review, treatment planning, emergency, teleconsult).
+- **Appointment reminders on a tablet**: the Android app is the tablet app. It has no Web Push, so the server's hourly reminder scan cannot reach it; instead the app schedules its own OS alarm one day before each upcoming appointment (LocalNotifications, ids 2000+). Alarms are re-armed every time the app opens, returns to the foreground, or reminders are switched on. An appointment booked less than a day ahead now fires two hours before (ten minutes before, if it is sooner than that) instead of getting no alarm; before this change it was skipped. This change is in the working tree, not in a release or an APK yet. Not verified on a real tablet — no APK has been installed. See §8.6.1 for what is still missing.
 - **Prescriptions**: list, self-reported meds, adherence check-off with dose-time reminders (native scheduled notifications on Android), refill requests.
 - **Messages** to the care team.
 - **Video call**: join room, waiting room, mute/camera/end.
@@ -133,8 +134,8 @@ Twenty-seven router modules across twenty-eight `/api` mounts: `auth`, `email-ot
 
 - **`/` (Doctor web portal)** — the same UI as the desktop Doctor app in a browser, including login/register, RBAC, sessions, retention, break-glass, 2FA coverage, lab reference ranges, FHIR server panels.
 - **`/admin.html`** — metrics dashboard (users, active users, sessions, audit events over 7 days, logins in 24 h, uptime), 30-day activity chart, top actions, system health, storage; first-run setup status and patient CSV import; backup list with "verify newest backup"; account approve/deactivate; audit search and CSV export.
-- **`/verify.html`** — local SHA-256 checksum verification of downloaded installers (the file is never uploaded, nothing leaves the browser) and a ledger verifier. The checksum side works; the ledger side calls `/api/blockchain/blocks` and `/status`, which no router serves, so it cannot display a chain (D.9).
-- **`/blockchain.html`** — chain explorer view; the page loads, but its `/api/blockchain/{status,verify}` calls are unserved (D.9).
+- **`/verify.html`** — local SHA-256 checksum verification of downloaded installers (the file is never uploaded, nothing leaves the browser) and a ledger verifier. Both halves work in this build: the ledger side reads `/api/blockchain/blocks` and `/status` and re-checks every inter-block link in the browser.
+- **`/blockchain.html`** — chain explorer view; its `/api/blockchain/{status,verify}` calls are served in this build, so the badge, entry count and hash lookup return real data.
 - **`/docs.html`** — apps and roles, sign-in model, sync model, the complete mounted API table, deployment, download verification.
 - **`/download.html`** — per-role installers: Doctor + Server (.exe/.zip), Patient (Windows and Android), Lab (.exe/.zip and Android), checksums.
 - **`site/`** — the standalone marketing site (`index`, `install`, `android`, `changelog`, `verify`, 404, checksum JSON, Cloudflare `_worker.js`).
@@ -153,17 +154,18 @@ Capacitor Android shells for **Patient** (`com.veltruvia.patient`) and **Lab** (
 - **Secure local store** (AES-GCM in the renderer) mirroring every `cc_*` write to `/api/sync`, with an offline queue.
 - **Audit chain forwarding** from desktop clients (metadata and hashes only) into the server chain.
 - **E-mail/OTP, web-push, QR pairing** for phone↔desktop pairing.
-- **Auto-update** (6-hourly silent check, `latest-doctor` channel), NSIS + portable zip + macOS dmg targets per app.
+- **Auto-update**: a silent check every 6 hours, a background download, install on quit, and one feed per app. Since 2.7.6 every release uploads all four feeds and the rewrite step matches the dashed filename electron-builder actually emits — before that, installs had nothing to read.
+- **Same-origin downloads** (`/dl`): release files stream through the server with a fallback to the previous tag, so a blocked cross-origin navigation cannot turn a download button into a dead click. NSIS + portable zip + macOS dmg targets per app.
 - **Support scripts**: migrate local→cloud, offsite backup with a freshness guard, restore drill and rehearsal, seed imaging, anomaly detection and alerting, load test, accessibility and contrast audits, pentest scripts, bundle guard and verify.
 
 ---
 
 ## D.9 What is in the code but not reachable
 
-Each claim above was re-checked against the 2.7.5 source and a running server on 2026-12-06. The inventory is corrected where it disagreed; this section keeps the discrepancies on the record.
+Each claim above was re-checked against the 2.7.5 source and a running server on 2026-12-06; the delivery items in D.8 were checked against the 2.7.7 tree on 2026-12-11. The inventory is corrected where it disagreed; this section keeps the discrepancies on the record.
 
-- **The audit chain has no HTTP endpoint.** `src/app.js` mounts twenty-eight `/api` routers and none of them is a blockchain router (the line-83 comment hands it to `electron/blockchain.js`). `src/blockchain/index.js` exposes `recordAudit`, `verifyRecord`, `snapshot` and `getStats` only — no `verify`. The desktop shims do define `/api/blockchain/stats` and `/api/blockchain/verify` (`electron/main-doctor.js:111,116`, `main-lab.js:106`), but those checks sit after the generic `if (pathname.startsWith('/api/'))` pass-through in `serveStatic`, so Express answers first and the handlers never run. Live result: `/api/blockchain/blocks`, `/status` and `/verify` all return `404 {"error":"Endpoint not found"}`. Chain health is therefore visible only in `/health` (`auditChain: valid | gap | invalid`, `auditEntryCount`).
+- **The audit chain had no HTTP endpoint — fixed in the working tree.** `src/app.js` used to mount twenty-eight `/api` routers and none of them was a blockchain router, so `/api/blockchain/{status,blocks,verify}` returned `404 {"error":"Endpoint not found"}`. `src/routes/blockchain.js` now mounts on `/api/blockchain` with its own rate limit and returns metadata and hashes only; a block's `data` (action, actor, target) is never sent. Checked against a running server on 2026-12-11: status 200, blocks 200, verify `true` for a real hash and 400 for a bad one. The paragraph below records what the source used to do. `src/blockchain/index.js` exposes `recordAudit`, `verifyRecord`, `snapshot` and `getStats` only — no `verify`. The desktop shims do define `/api/blockchain/stats` and `/api/blockchain/verify` (`electron/main-doctor.js:111,116`, `main-lab.js:106`), but those checks sit after the generic `if (pathname.startsWith('/api/'))` pass-through in `serveStatic`, so Express answers first and the handlers never run. Live result: `/api/blockchain/blocks`, `/status` and `/verify` all return `404 {"error":"Endpoint not found"}`. Chain health is therefore visible only in `/health` (`auditChain: valid | gap | invalid`, `auditEntryCount`).
 - **The chain is not anchored to a public network.** Sepolia anchoring was retired; the chain is a local `chain.json` (`network: veltruvia-local-file`, `chainId: local`). The hash-only guard is real and still enforced.
-- **Two ledger screens depend on the missing endpoint.** `/verify.html` (its checksum half works) and `/blockchain.html` both fetch `/api/blockchain/*` and cannot render a chain as shipped.
-- **Router inventory.** The earlier draft of D.2 listed 23 names and omitted `clinical`, `tb`, `care` and `ops`, while including `blockchain`, which is not mounted. D.2 now lists the real 27 modules over 28 mounts.
-- **Contents pages.** Pages 2–3 of this document still end at Appendix C: the base edition's contents are static text and adding a line means editing pages already published byte-for-byte. The appendix itself is pages 54 onward.
+- **Two ledger screens depended on the missing endpoint — now served.** `/verify.html` and `/blockchain.html` both fetch `/api/blockchain/*`; both can render a chain in this build. Neither page was viewed in a browser after the router landed.
+- **Router inventory.** The earlier draft of D.2 listed 23 names and omitted `clinical`, `tb`, `care` and `ops`, while including `blockchain`, which was not mounted. At 2.7.7 that was 27 modules over 28 mounts; this build adds `blockchain.js`, so it is 28 modules over 29 mounts and 230 handlers.
+- **The update path is reviewed, not observed.** No Windows machine or phone was available here, so no installed app was seen taking an update. The feeds exist on the release and the code path is checked; that is weaker than watching it happen, and it is written down as weaker.

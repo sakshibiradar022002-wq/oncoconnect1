@@ -20,7 +20,10 @@ const ROUTES = resolve('VELTRUVIA Server/resources/app/src/routes');
 //   openapi.js — public API documentation
 //   dosing.js  — not mounted in app.js (kept for reference); must not be
 //                mounted until it gains auth.
-const PUBLIC_OK = new Set(['openapi.js', 'dosing.js']);
+// blockchain.js is public on purpose: /api/blockchain/{status,blocks,verify}
+// serve chain metadata and SHA-256 hashes for the two public chain pages, and
+// never a block's `data` (which holds audit action, actor and target).
+const PUBLIC_OK = new Set(['openapi.js', 'dosing.js', 'blockchain.js']);
 
 const files = readdirSync(ROUTES).filter(f => f.endsWith('.js')).sort();
 

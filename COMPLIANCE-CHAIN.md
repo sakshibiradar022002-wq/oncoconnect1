@@ -85,5 +85,10 @@ moving a single gate in this table.
 
 ---
 
+**How to close a row:** `OWNER-ACTIONS.md` turns every open item in this page and in
+the build report's §8.6 ledger into steps — who to contact, what to buy, what it
+costs, and the evidence that counts as done.
+
 *Owner: VELTRUVIA operations · Related: `PILOT-PREP.md`, `RISK-REGISTER.md`,
-`HIPAA-CONTROLS.md`, `BAA-TRACKER.md`, `DATA-GOVERNANCE.md`, `CERT-PATH.md`*
+`HIPAA-CONTROLS.md`, `BAA-TRACKER.md`, `DATA-GOVERNANCE.md`, `CERT-PATH.md`,
+`OWNER-ACTIONS.md`*

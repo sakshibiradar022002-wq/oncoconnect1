@@ -18,7 +18,7 @@ There is also `scripts/guard-canonical.mjs`, installed as a pre-commit hook, whi
 
 | Suite | Count | What it covers |
 |---|---|---|
-| Root suite (`npm test`) | **139 / 139** at 2.7.1 | Hardening, imaging, anomaly scan, offsite backup, heartbeat, TOTP replay, artifact versions, session caps (with a real 63-second idle wait), anchor health, CDS coverage |
+| Root suite (`npm test`) | **238 / 238, 0 fail** at 2.7.7; 30 files | Hardening, imaging, anomaly scan, offsite backup, heartbeat, TOTP replay, artifact versions, session caps (with a real 63-second idle wait), anchor health, CDS coverage, version labels, clinical scoring, alerting, accessibility contrast, drug catalogue |
 | Bundle API suite | **36 / 36** | API behaviour of the shipped bundle |
 | Feature verification (`verify-app.mjs`) | **90 checks per app — 360 / 360 across all four** | Every feature, per role, over live HTTP |
 | Auth flows (`pentest:auth`) | **35 pass / 0 warn / 0 fail / 0 skip** | Real TTL waits, mail sink, replay |
@@ -52,21 +52,25 @@ Rules I now treat as non-negotiable, all learned the hard way:
 
 ## 7.4 The code, measured
 
+Measured at v2.7.7 on 11 December 2026.
+
 | Thing | Count |
 |---|---|
-| Route files | 24 |
-| HTTP handlers | 211 |
-| Server source files | 54 |
-| Server source lines | 16,458 |
-| Page JS modules | 13 files, 8,470 lines |
-| HTML pages | 2,766 lines |
-| Env vars read by code | 45 |
-| Test files (root) | 18 |
-| Governance docs | 2,928 lines |
+| Route files | 28 |
+| HTTP handlers | 230 |
+| Server source files | 62 |
+| Server source lines | 19,106 |
+| Page JS modules | 13 files, 9,049 lines |
+| HTML pages | 2,778 lines |
+| Env vars read by code | 58 |
+| Test files (root) | 29 |
+| Governance docs | 3,337 lines |
 
 Route files, by name, because the list is the product:
 
-`auth`, `sync`, `scheduling`, `prescriptions`, `dosing`, `clinical-features`, `clinical-support`, `enhancements`, `eprescribing`, `fhir`, `hl7`, `images`, `telehealth`, `push`, `email`, `email-otp`, `team`, `admin`, `admin-dashboard`, `billing-nccn-hipaa`, `hipaa-consent`, `breach-notification`, `blockchain`, `openapi`.
+`admin`, `admin-dashboard`, `admin-ops`, `auth`, `billing-nccn-hipaa`, `blockchain`, `breach-notification`, `care-ops`, `clinical-features`, `clinical-scoring`, `clinical-support`, `dosing`, `email`, `email-otp`, `enhancements`, `eprescribing`, `fhir`, `hl7`, `hipaa-consent`, `images`, `interop`, `openapi`, `prescriptions`, `push`, `scheduling`, `sync`, `team`, `telehealth`, `tumor-board`.
+
+There is no `blockchain` route on that list, and that is deliberate: anchoring was retired, the chain is a local file, and its state is reported by `/health` rather than by an endpoint. Appendix D records what still calls the old paths.
 
 That is a wide surface for one product. It is also why the RBAC tests matter more than the feature count.
 

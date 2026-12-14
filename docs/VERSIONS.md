@@ -5,6 +5,8 @@ single place where they are mapped; `tests/version-labels.test.mjs` fails when t
 
 | Product version (`package.json`, `/health`, desktop updater) | Report edition (`VELTRUVIA-Build-Report-v*.pdf`) | Date | Commit |
 |---|---|---|---|
+| 2.7.8 | 2.7.7 | 2026-12-14 | — |
+| 2.7.7 | 2.7.7 | 2026-12-11 | 12d41c8 |
 | 2.7.5 | 2.7.2 | 2026-12-04 | dc2f8f0 |
 | 2.7.2 | 2.7.2 | 2026-12-03 | 5912b6e |
 | 7.0.4 | 2.7.14 | 2026-12-03 | af7ab96 |
@@ -37,3 +39,9 @@ single place where they are mapped; `tests/version-labels.test.mjs` fails when t
   of work, because the delivered code changed.
 - `2.7.14` — page 58 added (§9.16, the whole-system re-rating), and Part 9 regenerated in
   one pass so every page carries a single correct footer.
+- `2.7.7` — **the edition that reconciles the labels.** Rebuilt from `report/` for product
+  2.7.7: the 7.0.3 claim in the front matter is corrected to the record in this file, the
+  numbers and Part 7 are re-measured, a new Part 4 chapter covers 2.7.2 → 2.7.7, the
+  timeline gains those rows, and Appendix D is re-checked at 2.7.7. The edition number now
+  follows the product again, so `2.7.13` and `2.7.14` are superseded documents from the
+  `7.0.4` label and are not withdrawn.

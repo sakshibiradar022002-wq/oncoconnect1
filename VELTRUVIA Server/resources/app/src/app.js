@@ -66,6 +66,7 @@ import { eprescribingRouter } from './routes/eprescribing.js';
 import { fhirRouter } from './routes/fhir.js';
 import { consentRouter } from './routes/hipaa-consent.js';
 import { breachRouter } from './routes/breach-notification.js';
+import { blockchainRouter } from './routes/blockchain.js';
 import { db } from './db/index.js';
 import { activeImpl } from './db/adapter.js';
 
@@ -112,7 +113,14 @@ app.use(helmet({
       workerSrc: ["'self'"],
     },
   },
-  crossOriginEmbedderPolicy: false,
+  // v2.8: the last open ZAP finding — no Cross-Origin-Embedder-Policy on the
+  // HTML responses. require-corp is safe here because every asset is
+  // same-origin (self-hosted fonts, vendored scripts, local QR generator), and
+  // the two cross-origin calls the UI makes (api.github.com, api.emailjs.com)
+  // are CORS fetches, which COEP allows. Images come from 'self', data: and
+  // blob:. If a future screen needs a third-party embed, it must send
+  // Cross-Origin-Resource-Policy itself.
+  crossOriginEmbedderPolicy: { policy: 'require-corp' },
 }));
 
 app.use(observability); // correlation IDs + structured logs + flow metrics
@@ -341,6 +349,7 @@ app.use('/api/eprescribe', apiLimiter, eprescribingRouter);
 app.use('/api/fhir', apiLimiter, fhirRouter);
 app.use('/api/hipaa', apiLimiter, consentRouter);
 app.use('/api/breach', apiLimiter, breachRouter);
+app.use('/api/blockchain', blockchainRouter); // chain metadata + hashes only, own limiter
 app.use('/api/x', apiLimiter, enhanceRouter);
 app.use('/api/images', apiLimiter, imagesRouter);
 

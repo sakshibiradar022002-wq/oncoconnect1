@@ -11,7 +11,7 @@ import { pbkdf2Sync, timingSafeEqual, randomBytes, createHash, randomInt } from 
 import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
 import { db, writeAudit, flushDb } from '../db/index.js';
-import { encryptPHI, decryptPHI, randomToken } from '../crypto.js';
+import { encryptPHI, decryptPHI, randomToken, hashPassword, verifyPassword, argon2Available } from '../crypto.js';
 import { authenticate, requireRole, createSession } from '../middleware/auth.js';
 import { mailConfigured, sendMail } from '../mail.js';
 import { smsConfigured, sendSms } from '../sms.js';
@@ -338,18 +338,33 @@ syncRouter.post('/audit-chain', authenticate, requireRole('doctor', 'admin'), va
 //   plaintext                              (legacy prototype records)
 //   pbkdf2:<salt>:<b64>                    (browser, SHA-256 / 100k)
 //   pbkdf2v2:<iterations>:<salt>:<b64>     (server upgrade, SHA-256 / 210k)
-// Legacy records are re-hashed to v2 on successful login (see upgradeStoredPassword).
-const V2_ITERATIONS = 210000;
-
+//   argon2id$...                           (current default, crypto.js)
+// Legacy records are re-hashed to the current format on successful login
+// (see upgradeStoredPassword).
+//
+// v2.8: patient and lab accounts now use argon2id, the same implementation the
+// doctor accounts already used. Before this, only doctor accounts got it and
+// these two roles stayed on a SHA-256 PBKDF2. hashPassword() writes PBKDF2 if
+// the argon2 module is ever missing, so a stripped build cannot lock anyone out.
 function hashUiPasswordV2(password) {
-  const salt = randomBytes(16).toString('base64url');
-  const hash = pbkdf2Sync(String(password), salt, V2_ITERATIONS, 32, 'sha256').toString('base64');
-  return `pbkdf2v2:${V2_ITERATIONS}:${salt}:${hash}`;
+  return hashPassword(password);
+}
+
+// A stored value this build would write again as-is: already argon2id, or a
+// PBKDF2 hash on a build where argon2id is not available.
+function isCurrentHash(stored) {
+  const s = String(stored || '');
+  return s.startsWith('argon2id$') || (s.startsWith('pbkdf2$') && !argon2Available());
 }
 
 function verifyUiPassword(password, stored) {
   if (!stored) return false;
   let expected = String(stored);
+  // Current formats: argon2id, or PBKDF2 written by crypto.js. Verified by the
+  // shared module so there is one implementation, not two.
+  if (expected.startsWith('argon2id$') || expected.startsWith('pbkdf2$')) {
+    return verifyPassword(String(password), expected).ok;
+  }
   if (!expected.startsWith('pbkdf2')) {
     // One-time legacy migration: a stored plaintext value is compared
     // directly. On success upgradeStoredPassword() immediately re-hashes
@@ -378,9 +393,8 @@ function verifyUiPassword(password, stored) {
 
 // After a successful login, upgrade weak/plaintext stored credentials to v2.
 async function upgradeStoredPassword(ownerId, key, rec, password, passField) {
-  const stored = rec[passField];
-  const isWeak = !String(stored || '').startsWith('pbkdf2') || rec.passPlain;
-  if (!isWeak) return;
+  const stored = String(rec[passField] || '');
+  if (isCurrentHash(stored) && !rec.passPlain) return;
   const upgraded = { ...rec, [passField]: hashUiPasswordV2(password) };
   delete upgraded.passPlain;
   await upsertKey(ownerId, key, upgraded, new Date().toISOString());
@@ -1141,7 +1155,7 @@ syncRouter.post('/store-login', loginLimiter, validate(storeLoginSchema), asyncH
 
   // One-time legacy migration: re-hash any plaintext credential in place and
   // strip passPlain so the plaintext path can never fire twice.
-  if (pat.passPlain || !String(pat.pass || '').startsWith('pbkdf2')) {
+  if (pat.passPlain || !isCurrentHash(pat.pass)) {
     try {
       store[mrn] = { ...pat, pass: hashUiPasswordV2(password) };
       delete store[mrn].passPlain;
@@ -1172,7 +1186,7 @@ syncRouter.post('/lab-store-login', loginLimiter, validate(labStoreLoginSchema),
       if (v.password) authOk = verifyUiPassword(password, v.password);
       if (authOk) {
         // One-time legacy migration: re-hash plaintext credentials in place.
-        if (v.passPlain || !String(v.password || '').startsWith('pbkdf2')) {
+        if (v.passPlain || !isCurrentHash(v.password)) {
           try {
             const upgraded = { ...v, password: hashUiPasswordV2(password) };
             delete upgraded.passPlain;

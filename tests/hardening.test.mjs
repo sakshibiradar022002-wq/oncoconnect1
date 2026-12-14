@@ -149,7 +149,13 @@ test('login-time migration hashes plaintext credentials (LEG001)', async () => {
   assert.ok(body.ok);
 
   const store = await readPatientStore();
-  assert.ok(String(store.LEG001.pass).startsWith('pbkdf2v2:'), 'pass must now be a v2 hash');
+  // v2.8: the migration target is argon2id (the same hasher the doctor
+  // accounts use). A build without the argon2 module still writes pbkdf2v2.
+  const storedPass = String(store.LEG001.pass);
+  assert.ok(
+    storedPass.startsWith('argon2id$v=19$') || storedPass.startsWith('pbkdf2v2:'),
+    'pass must now be a strong hash, not plaintext: ' + storedPass.slice(0, 14),
+  );
   assert.equal(store.LEG001.passPlain, undefined, 'passPlain must be stripped');
   // ...and the hashed credential must still verify
   const r2 = await fetch(`${base}/api/sync/store-login`, {

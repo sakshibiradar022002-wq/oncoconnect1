@@ -11,6 +11,8 @@ A new reader should be able to open the repository and know what each root file 
 | `RELEASE-NOTES-2.6.8.txt` | Notes for 2.6.8: imaging, security, ops, data quality, open items |
 | `RELEASE-NOTES-2.6.9.txt` | Notes for the size and publish-safety work that 2.7.0 carries |
 | `RELEASE-NOTES-2.7.1.txt` | Notes for 2.7.1: session caps, anchor health, strict-by-default scan, CDS honesty — and what deliberately is not in it |
+| `RELEASE-NOTES-2.7.5.txt` | Notes for 2.7.5: Doctor ships the backend, same-origin downloads, PWA banner removed |
+| — | 2.7.6 and 2.7.7 have no notes file in the tree: their GitHub releases carry the auto-generated changelog, which is the honest statement of their scope |
 | `SECURITY.md` | How to report a vulnerability, and what is in scope |
 | `ACCESS-CONTROL.md` | Roles, permissions, and the admin approval workflow |
 | `CERT-PATH.md` | Code-signing certificate path and the trust chain |
@@ -60,4 +62,4 @@ VELTRUVIA <Role>/
 
 `contracts/` is a Hardhat project: `AuditTrail.sol`, deploy script, four passing tests, plus `drug-labels-extra.txt` used by the label enrichment script.
 
-`tests/` is the root suite (18 files, 139 tests). `reports/` holds the audit evidence: ratings (`PROJECT-RATING-v2.7.1.md` is the current one), the Sepolia replay JSON, the disclosure pack, ZAP output, RxNorm audit, pentest results. `site/` is the static site. `mobile/` holds the two Capacitor build targets.
+`tests/` is the root suite (30 files, **238 tests**, run at 2.7.7 on 2026-12-11: 238 pass, 0 fail). `reports/` holds the audit evidence: ratings (`PROJECT-RATING-v2.7.2.md` is the most recent one), the Sepolia replay JSON, the disclosure pack, ZAP output, RxNorm audit, pentest results. `site/` is the static site. `mobile/` holds the two Capacitor build targets.

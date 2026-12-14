@@ -222,10 +222,13 @@ async function checkAndSendReminders() {
         // Find the matching tier
         for (const tier of REMINDER_TIERS) {
           // Send if within the tier window and not already sent
+          // v2.8: the last window used to stop at 30 minutes, so an
+          // appointment booked or moved inside the next half hour produced no
+          // reminder at all. It now starts at 5 minutes.
           const tierRanges = {
             '7d': { min: 48, max: 168 },
             '24h': { min: 12, max: 48 },
-            '1h': { min: 0.5, max: 12 },
+            '1h': { min: 0.08, max: 12 },
           };
           const range = tierRanges[tier.label];
           if (!range) continue;
@@ -371,7 +374,7 @@ export async function getReminderStatus(ownerId) {
   return appointments.map(({ mrn, appointment, hoursUntil }) => {
     const nextTier = REMINDER_TIERS.find(tier => {
       if (hasReminderSent(appointment, tier.label)) return false;
-      const tierRanges = { '7d': { min: 48, max: 168 }, '24h': { min: 12, max: 48 }, '1h': { min: 0.5, max: 12 } };
+      const tierRanges = { '7d': { min: 48, max: 168 }, '24h': { min: 12, max: 48 }, '1h': { min: 0.08, max: 12 } };
       const range = tierRanges[tier.label];
       return range && hoursUntil >= range.min && hoursUntil <= range.max;
     });

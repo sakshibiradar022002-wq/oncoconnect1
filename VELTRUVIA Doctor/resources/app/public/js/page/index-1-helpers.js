@@ -120,29 +120,33 @@ async function api(path,opts){
 // ── Input length sanitization ──
 function sanitizeInput(el,maxLen){if(!el)return;const v=el.value;if(v.length>maxLen){el.value=v.slice(0,maxLen);}}
 // Enforce max-length on critical inputs
-document.addEventListener('DOMContentLoaded',()=>{
+document.addEventListener('DOMContentLoaded',async()=>{
   document.querySelectorAll('input[maxlength],textarea[maxlength]').forEach(el=>{
     const mx=parseInt(el.getAttribute('maxlength'),10);if(mx>0)el.addEventListener('input',()=>sanitizeInput(el,mx));
   });
-  // Desktop mode: enable Create Account button without OTP verification
-  if(window.app?.isElectron){const b=document.getElementById('btn-create-account');if(b){b.disabled=false;b.style.opacity='1';}const h=document.getElementById('rg-create-hint');if(h)h.textContent='';const v=document.getElementById('rg-verify-send');if(v)v.style.display='none';const vi=document.getElementById('rg-verify-input');if(vi)vi.style.display='none';const badge=document.getElementById('rg-verify-badge');if(badge){badge.textContent='Desktop Mode';badge.style.background='rgba(16,185,129,.1)';badge.style.color='var(--ok-text)';}const vd=document.getElementById('rg-verify-done');if(vd)vd.style.display='none';}});
-// ── Connection indicator: show WHICH server this app is talking to ──
-// Desktop apps proxy to either the local clinic Server or the cloud;
-// surfacing it answers "where is my data going?" without dev tools.
+  // Desktop mode: skip the email code only when this app uses a Server on
+  // this PC. On the cloud the Server needs a real code, so the code form must
+  // stay visible — hiding it made registration fail with EMAIL_NOT_VERIFIED.
+  let _serverUrl=null;
+  try{ if(window.app?.getServerUrl) _serverUrl=await window.app.getServerUrl(); }catch{}
+  const localDesktop=!!(window.app?.isElectron&&(!_serverUrl||/127\.0\.0\.1|localhost/i.test(_serverUrl)));
+  window._vtLocalDesktop=localDesktop;
+  if(localDesktop){const b=document.getElementById('btn-create-account');if(b){b.disabled=false;b.style.opacity='1';}const h=document.getElementById('rg-create-hint');if(h)h.textContent='';const v=document.getElementById('rg-verify-send');if(v)v.style.display='none';const vi=document.getElementById('rg-verify-input');if(vi)vi.style.display='none';const badge=document.getElementById('rg-verify-badge');if(badge){badge.textContent='Desktop Mode';badge.style.background='rgba(16,185,129,.1)';badge.style.color='var(--ok-text)';}const vd=document.getElementById('rg-verify-done');if(vd)vd.style.display='none';}
+});
+// ── Storage note: show where the data is saved ──
 (async()=>{
   try{
-    const ind=document.getElementById('conn-indicator');
-    if(!ind)return;
+    const note=document.getElementById('storage-note');
+    if(!note)return;
     let url=null;
     if(window.app?.getServerUrl){url=await window.app.getServerUrl();}
     else{const r=await fetch('/health',{method:'GET'});const h=await r.json();url='(browser) '+location.origin;}
     if(!url)return;
-    let label,cls;
-    if(/duckdns\.org/i.test(url)){label='☁️ Connected to VELTRUVIA Cloud ('+url.replace(/^https?:\/\//,'')+')';cls='var(--ok-text)';}
-    else if(/127\.0\.0\.1|localhost/i.test(url)){label='💻 Connected to local clinic Server ('+url.replace(/^https?:\/\//,'')+')';cls='var(--amber-text)';}
-    else{label='🏥 Connected to: '+url.replace(/^https?:\/\//,'');cls='var(--blue)';}
-    ind.textContent=label;ind.style.color=cls;ind.style.display='block';
-  }catch(e){/* indicator is best-effort */}
+    if(/duckdns\.org/i.test(url)){note.textContent='☁️ All data is saved on the VELTRUVIA Cloud';note.style.color='var(--ok-text)';}
+    else if(/127\.0\.0\.1|localhost/i.test(url)){note.textContent='🔒 All data is saved on this device';note.style.color='var(--text-dim)';}
+    else{note.textContent='🏥 All data is saved on this server';note.style.color='var(--text-dim)';}
+    note.style.display='block';
+  }catch(e){/* best effort */}
 })();
 function v(id){const el=document.getElementById(id);return el?(el.value||'').trim():'';}
 function flash(msg){const d=document.createElement('div');d.style.cssText='position:fixed;top:16px;right:16px;background:#047857;color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;font-weight:600;z-index:9999;box-shadow:var(--shadow-lg);';d.textContent=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),2500);}
@@ -331,13 +335,13 @@ async function createAccount(){
   if(!name){showMsg('reg-msg','Name is required.');return;}
   if(!email||!email.includes('@')){showMsg('reg-msg','Enter a valid email.');return;}
   if(pass.length<10||!/[A-Za-z]/.test(pass)||!/\d/.test(pass)){showMsg('reg-msg','Password: 10+ chars, letter + number required.');return;}
-  if(!_regVerificationToken&&!window.app?.isElectron){showMsg('reg-msg','Please verify your email address first.');return;}
+  if(!_regVerificationToken&&!window._vtLocalDesktop){showMsg('reg-msg','Please verify your email address first.');return;}
   // Check server for existing email (also keep local check for offline)
   if(LS.get('doc_email_'+email.replace(/[^a-z0-9]/g,'_'))){showMsg('reg-msg','Account exists locally. <a href="#" data-action="switchATab:login,@q:.ts-btn" style="color:var(--blue);">Sign in?</a>');return;}
   const spec=v('rg-spec'),hosp=v('rg-hosp').trim();
   showMsg('reg-msg','Creating account…','ok');
   try{
-    const regToken = _regVerificationToken || (window.app?.isElectron ? 'desktop-electron-bypass' : null);
+    const regToken = _regVerificationToken || (window._vtLocalDesktop ? 'desktop-electron-bypass' : null);
     const r=await api('/auth/register',{method:'POST',body:JSON.stringify({name,email,password:pass,specialty:spec,institution:hosp,emailVerificationToken:regToken})});
     showMsg('reg-ok',r.message||'Account created! Redirecting to sign in…','ok');
     _regVerificationToken=null;
