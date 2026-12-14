@@ -966,8 +966,8 @@ async function joinVideoCall(roomCode){
   const offer=await _pc.createOffer();
   await _pc.setLocalDescription(offer);
   await api('/sync/th/signal',{method:'POST',body:JSON.stringify({roomCode,type:'offer',data:offer,sender:'patient'})});
-  // Poll for signaling messages
-  let lastTs=Date.now();
+  // Poll for signaling messages (start at 0 so no ICE candidates are missed)
+  let lastTs=0;
   _signalInterval=setInterval(async()=>{
     try{const r=await fetch('/api/sync/th/signal/'+roomCode+'?since='+lastTs,{credentials:'include'});const d=await r.json();
     if(d.messages){for(const m of d.messages){lastTs=Math.max(lastTs,m.timestamp);
@@ -1295,7 +1295,7 @@ async function subscribeToPush(){
   }
   try{
     if(!('serviceWorker' in navigator)||!('PushManager' in window)){
-      AppDialog.alert('Push reminders work in the VELTRUVIA web app (open veltruvia.duckdns.org in Chrome). On this device, medicine reminders fire while the app is open.');
+      AppDialog.alert('Push reminders work in the VELTRUVIA web app (open the web app in Chrome). On this device, medicine reminders fire while the app is open.');
       return;
     }
     const reg=await navigator.serviceWorker.register('./sw.js');

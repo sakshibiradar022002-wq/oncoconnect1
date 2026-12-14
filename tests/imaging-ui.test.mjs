@@ -11,8 +11,7 @@ const html = readFileSync(join(APP, 'public', 'index.html'), 'utf8');
 const gallery = readFileSync(join(APP, 'public', 'js', 'page', 'index-5-imaging.js'), 'utf8');
 const helpers = readFileSync(join(APP, 'public', 'js', 'page', 'index-1-helpers.js'), 'utf8');
 
-test('imaging panel is reachable: nav item, panel, script tag', () => {
-  assert.match(html, /data-action="showPanel:imaging/, 'nav item opens the imaging panel');
+test('imaging panel exists and gallery module is loaded', () => {
   assert.match(html, /id="panel-imaging"/, 'panel exists');
   assert.match(html, /js\/page\/index-5-imaging\.js/, 'gallery module is loaded');
 });

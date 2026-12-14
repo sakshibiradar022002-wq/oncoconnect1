@@ -693,8 +693,8 @@ async function resetPatientPassword(mrn){
 async function copyPatientCreds(){
   const mrn=document.getElementById('ap-creds-mrn').textContent.trim();
   const pass=document.getElementById('ap-creds-pass').textContent.trim();
-  const base=(window.location&&window.location.origin&&window.location.origin.indexOf('http')===0)?window.location.origin:'https://veltruvia.duckdns.org';
-  const txt='VELTRUVIA Patient login\nMRN: '+mrn+'\nPassword: '+pass+'\nServer: '+base;
+  const base=(window.location&&window.location.origin&&window.location.origin.indexOf('http')===0)?window.location.origin:'';
+  const txt='VELTRUVIA Patient login\nMRN: '+mrn+'\nPassword: '+pass+(base?'\nServer: '+base:'');
   try{await navigator.clipboard.writeText(txt);flash('Credentials copied to clipboard');}
   catch(e){
     const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();
@@ -705,9 +705,9 @@ async function copyPatientCreds(){
 }
 
 function patientWelcomeCardHtml(mrn,pass,name){
-  const base=(window.location&&window.location.origin&&window.location.origin.indexOf('http')===0)?window.location.origin:'https://veltruvia.duckdns.org';
+  const base=(window.location&&window.location.origin&&window.location.origin.indexOf('http')===0)?window.location.origin:'';
   let qrSvg='';
-  try{const qr=window.qrcode(0,'M');qr.addData(base+'/download.html');qr.make();qrSvg=qr.createSvgTag({cellSize:2,margin:4,scalable:true});}catch(e){qrSvg='';}
+  try{if(!base)throw 0;const qr=window.qrcode(0,'M');qr.addData(base+'/download.html');qr.make();qrSvg=qr.createSvgTag({cellSize:2,margin:4,scalable:true});}catch(e){qrSvg='';}
   // Rendered on a full A4 sheet (see _REPORT_CSS .page) with the hand-out
   // drawn as a cut-out CARD centered on it — it prints as an actual card to
   // cut along the dashed border, and looks like one on screen too.
@@ -748,7 +748,7 @@ function patientWelcomeCardHtml(mrn,pass,name){
         <div style="border:1.4px dashed #8ea3c0;border-radius:12px;padding:5mm;background:#fff;">
           <div style="width:34mm;height:34mm;margin:0 auto;">${qrSvg}</div>
           <div style="font-size:9.5px;color:#334155;margin-top:4mm;font-weight:600;">Scan → app downloads</div>
-          <div style="font-size:8.5px;color:#7a8699;">${base.replace('https://','')}/download.html</div>
+          <div style="font-size:8.5px;color:#7a8699;">${base?base.replace('https://','')+'/download.html':''}</div>
         </div>
       </div>
     </div>

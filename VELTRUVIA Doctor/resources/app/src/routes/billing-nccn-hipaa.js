@@ -39,14 +39,16 @@ async function writeBillingAudit({ userId, action, category, details, patientMrn
 
 // --- Invoices ---
 router.post('/billing/invoices', asyncHandler(async (req, res) => {
-  const { patientMrn, items = [], notes, dueDate } = req.body;
+  const { patientMrn, items = [], notes, dueDate, tax = 0, discount = 0 } = req.body;
   if (!patientMrn) return res.status(400).json({ error: 'patientMrn required' });
   const id = genId(), num = genInvoiceNum(), ts = now();
   let subtotal = 0;
   for (const it of items) subtotal += (it.unitPrice || 0) * (it.quantity || 1);
-  const total = subtotal;
-    await db.prepare(`INSERT INTO billing_invoices(id,doctor_id,patient_mrn,invoice_number,status,subtotal,total,balance_due,due_date,notes,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`).run(
-    id, req.auth.subjectId, patientMrn, num, 'draft', subtotal, total, total, dueDate || null, notes || '', ts, ts
+  const t = Number(tax) || 0;
+  const d = Number(discount) || 0;
+  const total = subtotal + t - d;
+    await db.prepare(`INSERT INTO billing_invoices(id,doctor_id,patient_mrn,invoice_number,status,subtotal,tax,discount,total,balance_due,amount_paid,due_date,notes,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
+    id, req.auth.subjectId, patientMrn, num, 'draft', subtotal, t, d, total, total, 0, dueDate || null, notes || '', ts, ts
   );
   for (const it of items) {
     await db.prepare(`INSERT INTO billing_line_items(id,invoice_id,description,cpt_code,icd10_code,hcpcs_code,quantity,unit_price,total,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)`).run(
@@ -77,9 +79,21 @@ router.get('/billing/invoices/:id', asyncHandler(async (req, res) => {
 }));
 
 router.put('/billing/invoices/:id', asyncHandler(async (req, res) => {
-    const { status, notes, dueDate } = req.body;
+    const { status, notes, dueDate, tax, discount } = req.body;
   const ts = now();
-  if (status) await db.prepare('UPDATE billing_invoices SET status=?, notes=COALESCE(?,notes), due_date=COALESCE(?,due_date), updated_at=? WHERE id=?').run(status, notes, dueDate, ts, req.params.id);
+  const inv = await db.prepare('SELECT * FROM billing_invoices WHERE id = ?').get(req.params.id);
+  if (!inv) return res.status(404).json({ error: 'Not found' });
+  const newTax = (tax != null) ? (Number(tax) || 0) : (inv.tax || 0);
+  const newDiscount = (discount != null) ? (Number(discount) || 0) : (inv.discount || 0);
+  const newTotal = (inv.subtotal || 0) + newTax - newDiscount;
+  let newAmountPaid = inv.amount_paid || 0;
+  let newBalance = newTotal - newAmountPaid;
+  if (newBalance < 0) newBalance = 0;
+  let newStatus = status || inv.status;
+  if (newStatus === 'paid') { newAmountPaid = newTotal; newBalance = 0; }
+  await db.prepare('UPDATE billing_invoices SET status=?, notes=COALESCE(?,notes), due_date=COALESCE(?,due_date), tax=?, discount=?, total=?, amount_paid=?, balance_due=?, updated_at=? WHERE id=?').run(
+    newStatus, notes, dueDate, newTax, newDiscount, newTotal, newAmountPaid, newBalance, ts, req.params.id
+  );
   res.json({ ok: true });
 }));
 
@@ -127,7 +141,11 @@ router.post('/billing/payments', asyncHandler(async (req, res) => {
     id, req.auth.subjectId, patientMrn, invoiceId || null, claimId || null, amount, method || 'cash', reference || '', ts, notes || '', ts
   );
   if (invoiceId) {
-    await db.prepare('UPDATE billing_invoices SET amount_paid = amount_paid + ?, balance_due = balance_due - ?, updated_at = ? WHERE id = ?').run(amount, amount, ts, invoiceId);
+    await db.prepare('UPDATE billing_invoices SET amount_paid = amount_paid + ?, balance_due = CASE WHEN balance_due - ? < 0 THEN 0 ELSE balance_due - ? END, updated_at = ? WHERE id = ?').run(amount, amount, amount, ts, invoiceId);
+    const inv = await db.prepare('SELECT balance_due, status FROM billing_invoices WHERE id = ?').get(invoiceId);
+    if (inv && (inv.balance_due || 0) <= 0.005 && inv.status !== 'cancelled' && inv.status !== 'void') {
+      await db.prepare('UPDATE billing_invoices SET status = ? WHERE id = ?').run('paid', invoiceId);
+    }
   }
   res.json({ id });
 }));

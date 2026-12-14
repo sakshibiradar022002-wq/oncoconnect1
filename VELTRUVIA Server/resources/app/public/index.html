@@ -113,7 +113,6 @@
 
       <div class="sidebar-section">Clinical</div>
       <button class="nav-item" data-action="showPanel:labs,@this"><span class="ni">🔬</span>Labs<span class="nav-badge" id="lab-badge" style="display:none;"></span></button>
-      <button class="nav-item" data-action="showPanel:imaging,@this"><span class="ni">🧠</span>Imaging</button>
 
       <div class="sidebar-section">Financial</div>
       <button class="nav-item" data-action="showPanel:billing,@this;;renderBillingDashboard"><span class="ni">💰</span>Billing</button>
@@ -301,6 +300,14 @@
             <div class="card-title" style="margin-bottom:10px;">Gallery</div>
             <div id="img-gallery"><div class="empty-card">Select a patient to view imaging studies.</div></div>
           </div>
+        </div>
+        <!-- Imaging Reports (tumor baseline & progression tracking) -->
+        <div class="card" style="margin-top:16px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <div class="card-title" style="margin:0;">🖼 Imaging Reports — tumor baseline &amp; progression</div>
+            <button class="btn btn-ghost btn-sm" data-action="imgOpenRecordImaging">Open patient record to add/edit</button>
+          </div>
+          <div id="img-reports-list"><div class="empty-card">Select a patient to view imaging reports.</div></div>
         </div>
       </div>
 

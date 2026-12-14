@@ -97,18 +97,15 @@ emailOtpRouter.post('/send', otpIpLimiter, otpEmailLimiter, validate(sendOtpSche
   if (purpose === 'register') {
     const existing = await db.prepare('SELECT id FROM users WHERE email = ?').get(email);
     if (existing) {
-      const mailReady = mailConfigured();
       await writeAudit({
         actorId: email, actorRole: 'anonymous',
         action: 'otp.send', targetId: email,
         detail: { purpose, delivery: 'suppressed', reason: 'already-registered' }, ip: req.ip,
       });
       return res.json({
-        ok: true,
-        message: mailReady
-          ? `Verification code sent to ${email}`
-          : 'Email delivery is not configured on this server — contact your administrator.',
-        delivery: mailReady ? 'email' : 'none',
+        ok: false,
+        message: 'Email already exists. Please sign in or use "Forgot password".',
+        delivery: 'none',
       });
     }
   }

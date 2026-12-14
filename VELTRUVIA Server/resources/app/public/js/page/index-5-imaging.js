@@ -53,6 +53,59 @@ function renderImagingPanel() {
   imgLoadGallery();
 }
 
+/** Open the selected patient's record on the Imaging Reports tab. */
+function imgOpenRecordImaging() {
+  const sel = imgEl('img-mrn');
+  const mrn = String(sel ? sel.value : '').toUpperCase();
+  if (!mrn) { imgMsg('Select a patient first.', false); return; }
+  if (typeof openRecord === 'function') {
+    openRecord(mrn);
+    // switch to the imaging reports tab once the record is built
+    setTimeout(() => {
+      const btn = document.querySelector('.rnav-item[data-action*="rt-imaging"]');
+      if (btn && typeof showRTab === 'function') showRTab('rt-imaging', btn);
+    }, 120);
+  }
+}
+
+/** Render the selected patient's imaging reports (tumor baseline & progression). */
+function imgRenderReports() {
+  const box = imgEl('img-reports-list');
+  if (!box) return;
+  const sel = imgEl('img-mrn');
+  const mrn = String(sel ? sel.value : '').toUpperCase();
+  if (!mrn) {
+    box.innerHTML = '<div class="empty-card">Select a patient to view imaging reports.</div>';
+    return;
+  }
+  let p = null;
+  try { p = LS.get('pat_' + mrn); } catch { p = null; }
+  const reports = (p && Array.isArray(p.imaging)) ? p.imaging : [];
+  if (!reports.length) {
+    box.innerHTML = '<div class="empty-card">No imaging reports for ' + esc(mrn) + '. Open the patient record to add one.</div>';
+    return;
+  }
+  const compColors = { 'Stable': 'var(--green)', 'Decreased enhancement': 'var(--green)', 'Increased enhancement': 'var(--red)', 'New lesion': 'var(--red)', 'Pseudo-progression likely': 'var(--orange)', 'Radiation necrosis likely': 'var(--orange)' };
+  // Tumor baseline summary
+  const baseline = reports[reports.length - 1];
+  const latest = reports[0];
+  const summary = '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;">'
+    + '<div class="stat-card" style="flex:1;min-width:140px;"><div class="stat-label">Reports</div><div class="stat-num blue">' + reports.length + '</div></div>'
+    + '<div class="stat-card" style="flex:1;min-width:140px;"><div class="stat-label">Baseline</div><div style="font-size:12px;font-weight:700;margin-top:4px;">' + esc(baseline.date || '—') + ' · ' + esc(baseline.modality || '—') + '</div></div>'
+    + '<div class="stat-card" style="flex:1;min-width:140px;"><div class="stat-label">Latest comparison</div><div style="font-size:12px;font-weight:700;margin-top:4px;color:' + (compColors[latest.compare] || 'var(--text-muted)') + ';">' + esc(latest.compare || '—') + '</div></div>'
+    + '</div>';
+  const list = reports.map((r) => {
+    const compCol = compColors[r.compare] || 'var(--text-muted)';
+    return '<div class="info-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><strong>' + esc(r.date) + '</strong><span class="badge badge-blue">' + esc(r.modality) + '</span></div>'
+      + (r.t1 ? '<div style="margin-bottom:4px;"><span style="font-size:10px;font-weight:700;color:var(--text-dim);">T1+Gd:</span> <span style="font-size:12px;">' + esc(r.t1) + '</span></div>' : '')
+      + (r.t2 ? '<div style="margin-bottom:4px;"><span style="font-size:10px;font-weight:700;color:var(--text-dim);">T2/FLAIR:</span> <span style="font-size:12px;">' + esc(r.t2) + '</span></div>' : '')
+      + (r.compare ? '<div style="font-size:12px;margin-top:4px;"><span style="color:var(--text-dim);">Comparison:</span> <span style="color:' + compCol + ';font-weight:600;">' + esc(r.compare) + '</span></div>' : '')
+      + (r.impression ? '<div style="font-size:13px;font-weight:600;margin-top:6px;">' + esc(r.impression) + '</div>' : '')
+      + '</div>';
+  }).join('');
+  box.innerHTML = summary + list;
+}
+
 async function imgLoadGallery(more = false) {
   const box = imgEl('img-gallery');
   if (!box) return;
@@ -64,6 +117,7 @@ async function imgLoadGallery(more = false) {
     IMG.total = 0;
     IMG.hasMore = false;
     box.innerHTML = '<div class="empty-card">Select a patient to view imaging studies.</div>';
+    imgRenderReports();
     return;
   }
   const offset = more ? IMG.images.length : 0;
@@ -78,6 +132,7 @@ async function imgLoadGallery(more = false) {
     IMG.total = Number.isFinite(Number(data?.total)) ? Number(data.total) : IMG.images.length;
     IMG.hasMore = data?.hasMore === true;
     imgRenderGallery();
+    imgRenderReports();
   } catch (err) {
     box.innerHTML = `<div class="empty-card">Could not load images: ${esc(err.message || err)}</div>`;
   }
@@ -364,4 +419,107 @@ function imgDcmBindGestures(el, vp) {
       vp.render();
     } catch {}
   }, { passive: false });
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// RECORD-CONTEXT GALLERY — same /api/images endpoints, rendered inside the
+// patient record's Imaging tab so scans and reports live in one place.
+// Reuses the shared DICOM viewer modal and IMG state.
+// ═══════════════════════════════════════════════════════════════════
+function rImgEl(id) { return document.getElementById(id); }
+function rImgMsg(text, ok) {
+  const el = rImgEl('r-img-msg');
+  if (!el) return;
+  el.textContent = text || '';
+  el.style.color = ok ? 'var(--green)' : 'var(--red)';
+}
+async function rImgLoadGallery() {
+  const box = rImgEl('r-img-gallery');
+  if (!box) return;
+  const mrn = String(selectedMRN || '').toUpperCase();
+  if (!mrn) { box.innerHTML = '<div class="empty-card">Open a patient record first.</div>'; return; }
+  IMG.mrn = mrn;
+  box.innerHTML = '<div class="empty-card">Loading scans…</div>';
+  try {
+    const data = await api('/images?mrn=' + encodeURIComponent(mrn) + '&limit=200&offset=0');
+    const batch = Array.isArray(data?.images) ? data.images : [];
+    IMG.images = batch;
+    IMG.total = Number.isFinite(Number(data?.total)) ? Number(data.total) : batch.length;
+    IMG.hasMore = data?.hasMore === true;
+    if (!batch.length) { box.innerHTML = '<div class="empty-card">No scans yet. Upload one above.</div>'; return; }
+    box.innerHTML = '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;">'
+      + batch.map((im) => {
+          const id = escAttr(im.id);
+          const fileUrl = '/api/images/' + encodeURIComponent(im.id) + '/file';
+          const isDicom = im.mimeType === 'application/dicom';
+          const thumb = isDicom
+            ? '<div data-action="rImgOpenDicom:' + id + '" style="height:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:var(--surface2);border-radius:8px;font-size:22px;cursor:pointer;">易<span style="font-size:10px;color:var(--text-dim);">DICOM · view</span></div>'
+            : '<img src="' + fileUrl + '" alt="' + escAttr(im.originalName || 'Imaging study') + '" loading="lazy" style="width:100%;height:100px;object-fit:cover;border-radius:8px;background:var(--surface2);cursor:zoom-in;" data-action="rImgView:' + id + '">';
+          return '<div class="card" style="padding:8px;margin:0;">'
+            + thumb
+            + '<div style="font-size:11.5px;font-weight:700;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="' + escAttr(im.originalName || '') + '">' + esc(im.originalName || 'Image') + '</div>'
+            + '<div style="font-size:10px;color:var(--text-dim);">' + esc(formatDateTime(im.createdAt)) + '</div>'
+            + (im.note ? '<div style="font-size:10.5px;color:var(--text-muted);margin-top:3px;">' + esc(im.note) + '</div>' : '')
+            + '<div style="display:flex;gap:4px;margin-top:6px;flex-wrap:wrap;">'
+            + (isDicom ? '<button class="btn btn-primary btn-sm" data-action="rImgOpenDicom:' + id + '">View</button>' : '')
+            + '<a class="btn btn-ghost btn-sm" href="' + fileUrl + '" target="_blank" rel="noopener" style="text-decoration:none;">Open</a>'
+            + '<button class="btn btn-ghost btn-sm" data-action="rImgDelete:' + id + '" style="color:var(--red);">Delete</button>'
+            + '</div></div>';
+        }).join('') + '</div>';
+  } catch (err) {
+    box.innerHTML = '<div class="empty-card">Could not load scans: ' + esc(err.message || err) + '</div>';
+  }
+}
+async function rImgUpload() {
+  const fileInput = rImgEl('r-img-file');
+  const file = fileInput?.files?.[0];
+  const mrn = String(selectedMRN || '').toUpperCase();
+  if (!mrn) { rImgMsg('Open a patient record first.', false); return; }
+  if (!file) { rImgMsg('Choose an image file to upload.', false); return; }
+  if (file.size > 10 * 1024 * 1024) { rImgMsg('Image is larger than 10 MB.', false); return; }
+  const note = String(rImgEl('r-img-note')?.value || '').replace(/[^\x20-\x7E]/g, '').slice(0, 300);
+  rImgMsg('Uploading…', true);
+  try {
+    const res = await fetch('/api/images/' + encodeURIComponent(mrn), {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'x-filename': file.name, 'x-note': note, 'Content-Type': file.type || 'application/octet-stream' },
+      body: file,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data?.error || 'HTTP ' + res.status);
+    if (fileInput) fileInput.value = '';
+    const ni = rImgEl('r-img-note'); if (ni) ni.value = '';
+    rImgMsg('Uploaded — bytes are SHA-256 verified on every read.', true);
+    await rImgLoadGallery();
+  } catch (err) {
+    rImgMsg('Upload failed: ' + (err.message || err), false);
+  }
+}
+function rImgView(id) {
+  const im = IMG.images.find((i) => i.id === id);
+  if (im && im.mimeType === 'application/dicom') { rImgOpenDicom(id); return; }
+  const overlay = document.getElementById('img-viewer');
+  const image = document.getElementById('img-viewer-img');
+  const cap = document.getElementById('img-viewer-cap');
+  if (!im || !overlay || !image) return;
+  image.src = '/api/images/' + encodeURIComponent(im.id) + '/file';
+  image.alt = im.originalName || 'Imaging study';
+  if (cap) cap.textContent = [im.originalName, (typeof formatDateTime === 'function' ? formatDateTime(im.createdAt) : im.createdAt), im.note].filter(Boolean).join(' · ');
+  overlay.style.display = 'flex';
+}
+function rImgOpenDicom(id) {
+  const im = IMG.images.find((i) => i.id === id);
+  if (!im) return;
+  // delegate to the existing DICOM opener by temporarily ensuring IMG has it
+  if (typeof imgOpenDicom === 'function') { imgOpenDicom(id); }
+}
+async function rImgDelete(id) {
+  if (!confirm('Delete this image permanently? The file and its metadata are removed.')) return;
+  try {
+    await api('/images/' + encodeURIComponent(id), { method: 'DELETE' });
+    rImgMsg('Image deleted.', true);
+    await rImgLoadGallery();
+  } catch (err) {
+    rImgMsg('Delete failed: ' + (err.message || err), false);
+  }
 }

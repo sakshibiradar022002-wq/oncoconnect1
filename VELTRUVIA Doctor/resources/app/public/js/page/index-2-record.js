@@ -11,7 +11,7 @@ function openRecord(mrn){
   document.querySelectorAll('.rtab').forEach(t=>t.classList.remove('active'));
   document.querySelector('.rnav-item').classList.add('active');
   document.getElementById('rt-identity').classList.add('active');
-  setTimeout(()=>{rCalcBP();rCalcBMI();rCalcAge();rCalcSpO2();rCalcTemp();calcEQD2();renderAllergyTags();renderLabsTable();renderMedList();renderRecordLogs(mrn);loadTrendsTab(mrn);renderRecordAppts(mrn);renderQuickSummary();checkDrugAllergyWarning();rCalcEGFR();renderMDTNotes(mrn);renderImagingReports(mrn);renderDrugInteractionBanner(mrn);renderRecordClinicalSupport(mrn);importLabSubs(mrn);renderLabReqs(mrn);rRxLoadAllergySummary();rRxLoadServerPrescriptions();rNotesLoad();rChemoLoad();rRefLoad();rDocsLoad();rOutLoad();loadNCCNTab(mrn);loadPatientBilling(mrn);rDssInit();rAlertLoad(mrn);renderTumorBoard();renderTimeline();renderCaregiver();renderBillingOps();},50);
+  setTimeout(()=>{rCalcBP();rCalcBMI();rCalcAge();rCalcSpO2();rCalcTemp();calcEQD2();renderAllergyTags();renderLabsTable();renderMedList();renderRecordLogs(mrn);loadTrendsTab(mrn);renderRecordAppts(mrn);renderQuickSummary();checkDrugAllergyWarning();rCalcEGFR();renderMDTNotes(mrn);renderImagingReports(mrn);if(typeof rImgLoadGallery==='function')rImgLoadGallery();renderDrugInteractionBanner(mrn);renderRecordClinicalSupport(mrn);importLabSubs(mrn);renderLabReqs(mrn);rRxLoadAllergySummary();rRxLoadServerPrescriptions();rNotesLoad();rChemoLoad();rRefLoad();rDocsLoad();rOutLoad();loadNCCNTab(mrn);loadPatientBilling(mrn);rDssInit();rAlertLoad(mrn);renderTumorBoard();renderTimeline();renderCaregiver();renderBillingOps();},50);
 }
 
 function buildRecordTabs(p){
@@ -623,6 +623,22 @@ function buildRecordTabs(p){
 
   <!-- ══ TAB 10: IMAGING ══ -->
   <div id="rt-imaging" class="rtab">
+    <!-- Scan gallery for this patient (images + reports merged) -->
+    <div class="card" style="margin-bottom:16px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <div class="card-title" style="margin:0;">🧠 Scans (images)</div>
+        <button class="btn btn-ghost btn-sm" data-action="rImgLoadGallery">↻ Refresh</button>
+      </div>
+      <div class="fg"><label for="r-img-file">Image file</label>
+        <input id="r-img-file" type="file" accept=".png,.jpg,.jpeg,.gif,.webp,.bmp,.dcm" style="width:100%;padding:8px;background:var(--surface2);border:1.5px solid var(--border);border-radius:10px;color:var(--text);font-size:12px;">
+      </div>
+      <div class="fg"><label for="r-img-note">Note (optional)</label>
+        <input id="r-img-note" placeholder="e.g. Baseline MRI, cycle 1" maxlength="300">
+      </div>
+      <div id="r-img-msg" style="font-size:12px;margin-bottom:10px;"></div>
+      <button class="btn btn-primary btn-sm" data-action="rImgUpload">⬆ Upload scan</button>
+      <div id="r-img-gallery" style="margin-top:12px;"><div class="empty-card">Loading scans…</div></div>
+    </div>
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
       <div class="rt-title" style="margin:0;padding:0;border:none;">Imaging Reports</div>
       <button class="btn btn-primary btn-sm" data-action="showFormDate:r-imaging-form,img-date">+ Add Report</button>
@@ -1593,15 +1609,42 @@ function printInvoice(invId){
   api('/billing/invoices/'+invId).then(r=>{
     const inv=(r&&(r.invoice||r))||{};
     const lines=(inv.items||inv.lines||[]);
-    const total=(inv.total??inv.amount??lines.reduce((s,l)=>s+(Number(l.amount||l.price||l.total)||0),0));
-    _printDoc('Invoice '+invId,'',
-    `<div class="hdr"><div><div class="brand">VELTRUVIA</div><div class="muted">Clinic Management System</div></div><div style="text-align:right;font-size:12px;"><strong>Invoice ${esc(inv.number||String(invId).slice(0,10))}</strong><br>Date: ${(inv.date||new Date().toISOString()).slice(0,10)}</div></div>
-     <h1>Invoice</h1>
-     <p style="font-size:14px;"><strong>Patient:</strong> ${esc(inv.patientName||'')} (MRN ${esc(inv.patientMrn||'')}) &nbsp;·&nbsp; <strong>Status:</strong> ${esc(inv.status||'—')}</p>
-     <table><thead><tr><th>Description</th><th style="text-align:right">Amount</th></tr></thead>
-     <tbody>${lines.map(l=>`<tr><td>${esc(l.description||l.name||l.code||'Item')}</td><td style="text-align:right">${esc(String(l.amount??l.price??l.total??''))}</td></tr>`).join('')||'<tr><td colspan="2">No line items stored.</td></tr>'}</tbody></table>
-     <p class="tot" style="text-align:right;font-size:16px;">Total: ${esc(String(total))}</p>
-     <div class="sig"><div>Authorized signature</div><div>Date</div></div>`);
+    const subtotal=(inv.subtotal??lines.reduce((s,l)=>s+(Number(l.total||l.amount||l.price)||0),0));
+    const tax=(inv.tax||0);
+    const discount=(inv.discount||0);
+    const total=(inv.total??(subtotal+tax-discount));
+    const paid=(inv.amount_paid||0);
+    const balance=(inv.balance_due??(total-paid));
+    const fmt=n=>Number(n||0).toFixed(2);
+    _printDoc('Invoice '+invId,`
+      .inv-box{border:1px solid #d8dee6;padding:12px;border-radius:8px;margin:12px 0;background:#f8fafc;}
+      .inv-row{display:flex;justify-content:space-between;padding:4px 0;font-size:13px;}
+      .inv-tot{font-weight:700;border-top:1.5px solid #222;padding-top:6px;margin-top:6px;font-size:14px;}
+    `,
+    `<div class="hdr"><div><div class="brand">VELTRUVIA CLINIC</div><div class="muted">Neuro-Oncology EMR · Billing Department</div></div><div style="text-align:right;font-size:12px;"><strong>INVOICE</strong><br>${esc(inv.invoice_number||String(invId).slice(0,10))}<br>Date: ${(inv.created_at||new Date().toISOString()).slice(0,10)}<br>${inv.due_date?'Due: '+esc(inv.due_date):''}</div></div>
+     <div class="inv-box">
+       <div class="inv-row"><span><strong>Patient MRN:</strong> ${esc(inv.patient_mrn||'—')}</span><span><strong>Status:</strong> ${esc((inv.status||'draft').toUpperCase())}</span></div>
+       ${inv.notes?`<div class="inv-row"><span><strong>Notes:</strong> ${esc(inv.notes)}</span></div>`:''}
+     </div>
+     <h2>Line Items</h2>
+     <table><thead><tr><th>Description</th><th>Code</th><th style="text-align:center">Qty</th><th style="text-align:right">Unit Price</th><th style="text-align:right">Total</th></tr></thead>
+     <tbody>${lines.map(l=>`<tr>
+       <td>${esc(l.description||'Item')}</td>
+       <td style="font-family:monospace;font-size:11px;">${esc(l.cpt_code||l.icd10_code||l.hcpcs_code||'—')}</td>
+       <td style="text-align:center">${esc(String(l.quantity||1))}</td>
+       <td style="text-align:right">$${fmt(l.unit_price)}</td>
+       <td style="text-align:right">$${fmt(l.total)}</td>
+     </tr>`).join('')||'<tr><td colspan="5">No line items stored.</td></tr>'}</tbody></table>
+     <div style="max-width:320px;margin-left:auto;margin-top:8px;">
+       <div class="inv-row"><span>Subtotal</span><span>$${fmt(subtotal)}</span></div>
+       ${tax?`<div class="inv-row"><span>Tax</span><span>$${fmt(tax)}</span></div>`:''}
+       ${discount?`<div class="inv-row"><span>Discount</span><span>-$${fmt(discount)}</span></div>`:''}
+       <div class="inv-row inv-tot"><span>Total</span><span>$${fmt(total)}</span></div>
+       ${paid?`<div class="inv-row"><span>Amount paid</span><span>$${fmt(paid)}</span></div>`:''}
+       <div class="inv-row inv-tot"><span>Balance due</span><span>$${fmt(balance)}</span></div>
+     </div>
+     <div class="sig"><div>Authorized signature</div><div>Date</div></div>
+     <p class="muted" style="margin-top:16px;font-size:10px;">Thank you for your payment. Please remit within 30 days.</p>`);
   }).catch(()=>AppDialog.alert('Could not load invoice.'));
 }
 function printDaySheet(mrn){

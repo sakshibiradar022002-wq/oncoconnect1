@@ -2141,10 +2141,12 @@ async function loadPatientBilling(mrn){
     const el=document.getElementById('pt-billing-invoices');
     if(!inv.length){el.innerHTML='<div class="empty-card">No invoices yet.</div>';return;}
     el.innerHTML=`<div style="display:flex;flex-direction:column;gap:8px;">${inv.map(i=>`
-      <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;">
-        <div style="flex:1;min-width:0;"><div style="font-weight:600;font-size:13px;">${esc(i.invoice_number)}</div><div style="font-size:11px;color:var(--text-dim);">${i.due_date?'Due: '+i.due_date:''}</div></div>
+      <div style="display:flex;align-items:center;gap:8px;padding:12px 16px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;flex-wrap:wrap;">
+        <div style="flex:1;min-width:0;"><div style="font-weight:600;font-size:13px;">${esc(i.invoice_number)}</div><div style="font-size:11px;color:var(--text-dim);">${i.due_date?'Due: '+i.due_date:''} · Balance: $${(i.balance_due||0).toFixed(2)}</div></div>
         <div style="font-weight:700;">$${(i.total||0).toFixed(2)}</div>
         <span style="font-size:10px;padding:3px 8px;border-radius:6px;font-weight:600;background:${i.status==='paid'?'rgba(34,197,94,.15);color:var(--green)':'rgba(100,116,139,.15);color:var(--text-muted)'}">${i.status.toUpperCase()}</span>
+        ${i.status!=='paid'&&i.status!=='cancelled'&&i.status!=='void'?`<button class="btn btn-primary btn-sm" data-action="recordInvoicePayment:${i.id},${i.balance_due||0}">Pay</button>`:''}
+        <button class="btn btn-ghost btn-sm" data-action="printInvoice:${i.id}">🖨</button>
       </div>`).join('')}</div>`;
     const cl=await api('/billing/claims?patientMrn='+mrn);
     const cel=document.getElementById('pt-billing-claims');
@@ -2181,6 +2183,20 @@ async function createPatientInvoice(){
   try{
     const r=await api('/billing/invoices',{method:'POST',body:JSON.stringify({patientMrn:selectedMRN,items:[{description:desc,unitPrice:price,quantity:1}],dueDate:new Date(Date.now()+30*86400000).toISOString().slice(0,10)})});
     AppDialog.alert('Invoice created: '+r.invoiceNumber+' for $'+r.total);
+    loadPatientBilling(selectedMRN);
+  }catch(e){AppDialog.alert('Error: '+e.message);}
+}
+async function recordInvoicePayment(invId, balance){
+  if(!selectedMRN){AppDialog.alert('No patient selected');return;}
+  const amtStr=await AppDialog.prompt('Payment amount ($):', Number(balance||0).toFixed(2), {title:'Record Payment',required:true});
+  if(amtStr===null)return;
+  const amount=parseFloat(amtStr);
+  if(!amount||amount<=0){AppDialog.alert('Enter a valid amount.');return;}
+  const method=await AppDialog.prompt('Payment method (cash/card/check/insurance):','cash',{title:'Payment Method'});
+  if(method===null)return;
+  try{
+    await api('/billing/payments',{method:'POST',body:JSON.stringify({patientMrn:selectedMRN,invoiceId:invId,amount,method:method||'cash'})});
+    AppDialog.alert('Payment recorded.');
     loadPatientBilling(selectedMRN);
   }catch(e){AppDialog.alert('Error: '+e.message);}
 }
@@ -2342,7 +2358,7 @@ async function joinDoctorVideo(roomCode){
   _docPc.onicecandidate=e=>{if(e.candidate)api('/sync/th/signal',{method:'POST',body:JSON.stringify({roomCode,type:'candidate',data:e.candidate,sender:'doctor'})})};
   _docPc.ontrack=e=>{document.getElementById('doc-remote-video').srcObject=e.streams[0]};
   // Wait for patient offer
-  let lastTs=Date.now();
+  let lastTs=0;
   _docSignalInterval=setInterval(async()=>{
     try{const r=await fetch('/api/sync/th/signal/'+roomCode+'?since='+lastTs,{credentials:'include'});const d=await r.json();
     if(d.messages){for(const m of d.messages){lastTs=Math.max(lastTs,m.timestamp);
