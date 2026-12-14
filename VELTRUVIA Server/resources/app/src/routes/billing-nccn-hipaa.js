@@ -97,6 +97,16 @@ router.put('/billing/invoices/:id', asyncHandler(async (req, res) => {
   res.json({ ok: true });
 }));
 
+router.delete('/billing/invoices/:id', asyncHandler(async (req, res) => {
+  const inv = await db.prepare('SELECT * FROM billing_invoices WHERE id = ?').get(req.params.id);
+  if (!inv) return res.status(404).json({ error: 'Not found' });
+  await db.prepare('DELETE FROM billing_line_items WHERE invoice_id = ?').run(req.params.id);
+  await db.prepare('DELETE FROM billing_payments WHERE invoice_id = ?').run(req.params.id);
+  await db.prepare('DELETE FROM billing_invoices WHERE id = ?').run(req.params.id);
+  writeBillingAudit({ userId: req.auth.subjectId, action: 'invoice_deleted', category: 'billing', details: { invoiceNumber: inv.invoice_number }, patientMrn: inv.patient_mrn });
+  res.json({ ok: true });
+}));
+
 // --- Claims ---
 router.post('/billing/claims', asyncHandler(async (req, res) => {
   const { patientMrn, invoiceId, payerName, payerId, memberId, groupNumber, claimType, totalCharged } = req.body;

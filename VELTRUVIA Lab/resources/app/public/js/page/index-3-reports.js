@@ -2147,6 +2147,7 @@ async function loadPatientBilling(mrn){
         <span style="font-size:10px;padding:3px 8px;border-radius:6px;font-weight:600;background:${i.status==='paid'?'rgba(34,197,94,.15);color:var(--green)':'rgba(100,116,139,.15);color:var(--text-muted)'}">${i.status.toUpperCase()}</span>
         ${i.status!=='paid'&&i.status!=='cancelled'&&i.status!=='void'?`<button class="btn btn-primary btn-sm" data-action="recordInvoicePayment:${i.id},${i.balance_due||0}">Pay</button>`:''}
         <button class="btn btn-ghost btn-sm" data-action="printInvoice:${i.id}">🖨</button>
+        <button class="btn btn-ghost btn-sm" data-action="deletePatientInvoice:${i.id}" style="color:var(--red);">🗑</button>
       </div>`).join('')}</div>`;
     const cl=await api('/billing/claims?patientMrn='+mrn);
     const cel=document.getElementById('pt-billing-claims');
@@ -2180,9 +2181,20 @@ async function createPatientInvoice(){
   if(!selectedMRN){AppDialog.alert('No patient selected');return;}
   const desc=await AppDialog.prompt('Line item description:', '', { title: 'Add Invoice Item', placeholder: 'e.g. Office Visit Level 4', required: true }); if(!desc)return;
   const price=parseFloat(await AppDialog.prompt('Amount ($):','150',{title:'Add Invoice Item',required:true})); if(!price)return;
+  const tax=parseFloat(await AppDialog.prompt('Tax amount ($):','0',{title:'Tax'}));
+  const discount=parseFloat(await AppDialog.prompt('Discount amount ($):','0',{title:'Discount'}));
   try{
-    const r=await api('/billing/invoices',{method:'POST',body:JSON.stringify({patientMrn:selectedMRN,items:[{description:desc,unitPrice:price,quantity:1}],dueDate:new Date(Date.now()+30*86400000).toISOString().slice(0,10)})});
+    const r=await api('/billing/invoices',{method:'POST',body:JSON.stringify({patientMrn:selectedMRN,items:[{description:desc,unitPrice:price,quantity:1}],tax:isNaN(tax)?0:tax,discount:isNaN(discount)?0:discount,dueDate:new Date(Date.now()+30*86400000).toISOString().slice(0,10)})});
     AppDialog.alert('Invoice created: '+r.invoiceNumber+' for $'+r.total);
+    loadPatientBilling(selectedMRN);
+  }catch(e){AppDialog.alert('Error: '+e.message);}
+}
+async function deletePatientInvoice(invId){
+  if(!selectedMRN){AppDialog.alert('No patient selected');return;}
+  const ok=await AppDialog.confirm('Delete this invoice permanently?'); if(!ok)return;
+  try{
+    await api('/billing/invoices/'+encodeURIComponent(invId),{method:'DELETE'});
+    AppDialog.alert('Invoice deleted.');
     loadPatientBilling(selectedMRN);
   }catch(e){AppDialog.alert('Error: '+e.message);}
 }
