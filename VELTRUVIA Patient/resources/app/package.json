@@ -1,6 +1,6 @@
 {
   "name": "veltruvia-patient",
-  "version": "2.7.11",
+  "version": "2.7.12",
   "description": "VELTRUVIA neuro-oncology EMR - Patient portal",
   "type": "module",
   "main": "electron/main-patient.js",
