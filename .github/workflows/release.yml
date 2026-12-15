@@ -175,7 +175,7 @@ jobs:
           Copy-Feed (Join-Path $root 'doctor')  'latest-doctor.yml'  'dist/latest-doctor.yml'  'VELTRUVIA-Doctor-Setup-[\d\.]+\.exe'  'VELTRUVIA-Doctor-Setup.exe'
           Copy-Feed (Join-Path $root 'patient') 'latest-patient.yml' 'dist/latest-patient.yml' 'VELTRUVIA-Patient-Setup-[\d\.]+\.exe' 'VELTRUVIA-Patient-Setup.exe'
           Copy-Feed (Join-Path $root 'lab')     'latest-lab.yml'     'dist/latest-lab.yml'     'VELTRUVIA-Lab-Setup-[\d\.]+\.exe'     'VELTRUVIA-Lab-Setup.exe'
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         with:
           name: desktop
           path: dist/*
@@ -194,7 +194,7 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         with:
           name: desktop
           path: dist
@@ -367,7 +367,7 @@ jobs:
             fi
           done
           ls -la dist
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         with:
           name: android
           path: dist/*
@@ -392,7 +392,7 @@ jobs:
           SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
         run: |
           if [ -n "$SIGNPATH_API_TOKEN" ]; then echo "signed=true" >> "$GITHUB_OUTPUT"; else echo "SIGNPATH_API_TOKEN not set — skipping code signing (installers stay self-signed)"; fi
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         if: steps.gate.outputs.signed == 'true'
         with:
           name: desktop
@@ -400,14 +400,14 @@ jobs:
       - name: Upload unsigned Server installer (SignPath requirement)
         id: upload-server-unsigned
         if: steps.gate.outputs.signed == 'true'
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: signpath-server-unsigned
           path: unsigned/VELTRUVIA-Server-Setup.exe
       - name: Upload unsigned Doctor installer (SignPath requirement)
         id: upload-doctor-unsigned
         if: steps.gate.outputs.signed == 'true'
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: signpath-doctor-unsigned
           path: unsigned/VELTRUVIA-Doctor-Setup.exe
@@ -444,7 +444,7 @@ jobs:
           mkdir -p signed-dist
           find signed -name '*.exe' -exec cp {} signed-dist/ \;
           ls -la signed-dist
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         if: steps.gate.outputs.signed == 'true'
         with:
           name: signed-desktop
@@ -457,11 +457,11 @@ jobs:
     if: ${{ !cancelled() && needs.android.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         with:
           name: desktop
           path: dist
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         if: needs.sign.outputs.signed == 'true'
         with:
           name: signed-desktop
@@ -490,7 +490,7 @@ jobs:
           # (updater falls back to full download, which is always correct).
           for bm in d.glob('*.blockmap'): bm.unlink()
           print('removed stale blockmaps')
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         with:
           name: android
           path: dist
@@ -503,7 +503,7 @@ jobs:
       # the very last step. Reversing these two steps makes the job fail here
       # with "Cannot upload asset ... to an immutable release".
       - name: Upload assets to draft release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           draft: true
           tag_name: ${{ github.event.inputs.tag || github.ref_name }}
