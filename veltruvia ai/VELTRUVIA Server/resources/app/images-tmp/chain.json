@@ -1,0 +1,235 @@
+{
+  "chain": [
+    {
+      "index": 0,
+      "timestamp": "2026-12-14T18:14:43.442Z",
+      "data": {
+        "type": "genesis",
+        "message": "VELTRUVIA Blockchain Initialized"
+      },
+      "previousHash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "hash": "50dafe5c39faa9fd4a2dd18a7506bd5b691cddb46aaa3d918cf5c125668a980b",
+      "app": "system"
+    },
+    {
+      "index": 1,
+      "timestamp": "2026-12-14T18:14:43.442Z",
+      "data": {
+        "type": "audit",
+        "action": "user.login",
+        "details": {
+          "record": {
+            "actorId": "test-admin-doc",
+            "actorRole": "admin",
+            "action": "user.login",
+            "targetId": "test-admin-doc",
+            "timestamp": "2026-12-14T18:14:43.438Z"
+          },
+          "targetId": "test-admin-doc",
+          "actorId": "test-admin-doc"
+        }
+      },
+      "previousHash": "50dafe5c39faa9fd4a2dd18a7506bd5b691cddb46aaa3d918cf5c125668a980b",
+      "hash": "fc82e9c77723f3317d89f8c02722256f7ef5472e7776a547d0c24f4312eff5dd",
+      "app": "server"
+    },
+    {
+      "index": 2,
+      "timestamp": "2026-12-14T18:14:43.458Z",
+      "data": {
+        "type": "audit",
+        "action": "image.uploaded",
+        "details": {
+          "record": {
+            "actorId": "test-admin-doc",
+            "actorRole": "admin",
+            "action": "image.uploaded",
+            "targetId": "12345",
+            "timestamp": "2026-12-14T18:14:43.456Z"
+          },
+          "targetId": "12345",
+          "actorId": "test-admin-doc"
+        }
+      },
+      "previousHash": "fc82e9c77723f3317d89f8c02722256f7ef5472e7776a547d0c24f4312eff5dd",
+      "hash": "a32fcef3915573999e219f03de1ead801ec348b4d2a51bfa134846233bf39f22",
+      "app": "server"
+    },
+    {
+      "index": 3,
+      "timestamp": "2026-12-14T18:14:43.482Z",
+      "data": {
+        "type": "audit",
+        "action": "image.shared",
+        "details": {
+          "record": {
+            "actorId": "test-admin-doc",
+            "actorRole": "admin",
+            "action": "image.shared",
+            "targetId": "12345",
+            "timestamp": "2026-12-14T18:14:43.481Z"
+          },
+          "targetId": "12345",
+          "actorId": "test-admin-doc"
+        }
+      },
+      "previousHash": "a32fcef3915573999e219f03de1ead801ec348b4d2a51bfa134846233bf39f22",
+      "hash": "07ccd90ed3cffb53f637d090c9777463c584d6ceed99380e080dc1cd09199501",
+      "app": "server"
+    },
+    {
+      "index": 4,
+      "timestamp": "2026-12-14T18:14:43.493Z",
+      "data": {
+        "type": "audit",
+        "action": "image.shared",
+        "details": {
+          "record": {
+            "actorId": "test-admin-doc",
+            "actorRole": "admin",
+            "action": "image.shared",
+            "targetId": "12345",
+            "timestamp": "2026-12-14T18:14:43.493Z"
+          },
+          "targetId": "12345",
+          "actorId": "test-admin-doc"
+        }
+      },
+      "previousHash": "07ccd90ed3cffb53f637d090c9777463c584d6ceed99380e080dc1cd09199501",
+      "hash": "5f91529f416cea4e027e550b73cca278d623ed501960e87ebf381337658315db",
+      "app": "server"
+    },
+    {
+      "index": 5,
+      "timestamp": "2026-12-14T18:14:43.500Z",
+      "data": {
+        "type": "audit",
+        "action": "image.shared",
+        "details": {
+          "record": {
+            "actorId": "test-admin-doc",
+            "actorRole": "admin",
+            "action": "image.shared",
+            "targetId": "12345",
+            "timestamp": "2026-12-14T18:14:43.499Z"
+          },
+          "targetId": "12345",
+          "actorId": "test-admin-doc"
+        }
+      },
+      "previousHash": "5f91529f416cea4e027e550b73cca278d623ed501960e87ebf381337658315db",
+      "hash": "9d243b71ba8ebb854cfce90a6d53c9ccb1ff2ef826c9ecd79805b261b783b85a",
+      "app": "server"
+    },
+    {
+      "index": 6,
+      "timestamp": "2026-12-14T18:14:43.508Z",
+      "data": {
+        "type": "audit",
+        "action": "image.share_revoked",
+        "details": {
+          "record": {
+            "actorId": "test-admin-doc",
+            "actorRole": "admin",
+            "action": "image.share_revoked",
+            "targetId": "12345",
+            "timestamp": "2026-12-14T18:14:43.507Z"
+          },
+          "targetId": "12345",
+          "actorId": "test-admin-doc"
+        }
+      },
+      "previousHash": "9d243b71ba8ebb854cfce90a6d53c9ccb1ff2ef826c9ecd79805b261b783b85a",
+      "hash": "d19637b2af89466f96889f6d84194a90a315b6a69bfd63e69bd58e65ec4a63a6",
+      "app": "server"
+    },
+    {
+      "index": 7,
+      "timestamp": "2026-12-14T18:14:43.520Z",
+      "data": {
+        "type": "audit",
+        "action": "image.deleted",
+        "details": {
+          "record": {
+            "actorId": "test-admin-doc",
+            "actorRole": "admin",
+            "action": "image.deleted",
+            "targetId": "12345",
+            "timestamp": "2026-12-14T18:14:43.519Z"
+          },
+          "targetId": "12345",
+          "actorId": "test-admin-doc"
+        }
+      },
+      "previousHash": "d19637b2af89466f96889f6d84194a90a315b6a69bfd63e69bd58e65ec4a63a6",
+      "hash": "be2e1147f1afe5ce315a7b2a46daeedaf0eab3d5316fa4c7b27153b00c1c2864",
+      "app": "server"
+    },
+    {
+      "index": 8,
+      "timestamp": "2026-12-14T18:14:44.836Z",
+      "data": {
+        "type": "audit",
+        "action": "image.uploaded",
+        "details": {
+          "record": {
+            "actorId": "test-admin-doc",
+            "actorRole": "admin",
+            "action": "image.uploaded",
+            "targetId": "12345",
+            "timestamp": "2026-12-14T18:14:44.835Z"
+          },
+          "targetId": "12345",
+          "actorId": "test-admin-doc"
+        }
+      },
+      "previousHash": "be2e1147f1afe5ce315a7b2a46daeedaf0eab3d5316fa4c7b27153b00c1c2864",
+      "hash": "daf2dcff1c25550c5fc687f669c4a01567028a482a81250f41c2cb8ff6d8c265",
+      "app": "server"
+    },
+    {
+      "index": 9,
+      "timestamp": "2026-12-14T18:14:44.842Z",
+      "data": {
+        "type": "audit",
+        "action": "image.uploaded",
+        "details": {
+          "record": {
+            "actorId": "test-admin-doc",
+            "actorRole": "admin",
+            "action": "image.uploaded",
+            "targetId": "12345",
+            "timestamp": "2026-12-14T18:14:44.841Z"
+          },
+          "targetId": "12345",
+          "actorId": "test-admin-doc"
+        }
+      },
+      "previousHash": "daf2dcff1c25550c5fc687f669c4a01567028a482a81250f41c2cb8ff6d8c265",
+      "hash": "162c8bb51b3c968e2424fbc6c3b1b153c067e022809c18e532ff9785abb8bc93",
+      "app": "server"
+    },
+    {
+      "index": 10,
+      "timestamp": "2026-12-14T18:14:44.846Z",
+      "data": {
+        "type": "audit",
+        "action": "image.uploaded",
+        "details": {
+          "record": {
+            "actorId": "test-admin-doc",
+            "actorRole": "admin",
+            "action": "image.uploaded",
+            "targetId": "12345",
+            "timestamp": "2026-12-14T18:14:44.845Z"
+          },
+          "targetId": "12345",
+          "actorId": "test-admin-doc"
+        }
+      },
+      "previousHash": "162c8bb51b3c968e2424fbc6c3b1b153c067e022809c18e532ff9785abb8bc93",
+      "hash": "c353591d1b3c3e02c77adaee5c565ac79ed832a93e1d668731d8f36c451955e9",
+      "app": "server"
+    }
+  ]
+}

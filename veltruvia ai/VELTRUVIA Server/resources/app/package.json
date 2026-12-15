@@ -1,0 +1,42 @@
+{
+  "name": "veltruvia-server",
+  "version": "2.7.12",
+  "description": "VELTRUVIA neuro-oncology EMR — secure backend (Node + Express + SQLite)",
+  "author": "VELTRUVIA <support@veltruvia.example>",
+  "type": "module",
+  "main": "electron/main-server.js",
+  "engines": {
+    "node": "22.x"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.14.0",
+    "@noble/hashes": "^1.8.0",
+    "@sentry/node": "^7.120.4",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^17.4.2",
+    "electron-updater": "^6.8.9",
+    "express": "^4.21.0",
+    "express-rate-limit": "^7.4.0",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "nodemailer": "^10.6.2",
+    "sql.js": "^1.14.2",
+    "web-push": "^3.6.7",
+    "ws": "^8.23.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "electron": "^35.7.5",
+    "electron-builder": "^26.17.0"
+  },
+  "overrides": {
+    "@noble/hashes": "^1.8.0"
+  },
+  "scripts": {
+    "postinstall": "node electron/fix-appbuilder-noble.cjs",
+    "seed-demo": "node scripts/seed-demo.mjs",
+    "init-db": "node src/db/init.js",
+    "check": "node --check src/app.js && node --check src/server.js",
+    "test": "node --test --test-concurrency=1 tests/*.test.js"
+  }
+}

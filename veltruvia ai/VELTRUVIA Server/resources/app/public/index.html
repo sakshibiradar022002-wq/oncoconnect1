@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en" data-app="doctor">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VELTRUVIA Doc — Doctor Software</title>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#1a56db">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="VELTRUVIA Doc">
+<link rel="apple-touch-icon" href="/icons/doctor-192.png">
+<link rel="icon" type="image/png" href="/icons/doctor-192.png">
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/css/index.css" rel="stylesheet">
+</head>
+
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div id="error-banner" role="alert" aria-live="assertive"></div>
+
+<!-- ═══ AUTH SCREEN ═══ -->
+<main id="auth-screen" aria-label="VELTRUVIA Doc sign in">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-logo-icon"><img src="/icons/brand/veltruvia-doc.jpg" alt="VELTRUVIA Doc" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"></div>
+      <div><h1 class="auth-logo-text" style="margin:0;">VELTRUVIA Doc</h1><div style="font-size:11px;color:var(--text-muted);">Doctor Software<span data-app-version></span></div></div>
+    </div>
+    <div class="tab-switcher">
+      <button class="ts-btn active" data-action="switchATab:login,@this">Sign In</button>
+      <button class="ts-btn" data-action="switchATab:register,@this">Register</button>
+    </div>
+    <div id="a-login">
+      <div class="msg err" id="login-msg"></div>
+      <div class="fg"><label for="li-email">Email</label><input id="li-email" type="email" placeholder="dr.smith@hospital.com"></div>
+      <div class="fg"><label for="li-pass">Password</label><span class="pw-wrap"><input id="li-pass" type="password" placeholder="••••••••" autocomplete="current-password"></span></div>
+      <div id="li-totp-field" style="display:none"><div class="fg"><label for="li-totp">Authenticator Code</label><input id="li-totp" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="000000" style="text-align:center;letter-spacing:4px;font-size:16px;"></div></div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-muted);margin:6px 0 2px;cursor:pointer"><input type="checkbox" id="stay-signed-in-doc" checked style="width:16px;height:16px;accent-color:var(--blue)"> Stay signed in on this device</label>
+      <button class="btn btn-primary btn-full" style="margin-top:4px;" data-action="doLogin">Sign In →</button>
+      <div style="text-align:center;margin-top:10px;"><a href="#" data-recover="doctor" style="font-size:12px;color:var(--blue);text-decoration:none;">Forgot password?</a></div>
+    </div>
+    <div id="a-register" style="display:none;">
+      <div class="msg err" id="reg-msg"></div>
+      <div class="msg ok" id="reg-ok"></div>
+      <div id="reg-step-1">
+        <div class="g2">
+          <div class="fg"><label>Full Name *</label><input id="rg-name" placeholder="Dr. Sarah Johnson"></div>
+          <div class="fg"><label>Email Address *</label><input id="rg-email" type="email" placeholder="dr@hospital.com" data-action-input="checkEmailExists:@value"><div id="rg-email-status" style="font-size:11px;margin-top:3px;min-height:14px;"></div></div>
+          <div class="fg"><label>Specialty</label><select id="rg-spec"><option>Neuro-Oncology</option><option>Neurosurgery</option><option>Radiation Oncology</option><option>Medical Oncology</option><option>Neurology</option></select></div>
+          <div class="fg"><label>Institution</label><input id="rg-hosp" placeholder="City General Hospital"></div>
+        </div>
+        <div class="fg">
+          <label>Password <span style="font-weight:400;color:var(--text-dim);">(min 10 characters)</span></label>
+          <span class="pw-wrap"><input id="rg-pass" type="password" placeholder="Min 10 characters" autocomplete="new-password" data-action-input="checkPassStrength:@value"></span>
+          <div id="rg-pass-bar" style="height:4px;border-radius:2px;background:var(--border2);margin-top:6px;overflow:hidden;"><div id="rg-pass-fill" style="height:100%;width:0%;border-radius:2px;transition:all .3s;"></div></div>
+          <div id="rg-pass-label" style="font-size:11px;color:var(--text-dim);margin-top:3px;"></div>
+        </div>
+        <!-- EMAIL VERIFICATION -->
+        <div id="rg-verify-section" style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:12px">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+            <span style="font-size:18px">📧</span>
+            <div style="font-weight:700;font-size:13px;color:var(--text)">Email Verification</div>
+            <span id="rg-verify-badge" style="margin-left:auto;font-size:10px;font-weight:700;padding:3px 10px;border-radius:8px;background:rgba(245,158,11,.1);color:var(--amber-text)">Required</span>
+          </div>
+          <div id="rg-verify-send">
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">We'll send a 6-digit code to verify your email address.</div>
+            <button class="btn btn-ghost btn-full" id="btn-send-otp" data-action="sendRegOtp">📧 Send Verification Code</button>
+          </div>
+          <div id="rg-verify-input" style="display:none">
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">Enter the 6-digit code sent to your email:</div>
+            <div style="display:flex;gap:8px">
+              <input id="rg-otp" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="000000" style="flex:1;text-align:center;letter-spacing:4px;font-size:18px;font-weight:700;font-family:var(--mono);padding:10px;background:var(--surface);border:1.5px solid var(--border2);border-radius:10px;color:var(--text);outline:none">
+              <button class="btn btn-primary" data-action="verifyRegOtp" style="padding:10px 16px">Verify</button>
+            </div>
+            <div style="margin-top:10px;font-size:12px;color:var(--text-dim);display:flex;align-items:center;gap:8px;flex-wrap:wrap">Didn't get the code? <button type="button" class="btn btn-ghost" id="btn-resend-otp" data-action="sendRegOtp" style="padding:6px 14px;font-size:12px;font-weight:700">📧 Send Code Again</button> <span id="rg-resend-status" style="color:var(--green);font-weight:700"></span></div>
+          </div>
+          <div id="rg-verify-done" style="display:none;text-align:center;padding:8px 0">
+            <div style="font-size:20px;margin-bottom:4px">✅</div>
+            <div style="font-size:13px;font-weight:700;color:var(--green)">Email Verified!</div>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-full" id="btn-create-account" style="margin-top:8px" data-action="createAccount" disabled>Create Account →</button>
+        <div id="rg-create-hint" style="font-size:11px;color:var(--text-dim);text-align:center;margin-top:6px">Verify your email above first</div>
+      </div>
+    </div>
+    <div id="storage-note" style="margin-top:16px;text-align:center;font-size:11px;color:var(--text-dim);display:none;"></div>
+  </div>
+</main>
+
+<!-- ═══ MAIN APP ═══ -->
+<div id="app" style="display:none;flex-direction:column;flex:1;overflow:hidden;">
+  <div class="app-body">
+    <!-- SIDEBAR -->
+    <div class="sidebar" role="navigation" aria-label="Main navigation">
+      <div style="padding:16px 14px 8px;display:flex;align-items:center;gap:10px;">
+        <div style="width:32px;height:32px;border-radius:8px;overflow:hidden;background:#0d1420;display:flex;align-items:center;justify-content:center;"><img src="/icons/brand/veltruvia-doc.jpg" alt="" style="width:100%;height:100%;object-fit:cover"></div>
+        <div><div style="font-weight:800;font-size:13px;color:var(--text);">VELTRUVIA</div><div style="font-size:9px;color:var(--text-dim);font-family:var(--mono);">SOFTWARE</div></div>
+      </div>
+      <div class="sidebar-scroll">
+      <button class="nav-item" data-action="openPatientSearch"><span class="ni">🔍</span>Search patients <span style="margin-left:auto;font-size:10px;color:var(--text-muted);font-family:var(--mono);">Ctrl K</span></button>
+
+      <div class="sidebar-section">Overview</div>
+      <button class="nav-item active" data-action="showPanel:overview,@this"><span class="ni">📊</span>Dashboard</button>
+      <button class="nav-item" data-action="showPanel:patients,@this"><span class="ni">👥</span>Patients</button>
+
+      <div class="sidebar-section">Schedule</div>
+      <button class="nav-item" data-action="showPanel:appt-calendar,@this;;renderApptCalendar"><span class="ni">📅</span>Appointments</button>
+      <button class="nav-item" data-action="showPanel:availability,@this;;renderAvailabilityPanel"><span class="ni">🕐</span>Availability</button>
+      <button class="nav-item" data-action="showPanel:telehealth,@this;;renderTelehealthPanel"><span class="ni">📹</span>Video Calls</button>
+
+      <div class="sidebar-section">Communication</div>
+      <button class="nav-item" data-action="showPanel:messages,@this"><span class="ni">💬</span>Messages<span class="nav-badge" id="msg-badge" style="display:none;"></span></button>
+
+      <div class="sidebar-section">Clinical</div>
+      <button class="nav-item" data-action="showPanel:labs,@this"><span class="ni">🔬</span>Labs<span class="nav-badge" id="lab-badge" style="display:none;"></span></button>
+
+      <div class="sidebar-section">Financial</div>
+      <button class="nav-item" data-action="showPanel:billing,@this;;renderBillingDashboard"><span class="ni">💰</span>Billing</button>
+
+      <div class="sidebar-section">Analytics</div>
+      <button class="nav-item" data-action="showPanel:reports,@this;;renderReportsPanel"><span class="ni">📊</span>Reports</button>
+
+      <div class="sidebar-section">System</div>
+      <button class="nav-item" data-action="showPanel:settings,@this;;renderSettingsPanel"><span class="ni">⚙️</span>Settings</button>
+      <button class="nav-item" data-action="showPanel:audit,@this;;renderAuditPanel"><span class="ni">📋</span>Audit Trail</button>
+      <div style="padding:10px 14px 0;">
+        <div style="font-size:10px;color:var(--text-dim);margin-bottom:5px;display:flex;justify-content:space-between;"><span>Storage</span><span id="storage-pct">0%</span></div>
+        <div class="storage-bar-wrap"><div class="storage-bar-fill" id="storage-bar"></div></div>
+      </div>
+      </div><!-- close sidebar-scroll -->
+      <div class="sidebar-bottom">
+        <div class="theme-toggle" data-action="toggleTheme">
+          <div class="theme-icon" id="theme-icon">🌙</div>
+          <div class="theme-label" id="theme-label">Dark Mode</div>
+          <div class="theme-toggle-track" id="theme-track"><div class="theme-toggle-thumb"></div></div>
+        </div>
+        <div class="status-row" style="margin-top:10px;"><span class="pulse"></span><span style="font-size:11px;color:var(--text-muted);">System Online</span></div>
+        <div class="user-card">
+          <div class="avatar" id="doc-av">D</div>
+          <div><div class="user-name" id="doc-name">Doctor</div><div class="user-role" id="doc-role">Neuro-Oncology</div></div>
+          <button class="logout-btn" data-action="doLogout" title="Logout">⎋</button>
+          <button class="logout-btn" data-action="show2FASetup" title="2FA Settings" style="font-size:13px;">🔐</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main" id="main-content" role="main">
+      <!-- OVERVIEW -->
+      <div class="panel active" id="panel-overview">
+        <div class="page-header">
+          <div><div class="page-title" id="greet-text">Welcome back</div><div class="page-sub">Neuro-oncology command center</div></div>
+          <button class="btn btn-primary" data-action="openAddPat">+ Add Patient</button>
+        </div>
+        <div class="stats-row">
+          <div class="stat-card"><div class="stat-label">Total Patients</div><div class="stat-num blue" id="st-total">0</div></div>
+          <div class="stat-card"><div class="stat-label">Active Treatment</div><div class="stat-num cyan" id="st-active">0</div></div>
+          <div class="stat-card"><div class="stat-label">Logs Today</div><div class="stat-num orange" id="st-logs">0</div></div>
+          <div class="stat-card"><div class="stat-label">Pending Appts</div><div class="stat-num" id="st-msgs">0</div></div>
+        </div>
+        <!-- v2.5.1: Doctor welcome card — same pattern as Lab. Graces the doctor by name with glanceable stats. -->
+        <div class="welcome-card" id="doc-welcome-card" style="display:none">
+          <div class="welcome-left">
+            <div class="welcome-avatar"><img src="/icons/brand/veltruvia-doc.jpg" alt="" style="width:100%;height:100%;object-fit:cover"></div>
+            <div>
+              <div class="welcome-title">Welcome back</div>
+              <div class="welcome-sub">Neuro-oncology command center</div>
+            </div>
+          </div>
+          <div class="welcome-right">
+            <div class="welcome-stat"><div class="welcome-stat-num" id="wc-total">0</div><div class="welcome-stat-label">Patients</div></div>
+            <div class="welcome-stat"><div class="welcome-stat-num" id="wc-active">0</div><div class="welcome-stat-label">Active</div></div>
+            <div class="welcome-stat"><div class="welcome-stat-num" id="wc-appts">0</div><div class="welcome-stat-label">Appts</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Recent Patients</div></div>
+          <div id="ov-patients"></div>
+        </div>
+      </div>
+
+      <!-- PATIENTS -->
+      <div class="panel" id="panel-patients">
+        <div class="page-header">
+          <div><div class="page-title">Patient Records</div><div class="page-sub">Manage your patient registry</div></div>
+          <button class="btn btn-primary" data-action="openAddPat">+ Add Patient</button>
+        </div>
+        <div class="card">
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <input class="search-bar" id="pat-search" style="flex:1;min-width:200px;" placeholder="Search by name, MRN, or diagnosis…" data-action-input="renderPatList">
+            <select id="pat-phase-filter" aria-label="Filter patients by treatment phase" data-action-change="renderPatList" style="padding:10px 12px;border:1px solid var(--border2);border-radius:8px;font-family:inherit;font-size:13px;background:var(--surface);color:var(--text);"><option value="">All phases</option><option>Diagnosis</option><option>Pre-Treatment</option><option>Treatment Phase</option><option>Post-Treatment</option><option>Monitoring</option><option>Palliative</option></select>
+          </div>
+          <div id="pat-list"></div>
+        </div>
+      </div>
+
+      <!-- CALENDAR -->
+      <div class="panel" id="panel-calendars">
+        <div class="page-header"><div><div class="page-title">Health Calendar</div><div class="page-sub">Monitor daily symptom logs</div></div></div>
+        <div class="card"><div class="fg" style="max-width:280px;margin-bottom:0;"><label for="cal-sel">Select Patient</label><select id="cal-sel" data-action-change="renderDocCal"><option value="">— Choose a patient —</option></select></div></div>
+        <div id="cal-view"></div>
+      </div>
+
+      <!-- APPOINTMENT CALENDAR VIEW -->
+      <div class="panel" id="panel-appt-calendar">
+        <div class="page-header">
+          <div><div class="page-title">📅 Weekly Appointments</div><div class="page-sub">All your appointments for the current week</div></div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button class="btn btn-ghost btn-sm" data-action="apptWeekNav:-1;;renderApptCalendar">◀ Prev</button>
+            <button class="btn btn-ghost btn-sm" data-action="apptWeekNav:0;;renderApptCalendar" style="font-weight:700">Today</button>
+            <a class="btn btn-ghost btn-sm" href="/api/schedule/appointments.ics" download style="text-decoration:none">📅 Export .ics</a>
+            <button class="btn btn-ghost btn-sm" data-action="apptWeekNav:1;;renderApptCalendar">Next ▶</button>
+          </div>
+        </div>
+        <div id="appt-week-label" style="font-size:12px;color:var(--text-muted);margin-bottom:14px;font-weight:600;"></div>
+        <div id="appt-cal-view"></div>
+      </div>
+
+      <!-- MESSAGES -->
+      <div class="panel" id="panel-messages">
+        <div class="page-header"><div><div class="page-title">Patient Messages</div><div class="page-sub">Secure communication</div></div></div>
+        <div class="card" style="padding:0;overflow:hidden;">
+          <div class="chat-container">
+            <div class="chat-sidebar" id="chat-convos"><div style="padding:8px;font-size:11px;color:var(--text-dim);">No patients yet.</div></div>
+            <div class="chat-main">
+              <div style="padding:12px 16px;border-bottom:1px solid var(--border);font-weight:500;font-size:12.5px;" id="chat-header">Select a patient</div>
+              <div class="chat-messages" id="chat-msgs"></div>
+              <div class="chat-input-row" id="chat-inp-row" style="display:none;">
+                <input id="chat-inp" placeholder="Type message…" data-action-enter="sendDocMsg">
+                <button class="btn btn-primary btn-sm" data-action="sendDocMsg">Send</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LAB MANAGEMENT -->
+      <div class="panel" id="panel-labs">
+        <div class="page-header">
+          <div><div class="page-title">Lab Management</div><div class="page-sub">Partner laboratories &amp; test assignments</div></div>
+          <button class="btn btn-primary" data-action="openAddLabModal">+ Add Laboratory</button>
+        </div>
+        <div style="display:flex;gap:4px;background:var(--surface2);padding:3px;border-radius:8px;margin-bottom:20px;width:fit-content;">
+          <button class="btn btn-ghost btn-sm lab-main-tab active" id="lmt-labs" data-action="switchLabMainTab:labs,@this" style="border-radius:6px;">🏥 Registered Labs</button>
+          <button class="btn btn-ghost btn-sm lab-main-tab" id="lmt-pending" data-action="switchLabMainTab:pending,@this" style="border-radius:6px;">⏳ Pending Submissions</button>
+          <button class="btn btn-ghost btn-sm lab-main-tab" id="lmt-assign" data-action="switchLabMainTab:assign,@this" style="border-radius:6px;">📤 Assign Tests</button>
+        </div>
+        <div id="lv-labs"><div id="labs-list-container"><div class="empty-card">No laboratories added yet.</div></div></div>
+        <div id="lv-pending" style="display:none;"><div id="pending-submissions-container"><div class="empty-card">No pending submissions.</div></div></div>
+        <div id="lv-assign" style="display:none;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;">
+            <div class="card">
+              <div class="card-title" style="margin-bottom:4px;">📤 Assign Lab Tests</div>
+              <div style="font-size:12px;color:var(--text-muted);margin-bottom:16px;">Select patient + lab, describe tests, send.</div>
+              <div class="fg"><label>Select Patient</label><select id="pqr-patient"><option value="">— Select —</option></select></div>
+              <div class="fg"><label>Assign to Lab</label><select id="pqr-lab"><option value="">— Select —</option></select></div>
+              <div class="fg"><label>Test Description</label><textarea id="pqr-desc" rows="3" placeholder="e.g. CBC + LFT, Post-chemo cycle 3"></textarea></div>
+              <div class="g2">
+                <div class="fg" style="margin:0;"><label>Report Due By</label><input type="date" id="pqr-due-date" data-action-input="updateAutoprioFromDate:@value"></div>
+                <div class="fg" style="margin:0;"><label>Priority</label><div style="display:flex;gap:6px;margin-top:4px;">
+                  <label style="display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer;padding:5px 10px;border-radius:6px;border:1.5px solid var(--border);background:var(--surface);"><input type="radio" name="pqr-prio" value="STAT" style="accent-color:var(--red);"> <span style="color:var(--red);">STAT</span></label>
+                  <label style="display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer;padding:5px 10px;border-radius:6px;border:1.5px solid var(--border);background:var(--surface);"><input type="radio" name="pqr-prio" value="Urgent" checked style="accent-color:var(--orange);"> <span style="color:var(--orange);">Urgent</span></label>
+                  <label style="display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer;padding:5px 10px;border-radius:6px;border:1.5px solid var(--border);background:var(--surface);"><input type="radio" name="pqr-prio" value="Routine" style="accent-color:var(--green);"> <span style="color:var(--green);">Routine</span></label>
+                </div></div>
+              </div>
+              <div id="pqr-due-hint" style="font-size:11px;color:var(--text-dim);margin-bottom:12px;"></div>
+              <button class="btn btn-primary btn-full" data-action="sendLabTask">📤 Send to Lab Portal</button>
+            </div>
+            <div class="card">
+              <div class="card-title" style="margin-bottom:12px;">📋 Active Task Queue</div>
+              <div id="lab-task-queue"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- IMAGING -->
+      <div class="panel" id="panel-imaging">
+        <div class="page-header">
+          <div><div class="page-title">🧠 Imaging</div><div class="page-sub">Upload, review and share patient scans</div></div>
+          <button class="btn btn-ghost btn-sm" data-action="imgLoadGallery">↻ Refresh</button>
+        </div>
+        <div class="g2" style="align-items:start;">
+          <div class="card">
+            <div class="card-title" style="margin-bottom:10px;">Upload study</div>
+            <div class="fg"><label for="img-mrn">Patient</label>
+              <select id="img-mrn" data-action-change="imgLoadGallery"><option value="">— Select patient —</option></select>
+            </div>
+            <div class="fg"><label for="img-file">Image file</label>
+              <input id="img-file" type="file" accept=".png,.jpg,.jpeg,.gif,.webp,.bmp,.dcm" style="width:100%;padding:8px;background:var(--surface2);border:1.5px solid var(--border);border-radius:10px;color:var(--text);font-size:12px;">
+            </div>
+            <div class="fg"><label for="img-note">Note (optional)</label>
+              <input id="img-note" placeholder="e.g. Baseline MRI, cycle 1" maxlength="300">
+            </div>
+            <div id="img-msg" style="font-size:12px;margin-bottom:10px;"></div>
+            <button class="btn btn-primary btn-full" data-action="imgUpload">⬆ Upload image</button>
+            <div style="font-size:11px;color:var(--text-dim);margin-top:8px;">PNG, JPG, GIF, WEBP, BMP or DICOM · max 10 MB · every read is SHA-256 verified.</div>
+          </div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:10px;">Gallery</div>
+            <div id="img-gallery"><div class="empty-card">Select a patient to view imaging studies.</div></div>
+          </div>
+        </div>
+        <!-- Imaging Reports (tumor baseline & progression tracking) -->
+        <div class="card" style="margin-top:16px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <div class="card-title" style="margin:0;">🖼 Imaging Reports — tumor baseline &amp; progression</div>
+            <button class="btn btn-ghost btn-sm" data-action="imgOpenRecordImaging">Open patient record to add/edit</button>
+          </div>
+          <div id="img-reports-list"><div class="empty-card">Select a patient to view imaging reports.</div></div>
+        </div>
+      </div>
+
+      <!-- CLINICAL DECISION SUPPORT -->
+      <div class="panel" id="panel-cds">
+        <div class="page-header"><div><div class="page-title">⚕️ Clinical Decision Support</div><div class="page-sub">Drug interactions, allergy alerts, dosage safety</div></div></div>
+        <div class="g2" style="margin-bottom:20px">
+          <div class="card">
+            <div class="card-title" style="margin-bottom:12px">🔍 Drug Interaction Checker</div>
+            <div class="fg"><label>Medications (comma-separated, min 2)</label><textarea id="cds-meds" rows="2" placeholder="e.g. temozolomide, valproic acid, dexamethasone"></textarea></div>
+            <button class="btn btn-primary" data-action="checkInteractions">Check Interactions</button>
+            <div id="cds-interaction-results" style="margin-top:14px"></div>
+          </div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:12px">⚠️ Patient Allergy Check</div>
+            <div class="fg"><label for="cds-patient">Select Patient</label><select id="cds-patient" data-action-change="loadPatientAllergies"><option value="">— Select —</option></select></div>
+            <div id="cds-allergy-list"></div>
+            <div style="margin-top:12px;border-top:1px solid var(--border);padding-top:12px">
+              <div class="card-title" style="margin-bottom:8px;font-size:12px">Add Allergy</div>
+              <div class="g2">
+                <div class="fg" style="margin:0"><label>Drug Name</label><input id="cds-allergy-drug" placeholder="e.g. penicillin"></div>
+                <div class="fg" style="margin:0"><label>Reaction</label><input id="cds-allergy-rxn" placeholder="e.g. rash, anaphylaxis"></div>
+              </div>
+              <div class="fg"><label for="cds-allergy-sev">Severity</label><select id="cds-allergy-sev"><option value="mild">Mild</option><option value="moderate" selected>Moderate</option><option value="severe">Severe</option><option value="anaphylaxis">Anaphylaxis</option></select></div>
+              <button class="btn btn-primary btn-sm" data-action="addAllergy">+ Add Allergy</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:12px">💊 Dosage Reference</div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+            <div class="nav-btn-style" style="cursor:pointer;font-size:11px" data-action="showDrugInfo:temozolomide"><strong>Temozolomide</strong><br><span style="font-size:10px;color:var(--text-dim)">TMZ · Temodar</span></div>
+            <div class="nav-btn-style" style="cursor:pointer;font-size:11px" data-action="showDrugInfo:bevacizumab"><strong>Bevacizumab</strong><br><span style="font-size:10px;color:var(--text-dim)">Anti-VEGF · Avastin</span></div>
+            <div class="nav-btn-style" style="cursor:pointer;font-size:11px" data-action="showDrugInfo:carboplatin"><strong>Carboplatin</strong><br><span style="font-size:10px;color:var(--text-dim)">Platinum agent</span></div>
+            <div class="nav-btn-style" style="cursor:pointer;font-size:11px" data-action="showDrugInfo:lomustine"><strong>Lomustine</strong><br><span style="font-size:10px;color:var(--text-dim)">CCNU · Nitrosourea</span></div>
+            <div class="nav-btn-style" style="cursor:pointer;font-size:11px" data-action="showDrugInfo:procarbazine"><strong>Procarbazine</strong><br><span style="font-size:10px;color:var(--text-dim)">MAO inhibitor</span></div>
+            <div class="nav-btn-style" style="cursor:pointer;font-size:11px" data-action="showDrugInfo:levetiracetam"><strong>Levetiracetam</strong><br><span style="font-size:10px;color:var(--text-dim)">Antiepileptic · Keppra</span></div>
+            <div class="nav-btn-style" style="cursor:pointer;font-size:11px" data-action="showDrugInfo:dexamethasone"><strong>Dexamethasone</strong><br><span style="font-size:10px;color:var(--text-dim)">Steroid · Decadron</span></div>
+            <div class="nav-btn-style" style="cursor:pointer;font-size:11px" data-action="showDrugInfo:valproic-acid"><strong>Valproic Acid</strong><br><span style="font-size:10px;color:var(--text-dim)">Antiepileptic · Depakote</span></div>
+          </div>
+          <div id="cds-drug-info" style="margin-top:14px"></div>
+        </div>
+      </div>
+
+      <!-- PRESCRIPTIONS -->
+      <div class="panel" id="panel-rx">
+        <div class="page-header"><div><div class="page-title">💊 Prescriptions</div><div class="page-sub">E-prescribing & medication management</div></div></div>
+        <div class="g2" style="margin-bottom:20px">
+          <div class="card">
+            <div class="card-title" style="margin-bottom:12px">✍️ New Prescription</div>
+            <div class="fg"><label for="rx-patient">Patient</label><select id="rx-patient"><option value="">— Select —</option></select></div>
+            <div class="fg"><label>Medication *</label><input id="rx-med" placeholder="e.g. Temozolomide"></div>
+            <div class="fg"><label>Generic Name</label><input id="rx-generic" placeholder="Optional generic name"></div>
+            <div class="g2">
+              <div class="fg" style="margin:0"><label>Dosage *</label><input id="rx-dose" placeholder="e.g. 150 mg/m²"></div>
+              <div class="fg" style="margin:0"><label for="rx-freq">Frequency *</label><select id="rx-freq"><option>QD</option><option>BID</option><option>TID</option><option>QID</option><option>QAM</option><option>QHS</option><option>PRN</option><option>Q6H</option><option>Q8H</option><option>Monthly</option><option>Cycle Day 1-5</option></select></div>
+            </div>
+            <div class="g2">
+              <div class="fg" style="margin:0"><label for="rx-route">Route</label><select id="rx-route"><option value="oral">Oral</option><option value="iv">IV</option><option value="im">IM</option><option value="subcutaneous">Subcutaneous</option><option value="intrathecal">Intrathecal</option><option value="topical">Topical</option></select></div>
+              <div class="fg" style="margin:0"><label>Duration</label><input id="rx-dur" placeholder="e.g. 30 days"></div>
+            </div>
+            <div class="g2">
+              <div class="fg" style="margin:0"><label>Quantity</label><input id="rx-qty" type="number" placeholder="# pills"></div>
+              <div class="fg" style="margin:0"><label for="rx-refills">Refills</label><input id="rx-refills" type="number" value="0" min="0" max="12"></div>
+            </div>
+            <div class="fg"><label>Pharmacy</label><input id="rx-pharmacy" placeholder="Pharmacy name/address"></div>
+            <div class="fg"><label>Special Instructions</label><textarea id="rx-instructions" rows="2" placeholder="e.g. Take with food, avoid sunlight"></textarea></div>
+            <div id="rx-safety-warnings" style="display:none;margin-bottom:12px"></div>
+            <button class="btn btn-primary btn-full" data-action="createPrescription">💊 Prescribe</button>
+          </div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:12px">📋 Active Prescriptions</div>
+            <div id="rx-active-list"><div class="empty-card">Select a patient to view prescriptions</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TELEHEALTH / VIDEO -->
+      <div class="panel" id="panel-telehealth">
+        <div class="page-header"><div><div class="page-title">📹 Video Consultations</div><div class="page-sub">Start a telehealth session with a patient</div></div></div>
+        <div class="g2">
+          <div class="card">
+            <div class="card-title" style="margin-bottom:12px">🎬 Start Video Call</div>
+            <div class="fg" style="position:relative;"><label>Search Patient by MRN / Name</label>
+              <input id="th-mrn-input" placeholder="Type MRN or patient name..." autocomplete="off" data-action-input="searchPatientForVideo:@value" style="width:100%;padding:10px 14px;background:var(--surface2);border:1.5px solid var(--border);border-radius:11px;color:var(--text);font-family:inherit;font-size:13px;">
+              <div id="th-search-results" style="display:none;position:absolute;left:0;right:0;z-index:100;background:var(--surface);border:1.5px solid var(--border);border-radius:10px;margin-top:4px;max-height:200px;overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,.25);"></div>
+            </div>
+            <input type="hidden" id="th-selected-mrn" value="">
+            <div id="th-selected-patient" style="display:none;padding:10px 14px;background:var(--blue-pale);border:1px solid rgba(37,99,235,.2);border-radius:10px;margin-bottom:12px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div><span style="font-weight:700;font-size:13px;" id="th-selected-name"></span><span style="font-size:11px;color:var(--text-muted);margin-left:6px;" id="th-selected-mrn-label"></span></div>
+                <button class="btn btn-ghost btn-sm" data-action="clearVideoPatientSelection" style="color:var(--red);font-size:11px;">✕ Clear</button>
+              </div>
+            </div>
+            <button class="btn btn-primary" data-action="startTelehealth">📹 Start Video Room</button>
+            <div id="th-room-info" style="margin-top:14px"></div>
+          </div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:12px">📋 Active Rooms</div>
+            <div id="th-active-rooms"><div class="empty-card">No active video rooms</div></div>
+          </div>
+          <div class="card">
+            <div class="card-title" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">🪑 Waiting Room <button class="btn btn-ghost btn-sm" data-action="loadThQueue">↻ Refresh</button></div>
+            <div id="th-waiting-queue"><div class="empty-card">Waiting room is empty</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DOCTOR AVAILABILITY -->
+      <div class="panel" id="panel-availability">
+        <div class="page-header"><div><div class="page-title">🕐 My Availability</div><div class="page-sub">Configure when patients can book appointments</div></div></div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:16px">Weekly Schedule</div>
+          <div id="avail-grid">
+            <div style="display:grid;grid-template-columns:100px 1fr 1fr 80px 1fr;gap:8px;margin-bottom:8px">
+              <div style="font-size:10px;font-weight:700;color:var(--text-dim);text-transform:uppercase">Day</div>
+              <div style="font-size:10px;font-weight:700;color:var(--text-dim);text-transform:uppercase">Start Time</div>
+              <div style="font-size:10px;font-weight:700;color:var(--text-dim);text-transform:uppercase">End Time</div>
+              <div style="font-size:10px;font-weight:700;color:var(--text-dim);text-transform:uppercase">Slot (min)</div>
+              <div style="font-size:10px;font-weight:700;color:var(--text-dim);text-transform:uppercase">Active</div>
+            </div>
+            <div id="avail-rows"></div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:14px;align-items:center;">
+            <button class="btn btn-primary" data-action="saveAvailability">💾 Save Schedule</button>
+            <button class="btn btn-ghost" data-action="addDefaultAvailRow">+ Add Time Block</button>
+          </div>
+          <div id="avail-msg" style="display:none;padding:10px 14px;border-radius:8px;font-size:12.5px;font-weight:600;margin-top:10px;"></div>
+        </div>
+        <!-- SLOT PREVIEW -->
+        <div class="card" style="margin-top:16px;">
+          <div class="card-title" style="margin-bottom:12px">👁 Slot Preview — What Patients See</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">Generated available time slots for the next 7 days based on your schedule above.</div>
+          <div id="avail-slot-preview"><div class="empty-card">Loading preview...</div></div>
+        </div>
+      </div>
+
+      <!-- AUDIT TRAIL -->
+      <div class="panel" id="panel-audit">
+        <div class="page-header"><div><div class="page-title">📋 Audit Trail</div><div class="page-sub">HIPAA-compliant activity log</div></div></div>
+        <div style="display:flex;gap:8px;margin-bottom:16px;align-items:center;flex-wrap:wrap;">
+          <div class="fg" style="margin:0;flex:1;min-width:200px;"><label>Patient MRN</label><input id="audit-mrn" placeholder="Search patient MRN..."></div>
+          <div class="fg" style="margin:0;min-width:150px;"><label for="audit-cat">Category</label><select id="audit-cat"><option value="">All</option><option value="prescription">Prescriptions</option><option value="allergy">Allergies</option><option value="clinical_note">Clinical Notes</option><option value="referral">Referrals</option><option value="imaging">Documents</option><option value="lab">Labs</option></select></div>
+          <div class="fg" style="margin:0;min-width:100px;"><label for="audit-days">Days</label><select id="audit-days" data-action-change="renderAuditPanel"><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option><option value="365">1 year</option></select></div>
+          <button class="btn btn-primary btn-sm" data-action="renderAuditPanel" style="margin-top:18px;">🔍 Search</button>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Activity Log</div><span id="audit-count" style="font-size:11px;color:var(--text-muted);"></span></div>
+          <div id="audit-list"><div class="empty-card">Select a patient and click Search to view audit trail.</div></div>
+        </div>
+      </div>
+
+      <!-- DATA & BACKUP -->
+      <div class="panel" id="panel-backup">
+        <div class="page-header"><div><div class="page-title">💾 Data &amp; Backup</div><div class="page-sub">Storage, export, sync, integrations</div></div></div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">📊 Storage Usage</div></div>
+          <div id="storage-detail"></div>
+        </div>
+        <div class="g2">
+          <div class="card">
+            <div class="card-title" style="margin-bottom:8px;">⬇ Export Backup</div>
+            <div style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">Download all VELTRUVIA data as a single JSON file.</div>
+            <button class="btn btn-primary btn-full" data-action="exportAllData">⬇ Download JSON Backup</button>
+          </div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:8px;">⬆ Import Backup</div>
+            <div style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">Restore from a previously exported file.</div>
+            <div class="msg err" id="import-err"></div>
+            <div class="msg ok" id="import-ok"></div>
+            <div style="border:2px dashed var(--border2);border-radius:10px;padding:20px;text-align:center;cursor:pointer;margin-bottom:10px;" data-action="clickid:import-file-inp">
+              <div style="font-size:24px;margin-bottom:6px;">📂</div>
+              <div style="font-size:13px;font-weight:600;">Click to select backup file</div>
+            </div>
+            <input type="file" id="import-file-inp" accept=".json" style="display:none;" data-action-change="importBackup:@this">
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:20px;">
+          <div class="card-header">
+            <div><div class="card-title">🏢 Hospital Letterhead</div><div style="font-size:11.5px;color:var(--text-muted);">Configure hospital details for clinical reports</div></div>
+          </div>
+          <div class="g2" style="margin-bottom:12px;">
+            <div class="fg" style="margin:0;"><label>Hospital Address</label><input id="lh-address" placeholder="123 Medical Center Dr, City, State 12345"></div>
+            <div class="fg" style="margin:0;"><label>Phone</label><input id="lh-phone" placeholder="+1 (555) 123-4567"></div>
+            <div class="fg" style="margin:0;"><label>Fax</label><input id="lh-fax" placeholder="+1 (555) 123-4568"></div>
+            <div class="fg" style="margin:0;"><label>Website</label><input id="lh-website" placeholder="www.hospital.com"></div>
+            <div class="fg" style="margin:0;"><label>Medical License No.</label><input id="lh-license" placeholder="MD-12345678"></div>
+            <div class="fg" style="margin:0;"><label>Registration No.</label><input id="lh-regno" placeholder="REG-001234"></div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button class="btn btn-primary btn-sm" data-action="saveLetterhead">💾 Save Letterhead</button>
+            <div id="lh-msg" style="font-size:12px;display:none;"></div>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:20px;">
+          <div class="card-header">
+            <div><div class="card-title">🏥 FHIR R4 Export</div><div style="font-size:11.5px;color:var(--text-muted);">HL7 FHIR R4 patient bundles</div></div>
+          </div>
+          <div class="g2" style="margin-bottom:12px;">
+            <div class="fg" style="margin:0;"><label for="fhir-pat-sel">Select patient</label><select id="fhir-pat-sel"><option value="">— Choose —</option></select></div>
+            <div class="fg" style="margin:0;"><label>FHIR Server URL (optional)</label><input id="fhir-server-url" placeholder="https://your-fhir-server.com/fhir"></div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-primary" data-action="exportFHIR">⬇ Download FHIR Bundle</button>
+            <button class="btn btn-ghost btn-sm" data-action="sendFHIRToServer">↗ POST to Server</button>
+          </div>
+          <div id="fhir-result" style="font-size:12px;margin-top:8px;display:none;"></div>
+        </div>
+        <div class="card" style="margin-bottom:20px;">
+          <div class="card-header"><div><div class="card-title">✉ Email Setup (EmailJS)</div></div></div>
+          <div class="g2">
+            <div class="fg"><label>Public Key</label><input id="ejs-pubkey" placeholder="user_abc123"></div>
+            <div class="fg"><label>Service ID</label><input id="ejs-service" placeholder="service_abc123"></div>
+            <div class="fg"><label>Verification Template</label><input id="ejs-tmpl-verify" placeholder="template_verify"></div>
+            <div class="fg"><label>Appointment Template</label><input id="ejs-tmpl-appt" placeholder="template_appt"></div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-primary" data-action="saveEmailJSConfig">💾 Save Config</button>
+            <button class="btn btn-ghost btn-sm" data-action="testEmailJS">🧪 Test Email</button>
+          </div>
+          <div id="emailjs-config-msg" style="font-size:12px;margin-top:8px;display:none;"></div>
+        </div>
+        <div class="card" style="border-color:rgba(220,38,38,.2);">
+          <div class="card-title" style="color:var(--red);margin-bottom:8px;">⚠ Danger Zone</div>
+          <div style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">Permanently delete all VELTRUVIA data from this browser.</div>
+          <button class="btn btn-danger btn-full" data-action="clearAllData">🗑 Clear All Data</button>
+        </div>
+      </div>
+
+      <!-- BROADCAST EMAIL -->
+      <div class="panel" id="panel-broadcast">
+        <div class="page-header"><div><div class="page-title">📧 Broadcast Email</div><div class="page-sub">Send free emails to all registered patients &amp; doctors — powered by Resend (100/day free)</div></div></div>
+        <div id="bc-email-status" class="card" style="margin-bottom:18px;"></div>
+        <div class="g2" style="margin-bottom:18px;">
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-title" style="margin-bottom:10px;">📋 Recipients</div>
+            <div class="fg" style="margin:0;"><label for="bc-to">Send to</label>
+              <select id="bc-to" data-action-change="loadBroadcastContacts" style="width:100%;padding:10px 14px;background:var(--surface2);border:1.5px solid var(--border);border-radius:11px;color:var(--text);font-family:inherit;font-size:13px;">
+                <option value="all">All (Doctors + Patients)</option>
+                <option value="doctors">Doctors only</option>
+                <option value="patients">Patients only</option>
+              </select>
+            </div>
+            <div id="bc-contacts-list" style="max-height:200px;overflow-y:auto;margin-top:10px;"></div>
+            <div id="bc-contacts-count" style="font-size:11px;color:var(--text-muted);margin-top:8px;"></div>
+          </div>
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-title" style="margin-bottom:10px;">✍ Compose</div>
+            <div class="fg" style="margin:0;"><label>Subject *</label><input id="bc-subject" placeholder="e.g. Clinic hours update, Health advisory..."></div>
+            <div class="fg" style="margin-top:10px;"><label>Message * <span style="font-weight:400;color:var(--text-dim);">(use {name} to personalize)</span></label>
+              <textarea id="bc-body" rows="7" placeholder="Hello {name},&#10;&#10;We wanted to inform you about...&#10;&#10;Best regards,&#10;Your care team" style="width:100%;padding:12px 16px;background:var(--surface2);border:1.5px solid var(--border);border-radius:11px;color:var(--text);font-family:inherit;font-size:13px;resize:vertical;outline:none;"></textarea>
+            </div>
+            <div id="bc-msg" class="msg" style="margin-top:10px;"></div>
+            <div style="display:flex;gap:8px;margin-top:12px;">
+              <button class="btn btn-primary" id="bc-send-btn" data-action="sendBroadcastEmail">📧 Send Email to All</button>
+              <button class="btn btn-ghost" data-action="previewBroadcast">👁 Preview</button>
+            </div>
+          </div>
+        </div>
+        <div id="bc-result" style="margin-top:16px;"></div>
+      </div>
+
+      <!-- BILLING & CLAIMS -->
+      <div class="panel" id="panel-billing">
+        <div class="page-header"><div><div class="page-title">💰 Billing &amp; Claims</div><div class="page-sub">ICD-10/CPT coding, claims, insurance, payments</div></div></div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;" id="billing-stats"></div>
+        <div style="display:flex;gap:4px;background:var(--surface2);padding:3px;border-radius:8px;margin-bottom:20px;width:fit-content;">
+          <button class="btn btn-ghost btn-sm active" data-action="switchBillingTab:invoices,@this">📄 Invoices</button>
+          <button class="btn btn-ghost btn-sm" data-action="switchBillingTab:claims,@this">📤 Claims</button>
+          <button class="btn btn-ghost btn-sm" data-action="switchBillingTab:payments,@this">💳 Payments</button>
+          <button class="btn btn-ghost btn-sm" data-action="switchBillingTab:insurance,@this">🏥 Insurance</button>
+          <button class="btn btn-ghost btn-sm" data-action="switchBillingTab:codes,@this">🔍 Code Lookup</button>
+        </div>
+        <div id="bv-invoices" class="billing-tab-content"><div id="billing-invoices-list"><div class="empty-card">No invoices yet. Create one from a patient record.</div></div></div>
+        <div id="bv-claims" class="billing-tab-content" style="display:none;"><div id="billing-claims-list"><div class="empty-card">No claims yet.</div></div></div>
+        <div id="bv-payments" class="billing-tab-content" style="display:none;"><div id="billing-payments-list"><div class="empty-card">No payments recorded.</div></div></div>
+        <div id="bv-insurance" class="billing-tab-content" style="display:none;"><div id="billing-insurance-list"><div class="empty-card">No insurance records.</div></div></div>
+        <div id="bv-codes" class="billing-tab-content" style="display:none;">
+          <div class="g2">
+            <div class="card">
+              <div class="card-title" style="margin-bottom:12px;">ICD-10 Code Lookup</div>
+              <div class="fg"><label>Search</label><input id="icd10-search" placeholder="e.g. C71, glioblastoma" data-action-input="lookupICD10"></div>
+              <div id="icd10-results" style="max-height:300px;overflow-y:auto;"></div>
+            </div>
+            <div class="card">
+              <div class="card-title" style="margin-bottom:12px;">CPT Code Lookup</div>
+              <div class="fg"><label>Search</label><input id="cpt-search" placeholder="e.g. MRI, chemotherapy, biopsy" data-action-input="lookupCPT"></div>
+              <div id="cpt-results" style="max-height:300px;overflow-y:auto;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- REPORTS & ANALYTICS -->
+      <div class="panel" id="panel-reports">
+        <div class="page-header"><div><div class="page-title">📊 Reports &amp; Analytics</div><div class="page-sub">Panel health, financial, operational, quality metrics</div></div></div>
+        <div style="display:flex;gap:4px;background:var(--surface2);padding:3px;border-radius:8px;margin-bottom:20px;width:fit-content;">
+          <button class="btn btn-ghost btn-sm active" data-action="switchReportTab:panel,@this">👥 Panel Health</button>
+          <button class="btn btn-ghost btn-sm" data-action="switchReportTab:financial,@this">💰 Financial</button>
+          <button class="btn btn-ghost btn-sm" data-action="switchReportTab:operational,@this">⚙️ Operational</button>
+          <button class="btn btn-ghost btn-sm" data-action="switchReportTab:quality,@this">✅ Quality</button>
+          <button class="btn btn-ghost btn-sm" data-action="switchReportTab:registry,@this">📋 Cancer Registry</button>
+        </div>
+        <div id="rv-panel" class="report-tab-content"><div id="report-panel-health"></div></div>
+        <div id="rv-financial" class="report-tab-content" style="display:none;"><div id="report-financial"></div></div>
+        <div id="rv-operational" class="report-tab-content" style="display:none;"><div id="report-operational"></div></div>
+        <div id="rv-quality" class="report-tab-content" style="display:none;"><div id="report-quality"></div></div>
+        <div id="rv-registry" class="report-tab-content" style="display:none;"><div id="report-registry"></div></div>
+      </div>
+
+      <!-- SETTINGS & COMPLIANCE -->
+      <div class="panel" id="panel-settings">
+        <div class="page-header"><div><div class="page-title">⚙️ Settings &amp; Compliance</div><div class="page-sub">RBAC roles, session policies, data retention, HIPAA compliance</div></div></div>
+        <div class="g2">
+          <div class="settings-section">
+            <h3>🔐 Role-Based Access Control</h3>
+            <div id="settings-roles-list"></div>
+            <div style="margin-top:12px;border-top:1px solid var(--border);padding-top:12px;">
+              <div class="card-title" style="font-size:12px;margin-bottom:8px;">Add Custom Role</div>
+              <div class="g2"><div class="fg" style="margin:0;"><label for="new-role-name">Role Name</label><input id="new-role-name" placeholder="e.g. Pharmacist"></div></div>
+              <button class="btn btn-primary btn-sm" style="margin-top:8px;" data-action="addCustomRole">+ Add Role</button>
+            </div>
+          </div>
+          <div class="settings-section">
+            <h3>⏱ Session Management</h3>
+            <div style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">HIPAA requires automatic session timeout after inactivity.</div>
+            <div class="fg"><label for="session-timeout">Session Timeout (minutes)</label><input type="number" id="session-timeout" value="30" min="5" max="120"></div>
+            <div class="fg"><label for="max-login-attempts">Max Failed Login Attempts</label><input type="number" id="max-login-attempts" value="5" min="3" max="10"></div>
+            <button class="btn btn-primary btn-sm" style="margin-top:8px;">💾 Save Policies</button>
+          </div>
+        </div>
+        <div class="g2">
+          <div class="settings-section">
+            <h3>📦 Data Retention Policies</h3>
+            <div id="settings-retention-list"></div>
+          </div>
+          <div class="settings-section">
+            <h3>🚨 Break-the-Glass Access Log</h3>
+            <div style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">Emergency access to restricted records. All actions are logged.</div>
+            <div id="settings-breakglass-log"></div>
+          </div>
+        </div>
+        <div class="settings-section">
+          <h3>🔐 Two-Factor Coverage</h3>
+          <div style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">Privileged accounts (doctor, admin, specialist, lab) and whether they hold an authenticator. Set <code>REQUIRE_PRIVILEGED_2FA=true</code> to make enrolment mandatory — a privileged session then reaches nothing but the authenticator setup until it is enrolled.</div>
+          <div id="settings-2fa-list"></div>
+        </div>
+        <div class="settings-section">
+          <h3>🧪 Lab Reference Ranges</h3>
+          <div style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">Age/sex-aware normal bands used by delta-check &amp; result flagging. Edits are audit-logged.</div>
+          <div id="settings-ranges-list" style="max-height:280px;overflow:auto;"></div>
+          <div class="g2" style="margin-top:12px;">
+            <div class="fg" style="margin:0;"><label for="rng-bio">Analyte</label><input id="rng-bio" placeholder="e.g. Creatinine"></div>
+            <div class="fg" style="margin:0;"><label for="rng-unit">Unit</label><input id="rng-unit" placeholder="mg/dL"></div>
+            <div class="fg" style="margin:0;"><label for="rng-sex">Sex</label><select id="rng-sex"><option value="any">Any</option><option value="male">Male</option><option value="female">Female</option></select></div>
+            <div class="fg" style="margin:0;"><label for="rng-min">Min</label><input type="number" id="rng-min" step="any"></div>
+            <div class="fg" style="margin:0;"><label for="rng-max">Max</label><input type="number" id="rng-max" step="any"></div>
+            <div class="fg" style="margin:0;"><label for="rng-agemin">Age ≥</label><input type="number" id="rng-agemin" value="0" min="0" max="120"></div>
+          </div>
+          <button class="btn btn-primary btn-sm" style="margin-top:8px;" data-action="rngAdd">+ Add / Update Range</button>
+        </div>
+        <div class="settings-section">
+          <h3>🔗 FHIR R4 Server</h3>
+          <div style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">Configure external FHIR server for data exchange.</div>
+          <div class="g2">
+            <div class="fg" style="margin:0;"><label for="fhir-server-base">FHIR Server Base URL</label><input id="fhir-server-base" placeholder="https://hapi.fhir.org/baseR4"></div>
+            <div class="fg" style="margin:0;"><label for="fhir-api-key">API Key (optional)</label><input id="fhir-api-key" placeholder="Bearer token or API key" type="password"></div>
+          </div>
+          <button class="btn btn-primary btn-sm" style="margin-top:8px;">💾 Save FHIR Config</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ═══ COMMAND-PALETTE PATIENT SEARCH (Ctrl+K) ═══ -->
+<div class="overlay" id="search-palette" role="dialog" aria-modal="true" aria-label="Patient search">
+  <div class="modal" style="max-width:560px;padding:20px">
+    <input id="palette-q" class="search-bar" type="text" placeholder="Search patients by name or MRN…" aria-label="Search patients"
+           autocomplete="off" data-action-input="renderPaletteResults">
+    <div id="palette-results" role="listbox" aria-label="Search results" style="margin-top:12px;max-height:50vh;overflow-y:auto"></div>
+  </div>
+</div>
+
+<!-- ═══ RECORD SHELL ═══ -->
+<div class="record-shell" id="record-shell">
+  <div class="record-topbar">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <span style="font-weight:800;font-size:14px;" id="rec-pat-name">Patient</span>
+      <span style="font-size:11px;opacity:.7;font-family:var(--mono);" id="rec-pat-mrn">MRN: —</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button class="btn btn-ghost btn-sm" data-action="closeRecord">✕ Close</button>
+      <button class="btn btn-primary btn-sm" data-action="saveRecord">⬆ Save Record</button>
+    </div>
+  </div>
+  <div class="record-body">      <div class="record-nav" role="navigation" aria-label="Record sections">
+      <div style="font-size:9px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--text-dim);padding:12px 14px 4px;">Clinical</div>
+      <button class="rnav-item active" data-action="showRTab:rt-identity,@this">🪪 Identity</button>
+      <button class="rnav-item" data-action="showRTab:rt-metrics,@this">📊 Metrics</button>
+      <button class="rnav-item" data-action="showRTab:rt-diagnosis,@this">🔬 Diagnosis</button>
+      <div style="font-size:9px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--text-dim);padding:14px 14px 4px;">Treatment</div>
+      <button class="rnav-item" data-action="showRTab:rt-prescriptions,@this">💊 Prescriptions</button>
+      <button class="rnav-item" data-action="showRTab:rt-clinical-support,@this">⚕️ CDS</button>
+      <button class="rnav-item" data-action="showRTab:rt-treatment,@this">⚡ Treatment</button>
+      <button class="rnav-item" data-action="showRTab:rt-chemo,@this">🧪 Chemo</button>
+      <div style="font-size:9px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--text-dim);padding:14px 14px 4px;">Care</div>
+      <button class="rnav-item" data-action="showRTab:rt-labs,@this">🧪 Labs</button>
+      <button class="rnav-item" data-action="showRTab:rt-imaging,@this">🖼 Imaging</button>
+      <button class="rnav-item" data-action="showRTab:rt-logs">📋 Daily Logs</button>
+      <button class="rnav-item" data-action="showRTab:rt-trends">📉 Trends</button>
+      <button class="rnav-item" data-action="showRTab:rt-mdt,@this">🏛 Tumor Board</button>
+      <button class="rnav-item" data-action="showRTab:rt-notes,@this">📝 Notes</button>
+      <button class="rnav-item" data-action="showRTab:rt-docs,@this">📎 Docs</button>
+      <div style="font-size:9px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--text-dim);padding:14px 14px 4px;">Tracking</div>
+      <button class="rnav-item" data-action="showRTab:rt-appointments,@this">🗓 Appts</button>
+      <button class="rnav-item" data-action="showRTab:rt-outcomes,@this">📈 Outcomes</button>
+      <button class="rnav-item" data-action="showRTab:rt-billing,@this">💰 Billing</button>
+      <button class="rnav-item" data-action="showRTab:rt-export,@this">📄 Export</button>
+    </div>
+    <div class="record-content" id="record-content"></div>
+  </div>
+</div>
+
+<!-- ═══ ICD LOOKUP MODAL ═══ -->
+<div class="overlay" id="icd-lookup-modal">
+  <div class="modal modal-xl" style="max-height:80vh;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+      <div><div class="modal-title">ICD Code Browser</div><div style="font-size:11px;color:var(--text-muted);">ICD-10-CM &amp; ICD-11 · Neuro-Oncology codes</div></div>
+      <button class="btn btn-ghost btn-sm" data-action="closeOverlay:icd-lookup-modal">✕ Close</button>
+    </div>
+    <input id="icd-search" placeholder="Search by code or name…" data-action-input="filterICD" style="width:100%;padding:9px 12px;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;color:var(--text);font-family:inherit;font-size:13px;outline:none;margin-bottom:12px;">
+    <div style="display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap;">
+      <button class="icd-filter-btn active" data-action="setICDFilter:all,@this">All</button>
+      <button class="icd-filter-btn" data-action="setICDFilter:icd10,@this">ICD-10-CM</button>
+      <button class="icd-filter-btn" data-action="setICDFilter:icd11,@this">ICD-11</button>
+      <button class="icd-filter-btn" data-action="setICDFilter:malignant,@this">Malignant</button>
+      <button class="icd-filter-btn" data-action="setICDFilter:benign,@this">Benign</button>
+    </div>
+    <div id="icd-results" style="max-height:400px;overflow-y:auto;"></div>
+    <div id="icd-selected-preview" style="display:none;margin-top:12px;padding:12px;background:var(--blue-pale);border-radius:8px;"></div>
+  </div>
+</div>
+
+<!-- ═══ ADD PATIENT MODAL ═══ -->
+<div class="overlay" id="add-pat-modal">
+  <div class="modal">
+    <div class="modal-title">Add New Patient</div>
+    <div class="modal-sub">Patient credentials will be generated and shown once.</div>
+    <div class="msg err" id="ap-msg"></div>
+    <div class="g2">
+      <div class="fg"><label>Full Name *</label><input id="ap-name" placeholder="Patient name"></div>
+      <div class="fg"><label>Email</label><input id="ap-email" type="email" placeholder="patient@email.com"></div>
+      <div class="fg"><label for="ap-dob">Date of Birth</label><input type="date" id="ap-dob" data-action-input="calcAddPatAge"></div>
+      <div class="fg"><label>Age</label><input id="ap-age" readonly placeholder="Auto"></div>
+      <div class="fg"><label for="ap-gender">Gender</label><select id="ap-gender"><option>Male</option><option>Female</option><option>Other</option></select></div>
+      <div class="fg"><label for="ap-blood">Blood Group</label><select id="ap-blood"><option>O+</option><option>O-</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>Unknown</option></select></div>
+      <div class="fg"><label>Phone</label><input id="ap-phone" placeholder="+1 234 567 890"></div>
+      <div class="fg"><label>Diagnosis *</label><input id="ap-diag" placeholder="e.g. Glioblastoma"></div>
+      <div class="fg"><label for="ap-phase">Treatment Phase</label><select id="ap-phase"><option>Diagnosis</option><option>Pre-Treatment</option><option>Treatment Phase</option><option>Post-Treatment</option><option>Monitoring</option><option>Palliative</option></select></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px;">
+      <button class="btn btn-ghost" style="flex:1;" data-action="closeOverlay:add-pat-modal">Cancel</button>
+      <button class="btn btn-primary" style="flex:2;" data-action="createPatient">Create Patient</button>
+    </div>
+    <!-- Credentials display (shown after creation) -->
+    <div id="ap-creds" style="display:none;margin-top:16px;">
+      <div class="cred-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <div class="cred-label" style="margin-bottom:0">✅ Patient Login Credentials</div>
+          <button data-action="closeOverlay:add-pat-modal" data-hover="border+color:var(--blue):var(--border),var(--text-muted)" style="background:none;border:1.5px solid var(--border);border-radius:8px;color:var(--text-muted);width:28px;height:28px;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s">✕</button>
+        </div>
+        <div class="cred-row"><span class="cred-key">MRN</span><span class="cred-val" id="ap-creds-mrn"></span></div>
+        <div class="cred-row"><span class="cred-key">Password</span><span class="cred-val" id="ap-creds-pass" style="word-break:break-all;"></span></div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:10px;">⚠ Copy these now — password cannot be viewed again after closing.</div>
+        <div style="display:flex;gap:8px;margin-top:14px">
+          <button class="btn btn-ghost" style="flex:1" id="ap-creds-copy-btn" data-action="copyPatientCreds">📋 Copy</button>
+          <button class="btn btn-primary" style="flex:2" data-action="printPatientWelcomeCard">🖨 Print Welcome Card</button>
+        </div>
+        <button class="btn btn-primary btn-full" style="margin-top:8px" data-action="closeOverlay:add-pat-modal">Done — Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ADD LAB MODAL ═══ -->
+<div class="overlay" id="add-lab-modal">
+  <div class="modal">
+    <div class="modal-title">Add Laboratory</div>
+    <div class="modal-sub">Auto-generates login credentials for the lab portal.</div>
+    <div class="g2">
+      <div class="fg"><label>Lab Name *</label><input id="lab-name" placeholder="City Diagnostics"></div>
+      <div class="fg"><label>Contact Person</label><input id="lab-contact" placeholder="Lab Manager"></div>
+      <div class="fg"><label>Phone</label><input id="lab-phone" placeholder="+1 234 567"></div>
+      <div class="fg"><label>Email</label><input id="lab-email" type="email" placeholder="lab@diagnostics.com"></div>
+      <div class="fg"><label>Address</label><input id="lab-address" placeholder="City, State"></div>
+      <div class="fg"><label>Specialty</label><input id="lab-specialty" placeholder="Clinical Pathology"></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px;">
+      <button class="btn btn-ghost" style="flex:1;" data-action="closeOverlay:add-lab-modal">Cancel</button>
+      <button class="btn btn-primary" style="flex:2;" data-action="createLab">Create Lab</button>
+    </div>
+  </div>
+</div>
+<div id="lab-creds-display" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:600;background:var(--surface);border:2px solid var(--green);border-radius:16px;padding:24px;width:90%;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,.4);"></div>
+
+<!-- ═══ NAV FAB (mobile) ═══ -->
+<div id="nav-backdrop" data-action="document.body.classList.remove:nav-open"></div>
+<button id="nav-fab" data-action="document.body.classList.toggle:nav-open">☰</button>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- SCRIPT BLOCK 1 — Core, Auth, Storage                       -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- Full-size image viewer (opened from the imaging gallery) -->
+<div id="img-viewer" role="dialog" aria-modal="true" aria-label="Image viewer" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.85);align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;" data-action="imgCloseViewer">
+  <img id="img-viewer-img" alt="" data-action="stop" style="max-width:92vw;max-height:82vh;border-radius:10px;background:#fff;box-shadow:0 20px 60px rgba(0,0,0,.6);">
+  <div id="img-viewer-cap" style="color:#e5e7eb;font-size:12px;text-align:center;max-width:80vw;"></div>
+  <button class="btn btn-ghost btn-sm" data-action="stop;;imgCloseViewer" style="color:#fff;border-color:rgba(255,255,255,.3);">✕ Close</button>
+</div>
+<!-- DICOM viewer (Cornerstone3D, loaded lazily on first DICOM open) -->
+<div id="img-dcm-viewer" role="dialog" aria-modal="true" aria-label="DICOM viewer" style="display:none;position:fixed;inset:0;z-index:10000;background:#0b0f16;flex-direction:column;">
+  <div style="display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid rgba(255,255,255,.12);color:#e5e7eb;flex-wrap:wrap;">
+    <strong id="img-dcm-title" style="font-size:12.5px;">DICOM</strong>
+    <span id="img-dcm-status" style="color:#9ca3af;font-size:11px;"></span>
+    <span style="margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+      <button class="btn btn-ghost btn-sm" data-action="imgDcmZoom:-1" style="color:#e5e7eb;border-color:rgba(255,255,255,.2);">−</button>
+      <button class="btn btn-ghost btn-sm" data-action="imgDcmZoom:1" style="color:#e5e7eb;border-color:rgba(255,255,255,.2);">+</button>
+      <button class="btn btn-ghost btn-sm" data-action="imgDcmReset" style="color:#e5e7eb;border-color:rgba(255,255,255,.2);">Reset</button>
+      <a id="img-dcm-download" class="btn btn-ghost btn-sm" href="#" style="color:#e5e7eb;border-color:rgba(255,255,255,.2);text-decoration:none;">Download</a>
+      <button class="btn btn-ghost btn-sm" data-action="imgDcmClose" style="color:#fff;border-color:rgba(255,255,255,.3);">✕ Close</button>
+    </span>
+  </div>
+  <div id="img-dcm-element" style="flex:1;background:#000;touch-action:none;min-height:0;"></div>
+</div>
+<script src="js/actions.js"></script>
+<script src="js/vendor/qrcode-generator.js"></script>
+<script src="sync-client.js"></script>
+<script src="js/ui.js?v=20261006a"></script>
+<script src="js/secure-store.js"></script>
+<script src="js/utils.js?v=20261001a"></script>
+<script src="js/telehealth-ws.js"></script>
+<script src="js/rtc-config.js?v=20261003a"></script>
+<script src="js/readonly-banner.js"></script>
+<script src="js/recover.js"></script>
+<script src="js/page/index-1-helpers.js?v=20260930c"></script>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- SCRIPT BLOCK 2 — Record Tabs                               -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<script src="js/page/index-2-record.js?v=20261001a"></script>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- SCRIPT BLOCK 3 — New Features                              -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<script src="js/page/index-3-reports.js?v=20261006a"></script>
+
+<!-- Standalone mode: hide portal switcher when loaded from a separate app -->
+<script src="js/page/index-4-standalone.js"></script>
+<script src="js/page/index-5-imaging.js?v=20261202b"></script>
+<script src="js/push-client.js"></script>
+</body>
+</html>

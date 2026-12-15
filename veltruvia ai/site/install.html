@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Install VELTRUVIA — Windows</title>
+<meta name="description" content="Install the VELTRUVIA Server, Doctor, Patient and Lab apps on Windows, and register the first administrator.">
+<link rel="icon" href="assets/brand/veltruvia-suite.jpg">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="site-header">
+  <a class="brand" href="index.html"><span class="brand-mark"><img src="assets/brand/veltruvia-suite.jpg" alt=""></span> VELTRUVIA</a>
+  <nav class="nav" aria-label="Main">
+    <a href="index.html">Home</a>
+    <a href="install.html" aria-current="page">Install</a>
+    <a href="android.html">Android</a>
+    <a href="verify.html">Verify</a>
+    <a href="changelog.html">Changelog</a>
+  </nav>
+</header>
+
+<main>
+
+  <div class="narrow page-head">
+    <h1>Install on Windows</h1>
+    <p class="lead">Four apps, one of which is the server. The order matters: install the Server first, then the apps that connect to it.</p>
+  </div>
+
+  <div class="narrow doc">
+
+    <h2>Which file to pick</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>File</th><th>Use it when</th><th>Where it puts things</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code>VELTRUVIA-&lt;App&gt;-Setup.exe</code></td>
+            <td>Normal clinic install. Adds Start-menu and desktop shortcuts and an uninstaller.</td>
+            <td>Program Files, one install directory</td>
+          </tr>
+          <tr>
+            <td><code>VELTRUVIA-&lt;App&gt;-Portable.zip</code></td>
+            <td>No admin rights, demo laptop, USB stick, or a machine you cannot install software on.</td>
+            <td>Wherever you unzip it</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The portable zip is the same application with the runtime included — unzip the whole folder, then run the <code>.exe</code> inside it. Running the exe from inside the zip without extracting will not work.</p>
+
+    <h2>Steps</h2>
+    <ol>
+      <li><strong>Install the Server.</strong> Run <code>VELTRUVIA-Server-Setup.exe</code> on the machine that will stay on. It listens on <code>127.0.0.1:3000</code> by default and opens a small status window.</li>
+      <li><strong>Confirm it answers.</strong> Open <code>http://127.0.0.1:3000/health</code> in a browser. A JSON status reply means the backend is up. If port 3000 is busy, the server window prints the fallback port it chose.</li>
+      <li><strong>Install Doctor</strong> (<code>VELTRUVIA-Doctor-Setup.exe</code>) on the clinician's PC. It finds the server automatically through the shared <code>config/server-config.json</code> and falls back to its own local database if the server is offline.</li>
+      <li><strong>Install Lab and Patient</strong> the same way, or use the Android apps for phones — see <a href="android.html">Android</a>.</li>
+      <li><strong>Register the first administrator</strong> in the Doctor app.</li>
+    </ol>
+
+    <h2>First run: there are no default accounts</h2>
+    <p>A fresh install has no users and no seeded credentials. Register the first account through the Doctor app (or <code>POST /api/auth/register</code>) and it becomes the administrator. Do not look for a shipped username and password — there isn't one.</p>
+    <div class="callout info">
+      <p><strong>Demo mode is opt-in and not for real data.</strong> Setting <code>VELTRUVIA_DEMO=true</code> seeds the sample accounts used in trials; the demo admin's password is generated at random on first run, printed to the console once, and saved to <code>.demo-admin-password</code> beside the database. Leave it unset for a clinic.</p>
+    </div>
+
+    <h2>SmartScreen and the "Unknown publisher" warning</h2>
+    <p>The installers are not signed with a CA-issued certificate yet, so Windows shows <strong>Windows protected your PC</strong> on first launch. That is expected, not a sign of a bad download.</p>
+    <p>To continue: <em>More info</em> → <em>Run anyway</em>. Before you do, confirm the file is the real build — the published SHA-256 for every asset is on the <a href="verify.html">Verify</a> page and in <code>SHA256SUMS.txt</code> on the release. If the hash matches, the binary is byte-for-byte the one the release workflow built.</p>
+
+    <h2>Where the data lives</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Path</th><th>Contents</th></tr></thead>
+        <tbody>
+          <tr><td><code>&lt;install root&gt;/data/veltruvia.db</code></td><td>SQLite database in WAL mode, with automatic backups beside it</td></tr>
+          <tr><td><code>&lt;install root&gt;/data/chain.json</code></td><td>The shared append-only audit chain all four apps append to</td></tr>
+          <tr><td><code>&lt;install root&gt;/data/images</code></td><td>Uploaded imaging studies (outside the database snapshot)</td></tr>
+          <tr><td><code>&lt;install root&gt;/config/server-config.json</code></td><td>How the client apps discover the server</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Back up the whole <code>data/</code> directory, plus <code>config/</code> if you want clients to reconnect without being pointed at the server again. The Server app also keeps the newest 30 boot snapshots under <code>data/backups/</code> and quarantines a database that fails its header check instead of deleting it.</p>
+
+    <h2>Configuration</h2>
+    <p>Production settings come from a <code>.env</code> file at the install root. Never commit it, and never reuse a key between clinics.</p>
+    <ul>
+      <li><code>JWT_SECRET</code>, <code>PHI_ENCRYPTION_KEY</code> — required in production; development generates them automatically.</li>
+      <li><code>HOST</code> — defaults to <code>127.0.0.1</code>, so data stays on the machine. Set <code>0.0.0.0</code> only to deliberately share on a LAN.</li>
+      <li><code>TLS_KEY</code> / <code>TLS_CERT</code> — enables HTTPS. Real patient data on a network needs this.</li>
+      <li><code>PORT</code>, <code>DB_PATH</code>, <code>BACKUP_INTERVAL_MS</code>, <code>MLLP_ENABLED</code> — operational knobs.</li>
+    </ul>
+
+    <h2>Troubleshooting</h2>
+    <h3>The client app cannot find the server</h3>
+    <p>Check that the Server app is running and that <code>http://127.0.0.1:3000/health</code> answers. On a LAN, both machines need the server's <code>HOST</code> set to <code>0.0.0.0</code> and a firewall rule for the port.</p>
+    <h3>The workspace is empty after installing</h3>
+    <p>That is normal for a fresh install — no accounts exist until you register the first administrator. See <em>First run</em> above.</p>
+    <h3>The installer is blocked with no "Run anyway"</h3>
+    <p>Some managed Windows environments remove that option. Use the portable zip instead; it needs no installer and no admin rights.</p>
+    <h3>A database file was quarantined</h3>
+    <p>If the file lost its SQLite header (a process killed mid-write), the server renames it <code>*.corrupt-&lt;timestamp&gt;</code> and restores the newest valid backup. Nothing is deleted — inspect the quarantined file before removing it.</p>
+
+    <h2>Uninstalling</h2>
+    <p>Use <em>Apps &amp; features</em> for the installed apps. The <code>data/</code> directory is not removed, deliberately: it holds patient records and the audit chain. Delete it only after you have taken and verified a backup.</p>
+
+    <h2>Building from source instead</h2>
+    <p>The releases here are produced by the repository's release workflow on Windows runners. Building locally needs Node 22 and, for the installers, Windows or wine; the full command set is in <a href="https://github.com/sakshibiradar022002-wq/oncoconnect1/blob/main/BUILDING.md">BUILDING.md</a>.</p>
+
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>VELTRUVIA · neuro-oncology EMR suite</span>
+    <nav aria-label="Footer">
+      <a href="index.html">Home</a>
+      <a href="android.html">Android</a>
+      <a href="verify.html">Verify</a>
+      <a href="changelog.html">Changelog</a>
+    </nav>
+  </div>
+</footer>
+
+</body>
+</html>

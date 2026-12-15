@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en" data-app="lab">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="VELTRUVIA Lab">
+<meta name="theme-color" content="#6d28d9">
+<title>VELTRUVIA — Lab Portal</title>
+<meta name="veltruvia-api-base" content="">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icons/lab-192.png">
+<link rel="icon" type="image/png" href="/icons/lab-192.png">
+<link href="/fonts/fonts.css" rel="stylesheet"><link href="/css/lab.css" rel="stylesheet">
+</head>
+
+<body>
+<a class="skip-link" href="#app-shell">Skip to main content</a>
+
+<!-- ═══ SPLASH SCREEN ═══ -->
+<div id="splash">
+  <div class="splash-icon"><img src="/icons/brand/veltruvia-lab.jpg" alt="VELTRUVIA Lab" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"></div>
+  <div class="splash-title">VELTRUVIA Lab</div>
+  <div class="splash-sub">Laboratory Management Portal</div>
+  <div class="splash-loader"><div class="splash-loader-bar"></div></div>
+</div>
+
+<!-- ═══ AUTH SCREEN ═══ -->
+<div id="auth-screen" style="display:none">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-logo-icon"><img src="/icons/brand/veltruvia-lab.jpg" alt="VELTRUVIA Lab" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"></div>
+      <div class="auth-title">VELTRUVIA Lab</div>
+      <div class="auth-sub">Laboratory Portal</div>
+    </div>
+    <div class="err-box" id="login-err"></div>
+    <div class="fg"><label>Username</label><input id="li-user" placeholder="lab_username" autocomplete="username"></div>
+    <div class="fg"><label>Password</label><span class="pw-wrap"><input id="li-pass" type="password" placeholder="••••••••" autocomplete="current-password"></span></div>
+    <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-muted);margin-bottom:12px;cursor:pointer"><input type="checkbox" id="stay-signed-in-lab" checked style="width:16px;height:16px;accent-color:var(--purple)"> Stay signed in on this device</label>
+    <button class="big-btn btn-purple" data-action="doLogin" style="margin-bottom:12px">Sign In →</button>
+    <div style="text-align:center;margin-bottom:10px;"><a href="#" data-recover="lab" style="font-size:12.5px;color:#7dd3fc;text-decoration:none;">Forgot password?</a></div>
+
+  </div>
+</div>
+
+<!-- ═══ MAIN APP ═══ -->
+<div id="app-shell" role="main">
+  <!-- TOPBAR (becomes sidebar on desktop) -->
+  <div class="topbar">
+    <div>
+      <h1 class="topbar-title" style="margin:0;">🔬 VELTRUVIA Lab</h1>
+      <div class="topbar-sub" id="lab-greeting">Laboratory Portal</div>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="nav-item active" id="nav-dashboard" data-action="goScreen:dashboard"><span class="nav-ico">📊</span> Dashboard</button>
+      <button class="nav-item" id="nav-tasks" data-action="goScreen:tasks"><span class="nav-ico">📋</span> Tasks</button>
+      <button class="nav-item" id="nav-upload" data-action="goScreen:upload"><span class="nav-ico">📤</span> Upload</button>
+      <button class="nav-item" id="nav-history" data-action="goScreen:history"><span class="nav-ico">📊</span> History</button>
+      <button class="nav-item" id="nav-settings" data-action="goScreen:settings"><span class="nav-ico">⚙️</span> Settings</button>
+    </nav>
+    <button class="topbar-btn" data-action="doLogout">Sign Out</button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="screen active" id="screen-dashboard" role="region" aria-label="Lab dashboard" tabindex="0">
+    <div class="page-title">Dashboard</div>
+    <div class="page-sub" id="dash-date"></div>
+    <div class="stats-grid">
+      <div class="stat-card orange"><div class="stat-emoji">📋</div><div class="stat-value" id="st-pending">0</div><div class="stat-label">Pending</div></div>
+      <div class="stat-card green"><div class="stat-emoji">✅</div><div class="stat-value" id="st-done">0</div><div class="stat-label">Completed</div></div>
+      <div class="stat-card red"><div class="stat-emoji">🔴</div><div class="stat-value" id="st-urgent">0</div><div class="stat-label">Urgent</div></div>
+      <div class="stat-card blue"><div class="stat-emoji">👥</div><div class="stat-value" id="st-patients">0</div><div class="stat-label">Patients</div></div>
+    </div>
+    <div class="sec-head">🔬 Instrument / HL7 Feed</div>
+    <div id="instrument-status-card" class="info-card" style="border-left:4px solid var(--blue)"><div class="empty-card" style="margin:0">Checking MLLP listener…</div></div>
+
+    <div class="sec-head">⚡ Quick Actions</div>
+    <div class="actions-grid">
+      <div class="action-btn" data-action="goScreen:tasks"><div class="action-icon">📋</div><div class="action-label">View Tasks</div><div class="action-sub">Assigned tests</div></div>
+      <div class="action-btn" data-action="goScreen:upload"><div class="action-icon">📤</div><div class="action-label">Upload Results</div><div class="action-sub">Submit reports</div></div>
+      <div class="action-btn" data-action="goScreen:history"><div class="action-icon">📊</div><div class="action-label">History</div><div class="action-sub">Past submissions</div></div>
+      <div class="action-btn" data-action="goScreen:settings"><div class="action-icon">⚙️</div><div class="action-label">Settings</div><div class="action-sub">Profile & more</div></div>
+    </div>
+    <div class="sec-head">🕐 Recent Activity</div>
+    <div id="dash-activity"><div class="empty-card">No recent activity.</div></div>
+  </div>
+
+  <!-- TASKS -->
+  <div class="screen" id="screen-tasks" role="region" aria-label="Assigned tasks" tabindex="0">
+    <div class="page-title">Assigned Tasks</div>
+    <div class="page-sub">Lab tests assigned by your doctor</div>
+    <input class="search-bar" placeholder="🔍 Search tasks..." id="task-search" data-action-input="renderTasks" style="margin-bottom:12px">
+    <div id="task-list"></div>
+  </div>
+
+  <!-- UPLOAD -->
+  <div class="screen" id="screen-upload" role="region" aria-label="Upload results" tabindex="0">
+    <div class="page-title">Upload Results</div>
+    <div class="page-sub">Submit lab test reports</div>
+    <div id="upload-content"></div>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="screen" id="screen-history" role="region" aria-label="Results history" tabindex="0">
+    <div class="page-title">Results History</div>
+    <div class="page-sub">Past test submissions</div>
+    <input class="search-bar" placeholder="🔍 Search history..." id="hist-search" data-action-input="renderHistory" style="margin-bottom:12px">
+    <div id="history-list"></div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="screen" id="screen-settings" role="region" aria-label="Lab settings" tabindex="0">
+    <div class="page-title">Settings</div>
+    <div class="page-sub">Lab profile & preferences</div>
+    <div id="settings-content"></div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav" role="navigation" aria-label="Lab sections">
+    <button class="nav-btn active" id="nav-dashboard" data-action="goScreen:dashboard"><div class="nav-icon">📊</div><div class="nav-label">Dashboard</div></button>
+    <button class="nav-btn" id="nav-tasks" data-action="goScreen:tasks"><div class="nav-icon">📋</div><div class="nav-label">Tasks</div></button>
+    <button class="nav-btn" id="nav-upload" data-action="goScreen:upload"><div class="nav-icon">📤</div><div class="nav-label">Upload</div></button>
+    <button class="nav-btn" id="nav-history" data-action="goScreen:history"><div class="nav-icon">📊</div><div class="nav-label">History</div></button>
+    <button class="nav-btn" id="nav-settings" data-action="goScreen:settings"><div class="nav-icon">⚙️</div><div class="nav-label">Settings</div></button>
+  </div>
+</div>
+
+<!-- ═══ TASK DETAIL SHEET ═══ -->
+<div class="sheet-overlay" id="task-detail-sheet">
+  <div class="sheet">
+    <div class="sheet-title">Task Details <button class="sheet-x" data-action="closeSheet:task-detail-sheet">✕</button></div>
+    <div id="task-detail-content"></div>
+  </div>
+</div>
+
+<!-- ═══ BATCH CSV SHEET ═══ -->
+<div class="sheet-overlay" id="batch-sheet">
+  <div class="sheet">
+    <div class="sheet-title">Batch Upload <button class="sheet-x" data-action="closeSheet:batch-sheet">✕</button></div>
+    <div style="font-size:12px;color:var(--text-muted);margin-bottom:14px">Upload multiple results at once.<br>CSV format: <code style="background:var(--surface2);padding:2px 6px;border-radius:4px;font-size:11px">MRN, Test Name, Date, Results, Notes</code></div>
+    <div class="fg"><label>CSV File</label><input type="file" id="batch-file" accept=".csv" aria-label="Batch CSV file" data-action-change="previewBatchCSV:@this" style="font-size:12px"></div>
+    <div id="batch-preview" style="display:none"></div>
+    <button class="big-btn btn-purple" data-action="submitBatchCSV" id="batch-submit" style="display:none;margin-top:8px">📤 Upload All Results</button>
+  </div>
+</div>
+
+<script src="js/qr-pairing.js"></script>
+<script src="js/mobile-api.js?v=20261002b"></script>
+<script src="sync-client.js"></script>
+<script src="js/actions.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/secure-store.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/page/lab-1-app.js?v=20261002b"></script>
+<script src="js/recover.js"></script>
+<script src="js/push-client.js"></script>
+</body>
+</html>

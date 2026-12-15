@@ -1,0 +1,19 @@
+VELTRUVIA 2.7.5 — Release Notes
+===============================
+
+Downloads work end to end. The download page streams release files through
+this server instead of navigating to GitHub, so a browser or embedded view
+that blocks cross-origin navigation no longer turns the download buttons
+into dead clicks. The proxy falls back to the previous release if the newest
+asset is missing.
+
+VELTRUVIA Doctor ships its own backend. Installing Doctor also installs the
+API and the database with it: on first launch Doctor starts the backend
+headlessly, keeps it running after the window closes, and registers it to
+start at login. There is no separate Server app to install or open. Data,
+keys and backups live in one data directory, and the encryption keys are
+generated once on first run so encrypted records stay readable across
+restarts.
+
+Removed: the "install this portal as an app" banner and its install prompt
+on the download page.

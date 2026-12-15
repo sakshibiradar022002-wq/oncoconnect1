@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VELTRUVIA Admin</title>
+<link rel="icon" type="image/png" href="/icons/server-192.png">
+<meta name="theme-color" content="#2C5EAD">
+<style>
+/* ═══ ADMIN PANEL — Blue & White Aesthetic ═══ */
+:root,[data-theme="light"]{
+  --blue:#2563eb;--blue2:#1d4ed8;--blue-light:#3b82f6;--blue-pale:rgba(37,99,235,.06);
+  --bg:#FAFAFA;--surface:#ffffff;--surface2:#f0f4fa;--border:#dde5f3;--border2:#c0cfe0;
+  --text:#1a2740;--muted:#5a6d8e;--dim:#5a6d8e;--text-dim:#5a6d8e;
+  --red:#b91c1c;--green:#047857;--orange:#d97706;--purple:#7c3aed;
+  --shadow:0 1px 4px rgba(37,99,235,.05);--shadow-lg:0 8px 32px rgba(37,99,235,.08);
+  --card-hover:rgba(37,99,235,.03);--glass:rgba(255,255,255,.96);
+}
+[data-theme="dark"]{
+  --blue:#4a90e2;--blue2:#2563eb;--blue-light:#6ba3ef;--blue-pale:rgba(74,144,226,.08);
+  --bg:#080d1a;--surface:#0f1729;--surface2:#141e33;--border:#1e2d4a;--border2:#2a3d5e;
+  --text:#e2e8f0;--muted:#8494b2;--dim:#8494b2;--text-dim:#8494b2;
+  --red:#ff6b6b;--green:#48c774;--orange:#feca57;--purple:#a78bfa;
+  --shadow:0 2px 8px rgba(0,0,0,.35);--shadow-lg:0 8px 32px rgba(0,0,0,.45);
+  --card-hover:rgba(74,144,226,.05);--glass:rgba(15,23,41,.9);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;transition:background .35s ease,color .35s ease;}
+.top{background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff;padding:14px 22px;display:flex;align-items:center;gap:10px;position:relative;overflow:hidden;}
+.top::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.06) 0%,transparent 50%);pointer-events:none;}
+.top h1{font-size:16px;position:relative;z-index:1;}
+.top .who{margin-left:auto;font-size:12px;opacity:.8;position:relative;z-index:1;}
+.wrap{max-width:960px;margin:24px auto;padding:0 16px;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:18px;box-shadow:var(--shadow);transition:all .25s cubic-bezier(.4,0,.2,1);}
+.card:hover{box-shadow:var(--shadow-lg);transform:translateY(-1px);}
+h2{font-size:14px;margin-bottom:12px;}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px;}
+th{text-align:left;padding:10px 8px;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.6px;border-bottom:2px solid var(--border);background:var(--surface2);font-weight:700;}
+th:first-child{border-radius:10px 0 0 0;}th:last-child{border-radius:0 10px 0 0;}
+td{padding:10px 8px;border-bottom:1px solid var(--border);}
+.badge{font-size:10.5px;font-weight:700;padding:3px 10px;border-radius:9px;}
+.b-on{background:rgba(5,150,105,.08);color:var(--green);}
+.b-off{background:rgba(220,38,38,.08);color:var(--red);}
+button{font-family:inherit;font-size:12px;font-weight:700;border:none;border-radius:10px;padding:8px 16px;cursor:pointer;transition:all .2s ease;}
+button:hover{transform:translateY(-1px);}
+.btn-p{background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff;box-shadow:0 4px 16px rgba(37,99,235,.25);}
+.btn-p:hover{box-shadow:0 6px 24px rgba(37,99,235,.35);}
+.btn-r{background:rgba(220,38,38,.06);color:var(--red);border:1px solid rgba(220,38,38,.12);}
+.btn-r:hover{background:rgba(220,38,38,.1);}
+.btn-g{background:rgba(5,150,105,.06);color:var(--green);border:1px solid rgba(5,150,105,.12);}
+.btn-g:hover{background:rgba(5,150,105,.1);}
+input{width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:10px;font-size:14px;margin-bottom:12px;font-family:inherit;background:var(--surface2);color:var(--text);transition:all .2s ease;}
+input:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-pale);outline:none;}
+#login-card{max-width:380px;margin:8vh auto;}
+.msg{font-size:12.5px;color:var(--red);margin-bottom:8px;min-height:16px;}
+.hint{font-size:11.5px;color:var(--dim);margin-top:10px;line-height:1.6;}
+.skip-link{position:absolute;left:-9999px;top:0;z-index:10000;background:#2563eb;color:#fff;padding:10px 18px;border-radius:0 0 10px 0;font-weight:700;font-size:13px;text-decoration:none;}
+.skip-link:focus{left:0;}
+@media(max-width:700px){.hide-sm{display:none;}td,th{padding:7px 5px;}}
+.tbl-scroll{overflow-x:auto;}
+.theme-btn{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:14px;padding:5px 10px;border-radius:8px;cursor:pointer;transition:all .2s;position:relative;z-index:1;}
+.theme-btn:hover{background:rgba(255,255,255,.25);}
+</style>
+<link href="/fonts/fonts.css" rel="stylesheet">
+</head>
+<body>
+<a class="skip-link" href="#panel">Skip to main content</a>
+<script src="js/actions.js"></script>
+<script src="js/ui.js"></script>
+<header class="top"><span>🛡️</span><h1>VELTRUVIA Admin</h1><div style="margin-left:auto;display:flex;align-items:center;gap:10px;"><a href="/" style="color:#fff;text-decoration:none;font-size:12px;padding:5px 12px;border:1px solid rgba(255,255,255,.2);border-radius:8px;position:relative;z-index:1">👨‍⚕️ Software</a><a href="/patient.html" style="color:#fff;text-decoration:none;font-size:12px;padding:5px 12px;border:1px solid rgba(255,255,255,.2);border-radius:8px;position:relative;z-index:1">📱 App</a><button class="theme-btn" data-action="toggleTheme" id="theme-btn">🌙</button><span class="who" id="who"></span></div></header>
+<script src="js/page/admin-1-boot.js"></script>
+<div class="wrap">
+
+  <div class="card" id="login-card">
+    <h2>Admin sign in</h2>
+    <div class="msg" id="login-msg"></div>
+    <input id="email" type="email" placeholder="Email" aria-label="Email address">
+    <span class="pw-wrap"><input id="pass" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password"></span>
+    <button class="btn-p" style="width:100%;padding:11px;" data-action="doLogin">Sign In →</button>
+    <div class="hint">Only the instance admin (the first registered account) can use this console. Set <b>REQUIRE_DOCTOR_APPROVAL=true</b> in the server environment to make new doctor accounts wait for approval here.</div>
+  </div>
+
+  <div id="panel" role="main" style="display:none;">
+    <!-- Dashboard Metrics -->
+    <div id="dashboard-section">
+      <div class="dash-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:18px;">
+        <div class="card" style="margin-bottom:0;text-align:center;padding:16px;">
+          <div style="font-size:28px;font-weight:800;color:var(--blue2);" id="d-users">—</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;">Total Users</div>
+        </div>
+        <div class="card" style="margin-bottom:0;text-align:center;padding:16px;">
+          <div style="font-size:28px;font-weight:800;color:var(--green);" id="d-active">—</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;">Active Users</div>
+        </div>
+        <div class="card" style="margin-bottom:0;text-align:center;padding:16px;">
+          <div style="font-size:28px;font-weight:800;color:var(--blue);" id="d-sessions">—</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;">Active Sessions</div>
+        </div>
+        <div class="card" style="margin-bottom:0;text-align:center;padding:16px;">
+          <div style="font-size:28px;font-weight:800;color:#7c3aed;" id="d-audit7d">—</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;">Audit Events (7d)</div>
+        </div>
+        <div class="card" style="margin-bottom:0;text-align:center;padding:16px;">
+          <div style="font-size:28px;font-weight:800;color:#ea580c;" id="d-logins">—</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;">Logins (24h)</div>
+        </div>
+        <div class="card" style="margin-bottom:0;text-align:center;padding:16px;">
+          <div style="font-size:28px;font-weight:800;color:var(--dim);" id="d-uptime">—</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;">Uptime</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px;">
+        <div class="card" style="margin-bottom:0;">
+          <h2 style="margin-bottom:8px;">📊 Activity (30 days)</h2>
+          <div id="d-activity-chart" style="height:120px;display:flex;align-items:flex-end;gap:2px;"></div>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <h2 style="margin-bottom:8px;">🔥 Top Actions (7d)</h2>
+          <div id="d-top-actions"></div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px;">
+        <div class="card" style="margin-bottom:0;">
+          <h2 style="margin-bottom:8px;">💾 System Health</h2>
+          <div id="d-health" style="font-size:12.5px;line-height:1.8;"></div>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <h2 style="margin-bottom:8px;">🗄️ Storage</h2>
+          <div id="d-storage" style="font-size:12.5px;line-height:1.8;"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>🚀 First-run setup</h2>
+      <div id="setup-status" style="font-size:12.5px;line-height:1.7;">Loading…</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+        <label class="btn-g" style="font-size:11px;cursor:pointer;">📥 Import patients (CSV)<input type="file" id="csv-file" accept=".csv,text/csv" style="display:none;"></label>
+      </div>
+      <div id="setup-import-result" style="font-size:12px;margin-top:10px;line-height:1.6;"></div>
+    </div>
+    <div class="card">
+      <h2>💾 Backups</h2>
+      <div id="backup-status" style="font-size:12.5px;line-height:1.7;">Loading…</div>
+      <button class="btn-g" data-action="verifyBackup" style="font-size:11px;margin-top:10px;">Verify newest backup</button>
+      <div id="backup-report" style="font-size:12px;margin-top:10px;line-height:1.6;"></div>
+    </div>
+    <div class="card">
+      <h2>👥 Accounts</h2>
+      <div class="tbl-scroll" role="region" aria-label="Accounts table" tabindex="0"><table>
+        <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th class="hide-sm">Role</th><th scope="col">Status</th><th class="hide-sm">Last login</th><th scope="col">Actions</th></tr></thead>
+        <tbody id="users-body"></tbody>
+      </table></div>
+    </div>
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;"><h2>📜 Audit log (latest 100)</h2><button class="btn-g" data-action="exportAuditCSV" style="font-size:11px;">⬇ Export CSV</button></div>
+      <div class="tbl-scroll" role="region" aria-label="Audit log table" tabindex="0"><table>
+        <thead><tr><th scope="col">Time</th><th scope="col">Actor</th><th scope="col">Action</th><th class="hide-sm">Target</th><th class="hide-sm">IP</th></tr></thead>
+        <tbody id="audit-body"></tbody>
+      </table></div>
+    </div>
+  </div>
+</div>
+
+<script src="js/page/admin-2-app.js"></script>
+</body>
+</html>

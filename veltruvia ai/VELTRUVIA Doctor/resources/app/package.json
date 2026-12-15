@@ -1,0 +1,31 @@
+{
+  "name": "veltruvia-doctor",
+  "version": "2.7.12",
+  "description": "VELTRUVIA neuro-oncology EMR - Doctor console",
+  "type": "module",
+  "main": "electron/main-doctor.js",
+  "engines": {
+    "node": "22.x"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.14.0",
+    "@sentry/node": "^7.108.0",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^17.4.2",
+    "electron-updater": "^6.8.9",
+    "ethers": "^6.17.0",
+    "express": "^4.22.3",
+    "express-rate-limit": "^7.4.0",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "nodemailer": "^10.6.2",
+    "sql.js": "^1.14.2",
+    "web-push": "^3.6.7",
+    "ws": "^8.18.0",
+    "zod": "^4.6.7"
+  },
+  "author": "VELTRUVIA <support@veltruvia.example>",
+  "scripts": {
+    "test": "node --check electron/main-doctor.js"
+  }
+}

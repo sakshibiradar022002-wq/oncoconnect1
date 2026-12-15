@@ -1,0 +1,69 @@
+VELTRUVIA 2.7.1 — Release Notes
+===============================
+
+Changes since v2.7.0. No schema change, no clinical behaviour removed, no new
+dependency. This release is four fixes that came out of a hostile read of the
+2.7.0 build report: the session lifetime, the silence of a failed anchor, the
+silence of the anomaly scanner, and the silence of an uncovered drug.
+
+SESSIONS ARE NOW CLINICAL BY DEFAULT
+------------------------------------
+• A browser session is hard-capped at 12 hours (SESSION_ABSOLUTE_MIN, 720) and
+  idle-killed after 30 minutes without a request (SESSION_IDLE_MIN, 30). The
+  idle path revokes the session row, so a captured cookie cannot be replayed
+  after the window closes.
+• "Stay logged in" survives where the product promised it: the desktop
+  software (Electron user agent) and the native apps (x-veltruvia-native).
+  Those keep the 7-day sliding TTL (SESSION_TTL_MIN, 10080) and no idle cap.
+• A login form can still ask explicitly by posting stayLoggedIn: true.
+• Before this, every session — browser included — was good for 7 idle days.
+  A stolen unlocked workstation held a valid PHI session for a week.
+
+ANCHORING CAN NO LONGER FAIL QUIETLY
+------------------------------------
+• New: `GET /health/anchor` returns 503 when an anchor send has failed, when
+  the local chain head has diverged from the on-chain head beyond the grace
+  window, or when the local chain advanced with no successful anchor behind it.
+  200 reports the counters and both heads. Hashes and counters only.
+• New: `node scripts/check-anchor-drift.mjs` (also `npm run anchor:drift`)
+  turns that endpoint into a cron/uptime check. Exit 0 healthy, 1 unhealthy.
+• `ANCHOR_DRIFT_GRACE_MIN` (default 15) keeps a single in-flight transaction
+  from paging anyone; a persistent divergence does.
+• Design unchanged on purpose: anchoring still fails open, because a clinic
+  should not stop working when Sepolia is unreachable. What changed is that the
+  failure is now a number someone can see.
+
+THE ANOMALY SCANNER IS STRICT UNLESS TOLD OTHERWISE
+---------------------------------------------------
+• `scripts/audit-anomaly.mjs` now exits 2 on a warning by default. The
+  documented cron line used to carry `--strict`; the one time it did not, every
+  warning-only rule (bulk reads, off-hours writes, audit silence) exited 0.
+  A flag that must be remembered is a flag that will be forgotten.
+• `--no-strict` exists for reading a report by hand. Silence is opt-in.
+• `--print-cron` no longer prints a flag the script already enforces.
+
+AN UNCOVERED DRUG SAYS SO
+-------------------------
+• `POST /api/cds/dosage-check` now returns `checked: false` plus a coverage
+  block (drugs in the table, table date) when the drug is not in the reference
+  table, instead of `alerts: []` that the UI rendered as a green
+  "appears within standard range". The UI shows an amber "Not checked" panel.
+• `POST /api/cds/interactions` now returns `rules: { source, count, asOf,
+  live: false }`, and the CDS screen prints "static, not a live feed · as of
+  <date>" under every result set — including the green "no known interactions"
+  one, which previously read as a guarantee.
+
+VERSION
+-------
+Every manifest, lockfile, the Docker image tag, the release workflow default
+and the packaged provenance stamp move to 2.7.1 together (versionCode 20701), so
+the provenance guard accepts the release.
+
+NOT IN THIS RELEASE
+-------------------
+• The nodemailer and zod advisory upgrades are breaking-change work and are not
+  in a patch release; they get their own branch and their own smoke run.
+• Anchoring itself is still on, hash-only. Whether v3 anchors at all is a
+  product decision, not a patch.
+• Nothing here changes the number of drugs covered, the interaction table, the
+  sql.js memory ceiling, or the single-operator bus factor.

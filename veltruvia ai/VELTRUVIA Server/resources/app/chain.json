@@ -1,0 +1,257 @@
+{
+  "chain": [
+    {
+      "index": 0,
+      "timestamp": "2026-12-14T18:14:47.648Z",
+      "data": {
+        "type": "genesis",
+        "message": "VELTRUVIA Blockchain Initialized"
+      },
+      "previousHash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "hash": "9166d83fe4c95c71a3115b23b6a2bd1165ca68b411c6d06fe41477facc477221",
+      "app": "system"
+    },
+    {
+      "index": 1,
+      "timestamp": "2026-12-14T18:14:47.649Z",
+      "data": {
+        "type": "audit",
+        "action": "user.login",
+        "details": {
+          "record": {
+            "actorId": "test-admin-doc",
+            "actorRole": "admin",
+            "action": "user.login",
+            "targetId": "test-admin-doc",
+            "timestamp": "2026-12-14T18:14:47.647Z"
+          },
+          "targetId": "test-admin-doc",
+          "actorId": "test-admin-doc"
+        }
+      },
+      "previousHash": "9166d83fe4c95c71a3115b23b6a2bd1165ca68b411c6d06fe41477facc477221",
+      "hash": "e46caf54bf6dd70d1a56ea98ba3cc25d550be6fdd2e6aec3a67ca9d1329226f5",
+      "app": "server"
+    },
+    {
+      "index": 2,
+      "timestamp": "2026-12-14T18:14:48.488Z",
+      "data": {
+        "type": "audit",
+        "action": "user.login_failed",
+        "details": {
+          "record": {
+            "actorId": "test@example.com",
+            "actorRole": "unknown",
+            "action": "user.login_failed",
+            "targetId": "test@example.com",
+            "timestamp": "2026-12-14T18:14:48.485Z"
+          },
+          "targetId": "test@example.com",
+          "actorId": "test@example.com"
+        }
+      },
+      "previousHash": "e46caf54bf6dd70d1a56ea98ba3cc25d550be6fdd2e6aec3a67ca9d1329226f5",
+      "hash": "f53ecf5bf55d63042ab758cbb00268dd533c90316946846a94f107d556a2277b",
+      "app": "server"
+    },
+    {
+      "index": 3,
+      "timestamp": "2026-12-14T18:14:49.316Z",
+      "data": {
+        "type": "audit",
+        "action": "sync.patient_login",
+        "details": {
+          "record": {
+            "actorId": "12345",
+            "actorRole": "kv-patient",
+            "action": "sync.patient_login",
+            "targetId": "test-admin-doc",
+            "timestamp": "2026-12-14T18:14:49.316Z"
+          },
+          "targetId": "test-admin-doc",
+          "actorId": "12345"
+        }
+      },
+      "previousHash": "f53ecf5bf55d63042ab758cbb00268dd533c90316946846a94f107d556a2277b",
+      "hash": "8ea2c9706f88bdd7ac58250da6011bfe8c6cfde9cf44d94e77d0de921c5bba2f",
+      "app": "server"
+    },
+    {
+      "index": 4,
+      "timestamp": "2026-12-14T18:14:49.340Z",
+      "data": {
+        "type": "audit",
+        "action": "cds.allergy_add",
+        "details": {
+          "record": {
+            "actorId": "test-admin-doc",
+            "actorRole": "doctor",
+            "action": "cds.allergy_add",
+            "targetId": "CDS001",
+            "timestamp": "2026-12-14T18:14:49.340Z"
+          },
+          "targetId": "CDS001",
+          "actorId": "test-admin-doc"
+        }
+      },
+      "previousHash": "8ea2c9706f88bdd7ac58250da6011bfe8c6cfde9cf44d94e77d0de921c5bba2f",
+      "hash": "1b41599b3fbc8fdf8aa31a2db524089908c74785fad5bb68b27d3c6d46351abe",
+      "app": "server"
+    },
+    {
+      "index": 5,
+      "timestamp": "2026-12-14T18:14:50.031Z",
+      "data": {
+        "type": "audit",
+        "action": "user.login",
+        "details": {
+          "record": {
+            "actorId": "test-admin-doc",
+            "actorRole": "admin",
+            "action": "user.login",
+            "targetId": "test-admin-doc",
+            "timestamp": "2026-12-14T18:14:50.030Z"
+          },
+          "targetId": "test-admin-doc",
+          "actorId": "test-admin-doc"
+        }
+      },
+      "previousHash": "1b41599b3fbc8fdf8aa31a2db524089908c74785fad5bb68b27d3c6d46351abe",
+      "hash": "57ae8ea53bf73bade04b73ffee70dc165f1cdd48912813062c693d2e7b24788b",
+      "app": "server"
+    },
+    {
+      "index": 6,
+      "timestamp": "2026-12-14T18:14:50.696Z",
+      "data": {
+        "type": "audit",
+        "action": "user.login",
+        "details": {
+          "record": {
+            "actorId": "test-admin-doc",
+            "actorRole": "admin",
+            "action": "user.login",
+            "targetId": "test-admin-doc",
+            "timestamp": "2026-12-14T18:14:50.695Z"
+          },
+          "targetId": "test-admin-doc",
+          "actorId": "test-admin-doc"
+        }
+      },
+      "previousHash": "57ae8ea53bf73bade04b73ffee70dc165f1cdd48912813062c693d2e7b24788b",
+      "hash": "922f880335f1f0eddb87ed0c9e3c16fe762ec02541058af9257cb93867e1caf4",
+      "app": "server"
+    },
+    {
+      "index": 7,
+      "timestamp": "2026-12-14T18:14:51.405Z",
+      "data": {
+        "type": "audit",
+        "action": "user.login",
+        "details": {
+          "record": {
+            "actorId": "test-admin-doc",
+            "actorRole": "admin",
+            "action": "user.login",
+            "targetId": "test-admin-doc",
+            "timestamp": "2026-12-14T18:14:51.404Z"
+          },
+          "targetId": "test-admin-doc",
+          "actorId": "test-admin-doc"
+        }
+      },
+      "previousHash": "922f880335f1f0eddb87ed0c9e3c16fe762ec02541058af9257cb93867e1caf4",
+      "hash": "0232c788bea2ae297a349b13ed475c59fca3913f1b3454866a09e5f70dc6fee0",
+      "app": "server"
+    },
+    {
+      "index": 8,
+      "timestamp": "2026-12-14T18:14:51.941Z",
+      "data": {
+        "type": "audit",
+        "action": "user.login",
+        "details": {
+          "record": {
+            "actorId": "test-admin-doc",
+            "actorRole": "admin",
+            "action": "user.login",
+            "targetId": "test-admin-doc",
+            "timestamp": "2026-12-14T18:14:51.939Z"
+          },
+          "targetId": "test-admin-doc",
+          "actorId": "test-admin-doc"
+        }
+      },
+      "previousHash": "0232c788bea2ae297a349b13ed475c59fca3913f1b3454866a09e5f70dc6fee0",
+      "hash": "9c3558d7faf6d418f7bb348a340308736550063f73945a98edfaffbd501c9442",
+      "app": "server"
+    },
+    {
+      "index": 9,
+      "timestamp": "2026-12-14T18:14:52.681Z",
+      "data": {
+        "type": "audit",
+        "action": "user.login",
+        "details": {
+          "record": {
+            "actorId": "test-admin-doc",
+            "actorRole": "admin",
+            "action": "user.login",
+            "targetId": "test-admin-doc",
+            "timestamp": "2026-12-14T18:14:52.678Z"
+          },
+          "targetId": "test-admin-doc",
+          "actorId": "test-admin-doc"
+        }
+      },
+      "previousHash": "9c3558d7faf6d418f7bb348a340308736550063f73945a98edfaffbd501c9442",
+      "hash": "1e5ccee1c421a23692a9ee079a7837db45758c351c5b61143d45795fb9c2280d",
+      "app": "server"
+    },
+    {
+      "index": 10,
+      "timestamp": "2026-12-14T18:14:53.353Z",
+      "data": {
+        "type": "audit",
+        "action": "user.login",
+        "details": {
+          "record": {
+            "actorId": "test-admin-doc",
+            "actorRole": "admin",
+            "action": "user.login",
+            "targetId": "test-admin-doc",
+            "timestamp": "2026-12-14T18:14:53.352Z"
+          },
+          "targetId": "test-admin-doc",
+          "actorId": "test-admin-doc"
+        }
+      },
+      "previousHash": "1e5ccee1c421a23692a9ee079a7837db45758c351c5b61143d45795fb9c2280d",
+      "hash": "78cb7825aea8ad7570cb6c651f51f60737d1132ae08b62608efc20cf34d0afd5",
+      "app": "server"
+    },
+    {
+      "index": 11,
+      "timestamp": "2026-12-14T18:14:53.945Z",
+      "data": {
+        "type": "audit",
+        "action": "user.login",
+        "details": {
+          "record": {
+            "actorId": "test-admin-doc",
+            "actorRole": "admin",
+            "action": "user.login",
+            "targetId": "test-admin-doc",
+            "timestamp": "2026-12-14T18:14:53.945Z"
+          },
+          "targetId": "test-admin-doc",
+          "actorId": "test-admin-doc"
+        }
+      },
+      "previousHash": "78cb7825aea8ad7570cb6c651f51f60737d1132ae08b62608efc20cf34d0afd5",
+      "hash": "00f212dc45ebc8c8b32ca0813e7e9e71ddec7dc04d0c8cbb9f2aa41beca67b20",
+      "app": "server"
+    }
+  ]
+}

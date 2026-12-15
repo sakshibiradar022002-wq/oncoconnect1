@@ -1,0 +1,97 @@
+VELTRUVIA 2.6.9 — Release Notes
+===============================
+
+Changes since v2.6.8-r1 (the build currently published). No feature behaviour
+was removed and no schema changed: this release is about the size of what you
+install and the safety of how it is published.
+
+SMALLER INSTALLS
+----------------
+• The app payload per desktop app dropped from 87.9 MB to 39.3 MB (-48.6 MB);
+  across all four apps that is 351.8 MB -> 157.5 MB of packaged application
+  code, before the Electron runtime.
+• `sql.js` is no longer shipped twice. One of the four builder configs copied
+  `node_modules/sql.js/dist` into `resources/sql.js` (23.0 MB) while the same
+  files already sat inside the asar, and no code ever read the outside copy.
+  The `extraResources` entry is gone.
+• `sql.js` is trimmed to `sql-wasm.js` + `sql-wasm.wasm`. The debug, asm.js,
+  browser and worker builds and the four zips are no longer packaged.
+• `ethers` no longer ships its UMD `dist/` or its `src.ts/` TypeScript sources.
+  Node resolves the package through `lib.esm` / `lib.commonjs`, which is what
+  `src/blockchain/index.js` imports.
+• `zod` no longer ships `src/`, and foreign-platform `@libsql` native binaries
+  (linux/darwin) are excluded from a Windows build. The last one is hygiene
+  rather than saving: CI installs only the win32-x64 binary.
+• Unchanged on purpose: `web-streams-polyfill` and the `@sentry` entry points
+  are reachable only through transitive imports, and pruning a transitive
+  import is not worth the risk without a test that exercises it.
+
+Note on numbers: the figures above are the measured packaged payload from
+`npm run measure:size` on the release tree. Installer and portable-zip sizes are
+measured on the Windows runner and are recorded in the project plan after the
+dry-run build; this file is not updated with numbers nobody measured.
+
+RELEASE SAFETY
+--------------
+• A `preflight` job refuses to run when the target tag already has a published
+  (immutable) release, instead of failing 40 minutes later at the upload step.
+• `workflow_dispatch` takes a `tag` and a `dry_run` input. `dry_run: true`
+  builds everything, uploads to a draft release and stops before publishing —
+  that is how installer sizes are now measured without shipping.
+• The publish step is guarded so an empty tag or a missing draft cannot fall
+  through to publishing something unintended.
+
+CI AND QUALITY GATES
+--------------------
+• CI and `engines.node` are pinned to Node 22 LTS in the root package, the
+  lockfile and all four bundles.
+• New gate in `check.mjs`: the four apps' builder configs (`files`,
+  `extraResources`, `asarUnpack`) must be byte-identical. Each bundle carries a
+  copy of all four configs, so a single edit that misses 15 copies now fails
+  the gate instead of shipping one trimmed app and three untrimmed ones.
+• New `npm run measure:size` prints the packaged payload per app in about a
+  second, modelling electron-builder's rule that devDependencies are never
+  copied into the asar.
+
+KEYSTORE AND SIGNING LIFECYCLE
+------------------------------
+• `KEYSTORE.md` documents the Android keystore and Windows certificate
+  lifecycle: backup, rotation, and the consequence of rotating (an APK signed
+  with a new key cannot install over the old one).
+• `npm run cert:expiry` plus a monthly `cert-expiry` workflow warn before the
+  keystore or signing certificate expires. Both are metadata-only and
+  warn-only; no secret leaves the runner.
+
+NEW — WEB PRESENCE
+------------------
+• A static site under `site/` (landing, install, Android, verify, changelog).
+  It has no server, no API and no runtime third-party calls; it works with
+  JavaScript off except the in-browser checksum tool.
+• `npm run site:build` generates the changelog page and the checksum table at
+  build time from the GitHub Releases API and the release's own
+  `SHA256SUMS.txt`. No checksum on that page is typed by hand.
+
+PACKAGING AND VERSION
+---------------------
+• Installers and portable zips report 2.6.9; the Android apps stamp
+  versionName 2.6.9 / versionCode 20609.
+• The imaging viewer's cornerstone bundle cache key follows the release.
+• `docker-compose.yml` tags the server image `veltruvia-server:2.6.9`.
+
+OPEN — not fixed by this release
+--------------------------------
+• Installers remain unsigned with a CA-issued certificate: Windows SmartScreen
+  still shows "Unknown publisher" on first launch. Verify the published SHA-256
+  instead (`site/verify.html`, or `SHA256SUMS.txt` on the release).
+• Screenshots are still missing from the site; it ships with the brand icons.
+• The trimmed installers have not been smoke-tested on Windows in this
+  environment. Record the result of that test on the release, or state plainly
+  that it was not run — do not imply it passed.
+
+Upgrade notes
+-------------
+• No schema or data-store migration. 2.6.9 reads what 2.6.8 wrote.
+• Same Android keystore as 2.6.8-r1, so the APKs update in place.
+• Keep the four bundles byte-identical: edit only
+  `VELTRUVIA Server/resources/app/`, then run `node sync-bundles.mjs` and
+  `node check.mjs`.

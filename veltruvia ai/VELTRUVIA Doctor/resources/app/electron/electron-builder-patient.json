@@ -1,0 +1,93 @@
+{
+  "appId": "com.veltruvia.patient",
+  "productName": "VELTRUVIA Patient",
+  "publish": {
+    "provider": "github",
+    "owner": "sakshibiradar022002-wq",
+    "repo": "oncoconnect1",
+    "channel": "latest-patient"
+  },
+  "directories": {
+    "output": "dist-desktop"
+  },
+  "files": [
+    "public/**/*",
+    "!public/downloads/**/*",
+    "electron/**/*",
+    "src/**/*",
+    "package.json",
+    "node_modules/**/*",
+    "!node_modules/**/{test,__tests__,tests,spec,__mocks__,example,examples,docs,doc,bench,benchmark,benchmarks}/**",
+    "!node_modules/**/*.{md,markdown,map,ts,tsx,flow,d.ts,spec.js,test.js}",
+    "!node_modules/**/*.tsbuildinfo",
+    "!node_modules/**/{.github,.vscode,.idea,__pycache__,.travis.yml,tsconfig.json,tslint.json,.eslintrc,.babelrc,Gruntfile.js,Makefile}",
+    "!node_modules/sql.js/dist/sql-asm*",
+    "!node_modules/sql.js/dist/sql-wasm-browser*",
+    "!node_modules/sql.js/dist/sql-wasm-debug*",
+    "!node_modules/sql.js/dist/worker.*",
+    "!node_modules/sql.js/dist/*.zip",
+    "!node_modules/ethers/dist/**",
+    "!node_modules/ethers/src.ts/**",
+    "!node_modules/zod/src/**",
+    "!node_modules/@libsql/*-{linux,darwin}-*/**"
+  ],
+  "extraMetadata": {
+    "main": "electron/main-patient.js"
+  },
+  "extraResources": [
+    {
+      "from": "node_modules/electron/dist/ffmpeg.dll",
+      "to": "ffmpeg.dll"
+    }
+  ],
+  "asar": true,
+  "win": {
+    "target": [
+      {
+        "target": "dir",
+        "arch": [
+          "x64"
+        ]
+      },
+      {
+        "target": "nsis",
+        "arch": [
+          "x64"
+        ]
+      },
+      {
+        "target": "zip",
+        "arch": [
+          "x64"
+        ]
+      }
+    ],
+    "icon": "public/icons/patient.ico"
+  },
+  "mac": {
+    "target": "dmg",
+    "category": "public.app-category.medical"
+  },
+  "linux": {
+    "target": [
+      "AppImage",
+      "deb"
+    ],
+    "icon": "public/icons/patient-512.png",
+    "category": "Medical"
+  },
+  "asarUnpack": [
+    "node_modules/**/*.node"
+  ],
+  "compression": "maximum",
+  "electronLanguages": [
+    "en-US"
+  ],
+  "electronVersion": "35.7.5",
+  "publish": {
+    "provider": "github",
+    "owner": "sakshibiradar022002-wq",
+    "repo": "oncoconnect1",
+    "channel": "latest-patient"
+  }
+}
