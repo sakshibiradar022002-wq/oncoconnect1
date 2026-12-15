@@ -25,8 +25,8 @@ listening-port=3478
 listening-ip=0.0.0.0
 relay-ip=$PRIV
 external-ip=$PUB/$PRIV
-realm=veltruvia.duckdns.org
-server-name=veltruvia.duckdns.org
+realm=veltruvia.example.com
+server-name=veltruvia.example.com
 fingerprint
 use-auth-secret
 static-auth-secret=$SECRET
@@ -60,7 +60,7 @@ sudo systemctl is-active coturn
 
 echo "== 6. wire secret into app .env =="
 sed -i '/^TURN_/d' /home/ubuntu/veltruvia/app/.env
-printf 'TURN_HOST=veltruvia.duckdns.org\nTURN_SECRET=%s\n' "$SECRET" >> /home/ubuntu/veltruvia/app/.env
+printf 'TURN_HOST=veltruvia.example.com\nTURN_SECRET=%s\n' "$SECRET" >> /home/ubuntu/veltruvia/app/.env
 chmod 600 /home/ubuntu/veltruvia/app/.env
 chown ubuntu:ubuntu /home/ubuntu/veltruvia/app/.env
 

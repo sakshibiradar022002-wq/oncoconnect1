@@ -155,14 +155,14 @@ async function tryLoadExpress(port) {
   }
 
   // 2) No explicit choice — the clinic cloud is the default home of the data.
-  const cloudUrl = await probeServer(DEFAULT_CLOUD_URL);
+  const cloudUrl = DEFAULT_CLOUD_URL ? await probeServer(DEFAULT_CLOUD_URL) : null;
   if (cloudUrl) {
     centralServerUrl = cloudUrl;
     console.log(`[lab] ☁️ Connected to VELTRUVIA Cloud at ${cloudUrl}`);
     expressApp = null;
     return;
   }
-  console.warn(`[lab] VELTRUVIA Cloud unreachable: ${DEFAULT_CLOUD_URL}`);
+  if (DEFAULT_CLOUD_URL) console.warn(`[lab] VELTRUVIA Cloud unreachable: ${DEFAULT_CLOUD_URL}`);
 
   // 3) Cloud not reachable (offline clinic) — scan common ports for a Server
   //    on this PC or LAN.

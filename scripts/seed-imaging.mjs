@@ -31,7 +31,7 @@
  *   --note <text>    note stored with every image (ASCII, 300 chars)
  *   --limit <n>      stop after n imports
  *   --delay <ms>     pause between uploads (default 250; raises on HTTP 429)
- *   --base-url <url> server root (default $VELTRUVIA_URL or https://veltruvia.duckdns.org)
+ *   --base-url <url> server root (default $VELTRUVIA_URL or http://127.0.0.1:3000)
  *   --email <addr>   account email   (or $VELTRUVIA_EMAIL)
  *   --password <pw>  account password(or $VELTRUVIA_PASSWORD)
  *   --creds <file>   file holding "email: …" / "password: …" (or EMAIL=/PASSWORD=)
@@ -67,7 +67,7 @@ const MIME = {
   '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif',
   '.webp': 'image/webp', '.bmp': 'image/bmp', '.dcm': 'application/dicom',
 };
-const BASE = String(arg('--base-url', process.env.VELTRUVIA_URL || 'https://veltruvia.duckdns.org')).replace(/\/+$/, '');
+const BASE = String(arg('--base-url', process.env.VELTRUVIA_URL || 'http://127.0.0.1:3000')).replace(/\/+$/, '');
 const MRNAMES = String(arg('--mrn', '')).split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
 const DIR = arg('--dir');
 const DEMO = has('--demo') ? Math.max(1, Number(arg('--demo', 24)) || 24) : 0;

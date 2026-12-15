@@ -54,7 +54,7 @@ async function resolveCreds() {
   if (!emails.length || !pass) return null;
 
   // Prefer an account that actually authenticates (probes the live API).
-  const base = (process.env.BASE_URL || 'https://veltruvia.duckdns.org').replace(/\/$/, '');
+  const base = (process.env.BASE_URL || 'http://127.0.0.1:3000').replace(/\/$/, '');
   for (const email of emails) {
     try {
       const r = await fetch(`${base}/api/auth/login`, {

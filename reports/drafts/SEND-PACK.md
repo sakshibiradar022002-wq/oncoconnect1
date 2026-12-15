@@ -109,7 +109,7 @@ it before you need it.
 > I am requesting a quote for a third-party penetration test of a healthcare web application
 > ahead of a clinic pilot.
 >
-> **Target:** `https://veltruvia.duckdns.org` (production — passive only) plus a staging
+> **Target:** `https://your-server.example` (production — passive only) plus a staging
 > clone for active testing.
 > **Stack:** Node.js/Express with an SPA frontend, JWT session cookies, role-based access
 > (admin / doctor / specialist / lab / patient), PHI encrypted at rest with AES-256-GCM.

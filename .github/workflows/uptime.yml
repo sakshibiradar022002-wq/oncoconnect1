@@ -20,7 +20,12 @@ jobs:
       - name: Health check
         id: hc
         run: |
-          SITE=https://veltruvia.duckdns.org
+          SITE="${{ vars.VELTRUVIA_SITE_URL }}"
+          if [ -z "$SITE" ]; then
+            echo "No VELTRUVIA_SITE_URL repository variable set — skipping health check."
+            echo "healthy=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           JSON=$(curl -s --max-time 20 -o /tmp/health.json -w "%{http_code}" "$SITE/api/health" || echo "000")
           echo "status=$JSON" >> "$GITHUB_OUTPUT"
           if [ "$JSON" = "200" ] && grep -q '"ok":true' /tmp/health.json; then

@@ -108,7 +108,7 @@ claim from source reading.
 
 | Control | Evidence |
 |---|---|
-| §164.312(e) TLS/HSTS/CSP | `npm run pentest:http` against `https://veltruvia.duckdns.org`, 2026-11-21: TLS 1.3, HSTS, CSP without `unsafe-inline` in `script-src`, every probed API route 401, CORS not reflective, TRACE 405, login limiter 429 at attempt 6 — **15 pass / 0 fail / 3 info** |
+| §164.312(e) TLS/HSTS/CSP | `npm run pentest:http` against `https://your-server.example`, 2026-11-21: TLS 1.3, HSTS, CSP without `unsafe-inline` in `script-src`, every probed API route 401, CORS not reflective, TRACE 405, login limiter 429 at attempt 6 — **15 pass / 0 fail / 3 info** |
 | Header hygiene | OWASP ZAP baseline against production, 2026-11-23 (v2.6.8): **1 Medium / 1 Low / 5 Informational**, no blocking finding. The Medium is CSP `style-src 'unsafe-inline'` (RISK-REGISTER S4, accepted); the Low is a missing `Cross-Origin-Embedder-Policy` (no PHI consequence for an app that embeds nothing) |
 | §164.312(a)(2)(iv) encryption at rest | AES-256-GCM PHI columns with `PHI_ENCRYPTION_KEY`; offsite archives are ciphertext (AES-256-GCM + SHA-256 manifest, decrypt-verified before upload) and the key is held off-box, separate from the archives |
 | §164.312(c)(1) integrity | In-app snapshot verified on production 2026-11-23: `backups/veltruvia-2026-11-23T11-02-31.db`, 1,163,264 B, `pragma quick_check` → `ok`, restored copy holds both users and 32 kv rows. Every snapshot is header-validated before it is reported as written |

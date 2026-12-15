@@ -33,8 +33,8 @@ One VM. That is the whole architecture, and I would rather say it plainly than d
 | Instance | `veltruvia-prod`, Ubuntu 24.04 LTS, $7/mo — 2 vCPU, 1 GB RAM, 40 GB SSD, 1 TB transfer |
 | Why that region | AWS's BAA covers it, and latency to Indian phones is ~5–30 ms |
 | Service | `veltruvia.service` (systemd, enabled) → app on `127.0.0.1:3000` |
-| TLS | Caddy 2.6.2 (systemd `caddy`), `veltruvia.duckdns.org → reverse_proxy 127.0.0.1:3000`, Let's Encrypt automatic |
-| DNS | DuckDNS free subdomain — **`https://veltruvia.duckdns.org`** is the canonical address |
+| TLS | Caddy 2.6.2 (systemd `caddy`), `your-server.example → reverse_proxy 127.0.0.1:3000`, Let's Encrypt automatic |
+| DNS | DuckDNS free subdomain — **`https://your-server.example`** is the canonical address |
 | Tunnel (earlier) | `veltruvia-tunnel.service` running a `cloudflared` quick tunnel, e.g. `https://rapids-shown-strictly-suggestion.trycloudflare.com` — rotates on restart, which is why it was replaced |
 | Errors | Sentry live, `veltruvia@gmail.com` owns it |
 | Uptime | Healthchecks.io dead-man's switch, pinged by cron every 5 minutes **only while the service answers** |

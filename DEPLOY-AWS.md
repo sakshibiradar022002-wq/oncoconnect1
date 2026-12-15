@@ -96,11 +96,11 @@ this tier. Free via Free Tier credits: $7 × 6 months = $42, fully covered
   DSN, code-signed installers, signed BAA, one real-device APK test.
 
 ## 🌐 PERMANENT URL LIVE (Sep 27, 2026 night)
-- **https://veltruvia.duckdns.org** is now the canonical address (free DuckDNS
+- **https://your-server.example** is now the canonical address (free DuckDNS
   subdomain, Sara's account) → A record 16.4.28.130 (static IP — manual set
   is fine; no auto-updater needed).
 - Caddy 2.6.2 on the VM (systemd `caddy`, enabled), /etc/caddy/Caddyfile:
-  `veltruvia.duckdns.org → reverse_proxy 127.0.0.1:3000`. Let's Encrypt cert
+  `your-server.example → reverse_proxy 127.0.0.1:3000`. Let's Encrypt cert
   auto-issued (valid to Dec 26, renews itself). Ports 80+443 opened in the
   Lightsail firewall by Sara (SSH 22 untouched).
 - VERIFIED through the new URL: /health v2.3.0 · admin login 200 + JWT ·

@@ -28,7 +28,7 @@ Written 2026-09-27 so future-you doesn't improvise.
 3. Firewall: HTTP 80 + HTTPS 443 (same as veltruvia-prod)
 4. Run the same setup scripts from `.freebuff/` (vm-setup-node24, service install,
    caddy, backup, timer) — they are parameterized by nothing but the domain
-5. DNS: a free DuckDNS name (e.g. `<clinicname>.duckdns.org`) or a subdomain of
+5. DNS: a free DuckDNS name (e.g. `server.<clinic>.example`) or a subdomain of
    your own domain — point at the new static IP
 6. Caddyfile: `<clinic-domain> → 127.0.0.1:3000` (one stanza, Caddy fetches its
    own certificate automatically)

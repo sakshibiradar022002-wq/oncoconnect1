@@ -429,7 +429,7 @@ The notification decision is not mine to make and is still open.
 ### 3.7 Deploy: stop reporting success you did not test
 
 - Staged deploy with rollback documented
-- Domain migration documented (veltruvia.duckdns.org as canonical)
+- Domain migration documented (your-server.example as canonical)
 - Deploy no longer reports untested admin login as a pass
 - It no longer bash-sources .env while staging
 - Under sudo, HOME resolves from $SUDO_USER's home
@@ -542,7 +542,7 @@ in no architecture document.
 
 One VM. AWS Lightsail, Mumbai (ap-south-1a), $7/mo, 2 vCPU, 1 GB RAM, 40 GB SSD.
 Service: veltruvia.service (systemd) → app on 127.0.0.1:3000. TLS: Caddy 2.6.2.
-DNS: DuckDNS free subdomain (veltruvia.duckdns.org). Errors: Sentry. Uptime:
+DNS: DuckDNS free subdomain (your-server.example). Errors: Sentry. Uptime:
 Healthchecks.io dead-man's switch every 5 min. Backups: nightly VACUUM INTO + tar.
 
 ### 5.4 What the self-hosted model bought

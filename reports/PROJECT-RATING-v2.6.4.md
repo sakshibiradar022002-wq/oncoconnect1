@@ -45,7 +45,7 @@ as evidence.
 
 ### P0 — blocks a real deployment
 
-1. **Production does not run this source.** Live `https://veltruvia.duckdns.org` reports
+1. **Production does not run this source.** Live `https://your-server.example` reports
    `version: 2.6.4` but returns **404 for `/api/metrics`** and sends **no `X-Request-Id`**,
    while this source mounts both. Whatever is deployed is not this tree. Until that is
    reconciled, "tested here" says nothing about "running there".

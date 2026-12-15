@@ -54,7 +54,7 @@ Three passes, all documented with raw output in the repo:
 
 **Passive HTTP audit — live production, 2.6.4, 21 November.**
 
-`npm run pentest:http` against `https://veltruvia.duckdns.org`:
+`npm run pentest:http` against `https://your-server.example`:
 
 - **15 pass / 0 fail / 3 info**
 - TLS 1.3, HSTS present

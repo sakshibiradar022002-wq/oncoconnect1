@@ -2,7 +2,7 @@
 # Checks the public URL; on failure logs to file + Windows Event Log, so a
 # persistent outage becomes visible even when the browser tab is closed.
 $ErrorActionPreference = 'Continue'
-$url = 'https://veltruvia.duckdns.org/health'
+$url = ($env:VELTRUVIA_URL + '/health')
 $logDir = 'C:\Users\Sara\Desktop\veltruvia-offsite-backups'
 $log = Join-Path $logDir 'watchdog.log'
 if (-not (Test-Path $logDir)) { New-Item -ItemType Directory -Path $logDir | Out-Null }

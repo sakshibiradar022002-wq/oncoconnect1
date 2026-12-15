@@ -13,7 +13,7 @@
 //
 //   node scripts/migrate-local-to-cloud.mjs --email you@clinic.org
 //   node scripts/migrate-local-to-cloud.mjs --email you@clinic.org \
-//     --local http://127.0.0.1:3000 --cloud https://veltruvia.duckdns.org --dry-run
+//     --local http://127.0.0.1:3000 --cloud https://your-server.example --dry-run
 //
 // The password is asked for on the terminal (never taken from argv, so it
 // does not end up in shell history or a process listing).
@@ -27,10 +27,15 @@ const getArg = (name, fallback) => {
 const hasFlag = (name) => args.includes(`--${name}`);
 
 const LOCAL = getArg('local', 'http://127.0.0.1:3000').replace(/\/+$/, '');
-const CLOUD = getArg('cloud', 'https://veltruvia.duckdns.org').replace(/\/+$/, '');
+const CLOUD = getArg('cloud', '').replace(/\/+$/, '');
 const EMAIL = getArg('email', '');
 const DRY = hasFlag('dry-run');
 const CHUNK = 200; // server accepts up to 500 keys per push
+
+if (!CLOUD) {
+  console.error('Missing --cloud URL. Usage: node scripts/migrate-local-to-cloud.mjs --email <doctor email> --cloud <server URL> [--local URL] [--dry-run]');
+  process.exit(2);
+}
 
 if (!EMAIL) {
   console.error('Usage: node scripts/migrate-local-to-cloud.mjs --email <doctor email> [--local URL] [--cloud URL] [--dry-run]');

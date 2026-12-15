@@ -12,15 +12,10 @@ import { app } from 'electron';
 import { fileURLToPath } from 'node:url';
 
 /**
- * The hosted VELTRUVIA deployment the desktop apps use by default.
- *
- * A fresh install lands on the cloud before looking for a Server on this PC,
- * which is what the download page promises ("every app connects to it
- * automatically, no addresses or setup needed"). An explicit
- * VELTRUVIA_SERVER_URL or a saved config/server-config.json still wins, so a
- * clinic that runs its own Server keeps every record on its own machine.
+ * No hosted cloud address is hard-coded. The apps find a Server on this PC or
+ * LAN, or use an explicit VELTRUVIA_SERVER_URL / saved config/server-config.json.
  */
-export const DEFAULT_CLOUD_URL = 'https://veltruvia.duckdns.org';
+export const DEFAULT_CLOUD_URL = '';
 
 /**
  * Find the shared root directory (e.g. C:\Users\Sara\Desktop\ve).

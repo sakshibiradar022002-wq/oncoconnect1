@@ -17,7 +17,7 @@
 | ③ | Demo credential rotation | ✅ **Done** | Rotated creds live; originals rejected. Rotate again immediately after pilot account provisioning (§4) |
 | ④ | Offsite backup | ✅ **Done + hardened** | Nightly `~/veltruvia/vm-backup.sh` rebuilt WAL-safe (`node:sqlite`) 2026-10-07 after the WAL-orphan corruption incident; tar manifest fixed; first scheduled run on the hardened script succeeded 2026-10-07 02:15 UTC. Offsite pull + 36 h staleness guard active |
 | ⑤ | Spot audits | ⚠️ **Mostly done** | Accessibility: axe 0 violations (6 public pages + 16 logged-in doctor panels × 2 themes), keyboard + 400 %/200 % zoom verified — **manual NVDA pass still open**. Security: internal pen-test 17/17 — third-party pen test still to commission (not a pilot blocker) |
-| ⑥ | Playwright smoke book | ✅ **Done (2026-12-02)** | `e2e/pilot-smoke.spec.mjs` + `e2e/playwright.config.ts` — 4/4 green on https://veltruvia.duckdns.org (login → patient list → consultation note persists → logout), 19.2s, Chromium 159. Dated green run recorded. |
+| ⑥ | Playwright smoke book | ✅ **Done (2026-12-02)** | `e2e/pilot-smoke.spec.mjs` + `e2e/playwright.config.ts` — 4/4 green on https://your-server.example (login → patient list → consultation note persists → logout), 19.2s, Chromium 159. Dated green run recorded. |
 | ⑦ | Real clinic users | ❌ **Open — this pack** | The pilot itself closes it |
 
 ---
@@ -26,17 +26,17 @@
 
 | ✅ | Check | Command / where | Pass criterion |
 |---|---|---|---|
-| ☐ | Server healthy | `curl -s https://veltruvia.duckdns.org/api/health` | `{"ok":true,...}` |
-| ☐ | Deep health (DB ok) | `curl -s 'https://veltruvia.duckdns.org/health?deep=1'` | db ok, auditChain not 'gap'/'invalid' |
+| ☐ | Server healthy | `curl -s https://your-server.example/api/health` | `{"ok":true,...}` |
+| ☐ | Deep health (DB ok) | `curl -s 'https://your-server.example/health?deep=1'` | db ok, auditChain not 'gap'/'invalid' |
 | ☐ | Disk headroom | `ssh … 'df -h /home/ubuntu'` | < 70 % used |
 | ☐ | RAM headroom | `ssh … 'free -m; uptime'` | load ≲ 1.0 on the ~1 GB instance |
 | ☐ | Nightly backup current | `ssh … 'ls -lt ~/veltruvia-backups/ \| head -3'` | newest tarball < 36 h old |
 | ☐ | **Restore drill** | restore newest tarball to a scratch dir on the VM, boot on port 3001, login + read one patient | login 200, data readable; then delete scratch |
 | ☐ | DB integrity | `node:sqlite` one-liner: `PRAGMA integrity_check` on a **copy** of `chemocure.db` | `ok` |
-| ☐ | TLS cert valid | `curl -vI https://veltruvia.duckdns.org 2>&1 \| grep -E "expire\|subject"` | > 14 days validity |
+| ☐ | TLS cert valid | `curl -vI https://your-server.example 2>&1 \| grep -E "expire\|subject"` | > 14 days validity |
 | ☐ | TURN probe from clinic network | `%TEMP%\vel-turn-probe.py` **run at the clinic** | relay candidates present |
 | ☐ | Rate-limit sanity | 30 rapid failed logins from one IP | 429s fire (authLimiter) |
-| ☐ | Blockchain anchor live | `curl -s 'https://veltruvia.duckdns.org/health?deep=1'` (auditChain / auditEntryCount) | auditChain not 'gap'/'invalid'; entryCount tracks since last reset |
+| ☐ | Blockchain anchor live | `curl -s 'https://your-server.example/health?deep=1'` (auditChain / auditEntryCount) | auditChain not 'gap'/'invalid'; entryCount tracks since last reset |
 
 **Standing ops rules (learned 2026-10-07):**
 - **Never open the live `chemocure.db` with `@libsql/client` while the server runs** — it unlinks the live WAL/SHM and corrupts reads. Use `node:sqlite` (`DatabaseSync`) or stop the server first.

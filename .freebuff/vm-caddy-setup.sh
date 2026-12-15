@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install Caddy web server + configure reverse proxy for veltruvia.duckdns.org
+# Install Caddy web server + configure reverse proxy for veltruvia.example.com
 set -e
 export DEBIAN_FRONTEND=noninteractive
 
@@ -12,7 +12,7 @@ sudo apt-get install -y caddy
 
 # Caddyfile: DuckDNS domain -> local app on 127.0.0.1:3000
 sudo tee /etc/caddy/Caddyfile > /dev/null <<'EOF'
-veltruvia.duckdns.org {
+veltruvia.example.com {
     reverse_proxy 127.0.0.1:3000
 }
 EOF

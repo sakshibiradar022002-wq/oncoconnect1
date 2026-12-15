@@ -47,7 +47,7 @@ start on two of its three versions. Both scripts now pass an explicit glob
 `scripts/verify-all.mjs` (only the Server bundle was installed and run; the four bundles share an
 identical `src/`, checked by `check.mjs`, but identical source is not a substitute for a run),
 ZAP and `pentest:auth` (need the VM and network), live probes
-against `https://veltruvia.duckdns.org`, and a fresh Sepolia replay (needs RPC). The pentest
+against `https://your-server.example`, and a fresh Sepolia replay (needs RPC). The pentest
 numbers quoted in §3 come from `PENTEST-SCOPE.md` §7 and `RISK-REGISTER.md`, dated 2026-11-24/25.
 
 ---

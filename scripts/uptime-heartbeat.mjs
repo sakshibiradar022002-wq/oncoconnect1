@@ -11,7 +11,7 @@
  *   # create a free check at https://healthchecks.io and use its ping URL
  *   HEARTBEAT_URL=https://hc-ping.com/<uuid> node scripts/uptime-heartbeat.mjs
  *
- *   node scripts/uptime-heartbeat.mjs --url https://veltruvia.duckdns.org/health?deep=1
+ *   node scripts/uptime-heartbeat.mjs --url http://127.0.0.1:3000/health?deep=1
  *   node scripts/uptime-heartbeat.mjs --print-cron        # cron line to paste
  *
  * Exit: 0 healthy (and pinged) · 1 unhealthy (pinged /fail) · 2 check skipped.
@@ -24,7 +24,7 @@ const arg = (name, fallback = null) => {
 };
 const flag = name => process.argv.includes(name);
 
-const TARGET = arg('--url', process.env.UPTIME_URL || 'https://veltruvia.duckdns.org/health?deep=1');
+const TARGET = arg('--url', process.env.UPTIME_URL || 'http://127.0.0.1:3000/health?deep=1');
 const PING_RAW = (arg('--ping', process.env.HEARTBEAT_URL || '') || '').trim();
 
 // A placeholder URL pings nothing, so it must never read as "monitored".

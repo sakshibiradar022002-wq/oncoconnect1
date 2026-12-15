@@ -15,7 +15,7 @@
 #   APP_DIR     production app dir       (default: /home/ubuntu/veltruvia/app)
 #   SERVICE     systemd unit             (default: veltruvia)
 #   STAGING_PORT spare port              (default: 3100)
-#   PUBLIC_URL  public base URL          (default: https://veltruvia.duckdns.org)
+#   PUBLIC_URL  public base URL          (default: http://127.0.0.1:3000)
 #   ADMIN_EMAIL admin login              (default: admin@veltruvia.local)
 #   CREDS_FILE  file with "password: ..." (default: ~/veltruvia-admin-credentials.txt)
 #   STATE_DIR   backups                  (default: ~/veltruvia-deploys)
@@ -28,7 +28,7 @@ APP_SRC="${APP_SRC:-$REPO_ROOT/VELTRUVIA Server/resources/app}"
 APP_DIR="${APP_DIR:-/home/ubuntu/veltruvia/app}"
 SERVICE="${SERVICE:-veltruvia}"
 STAGING_PORT="${STAGING_PORT:-3100}"
-PUBLIC_URL="${PUBLIC_URL:-https://veltruvia.duckdns.org}"
+PUBLIC_URL="${PUBLIC_URL:-http://127.0.0.1:3000}"
 if [[ -n "${ADMIN_EMAIL:-}" ]]; then ADMIN_EMAIL_USER_SET=1; else ADMIN_EMAIL_USER_SET=0; fi
 ADMIN_EMAIL="${ADMIN_EMAIL:-admin@veltruvia.local}"
 if [[ $EUID -eq 0 ]]; then SUDO=""; else SUDO="sudo"; fi

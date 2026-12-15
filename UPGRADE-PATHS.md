@@ -12,7 +12,7 @@ the watchdog + logs exist. Your 3 minutes:
 1. https://uptimerobot.com → Sign up free (veltruvia@gmail.com, no card)
 2. **+ Add New Monitor**
    - Type: **HTTP(s)** · Name: `VELTRUVIA Prod`
-   - URL: `https://veltruvia.duckdns.org/health`
+   - URL: `https://your-server.example/health`
    - Interval: 5 min (free tier default)
 3. (Optional) Settings → Alert Contacts → add SMS/Telegram
 4. Done — external "site is down" emails forever, from their servers

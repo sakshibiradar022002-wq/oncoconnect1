@@ -142,8 +142,7 @@ document.addEventListener('DOMContentLoaded',async()=>{
     if(window.app?.getServerUrl){url=await window.app.getServerUrl();}
     else{const r=await fetch('/health',{method:'GET'});const h=await r.json();url='(browser) '+location.origin;}
     if(!url)return;
-    if(/duckdns\.org/i.test(url)){note.textContent='☁️ All data is saved on the VELTRUVIA Cloud';note.style.color='var(--ok-text)';}
-    else if(/127\.0\.0\.1|localhost/i.test(url)){note.textContent='🔒 All data is saved on this device';note.style.color='var(--text-dim)';}
+    if(/127\.0\.0\.1|localhost/i.test(url)){note.textContent='🔒 All data is saved on this device';note.style.color='var(--text-dim)';}
     else{note.textContent='🏥 All data is saved on this server';note.style.color='var(--text-dim)';}
     note.style.display='block';
   }catch(e){/* best effort */}

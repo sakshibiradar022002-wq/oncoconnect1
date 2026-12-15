@@ -14,7 +14,7 @@ Following up on this case, which has been open for approximately 96 hours
 (created 2026-11-15).
 
 To make sure we are not waiting on each other, could you confirm one thing
-directly: **is the `veltruvia.duckdns.org` hostname the open question on your
+directly: **is the `your-server.example` hostname the open question on your
 side?**
 
 Context, in case it helps close this out:
@@ -24,7 +24,7 @@ Context, in case it helps close this out:
   static IP `16.4.28.130`.
 - The instance serves a small HIPAA-scoped application behind Caddy on
   ports 80/443. TLS is issued by Let's Encrypt for the DuckDNS hostname.
-- `veltruvia.duckdns.org` is a free DuckDNS subdomain pointing at the static
+- `your-server.example` is a free DuckDNS subdomain pointing at the static
   IP. It is a DNS name only — no AWS resource is named or aliased to it, and
   DuckDNS is not an AWS service or subprocessor.
 - The AWS BAA for this account was accepted in AWS Artifact on 2026-09-27 and
