@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
  * No hosted cloud address is hard-coded. The apps find a Server on this PC or
  * LAN, or use an explicit VELTRUVIA_SERVER_URL / saved config/server-config.json.
  */
-export const DEFAULT_CLOUD_URL = '';
+export const DEFAULT_CLOUD_URL = 'https://veltruvia.duckdns.org';
 
 /**
  * Find the shared root directory (e.g. C:\Users\Sara\Desktop\ve).

@@ -28,9 +28,9 @@ if (app !== 'patient' && app !== 'lab') {
   process.exit(1);
 }
 
-// No dev default: a build with no baked URL must not point at the emulator
-// loopback. Users set the address in-app (⚙ button) or it stays same-origin.
-const apiBase = (process.env.VELTRUVIA_API_BASE || '').replace(/\/+$/, '');
+// Default to the live VELTRUVIA server so the APK auto-connects out of the box.
+// Override with VELTRUVIA_API_BASE for a different server.
+const apiBase = (process.env.VELTRUVIA_API_BASE || 'https://veltruvia.duckdns.org').replace(/\/+$/, '');
 const publicDir = join(root, 'VELTRUVIA Server', 'resources', 'app', 'public');
 const mobileDir = join(root, 'mobile', app);
 const wwwDir = join(mobileDir, 'www');
@@ -64,18 +64,18 @@ for (const name of dropHtml) rmSync(join(wwwDir, name), { force: true });
 for (const name of dropJs) rmSync(join(wwwDir, 'js', name), { force: true });
 
 // ── 2. Bake the API base + role-specific PWA manifest/icons ─────────
-const marker = '<meta name="veltruvia-api-base" content="">';
+const markerRe = /<meta name="veltruvia-api-base" content="[^"]*">/;
 const entryPath = join(wwwDir, entry);
 if (!existsSync(entryPath)) {
   console.error(`   ❌ ${entry} missing from public/ — copy it from the Server bundle first.`);
   process.exit(1);
 }
 let html = readFileSync(entryPath, 'utf8');
-if (!html.includes(marker)) {
-  console.error(`   ❌ API-base marker not found in ${entry} — expected: ${marker}`);
+if (!markerRe.test(html)) {
+  console.error(`   ❌ API-base marker not found in ${entry} — expected a <meta name="veltruvia-api-base" ...> tag.`);
   process.exit(1);
 }
-html = html.replace(marker, `<meta name="veltruvia-api-base" content="${apiBase}">\n<meta name="veltruvia-app-version" content="${pkg.version}">`);
+html = html.replace(markerRe, `<meta name="veltruvia-api-base" content="${apiBase}">\n<meta name="veltruvia-app-version" content="${pkg.version}">`);
 writeFileSync(entryPath, html);
 
 // Role-specific app name and icons in the PWA manifest.

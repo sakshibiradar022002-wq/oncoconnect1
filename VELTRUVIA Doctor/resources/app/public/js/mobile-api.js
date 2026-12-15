@@ -25,10 +25,10 @@
 
   // Baked at APK build time via <meta name="veltruvia-api-base"> in the
   // entry HTML (CSP-safe — no inline script). Empty in the web/desktop UI.
-  var META_BASE = '';
+  var META_BASE = 'https://veltruvia.duckdns.org';
   try {
     var m = document.querySelector('meta[name="veltruvia-api-base"]');
-    if (m) META_BASE = String(m.getAttribute('content') || '').trim();
+    if (m) { var c = String(m.getAttribute('content') || '').trim(); if (c) META_BASE = c; }
   } catch (e) {}
 
   var state = {
