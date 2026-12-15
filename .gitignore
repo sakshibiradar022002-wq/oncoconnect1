@@ -167,3 +167,6 @@ VELTRUVIA */resources/app/src/build-info.json
 # Python bytecode from report/build_pdf.py and reports/build-appendix-d.py
 __pycache__/
 *.pyc
+
+# Local working copy for AI development (not part of the main repo)
+veltruvia ai/
