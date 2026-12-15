@@ -392,6 +392,15 @@ app.get('/dl/:name', async (req, res) => {
 });
 
 // ── Serve the frontend (built HTML apps) ──────────────────────────
+// The Doctor UI is only for the installed desktop app. A normal browser
+// that opens / or /index.html goes to the download page instead.
+function isDesktopElectron(req) {
+  return /Electron/i.test(req.get('user-agent') || '');
+}
+app.get(['/', '/index.html'], (req, res, next) => {
+  if (isDesktopElectron(req)) return next();
+  return res.redirect(302, '/download.html');
+});
 app.use(express.static(join(__dirname, '..', 'public')));
 
 // Extension-less alias so the documented /docs URL resolves to the page
@@ -404,7 +413,10 @@ app.get('/docs', (req, res) => {
 // index.html with HTTP 200 for ANY path, hiding broken links).
 app.get('*', (req, res, next) => {
   if (req.path.startsWith('/api/')) return next();
-  res.status(404).sendFile(join(__dirname, '..', 'public', 'index.html'));
+  // Only the installed desktop app gets the Doctor shell; browsers get the
+  // download page so the Doctor web UI does not run in a browser.
+  const page = isDesktopElectron(req) ? 'index.html' : 'download.html';
+  res.status(404).sendFile(join(__dirname, '..', 'public', page));
 });
 
 // ── Error handlers (order matters: Sentry before custom) ────────────
