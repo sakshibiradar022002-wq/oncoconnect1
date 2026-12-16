@@ -1329,16 +1329,32 @@ syncRouter.post('/update-appointment', authenticate, validate(updateAppointmentS
   // land on the calendar too, or the doctor confirms one copy and the patient
   // still sees 'pending' on the other.
   const bookingId = appts[index].bookingId;
-  if (bookingId) {
+  const dbStatus = { Confirmed: 'confirmed', Scheduled: 'confirmed', Declined: 'cancelled', Cancelled: 'cancelled', Completed: 'completed', completed: 'completed', confirmed: 'confirmed', cancelled: 'cancelled' }[status];
+  const ownerId = String(req.auth.subjectId).includes('::') ? String(req.auth.subjectId).split('::')[0] : req.auth.subjectId;
+  if (dbStatus) {
     try {
-      const dbStatus = { Confirmed: 'confirmed', Scheduled: 'confirmed', Declined: 'cancelled', Cancelled: 'cancelled' }[status];
-      if (dbStatus) {
+      const nowIso = new Date().toISOString();
+      if (bookingId) {
         await db.prepare('UPDATE appointments SET status = ?, updated_at = ? WHERE id = ?')
-          .run(dbStatus, new Date().toISOString(), bookingId);
+          .run(dbStatus, nowIso, bookingId);
+      } else if (appts[index].date && appts[index].time) {
+        // Older store rows have no bookingId — still update the matching calendar row.
+        await db.prepare(`UPDATE appointments SET status = ?, updated_at = ?
+          WHERE doctor_id = ? AND patient_mrn = ? AND date = ? AND start_time = ? AND status NOT IN ('cancelled')`)
+          .run(dbStatus, nowIso, ownerId, mrn, appts[index].date, appts[index].time);
       }
     } catch (e) { console.error('[appt] calendar status sync failed:', e.message); }
   }
   if (!writeApptStore(store)) return res.status(500).json({ ok: false, error: 'Could not save status — server storage write failed. Try again.' });
+  // Tell the patient when the doctor confirms or declines.
+  if (status && ['doctor', 'admin'].includes(req.auth.role) && /^(Confirmed|Declined|Cancelled)$/i.test(status)) {
+    const st = status.charAt(0).toUpperCase() + status.slice(1).toLowerCase();
+    notifySubject(`${ownerId}::${mrn}`, {
+      title: `📅 Appointment ${st}`,
+      body: `Your ${appts[index].type || 'appointment'} on ${appts[index].date} ${appts[index].time || ''} is now ${st.toLowerCase()}.`.replace(/\s+/g, ' ').trim(),
+      url: '/patient.html',
+    }).catch(() => {});
+  }
   res.json({ ok: true });
 }));
 
