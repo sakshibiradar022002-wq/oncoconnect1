@@ -125,19 +125,33 @@ export async function initSchema() {
 
   // Boot-time restore point: snapshot the healthy DB so a later corruption
   // always has a recent backup for repairCorruptDb (src/db/adapter.js) to
-  // restore from. Keeps the newest 14 backup files — auto-start on every
-  // Windows boot would otherwise grow the directory unboundedly.
+  // restore from. Keep 14 *boot* snapshots only, so periodic and shutdown
+  // backups are never pruned by a restart-heavy machine.
   try {
     flushDb();                                  // sql.js: write RAM → disk now
     const bdir = join(dirname(config.dbPath), 'backups');
     mkdirSync(bdir, { recursive: true });
     const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-    copyFileSync(config.dbPath, join(bdir, `veltruvia-boot-${stamp}.db`));
-    const all = readdirSync(bdir).filter(f => f.endsWith('.db')).sort();
-    for (const stale of all.slice(0, Math.max(0, all.length - 14))) {
-      try { unlinkSync(join(bdir, stale)); } catch {}
+    const bootFile = join(bdir, `veltruvia-boot-${stamp}.db`);
+    copyFileSync(config.dbPath, bootFile);
+    // Validate the SQLite header before keeping the snapshot.
+    let valid = false;
+    try {
+      const head = readFileSync(bootFile).subarray(0, 16);
+      valid = head.equals(Buffer.from('SQLite format 3\u0000', 'latin1'));
+    } catch { valid = false; }
+    if (!valid) {
+      try { unlinkSync(bootFile); } catch {}
+      console.error('[db] boot snapshot invalid — not kept');
+    } else {
+      const boots = readdirSync(bdir)
+        .filter(f => f.startsWith('veltruvia-boot-') && f.endsWith('.db'))
+        .sort();
+      for (const stale of boots.slice(0, Math.max(0, boots.length - 14))) {
+        try { unlinkSync(join(bdir, stale)); } catch {}
+      }
+      console.log('[db] boot snapshot written to backups/');
     }
-    console.log('[db] boot snapshot written to backups/');
   } catch { /* best-effort — never block boot */ }
 }
 

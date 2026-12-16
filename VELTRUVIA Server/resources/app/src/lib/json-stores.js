@@ -18,7 +18,7 @@
 // migration and never written again.
 // ═══════════════════════════════════════════════════════════════════
 
-import { readFileSync, writeFileSync, renameSync, existsSync, mkdirSync, unlinkSync } from 'node:fs';
+import { readFileSync, writeFileSync, renameSync, existsSync, mkdirSync, unlinkSync, copyFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { encryptPHI, decryptPHI } from '../crypto.js';
 
@@ -46,19 +46,28 @@ export function createEncryptedStore(name, { label = name } = {}) {
     } catch { return null; }
   }
 
+  // Set when an existing encrypted file cannot be decrypted. A write must
+  // never replace it with an empty/partial object; keep the file and a copy.
+  let unreadable = false;
+
   function read() {
+    unreadable = false;
     // 1) Encrypted store (the current truth)
     try {
       if (existsSync(encPath)) {
         const blob = readFileSync(encPath, 'utf-8');
         const data = decryptPHI(blob);
         if (data && typeof data === 'object') return data;
-        // null = GCM auth failure (tampered/wrong key) — treat as empty,
-        // never crash the whole server over one store file.
-        console.error(`[${label}] encrypted store failed integrity check — starting empty (a backup may exist below)`);
+        // null = GCM auth failure (tampered/wrong key). Do not fall through
+        // to a stale legacy file and do not let the next write wipe the data.
+        unreadable = true;
+        console.error(`[${label}] encrypted store failed integrity check — write blocked to protect the file`);
+        return {};
       }
     } catch (e) {
-      console.error(`[${label}] encrypted store unreadable:`, e.message);
+      unreadable = true;
+      console.error(`[${label}] encrypted store unreadable — write blocked to protect the file:`, e.message);
+      return {};
     }
     // 2) One-time migration from the legacy plaintext file
     const legacy = readLegacyIfAny();
@@ -72,6 +81,12 @@ export function createEncryptedStore(name, { label = name } = {}) {
 
   function write(data) {
     try {
+      if (unreadable && existsSync(encPath)) {
+        // Keep a safety copy every time, then refuse to overwrite the file.
+        try { copyFileSync(encPath, encPath + '.unreadable.bak'); } catch {}
+        console.error(`[${label}] write refused: existing encrypted file is unreadable; kept a copy at ${encPath}.unreadable.bak`);
+        return false;
+      }
       const tmp = encPath + '.tmp';
       writeFileSync(tmp, encryptPHI(data), 'utf-8');
       renameSync(tmp, encPath); // atomic on same filesystem

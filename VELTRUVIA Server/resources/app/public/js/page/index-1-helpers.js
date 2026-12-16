@@ -160,19 +160,47 @@ function flash(msg){const d=document.createElement('div');d.style.cssText='posit
 // connection returns. Queued changes are merged, never replaced, so two saves
 // in one outage both land.
 const OFFLINE_QUEUE_KEY='vlt_offline_sync_queue';
-function offlineQueueRead(){try{return JSON.parse(localStorage.getItem(OFFLINE_QUEUE_KEY)||'[]')||[]}catch(e){return[]}}
-function offlineQueueWrite(q){try{localStorage.setItem(OFFLINE_QUEUE_KEY,JSON.stringify(q.slice(-200)))}catch(e){}}
-function queueOfflineChanges(changes){const q=offlineQueueRead();q.push({changes,at:Date.now()});offlineQueueWrite(q);return q.length}
+const OFFLINE_QUEUE_MAX=200;
+function offlineQueueRead(){
+  let q=[];
+  try{const enc=LS.get('_offline_queue');if(Array.isArray(enc))q=enc;}catch(e){}
+  // Migrate an old plain-text queue (PHI must not stay in localStorage).
+  try{
+    const raw=localStorage.getItem(OFFLINE_QUEUE_KEY);
+    if(raw){
+      const legacy=JSON.parse(raw);
+      if(Array.isArray(legacy)&&legacy.length)q=legacy.concat(q);
+      localStorage.removeItem(OFFLINE_QUEUE_KEY);
+      offlineQueueWrite(q);
+    }
+  }catch(e){try{localStorage.removeItem(OFFLINE_QUEUE_KEY);}catch(e2){}}
+  return q;
+}
+function offlineQueueWrite(q){try{LS.set('_offline_queue',q.slice(-OFFLINE_QUEUE_MAX));}catch(e){}}
+function queueOfflineChanges(changes){
+  const q=offlineQueueRead();
+  q.push({changes,at:Date.now(),owner:currentDoc?.docId||''});
+  if(q.length>OFFLINE_QUEUE_MAX){
+    const drop=q.length-OFFLINE_QUEUE_MAX;
+    console.warn('[sync] offline queue full; dropped '+drop+' oldest save(s)');
+    if(window.AppDialog&&AppDialog.toast)AppDialog.toast('⚠️ Offline queue full — '+drop+' oldest save(s) dropped');
+  }
+  offlineQueueWrite(q);
+  return Math.min(q.length,OFFLINE_QUEUE_MAX);
+}
 function offlineQueueSize(){return offlineQueueRead().length}
 async function flushOfflineQueue(){
   const q=offlineQueueRead();if(!q.length)return 0;
+  // Doctor-only endpoint: do not send as patient/lab or before sign-in.
+  if(!currentDoc)return q.length;
   const remaining=[];
   for(const item of q){
+    if(item.owner&&item.owner!==currentDoc.docId){remaining.push(item);continue;}
     try{await api('/sync',{method:'PUT',body:JSON.stringify({changes:item.changes})});}
     catch(e){remaining.push(item);}
   }
   offlineQueueWrite(remaining);
-  if(!remaining.length&&window.AppDialog&&AppDialog.toast)AppDialog.toast('✅ Offline changes synced — '+q.length+' save(s) delivered');
+  if(remaining.length<q.length&&window.AppDialog&&AppDialog.toast)AppDialog.toast('✅ Offline changes synced — '+(q.length-remaining.length)+' save(s) delivered');
   return remaining.length;
 }
 window.addEventListener('online',()=>{flushOfflineQueue();});
@@ -344,23 +372,34 @@ async function createAccount(){
     const r=await api('/auth/register',{method:'POST',body:JSON.stringify({name,email,password:pass,specialty:spec,institution:hosp,emailVerificationToken:regToken})});
     showMsg('reg-ok',r.message||'Account created! Redirecting to sign in…','ok');
     _regVerificationToken=null;
+    // Server accepted the account. Do not create a fake local account.
+    setTimeout(()=>{
+      switchATab('login',document.querySelectorAll('.ts-btn')[0]);
+      document.getElementById('li-email').value=email;
+    },1500);
+    return;
   }catch(e){
-    if(e.message&&e.message.includes('EMAIL_NOT_VERIFIED')){
-      showMsg('reg-msg','Email verification expired. Please verify again.');
-      _regVerificationToken=null;
-      document.getElementById('rg-verify-done').style.display='none';
-      document.getElementById('rg-verify-send').style.display='block';
-      document.getElementById('btn-send-otp').disabled=false;
-      document.getElementById('btn-send-otp').textContent='📧 Send Verification Code';
-      document.getElementById('btn-create-account').disabled=true;
-      const badge=document.getElementById('rg-verify-badge');
-      badge.textContent='Required';badge.style.background='rgba(245,158,11,.1)';badge.style.color='var(--amber-text)';
+    if(e&&e.status){
+      // The server answered and refused. Show its real reason.
+      if(e.message&&e.message.includes('EMAIL_NOT_VERIFIED')){
+        showMsg('reg-msg','Email verification expired. Please verify again.');
+        _regVerificationToken=null;
+        document.getElementById('rg-verify-done').style.display='none';
+        document.getElementById('rg-verify-send').style.display='block';
+        document.getElementById('btn-send-otp').disabled=false;
+        document.getElementById('btn-send-otp').textContent='📧 Send Verification Code';
+        document.getElementById('btn-create-account').disabled=true;
+        const badge=document.getElementById('rg-verify-badge');
+        badge.textContent='Required';badge.style.background='rgba(245,158,11,.1)';badge.style.color='var(--amber-text)';
+        return;
+      }
+      showMsg('reg-msg',e.message||'Account could not be created.');
       return;
     }
-    // Server unreachable — save locally for offline mode
-    showMsg('reg-ok','Account created (offline). Redirecting to sign in…','ok');
+    // Server truly unreachable — offline account only in this case.
+    showMsg('reg-ok','Account created (offline only). Redirecting to sign in…','ok');
   }
-  // Also save locally for offline fallback
+  // Local fallback account, only when the server was unreachable.
   const passHash=await makePasswordHash(pass);
   const docIdReal='DOC-'+Date.now().toString(36);
   const doctor={docId:docIdReal,name,email,spec,hosp,pass:passHash,created:Date.now()};
@@ -445,7 +484,17 @@ async function doLogin(){
       try{
         const sync=await api('/sync');
         const remote=(sync&&sync.keys)||{};
-        for(const[k,entry]of Object.entries(remote)){if(entry&&entry.v!==undefined)LS.set(k,entry.v);}
+        // Merge with timestamps: never overwrite a local key that has an
+        // unsynced edit (dirty) or a local sync time newer than the server.
+        let _syncMeta={},_syncDirty=new Set();
+        try{_syncMeta=JSON.parse(localStorage.getItem('cc__sync_meta')||'{}')||{};}catch(e){}
+        try{JSON.parse(localStorage.getItem('cc__sync_dirty')||'[]').forEach(k=>_syncDirty.add(k));}catch(e){}
+        for(const[k,entry]of Object.entries(remote)){
+          if(!entry||entry.v===undefined)continue;
+          if(_syncDirty.has(k))continue;
+          if(!_syncMeta[k]||String(entry.ts)>String(_syncMeta[k])){LS.set(k,entry.v);_syncMeta[k]=entry.ts;}
+        }
+        try{localStorage.setItem('cc__sync_meta',JSON.stringify(_syncMeta));}catch(e){}
         // Letterhead: keep the legacy local copy in step with the synced one,
         // and seed the synced copy from a PC that only has the local one.
         try{
@@ -491,6 +540,7 @@ async function doLogin(){
         try{ if(typeof show2FASetup==='function') show2FASetup(); }catch(e){ /* dialog is a convenience, the server still enforces */ }
         return;
       }
+      try{flushOfflineQueue();}catch(e){}
       refreshAll();
       return;
     }
@@ -540,6 +590,7 @@ async function doLogin(){
 function doLogout(){
   // Revoke session server-side
   api('/auth/logout',{method:'POST'}).catch(()=>{});
+  try{flushOfflineQueue().catch(()=>{});}catch(e){}
   if(window.VxSession)VxSession.forget();
   currentDoc=null;selectedMRN=null;
   document.getElementById('auth-screen').style.display='flex';
@@ -653,14 +704,22 @@ async function createPatient(){
     created:Date.now(),updatedAt:Date.now()
   };
   LS.set('pat_'+mrn,patient);
-  pushToServer({['pat_'+mrn]:patient});
+  const localOk=await pushToServer({['pat_'+mrn]:patient});
   // Also save to shared JSON store for Patient/Lab login
-  try{await api('/sync/save-patient',{method:'POST',body:JSON.stringify({mrn,patient})})}catch(e){console.warn('[store] save-patient failed:',e.message)}
+  let storeOk=false;
+  try{const sr=await api('/sync/save-patient',{method:'POST',body:JSON.stringify({mrn,patient})});storeOk=!!(sr&&sr.ok);}
+  catch(e){console.warn('[store] save-patient failed:',e.message);}
   document.getElementById('ap-creds').style.display='block';
   document.getElementById('ap-creds-mrn').textContent=mrn;
   document.getElementById('ap-creds-pass').textContent=pass;
+  let warn=document.getElementById('ap-creds-warn');
+  if(!warn){warn=document.createElement('div');warn.id='ap-creds-warn';warn.style.cssText='margin-top:10px;font-size:12px;color:var(--orange);';document.getElementById('ap-creds').appendChild(warn);}
+  if(!localOk||!storeOk){
+    warn.style.display='block';
+    warn.textContent='⚠️ Saved on this computer, but not fully on the server. The patient cannot log in until the connection returns and this doctor signs in online. Keep these credentials.';
+  }else{warn.style.display='none';warn.textContent='';}
   refreshAll();
-  flash('Patient created: '+name);
+  flash((localOk&&storeOk)?('Patient created: '+name):('⚠️ Patient saved locally only: '+name));
 }
 
 // ── Lost credentials: rotate the patient's portal password ──

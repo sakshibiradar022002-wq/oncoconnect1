@@ -1089,13 +1089,28 @@ export async function healLoginStoreFromKv() {
         if (k.startsWith('pat_') && !k.startsWith('pat_tokens_')) {
           const mrn = String(rec.mrn || k.slice(4)).trim().toUpperCase();
           if (!mrn || !rec.pass) continue;
-          if (!store[mrn] || !store[mrn].pass) {
+          const existing = store[mrn];
+          if (!existing || !existing.pass) {
             store[mrn] = {
               ...rec, mrn,
               pass: rec.pass,
               docId: rec.docId || rec._ownerId || r.owner_id,
               _ownerId: rec._ownerId || r.owner_id,
               _savedAt: rec._savedAt || new Date().toISOString(),
+            };
+            delete store[mrn].passPlain;
+            added++;
+          } else if (String(existing.pass) !== String(rec.pass)) {
+            // The synced record has a new password hash (for example after a
+            // password reset). Update the stale store entry, never keep old.
+            store[mrn] = {
+              ...existing,
+              ...rec,
+              mrn,
+              pass: rec.pass,
+              docId: rec.docId || existing.docId || r.owner_id,
+              _ownerId: rec._ownerId || existing._ownerId || r.owner_id,
+              _savedAt: new Date().toISOString(),
             };
             delete store[mrn].passPlain;
             added++;
@@ -1119,7 +1134,7 @@ export async function healLoginStoreFromKv() {
       }
       if (added > 0) {
         writePatientStore(store);
-        console.log(`[login-store] rebuilt ${added} patient/lab login record(s) from synced records`);
+        console.log(`[login-store] rebuilt/updated ${added} patient/lab login record(s) from synced records`);
       }
       return added;
     } catch (e) {
@@ -1193,6 +1208,14 @@ const saveAvailabilitySchema = z.object({
 syncRouter.post('/save-patient', authenticate, requireRole('doctor', 'admin'), validate(savePatientSchema), asyncHandler(async (req, res) => {
   const { mrn, patient } = req.valid;
   const store = readPatientStore();
+  const existing = store[mrn];
+  // Ownership guard: a doctor may overwrite only their own patient login.
+  if (existing && req.auth.role !== 'admin') {
+    const owner = String(existing.docId || existing._ownerId || '');
+    if (owner && owner !== req.auth.subjectId) {
+      return res.status(409).json({ error: 'That patient belongs to another doctor' });
+    }
+  }
   store[mrn] = { ...patient, mrn, _ownerId: req.auth?.subjectId || patient.docId || 'local', _savedAt: new Date().toISOString() };
   const ok = writePatientStore(store);
   if (ok) {
@@ -1209,6 +1232,13 @@ syncRouter.post('/save-patient', authenticate, requireRole('doctor', 'admin'), v
 syncRouter.post('/delete-patient', authenticate, requireRole('doctor', 'admin'), validate(deletePatientSchema), asyncHandler(async (req, res) => {
   const { mrn } = req.valid;
   const store = readPatientStore();
+  const existing = store[mrn];
+  if (existing && req.auth.role !== 'admin') {
+    const owner = String(existing.docId || existing._ownerId || '');
+    if (owner && owner !== req.auth.subjectId) {
+      return res.status(403).json({ error: 'That patient belongs to another doctor' });
+    }
+  }
   delete store[mrn];
   writePatientStore(store);
   res.json({ ok: true });

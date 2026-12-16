@@ -15,9 +15,9 @@ import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import {
   existsSync, mkdirSync, copyFileSync, readFileSync, writeFileSync,
-  statSync, unlinkSync, rmSync,
+  statSync, unlinkSync, rmSync, readdirSync,
 } from 'node:fs';
-import { join, resolve, dirname } from 'node:path';
+import { join, resolve, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -30,17 +30,34 @@ function log(msg) { console.log('• ' + msg); }
 const args = process.argv.slice(2);
 const yes = args.includes('--yes');
 const dataDirIdx = args.indexOf('--data-dir');
-const dataDir = dataDirIdx !== -1
+const appDirIdx = args.indexOf('--app-dir');
+let dataDir = dataDirIdx !== -1
   ? resolve(args[dataDirIdx + 1])
-  : join(REPO_ROOT, 'data');
+  : (appDirIdx !== -1 ? resolve(args[appDirIdx + 1]) : join(REPO_ROOT, 'data'));
 
-const backupArg = args.find(a => !a.startsWith('--') && a !== args[dataDirIdx + 1]);
+function envValue(file, key) {
+  try {
+    const line = readFileSync(file, 'utf8').split(/\r?\n/).find(l => l.startsWith(key + '='));
+    if (!line) return '';
+    return line.slice(key.length + 1).trim().replace(/^["']|["']$/g, '');
+  } catch { return ''; }
+}
+
+// Respect DB_PATH from .env (on the VM it is chemocure.db, not veltruvia.db).
+let dbFile = envValue(join(dataDir, '.env'), 'DB_PATH');
+if (!dbFile) dbFile = 'veltruvia.db';
+if (dbFile.startsWith('/') || /^[A-Za-z]:[\\/]/.test(dbFile)) {
+  dataDir = dirname(dbFile);
+  dbFile = basename(dbFile);
+}
+
+const backupArg = args.find((a, i) => !a.startsWith('--') && a !== args[dataDirIdx + 1] && a !== args[appDirIdx + 1]);
 if (!backupArg) {
-  console.error('Usage: node scripts/restore-backup.mjs <backup.db> [--data-dir <dir>] [--yes]');
+  console.error('Usage: node scripts/restore-backup.mjs <backup.db> [--data-dir <dir>] [--app-dir <dir>] [--yes]');
   process.exit(1);
 }
 const backupPath = resolve(backupArg);
-const liveDb = join(dataDir, 'veltruvia.db');
+const liveDb = resolve(dataDir, dbFile);
 const lockPath = liveDb + '.lock';
 
 if (!existsSync(backupPath)) die(`Backup not found: ${backupPath}`);
@@ -91,26 +108,79 @@ try {
 probe.close();
 log(`Backup OK — integrity_check: ok, ${tableCount} tables, ${(backupBytes.length / 1024).toFixed(0)} KB.`);
 
-// ── 3. Safety copy of the current live DB (never destroy data) ──────────
+// ── 3. Safety copy of the current live DB and stores (never destroy data) ─
 mkdirSync(dataDir, { recursive: true });
+const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+const safetyDir = join(dataDir, 'backups', `pre-restore-${stamp}`);
+function saveCurrent(name) {
+  const src = join(dataDir, name);
+  if (!existsSync(src)) return;
+  mkdirSync(safetyDir, { recursive: true });
+  copyFileSync(src, join(safetyDir, name));
+  log(`Current ${name} saved in ${safetyDir}`);
+}
 if (existsSync(liveDb)) {
-  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-  const safety = join(dataDir, `veltruvia-pre-restore-${stamp}.db`);
-  copyFileSync(liveDb, safety);
-  log(`Current DB saved as ${safety}`);
+  saveCurrent(basename(liveDb));
 } else {
   log('No current live DB found (fresh restore).');
 }
+for (const name of readdirSync(dataDir)) {
+  if (/^(patient|logs|messages|appointments|availability)-store(\.enc)?\.json$/.test(name) ||
+      /^telehealth-(rooms|signals)(\.enc)?\.json$/.test(name) || name === 'chain.json') {
+    saveCurrent(name);
+  }
+}
 
-// ── 4. Restore ───────────────────────────────────────────────────────────
+// ── 4. Restore DB + matching stores/chain when they exist ────────────────
 copyFileSync(backupPath, liveDb);
 log(`Restored ${backupPath} → ${liveDb}`);
+try { rmSync(liveDb + '-wal', { force: true }); rmSync(liveDb + '-shm', { force: true }); } catch {}
+
+const dbBase = basename(backupPath);
+const tsMatch = /^veltruvia-(?:exit-|boot-)?([0-9T-]+(?:Z)?)\.db$/.exec(dbBase);
+let storesRestored = 0;
+function restoreStoreFiles(dir) {
+  if (!existsSync(dir)) return 0;
+  let n = 0;
+  for (const name of readdirSync(dir)) {
+    if (/^(patient|logs|messages|appointments|availability)-store(\.enc)?\.json$/.test(name) ||
+        /^telehealth-(rooms|signals)(\.enc)?\.json$/.test(name) || name === 'chain.json') {
+      copyFileSync(join(dir, name), join(dataDir, name));
+      if (name.endsWith('.enc.json')) {
+        try { rmSync(join(dataDir, name.replace(/\.enc\.json$/, '.json')), { force: true }); } catch {}
+      }
+      n++;
+    }
+  }
+  return n;
+}
+// 1) In-app backups: backups/stores-<same timestamp>/ next to the DB backup.
+const backupDir = dirname(backupPath);
+const backupParts = readdirSync(backupDir).filter(f => f.startsWith('stores-'));
+let matchedStores = null;
+if (tsMatch) {
+  const want = 'stores-' + tsMatch[1];
+  if (backupParts.includes(want)) matchedStores = join(backupDir, want);
+}
+if (!matchedStores) {
+  // Fallback: stores folder in the same directory or nearest to the backup file.
+  matchedStores = join(backupDir, 'stores');
+  if (!existsSync(matchedStores) && backupParts.length) {
+    backupParts.sort((a, b) => statSync(join(backupDir, b)).mtimeMs - statSync(join(backupDir, a)).mtimeMs);
+    matchedStores = join(backupDir, backupParts[0]);
+  }
+}
+storesRestored += restoreStoreFiles(matchedStores);
+// 2) Plain store files placed beside the backup DB.
+storesRestored += restoreStoreFiles(backupDir);
+if (storesRestored) log(`Restored ${storesRestored} store/chain file(s) from ${matchedStores || backupDir}`);
+else log('No matching store snapshot found — only the database was restored. Patient/lab logins may need a repair.');
 
 // ── 5. Clear any stale writer lock so the next boot opens read-write ────
 try { rmSync(lockPath, { force: true }); log('Writer lock cleared.'); }
 catch { /* already absent */ }
 
-// ── 6. Record the restore ───────────────────────────────────────────────
+// ── 6. Record the restore (and store what was restored) ─────────────────
 const histPath = join(dataDir, 'restore-history.log');
 const line = `${new Date().toISOString()}  restored from ${backupPath} (${statSync(backupPath).size} bytes) by scripts/restore-backup.mjs\n`;
 try { writeFileSync(histPath, line, { flag: 'a' }); } catch { /* best-effort */ }

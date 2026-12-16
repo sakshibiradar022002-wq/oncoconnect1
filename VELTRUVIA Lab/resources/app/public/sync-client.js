@@ -19,6 +19,7 @@
     dirty: loadDirty(), // seeded from persisted queue — survives reload/killed app
     timer: null,
     pushing: false,
+    writeSeq: {},      // per-key write counter; detects edits during a push
   };
 
   function pushUrl() {
@@ -121,8 +122,8 @@
   async function pushDirty() {
     if (!state.online || state.pushing || state.dirty.size === 0) return;
     var keys = Array.from(state.dirty);
-    state.dirty.clear();
-    saveDirty();
+    var seqAtStart = {};
+    keys.forEach(function (k) { seqAtStart[k] = state.writeSeq[k] || 0; });
     var changes = {};
     keys.forEach(function (k) {
       var v = rawValue(k);
@@ -134,14 +135,21 @@
       await req('PUT', pushUrl(), { changes: changes });
       var m = meta();
       var now = new Date().toISOString();
-      keys.forEach(function (k) { if (changes[k] === null) delete m[k]; else m[k] = now; });
+      // Keep the dirty entry persisted until the server confirms. A key
+      // written again during this request stays dirty for the next push.
+      keys.forEach(function (k) {
+        if ((state.writeSeq[k] || 0) !== seqAtStart[k]) return;
+        state.dirty.delete(k);
+        if (k in changes) {
+          if (changes[k] === null) delete m[k]; else m[k] = now;
+        }
+      });
       saveMeta(m);
     } catch (e) {
-      keys.forEach(function (k) { state.dirty.add(k); }); // retry on next trigger
-      saveDirty();
       if (e.status === 401) { state.online = false; state.authLost = true; } // session expired → local-only
     } finally {
       state.pushing = false;
+      saveDirty();
     }
     if (state.dirty.size) schedulePush();
   }
@@ -155,22 +163,31 @@
     var keys = Array.from(loadDirty());
     for (var i = 0; i < keys.length; i++) state.dirty.add(keys[i]);
     if (!state.dirty.size) return;
+    var snapKeys = Array.from(state.dirty);
+    var seqAtStart = {};
+    snapKeys.forEach(function (k) { seqAtStart[k] = state.writeSeq[k] || 0; });
     var changes = {};
-    state.dirty.forEach(function (k) {
+    snapKeys.forEach(function (k) {
       var v = rawValue(k);
       if (v === undefined) return;
       changes[k] = v;
     });
-    if (!Object.keys(changes).length) { state.dirty.clear(); saveDirty(); return; }
+    if (!Object.keys(changes).length) {
+      snapKeys.forEach(function (k) { if ((state.writeSeq[k] || 0) === seqAtStart[k]) state.dirty.delete(k); });
+      saveDirty(); return;
+    }
     req('PUT', pushUrl(), { changes: changes }).then(function () {
       var m = meta();
       var now = new Date().toISOString();
-      Object.keys(changes).forEach(function (k) { if (changes[k] === null) delete m[k]; else m[k] = now; });
+      Object.keys(changes).forEach(function (k) {
+        if ((state.writeSeq[k] || 0) !== seqAtStart[k]) return; // newer edit stays queued
+        if (changes[k] === null) delete m[k]; else m[k] = now;
+        state.dirty.delete(k);
+      });
       saveMeta(m);
-      state.dirty.clear();
       saveDirty();
+      if (state.dirty.size) schedulePush();
     }).catch(function (e) {
-      Object.keys(changes).forEach(function (k) { state.dirty.add(k); });
       saveDirty();
       if (e.status === 401) { state.online = false; state.authLost = true; }
     });
@@ -182,7 +199,9 @@
   Storage.prototype.setItem = function (k, v) {
     origSet.call(this, k, v);
     if (this === window.localStorage && typeof k === 'string' && k.indexOf('cc_') === 0 && k !== META_KEY && k !== DIRTY_KEY && k.indexOf('ccenc_') !== 0 && k.indexOf('cc__') !== 0) {
-      state.dirty.add(k.slice(3));
+      var name = k.slice(3);
+      state.dirty.add(name);
+      state.writeSeq[name] = (state.writeSeq[name] || 0) + 1;
       saveDirty();
       schedulePush();
     }
@@ -190,7 +209,9 @@
   Storage.prototype.removeItem = function (k) {
     origDel.call(this, k);
     if (this === window.localStorage && typeof k === 'string' && k.indexOf('cc_') === 0 && k !== META_KEY && k !== DIRTY_KEY && k.indexOf('ccenc_') !== 0 && k.indexOf('cc__') !== 0) {
-      state.dirty.add(k.slice(3));
+      var name = k.slice(3);
+      state.dirty.add(name);
+      state.writeSeq[name] = (state.writeSeq[name] || 0) + 1;
       saveDirty();
       schedulePush();
     }
@@ -199,7 +220,14 @@
   // its write events instead of the raw storage interception.
   window.addEventListener('secure-store:write', function (e) {
     if (!e.detail || typeof e.detail.name !== 'string') return;
-    if (state.mode) { state.dirty.add(e.detail.name); saveDirty(); schedulePush(); }
+    // The encrypted offline retry queue is local only — never sync it.
+    if (e.detail.name === '_offline_queue') return;
+    if (state.mode) {
+      state.dirty.add(e.detail.name);
+      state.writeSeq[e.detail.name] = (state.writeSeq[e.detail.name] || 0) + 1;
+      saveDirty();
+      schedulePush();
+    }
   });
 
   // Patient/lab portals: poll for new server data (e.g. a task assigned by

@@ -288,6 +288,83 @@ for (const old of drop) {
 
 console.log(`\n✅ offsite copy verified • ${Math.min(sorted.length, KEEP)} of ${sorted.length} archive(s) retained (keep ${KEEP})`);
 
+// ── Store snapshot archive ─────────────────────────────────────────
+// In-app backups keep patient/lab stores in backups/stores-<ts>/, outside
+// the .db file. Ship the newest store snapshot too when one exists here.
+let storeDirs = [];
+try {
+  storeDirs = readdirSync(SOURCE, { withFileTypes: true })
+    .filter(e => e.isDirectory() && e.name.startsWith('stores-'))
+    .map(e => e.name).sort();
+} catch {}
+if (storeDirs.length) {
+  const newestStores = storeDirs[storeDirs.length - 1];
+  const storesDirPath = join(SOURCE, newestStores);
+  const storeFiles = readdirSync(storesDirPath).filter(f =>
+    /^(patient|logs|messages|appointments|availability)-store(\.enc)?\.json$/.test(f) ||
+    /^telehealth-(rooms|signals)(\.enc)?\.json$/.test(f) || f === 'chain.json');
+  if (storeFiles.length) {
+    const tarName = `.stores-${process.pid}.tar.gz`;
+    const tarPath = join(workDir, tarName);
+    execFileSync('tar', ['-czf', tarPath, '-C', SOURCE, newestStores], { stdio: 'inherit' });
+    const stStamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+    const stArchive = `veltruvia-offsite-stores-${stStamp}.tar.gz.enc`;
+    const stLocal = join(workDir, stArchive);
+    const stManifest = join(workDir, `${stArchive}.json`);
+    const stEnc = await encrypt(tarPath, stLocal, key);
+    writeFileSync(stManifest, JSON.stringify({
+      createdAt: new Date().toISOString(), archive: stArchive,
+      source: { dir: storesDirPath, files: storeFiles.length, tarBytes: statSync(tarPath).size },
+      plaintextSha256: stEnc.sha256, archiveBytes: stEnc.bytes,
+      encryption: 'AES-256-GCM', version: 'VLTB1',
+      host: (await import('node:os')).hostname(),
+    }, null, 2) + '\n');
+    const stVerify = join(workDir, `.verify-stores-${process.pid}`);
+    const backSt = await decrypt(stLocal, stVerify, key);
+    unlinkSync(stVerify);
+    if (backSt.sha256 !== stEnc.sha256) {
+      console.error('❌ stores verification failed: decrypted sha256 does not match');
+      process.exit(1);
+    }
+    let stListing = [];
+    if (DEST) {
+      const dest = resolve(DEST);
+      copyFileSync(stLocal, join(dest, stArchive));
+      copyFileSync(stManifest, join(dest, `${stArchive}.json`));
+      stListing = readdirSync(dest).filter(f => f.startsWith('veltruvia-offsite-stores-') && f.endsWith('.enc'));
+      console.log(`[offsite] copied stores → ${dest}`);
+    }
+    if (RCLONE) {
+      const remote = RCLONE.replace(/\/+$/, '');
+      try {
+        execFileSync('rclone', ['copyto', stLocal, `${remote}/${stArchive}`], { stdio: 'inherit' });
+        execFileSync('rclone', ['copyto', stManifest, `${remote}/${stArchive}.json`], { stdio: 'inherit' });
+        stListing = execFileSync('rclone', ['lsf', '--files-only', remote], { encoding: 'utf8' })
+          .split('\n').map(s => s.trim()).filter(f => f.startsWith('veltruvia-offsite-stores-') && f.endsWith('.enc'));
+        console.log(`[offsite] uploaded stores → ${remote}`);
+      } catch (err) {
+        console.error(`❌ rclone failed for stores: ${err.message}`);
+        process.exit(1);
+      }
+    }
+    const stSorted = stListing.sort();
+    for (const old of stSorted.slice(0, Math.max(0, stSorted.length - KEEP))) {
+      try {
+        if (DEST) {
+          unlinkSync(join(resolve(DEST), old));
+          try { unlinkSync(join(resolve(DEST), `${old}.json`)); } catch {}
+        }
+        if (RCLONE) {
+          execFileSync('rclone', ['deletefile', `${RCLONE.replace(/\/+$/, '')}/${old}`]);
+          try { execFileSync('rclone', ['deletefile', `${RCLONE.replace(/\/+$/, '')}/${old}.json`]); } catch {}
+        }
+      } catch (err) { console.log(`[offsite] could not prune stores ${old}: ${err.message}`); }
+    }
+    unlinkSync(tarPath);
+    console.log(`✅ store snapshot verified • ${Math.min(stSorted.length, KEEP)} of ${stSorted.length} retained (keep ${KEEP})`);
+  }
+}
+
 // ── Images archive ─────────────────────────────────────────────────
 // The nightly DB dump never contains data/images, so an off-box copy of the
 // imaging store is a separate, encrypted archive with its own retention.

@@ -91,7 +91,9 @@ function backupStores(stampStr) {
       try { fs.copyFileSync(path.join(dataDir, n), path.join(dir, n)); } catch {}
     }
     const dirs = fs.readdirSync(DB_BACKUP_DIR).filter(d => d.startsWith('stores-')).sort().reverse();
-    while (dirs.length > 14) {
+    // Same rotation as the DB snapshots (30) so a restored DB always has a
+    // matching store snapshot.
+    while (dirs.length > 30) {
       const old = dirs.pop();
       try { fs.rmSync(path.join(DB_BACKUP_DIR, old), { recursive: true, force: true }); } catch {}
     }

@@ -87,13 +87,27 @@ fi
 if [[ -d "$APP_SRC/scripts" ]]; then
   rsync -a "$APP_SRC/scripts/" "$APP_DIR/scripts/"
 fi
+OLD_LOCK_HASH=""
+[[ -f "$APP_DIR/package-lock.json" ]] && OLD_LOCK_HASH=$(sha256sum "$APP_DIR/package-lock.json" | awk '{print $1}')
 cp -a "$APP_SRC/package.json" "$APP_DIR/package.json"
 cp -a "$APP_SRC/package-lock.json" "$APP_DIR/package-lock.json"
+NEW_LOCK_HASH=$(sha256sum "$APP_DIR/package-lock.json" | awk '{print $1}')
+PREV_LOCK_HASH=$(cat "$APP_DIR/.node_modules_lock_hash" 2>/dev/null || true)
+[[ -z "$PREV_LOCK_HASH" ]] && PREV_LOCK_HASH="$OLD_LOCK_HASH"
 
-if [[ -d "$APP_DIR/node_modules" && ( ! -d "$APP_DIR/node_modules/express" || ! -d "$APP_DIR/node_modules/sql.js" ) ]]; then
+NEED_INSTALL=0
+if [[ ! -d "$APP_DIR/node_modules" || ! -d "$APP_DIR/node_modules/express" || ! -d "$APP_DIR/node_modules/sql.js" ]]; then
+  NEED_INSTALL=1
+fi
+if [[ -n "$PREV_LOCK_HASH" && "$PREV_LOCK_HASH" != "$NEW_LOCK_HASH" ]]; then
+  NEED_INSTALL=1
+fi
+
+if [[ "$NEED_INSTALL" -eq 1 ]]; then
   say "Installing production dependencies"
   (cd "$APP_DIR" && npm ci --omit=dev --ignore-scripts)
 fi
+printf '%s\n' "$NEW_LOCK_HASH" > "$APP_DIR/.node_modules_lock_hash"
 
 say "Starting $SERVICE"
 $SUDO systemctl restart "$SERVICE"

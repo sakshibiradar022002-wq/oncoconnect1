@@ -118,8 +118,11 @@ async function doLogin(){
     if(!await verifyPBKDF2v2(pass,pat.pass)){showErr(errEl,'Wrong password.');return}
   }else if(pat.pass&&pat.pass.startsWith('pbkdf2:')){
     if(!await verifyPBKDF2(pass,pat.pass)){showErr(errEl,'Wrong password.');return}
-  }  else if(pat.passPlain){if(pass!==pat.passPlain){showErr(errEl,'Wrong password.');return}}
-  else if(pat.pass){if(pass!==pat.pass){showErr(errEl,'Wrong password.');return}}
+  }else{
+    // Never compare plain-text passwords. Online sign-in upgrades the record.
+    showErr(errEl,'This device needs one internet sign-in to update the saved account. Connect to the internet and try again.');return;
+  }
+  delete pat.passPlain;
   currentPat=pat;_docId=findDoctorForPatient(pat);
   finishPatientLogin(pat,false);
   };
