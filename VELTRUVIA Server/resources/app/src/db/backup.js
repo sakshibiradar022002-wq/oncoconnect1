@@ -70,6 +70,38 @@ function pruneBackups() {
   return backups.length + 1;
 }
 
+/** Snapshot the JSON stores next to the DB (patient/lab logins, appointments,
+ *  logs, messages, availability, video rooms) and chain.json. Keeps the newest
+ *  14 `stores-*` folders. */
+function backupStores(stampStr) {
+  try {
+    const dbPath = liveDbPath();
+    if (!dbPath) return null;
+    const dataDir = path.dirname(dbPath);
+    let names = [];
+    try { names = fs.readdirSync(dataDir); } catch { return null; }
+    const pick = names.filter(n =>
+      /^(?:patient|logs|messages|appointments|availability)-store(?:\.enc)?\.json$/.test(n) ||
+      /^telehealth-(?:rooms|signals)(?:\.enc)?\.json$/.test(n) ||
+      n === 'chain.json');
+    if (!pick.length) return null;
+    const dir = path.join(DB_BACKUP_DIR, `stores-${stampStr}`);
+    fs.mkdirSync(dir, { recursive: true });
+    for (const n of pick) {
+      try { fs.copyFileSync(path.join(dataDir, n), path.join(dir, n)); } catch {}
+    }
+    const dirs = fs.readdirSync(DB_BACKUP_DIR).filter(d => d.startsWith('stores-')).sort().reverse();
+    while (dirs.length > 14) {
+      const old = dirs.pop();
+      try { fs.rmSync(path.join(DB_BACKUP_DIR, old), { recursive: true, force: true }); } catch {}
+    }
+    return dir;
+  } catch (e) {
+    console.error('[backup] Store snapshot failed:', e.message);
+    return null;
+  }
+}
+
 export async function backupDatabase() {
   try {
     const dbPath = liveDbPath();
@@ -78,7 +110,8 @@ export async function backupDatabase() {
     fs.mkdirSync(DB_BACKUP_DIR, { recursive: true });
     flushDb(); // checkpoint any in-memory state first
 
-    const backupPath = path.join(DB_BACKUP_DIR, `veltruvia-${stamp()}.db`);
+    const ts = stamp();
+    const backupPath = path.join(DB_BACKUP_DIR, `veltruvia-${ts}.db`);
     // v2.6.2: copyFileSync on a live WAL-mode DB can land mid-write and
     // produce a corrupt snapshot (restore drill 2026-10-13 found
     // "wrong # of entries in idx_users_email" in a copied backup while the
@@ -103,7 +136,8 @@ export async function backupDatabase() {
     if (!snapshot) copySnapshot(dbPath, backupPath);
 
     const total = pruneBackups();
-    console.log(`[backup] Database backed up to ${backupPath} (${total} total)`);
+    const storeDir = backupStores(ts);
+    console.log(`[backup] Database backed up to ${backupPath} (${total} total)${storeDir ? ` · stores → ${storeDir}` : ''}`);
   } catch (err) {
     console.error('[backup] Failed:', err.message);
   }
@@ -115,9 +149,11 @@ export function backupDatabaseSync() {
     const dbPath = liveDbPath();
     if (!dbPath) return null;
     fs.mkdirSync(DB_BACKUP_DIR, { recursive: true });
-    const target = path.join(DB_BACKUP_DIR, `veltruvia-exit-${stamp()}.db`);
+    const ts = stamp();
+    const target = path.join(DB_BACKUP_DIR, `veltruvia-exit-${ts}.db`);
     copySnapshot(dbPath, target);
     pruneBackups();
+    backupStores(ts);
     console.log(`[backup] Final snapshot on shutdown: ${target}`);
     return target;
   } catch (err) {

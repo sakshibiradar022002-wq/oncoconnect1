@@ -288,6 +288,20 @@ while IFS= read -r f; do
   if [[ -n "$OWNER" ]]; then chown "$OWNER" "$DATA_DIR/$(basename "$f")" 2>/dev/null || true; fi
   RESTORED_STORES=$((RESTORED_STORES + 1))
 done < <(find "$TMP/chosen" -type f \( -name '*-store.json' -o -name '*-store.enc.json' -o -name 'telehealth-*.json' -o -name 'telehealth-*.enc.json' -o -name 'chain.json' \))
+# If the nightly archive carried no store copy, use the newest in-app store
+# snapshot (app/backups/stores-*) the server itself wrote.
+if ! find "$TMP/chosen" -type f -name 'patient-store*' | grep -q .; then
+  STORE_DIR=$(ls -1dt "$APP_DIR"/backups/stores-* 2>/dev/null | head -1 || true)
+  if [[ -n "$STORE_DIR" && -d "$STORE_DIR" ]]; then
+    echo "Nightly archive has no patient store — using app store snapshot: $STORE_DIR"
+    while IFS= read -r f; do
+      [[ -n "$f" ]] || continue
+      restore_runtime_file "$f" "$DATA_DIR" "$REF"
+      if [[ -n "$OWNER" ]]; then chown "$OWNER" "$DATA_DIR/$(basename "$f")" 2>/dev/null || true; fi
+      RESTORED_STORES=$((RESTORED_STORES + 1))
+    done < <(find "$STORE_DIR" -maxdepth 1 -type f \( -name '*-store.json' -o -name '*-store.enc.json' -o -name 'telehealth-*.json' -o -name 'telehealth-*.enc.json' \))
+  fi
+fi
 shopt -u nullglob
 echo "Restored runtime files: $RESTORED_STORES"
 

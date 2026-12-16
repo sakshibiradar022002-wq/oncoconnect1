@@ -281,6 +281,12 @@ syncRouter.put('/', authenticate, requireRole('doctor', 'admin'), validate(pushS
   }
 
   const count = await applyChanges(req.auth.subjectId, changes);
+  // A doctor PC signing in uploads any local-only patient/lab records here.
+  // Put those into the login store too, so the patient and lab apps can sign
+  // in straight away.
+  if (Object.keys(changes).some(k => (k.startsWith('pat_') && !k.startsWith('pat_tokens_')) || (k.startsWith('lab_') && !/^lab_(subs|tokens|pat)_/.test(k)))) {
+    await healLoginStoreFromKv().catch(() => {});
+  }
   await writeAudit({
     actorId: req.auth.subjectId,
     actorRole: req.auth.role,
@@ -1014,6 +1020,15 @@ syncRouter.post('/patient/password-change-set', authenticate, requireRole('kv-pa
     pat.pass = newPassHash;
     pat.updatedAt = Date.now();
     await upsertKey(ownerId, 'pat_' + mrn, pat, now);
+    // Keep the shared login store in step with the new password.
+    try {
+      const store = readPatientStore();
+      if (store[mrn]) {
+        store[mrn] = { ...store[mrn], pass: newPassHash };
+        delete store[mrn].passPlain;
+        writePatientStore(store);
+      }
+    } catch { /* the kv copy above is authoritative for this route */ }
   } else {
     return res.status(404).json({ error: 'Patient record not found' });
   }
@@ -1051,6 +1066,71 @@ const thSignalsStore = createEncryptedStore('telehealth-signals.json', { label: 
 
 function readPatientStore() { return patientStore.read(); }
 function writePatientStore(data) { return patientStore.write(data); }
+
+// ── Rebuild the shared login store from the synced records ──────────
+// The Patient and Lab apps sign in through patient-store.enc.json, while the
+// same record (with the same password hash) lives in kv_store. An update or
+// restore that lost the store file left every patient and lab unable to sign
+// in even though their records were still in the database. This rebuilds the
+// missing login entries from kv_store; existing entries are never changed.
+let healInFlight = null;
+export async function healLoginStoreFromKv() {
+  if (healInFlight) return healInFlight;
+  healInFlight = (async () => {
+    try {
+      const store = readPatientStore();
+      let added = 0;
+      const rows = await db.prepare("SELECT owner_id, k, v_enc FROM kv_store WHERE k LIKE 'pat_%' OR k LIKE 'lab_%'").all();
+      for (const r of rows) {
+        const k = String(r.k || '');
+        let rec = null;
+        try { rec = decryptPHI(r.v_enc); } catch { rec = null; }
+        if (!rec || typeof rec !== 'object' || Array.isArray(rec)) continue;
+        if (k.startsWith('pat_') && !k.startsWith('pat_tokens_')) {
+          const mrn = String(rec.mrn || k.slice(4)).trim().toUpperCase();
+          if (!mrn || !rec.pass) continue;
+          if (!store[mrn] || !store[mrn].pass) {
+            store[mrn] = {
+              ...rec, mrn,
+              pass: rec.pass,
+              docId: rec.docId || rec._ownerId || r.owner_id,
+              _ownerId: rec._ownerId || r.owner_id,
+              _savedAt: rec._savedAt || new Date().toISOString(),
+            };
+            delete store[mrn].passPlain;
+            added++;
+          }
+        } else if (k.startsWith('lab_') && !/^lab_(subs|tokens|pat)_/.test(k)) {
+          const username = String(rec.username || '').trim().toLowerCase();
+          const passHash = rec.password || rec.pass;
+          if (!rec.labId || !username || !passHash) continue;
+          const key = 'lab_' + username;
+          if (!store[key]) {
+            store[key] = {
+              labId: rec.labId, username, name: rec.name || username,
+              docId: rec.docId || r.owner_id,
+              password: passHash,
+              _ownerId: r.owner_id,
+              _savedAt: rec._savedAt || new Date().toISOString(),
+            };
+            added++;
+          }
+        }
+      }
+      if (added > 0) {
+        writePatientStore(store);
+        console.log(`[login-store] rebuilt ${added} patient/lab login record(s) from synced records`);
+      }
+      return added;
+    } catch (e) {
+      console.error('[login-store] rebuild failed:', e.message);
+      return 0;
+    } finally {
+      healInFlight = null;
+    }
+  })();
+  return healInFlight;
+}
 
 // ── Zod schemas for shared store endpoints ──
 const savePatientSchema = z.object({
@@ -1137,8 +1217,15 @@ syncRouter.post('/delete-patient', authenticate, requireRole('doctor', 'admin'),
 // Patient/Lab login: check shared JSON store (no auth required — this IS the login)
 syncRouter.post('/store-login', loginLimiter, validate(storeLoginSchema), asyncHandler(async (req, res) => {
   const { mrn, password } = req.valid;
-  const store = readPatientStore();
-  const pat = store[mrn];
+  let store = readPatientStore();
+  let pat = store[mrn];
+  if (!pat) {
+    // The login store may be behind the synced records (for example after a
+    // restore). Rebuild it from kv_store once, then try again.
+    await healLoginStoreFromKv().catch(() => {});
+    store = readPatientStore();
+    pat = store[mrn];
+  }
   if (!pat) return res.status(401).json({ error: 'No patient accounts exist yet. Ask your doctor to create one.' });
 
   // SECURITY: verify against PBKDF2 hashes only — never plaintext
@@ -1177,10 +1264,23 @@ syncRouter.post('/store-login', loginLimiter, validate(storeLoginSchema), asyncH
 // Lab login: check shared JSON store
 syncRouter.post('/lab-store-login', loginLimiter, validate(labStoreLoginSchema), asyncHandler(async (req, res) => {
   const { username, password } = req.valid;
-  const store = readPatientStore();
-  // Search for lab entry by username
-  for (const [k, v] of Object.entries(store)) {
-    if (k.startsWith('lab_') && v.username === username) {
+  let store = readPatientStore();
+  const findLab = () => {
+    for (const [k, v] of Object.entries(store)) {
+      if (k.startsWith('lab_') && v && String(v.username || '').toLowerCase() === username.toLowerCase()) return [k, v];
+    }
+    return null;
+  };
+  // Search for lab entry by username; rebuild from kv_store when it is missing
+  let hit = findLab();
+  if (!hit) {
+    await healLoginStoreFromKv().catch(() => {});
+    store = readPatientStore();
+    hit = findLab();
+  }
+  if (hit) {
+    {
+      const [k, v] = hit;
       // SECURITY: PBKDF2 hash verification only — never plaintext
       let authOk = false;
       if (v.password) authOk = verifyUiPassword(password, v.password);

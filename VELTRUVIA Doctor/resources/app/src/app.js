@@ -37,7 +37,7 @@ import { errorHandler } from './middleware/validate.js';
 import { authenticate } from './middleware/auth.js';
 import { securityMiddleware, sqlInjectionGuard, pathTraversalGuard, methodGuard, requestTimeout } from './middleware/security.js';
 import { authRouter } from './routes/auth.js';
-import { syncRouter } from './routes/sync.js';
+import { syncRouter, healLoginStoreFromKv } from './routes/sync.js';
 import { adminRouter } from './routes/admin.js';
 import { adminDashboardRouter } from './routes/admin-dashboard.js';
 import { openapiRouter } from './routes/openapi.js';
@@ -74,6 +74,9 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 // Ensure DB & tables exist before serving.
 await initSchema();
 await initTestData(); // Auto-populate test data if using ephemeral DB
+// Rebuild patient/lab login entries that are still in the synced records but
+// missing from patient-store (for example after a restore).
+try { await healLoginStoreFromKv(); } catch { /* non-fatal */ }
 await initPush();
 await seedDrugInteractions();
 await seedProtocols();
