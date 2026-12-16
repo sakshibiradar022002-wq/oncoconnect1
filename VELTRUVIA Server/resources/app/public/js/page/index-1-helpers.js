@@ -998,7 +998,7 @@ async function renderDocMessages(mrn){const el=document.getElementById('chat-msg
 async function sendDocMsg(){if(!selectedChatMRN||!currentDoc)return;const inp=document.getElementById('chat-inp');const text=inp.value.trim();if(!text)return;const key='msgs_'+currentDoc.docId+'_'+selectedChatMRN;const msgs=LS.get(key)||[];msgs.push({role:'doctor',text,timestamp:Date.now()});LS.set(key,msgs);try{await api('/sync/send-message',{method:'POST',body:JSON.stringify({mrn:selectedChatMRN,docId:currentDoc.docId,role:'doctor',text})})}catch(e){console.warn('[chat] save to store failed:',e.message)}inp.value='';renderDocMessages(selectedChatMRN);}
 
 // ── Auto-check login ──
-window.addEventListener('DOMContentLoaded',()=>{
+window.addEventListener('DOMContentLoaded',async()=>{
   // Stay signed in: reopen straight into the doctor's account when they
   // previously logged in with “Stay signed in” (VxSession restore — never a
   // password retry, so lockout counters are untouched).
@@ -1009,6 +1009,12 @@ window.addEventListener('DOMContentLoaded',()=>{
     const docId=LS.get('doc_email_'+who.email.replace(/[^a-z0-9]/g,'_'));
     const doc=docId?LS.get('doc_'+docId):null;
     if(doc){
+      // Only open the app when the server still has a live session for this
+      // doctor. An offline restore must not masquerade as a signed-in
+      // session, otherwise server calls (such as creating a patient) fail
+      // with 401 and look like a connection problem.
+      try { await api('/sync'); }
+      catch(e){ VxSession.forget(); return; }
       currentDoc=doc;
       document.getElementById('auth-screen').style.display='none';
       document.getElementById('app').style.display='flex';

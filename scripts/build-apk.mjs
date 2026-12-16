@@ -145,6 +145,25 @@ if (existsSync(manifestFile)) {
     writeFileSync(manifestFile, manifest);
     console.log('   ✅ POST_NOTIFICATIONS permission added to AndroidManifest (reminders)');
   }
+  // Exact alarms are required for LocalNotifications to fire at the scheduled
+  // time on Android 12+ (SCHEDULE_EXACT_ALARM) and Android 13+ (USE_EXACT_ALARM).
+  // Without these the schedule call can be ignored or deferred by the OS.
+  if (!manifest.includes('android.permission.SCHEDULE_EXACT_ALARM')) {
+    manifest = readFileSync(manifestFile, 'utf8');
+    manifest = manifest.replace(
+      '<uses-permission android:name="android.permission.INTERNET"',
+      '<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.INTERNET"');
+    writeFileSync(manifestFile, manifest);
+    console.log('   ✅ SCHEDULE_EXACT_ALARM permission added to AndroidManifest (reminders)');
+  }
+  if (!manifest.includes('android.permission.USE_EXACT_ALARM')) {
+    manifest = readFileSync(manifestFile, 'utf8');
+    manifest = manifest.replace(
+      '<uses-permission android:name="android.permission.INTERNET"',
+      '<uses-permission android:name="android.permission.USE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.INTERNET"');
+    writeFileSync(manifestFile, manifest);
+    console.log('   ✅ USE_EXACT_ALARM permission added to AndroidManifest (reminders)');
+  }
 }
 
 // Stamp the app version from package.json into the generated gradle config:

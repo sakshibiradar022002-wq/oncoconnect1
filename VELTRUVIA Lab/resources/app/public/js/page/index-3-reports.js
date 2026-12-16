@@ -2441,7 +2441,15 @@ async function renderAvailabilityPanel(){
   try{
     const r=await api('/sync/get-availability/'+(currentDoc?.docId||'unknown'));
     if(r.ok&&r.availability&&r.availability.length){
-      _availRows=r.availability;
+      _availRows=r.availability.map(a=>({
+        id:a.id,
+        date:a.date,
+        dayOfWeek:a.dayOfWeek!=null?Number(a.dayOfWeek):(a.day_of_week!=null?Number(a.day_of_week):undefined),
+        startTime:a.startTime||a.start_time,
+        endTime:a.endTime||a.end_time,
+        slotDuration:Number(a.slotDuration||a.slot_duration)||30,
+        active:a.active===undefined?true:!!a.active
+      }));
       LS.set('avail_'+(currentDoc?.docId||''),_availRows);
       renderAvailRows();renderAvailSlotPreview();return;
     }
@@ -2456,6 +2464,12 @@ async function renderAvailabilityPanel(){
   }catch(e){}
   // Fallback: localStorage
   if(!_availRows.length){const saved=LS.get('avail_'+(currentDoc?.docId||''));if(saved&&saved.length)_availRows=saved;}
+  // Normalize any rows that came from storage as strings.
+  _availRows=(_availRows||[]).map(r=>({
+    ...r,
+    dayOfWeek:r&&r.dayOfWeek!=null?Number(r.dayOfWeek):r&&r.dayOfWeek,
+    slotDuration:r&&r.slotDuration!=null?(Number(r.slotDuration)||30):r&&r.slotDuration
+  }));
   renderAvailRows();
   renderAvailSlotPreview();
 }
@@ -2551,25 +2565,28 @@ function renderAvailSlotPreview(){
 }
 
 async function saveAvailability(){
+  // Coerce types so a row loaded from storage or the DB (where fields may
+  // arrive as strings) cannot fail server-side validation.
+  const toNum=v=>{const n=Number(v);return Number.isFinite(n)?n:undefined;};
   const activeSlots=_availRows.filter(r=>r.active).map(r=>r.date
-    ?{date:r.date,startTime:r.startTime,endTime:r.endTime,slotDuration:r.slotDuration,active:true}
-    :{dayOfWeek:r.dayOfWeek,startTime:r.startTime,endTime:r.endTime,slotDuration:r.slotDuration,active:true});
+    ?{date:r.date,startTime:r.startTime,endTime:r.endTime,slotDuration:toNum(r.slotDuration)||30,active:true}
+    :{dayOfWeek:toNum(r.dayOfWeek),startTime:r.startTime,endTime:r.endTime,slotDuration:toNum(r.slotDuration)||30,active:true});
   LS.set('avail_'+(currentDoc?.docId||''),_availRows);
   // Save to shared JSON store (this is what the patient app reads)
-  let stored=false;
+  let stored=false, storedErr='';
   try{
     await api('/sync/save-availability',{method:'POST',body:JSON.stringify({docId:currentDoc?.docId||'unknown',slots:activeSlots})});
     stored=true;
-  }catch(e){console.warn('[availability] shared-store save failed:',e.message)}
+  }catch(e){storedErr=e&&e.message?e.message:String(e);console.warn('[availability] shared-store save failed:',storedErr)}
   // Also try server DB (doctor calendar + validation)
-  let dbOk=false;
+  let dbOk=false, dbErr='';
   try{
     await api('/schedule/availability',{method:'PUT',body:JSON.stringify({slots:activeSlots})});
     dbOk=true;
-  }catch(e){console.warn('[availability] DB save failed:',e.message)}
+  }catch(e){dbErr=e&&e.message?e.message:String(e);console.warn('[availability] DB save failed:',dbErr)}
   // Tell the truth about whether patients will actually see this schedule.
   if(stored||dbOk)showAvailMsg('✅ Schedule saved! Patients can book during these times.','success');
-  else showAvailMsg('⚠️ Could not reach the server — schedule kept on this computer only. Check the connection, then press Save Schedule again.','warn');
+  else showAvailMsg('⚠️ Could not save schedule to the server ('+(storedErr||dbErr||'unknown error')+'). Schedule kept on this computer only. Check the connection and sign-in, then press Save Schedule again.','warn');
   // v2.5: re-read what the server actually holds (incl. one-off date rows)
   // so the editor never shows stale or "vanished" rows after a save.
   try{await renderAvailabilityPanel();}catch(e){}
