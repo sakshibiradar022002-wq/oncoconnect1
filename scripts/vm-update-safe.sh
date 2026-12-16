@@ -67,6 +67,7 @@ if [[ -f "$DB" ]]; then
   [[ -f "$DB-shm" ]] && cp -a "$DB-shm" "$SAVE_DIR/" || true
   shopt -s nullglob
   for f in "$DATA_DIR"/chain.json "$DATA_DIR"/*-store.json "$DATA_DIR"/*-store.enc.json "$DATA_DIR"/telehealth-*.json "$DATA_DIR"/telehealth-*.enc.json; do
+    [[ -e "$f" ]] || continue
     cp -a "$f" "$SAVE_DIR/"
   done
   shopt -u nullglob
