@@ -5,6 +5,7 @@ single place where they are mapped; `tests/version-labels.test.mjs` fails when t
 
 | Product version (`package.json`, `/health`, desktop updater) | Report edition (`VELTRUVIA-Build-Report-v*.pdf`) | Date | Commit |
 |---|---|---|---|
+| 2.7.13 | 2.7.7 | 2026-12-16 | 436578e |
 | 2.7.12 | 2.7.7 | 2026-12-15 | — |
 | 2.7.11 | 2.7.7 | 2026-12-15 | — |
 | 2.7.10 | 2.7.7 | 2026-12-15 | — |

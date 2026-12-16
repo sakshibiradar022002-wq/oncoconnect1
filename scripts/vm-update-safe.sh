@@ -3,7 +3,7 @@
 # without touching the database, .env, backups or uploaded files.
 #
 #   sudo ~/veltruvia-repo/scripts/vm-update-safe.sh            # latest main
-#   sudo REF=v2.7.12 ~/veltruvia-repo/scripts/vm-update-safe.sh
+#   sudo REF=v2.7.13 ~/veltruvia-repo/scripts/vm-update-safe.sh
 #
 # What it does:
 #   1. Stops the service (this flushes the DB cleanly).
