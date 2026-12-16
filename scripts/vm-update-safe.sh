@@ -56,11 +56,21 @@ say "Stopping $SERVICE (flushes the database first)"
 $SUDO systemctl stop "$SERVICE"
 
 DB=$(db_path)
+DATA_DIR=$(dirname "$DB")
 mkdir -p "$BACKUP_DIR"
+STAMP=$(date -u +%Y%m%dT%H%M%SZ)
+SAVE_DIR="$BACKUP_DIR/pre-update-$STAMP"
 if [[ -f "$DB" ]]; then
-  STAMP=$(date -u +%Y%m%dT%H%M%SZ)
-  cp -a "$DB" "$BACKUP_DIR/pre-update-$STAMP.db"
-  echo "DB copy saved: $BACKUP_DIR/pre-update-$STAMP.db"
+  mkdir -p "$SAVE_DIR"
+  cp -a "$DB" "$SAVE_DIR/$(basename "$DB")"
+  [[ -f "$DB-wal" ]] && cp -a "$DB-wal" "$SAVE_DIR/" || true
+  [[ -f "$DB-shm" ]] && cp -a "$DB-shm" "$SAVE_DIR/" || true
+  shopt -s nullglob
+  for f in "$DATA_DIR"/chain.json "$DATA_DIR"/*-store.json "$DATA_DIR"/*-store.enc.json "$DATA_DIR"/telehealth-*.json "$DATA_DIR"/telehealth-*.enc.json; do
+    cp -a "$f" "$SAVE_DIR/"
+  done
+  shopt -u nullglob
+  echo "Runtime data saved: $SAVE_DIR (DB + patient/lab stores + chain)"
 else
   echo "No DB at $DB — nothing to copy (first start?)"
 fi
@@ -96,4 +106,4 @@ BODY=$(deep_health)
 [[ -n "$BODY" ]] || die "server did not answer /health?deep=1"
 echo "$BODY"
 
-say "Done. The database was not replaced or deleted."
+say "Done. The database, patient/lab stores and .env were not replaced or deleted."
