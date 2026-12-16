@@ -1043,10 +1043,32 @@ function renderApptCalendar(){
   });
 }
 
+async function openCalendarPatient(mrn){
+  const wanted=String(mrn||'').trim();
+  if(!wanted)return;
+  let p=LS.get('pat_'+wanted);
+  if(!p){
+    const k=LS.keys('pat_').find(k=>k.toLowerCase()==='pat_'+wanted.toLowerCase());
+    if(k)p=LS.get(k);
+  }
+  if(!p){
+    try{
+      const r=await api('/sync');
+      const keys=(r&&r.keys)||{};
+      for(const [k,e] of Object.entries(keys)){
+        if(k.toLowerCase()==='pat_'+wanted.toLowerCase()&&e&&e.v!==undefined){LS.set(k,e.v);p=e.v;break;}
+      }
+    }catch(e){}
+  }
+  if(!p){AppDialog.alert('Patient profile not found for '+wanted+'.');return;}
+  openRecord(p.mrn||wanted);
+}
+
 function renderWeeklyView(el,appts,monday,sunday){
   const DAY_SHORT=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
   const DAY_FULL=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
   const today=new Date().toISOString().slice(0,10);
+  const patLookup={};getMyPatients().forEach(p=>{patLookup[p.mrn]=p;});
   // Build day columns
   let html='<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:8px;">';
   for(let i=0;i<7;i++){
@@ -1067,9 +1089,10 @@ function renderWeeklyView(el,appts,monday,sunday){
         const time=a.start_time||a.time||'';
         const status=a.status||'Scheduled';
         const statusCol={confirmed:'var(--green)',Confirmed:'var(--green)',pending:'var(--orange)',Requested:'var(--orange)',Scheduled:'var(--blue)',completed:'var(--text-dim)','no-show':'var(--red)',cancelled:'var(--red)'}[status]||'var(--text-dim)';
-        const name=a.patient_name||a.patName||a.patient_mrn||'Unknown';
+        const mrn=a.patient_mrn||a.patientMrn||a.mrn||'';
+        const name=a.patient_name||a.patName||patLookup[mrn]?.name||a.patient_mrn||'Unknown';
         const type=a.type||'Follow-up';
-        html+=`<div style="padding:6px 8px;margin-bottom:4px;border-radius:8px;border-left:3px solid ${statusCol};background:var(--surface2);font-size:11px;">
+        html+=`<div data-action="openCalendarPatient:${escAttr(mrn)}" title="Open patient profile" role="button" tabindex="0" style="cursor:pointer;padding:6px 8px;margin-bottom:4px;border-radius:8px;border-left:3px solid ${statusCol};background:var(--surface2);font-size:11px;">
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <span style="font-weight:700;">${time}</span>
             <span style="font-size:9px;padding:1px 6px;border-radius:3px;background:${statusCol}22;color:${statusCol};font-weight:700;">${status}</span>
