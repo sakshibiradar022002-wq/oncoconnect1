@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+# vm-update-safe.sh — update the live VELTRUVIA server on the VM from GitHub
+# without touching the database, .env, backups or uploaded files.
+#
+#   sudo ~/veltruvia-repo/scripts/vm-update-safe.sh            # latest main
+#   sudo REF=v2.7.12 ~/veltruvia-repo/scripts/vm-update-safe.sh
+#
+# What it does:
+#   1. Stops the service (this flushes the DB cleanly).
+#   2. Saves a copy of the live DB to ~/veltruvia-backups/pre-update-*.db.
+#   3. Replaces only source folders (src, public, electron, scripts).
+#   4. Starts the service and checks /health?deep=1.
+#
+# It NEVER runs rsync --delete on the app root and NEVER copies *.db, .env,
+# backups/, data/, chain.json, patient/lab stores or node_modules into place.
+set -Eeuo pipefail
+
+APP_DIR="${APP_DIR:-/home/ubuntu/veltruvia/app}"
+BACKUP_DIR="${BACKUP_DIR:-/home/ubuntu/veltruvia-backups}"
+SERVICE="${SERVICE:-veltruvia}"
+REF="${REF:-main}"
+REPO_SLUG="${REPO_SLUG:-sakshibiradar022002-wq/oncoconnect1}"
+if [[ $EUID -eq 0 ]]; then SUDO=""; else SUDO="sudo"; fi
+
+say() { printf '\n== %s\n' "$*"; }
+die() { printf '\nSTOP: %s\n' "$*" >&2; exit 1; }
+
+db_path() {
+  local p
+  p=$(grep -E '^DB_PATH=' "$APP_DIR/.env" 2>/dev/null | tail -1 | cut -d= -f2- | tr -d '"' | tr -d "'" | tr -d '\r' || true)
+  p="${p:-$APP_DIR/chemocure.db}"
+  [[ "$p" = /* ]] || p="$APP_DIR/$p"
+  printf '%s' "$p"
+}
+
+deep_health() {
+  curl -fsS -m 15 http://127.0.0.1:3000/health?deep=1 2>/dev/null || true
+}
+
+say "Checking paths"
+[[ -d "$APP_DIR" ]] || die "app dir not found: $APP_DIR"
+[[ -f "$APP_DIR/.env" ]] || die ".env not found: $APP_DIR/.env (do not update without it)"
+
+TMP=$(mktemp -d /tmp/veltruvia-update.XXXXXX)
+trap 'rm -rf "$TMP"' EXIT
+
+say "Downloading $REPO_SLUG @ $REF"
+curl -fsSL -o "$TMP/src.tar.gz" \
+  "https://codeload.github.com/$REPO_SLUG/tar.gz/${REF}"
+tar -xzf "$TMP/src.tar.gz" -C "$TMP"
+SRC_ROOT=$(find "$TMP" -maxdepth 1 -mindepth 1 -type d ! -name 'src' | head -1)
+APP_SRC="$SRC_ROOT/VELTRUVIA Server/resources/app"
+[[ -d "$APP_SRC/src" ]] || die "source bundle missing in download"
+
+say "Stopping $SERVICE (flushes the database first)"
+$SUDO systemctl stop "$SERVICE"
+
+DB=$(db_path)
+mkdir -p "$BACKUP_DIR"
+if [[ -f "$DB" ]]; then
+  STAMP=$(date -u +%Y%m%dT%H%M%SZ)
+  cp -a "$DB" "$BACKUP_DIR/pre-update-$STAMP.db"
+  echo "DB copy saved: $BACKUP_DIR/pre-update-$STAMP.db"
+else
+  echo "No DB at $DB — nothing to copy (first start?)"
+fi
+
+say "Installing source only (runtime files stay untouched)"
+rsync -a --delete "$APP_SRC/src/" "$APP_DIR/src/"
+rsync -a --delete --exclude downloads/ "$APP_SRC/public/" "$APP_DIR/public/"
+if [[ -d "$APP_SRC/electron" ]]; then
+  rsync -a --delete "$APP_SRC/electron/" "$APP_DIR/electron/"
+fi
+if [[ -d "$SRC_ROOT/scripts" ]]; then
+  rsync -a "$SRC_ROOT/scripts/" "$APP_DIR/scripts/"
+fi
+if [[ -d "$APP_SRC/scripts" ]]; then
+  rsync -a "$APP_SRC/scripts/" "$APP_DIR/scripts/"
+fi
+cp -a "$APP_SRC/package.json" "$APP_DIR/package.json"
+cp -a "$APP_SRC/package-lock.json" "$APP_DIR/package-lock.json"
+
+if [[ -d "$APP_DIR/node_modules" && ( ! -d "$APP_DIR/node_modules/express" || ! -d "$APP_DIR/node_modules/sql.js" ) ]]; then
+  say "Installing production dependencies"
+  (cd "$APP_DIR" && npm ci --omit=dev --ignore-scripts)
+fi
+
+say "Starting $SERVICE"
+$SUDO systemctl restart "$SERVICE"
+
+for _ in $(seq 1 30); do
+  if curl -fsS -m 3 http://127.0.0.1:3000/health >/dev/null 2>&1; then break; fi
+  sleep 1
+done
+BODY=$(deep_health)
+[[ -n "$BODY" ]] || die "server did not answer /health?deep=1"
+echo "$BODY"
+
+say "Done. The database was not replaced or deleted."

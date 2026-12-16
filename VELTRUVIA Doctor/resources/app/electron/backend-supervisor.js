@@ -9,7 +9,7 @@
  * backups in ONE data root so an app update/reinstall can never wipe them.
  */
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync, accessSync, constants } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync, accessSync, constants, cpSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import crypto from 'node:crypto';
 import net from 'node:net';
@@ -51,13 +51,27 @@ export function pickDataRoot({ installRoot, appDataDir }) {
   const roamingData = join(appDataDir, 'VELTRUVIA');
   const markers = ['veltruvia.db', 'chemocure.db', '.env'];
 
-  for (const dir of [installData, roamingData]) {
+  // An app update replaces the install folder. Keep the data outside it, in
+  // %APPDATA%/VELTRUVIA, so an update or reinstall can never remove it.
+  if (markers.some((m) => existsSync(join(roamingData, m)))) return roamingData;
+
+  if (markers.some((m) => existsSync(join(installData, m)))) {
+    // One-time copy of an older install-root data folder to the safe place.
     try {
-      if (markers.some((m) => existsSync(join(dir, m)))) return dir;
-    } catch { /* keep looking */ }
+      mkdirSync(roamingData, { recursive: true });
+      for (const name of readdirSync(installData)) {
+        const from = join(installData, name);
+        const to = join(roamingData, name);
+        if (!existsSync(to)) cpSync(from, to, { recursive: true });
+      }
+      return roamingData;
+    } catch (e) {
+      console.warn('[data] could not copy data to', roamingData, '-', e.message);
+      return installData;
+    }
   }
 
-  return isWritableDir(installData) ? installData : roamingData;
+  return isWritableDir(roamingData) ? roamingData : installData;
 }
 
 const KEY_LINE = (name) => new RegExp(`^${name}=\\S+`, 'm');
