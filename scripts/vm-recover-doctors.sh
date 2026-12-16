@@ -263,6 +263,21 @@ if [[ -f "$DB" ]]; then
   [[ -f "$DB-shm" ]] && cp -a "$DB-shm" "$SAVE_DIR/" || true
   echo "Current DB saved: $SAVE_DIR/$(basename "$DB")"
 fi
+
+# An old backup can have patient/lab logins but fewer doctor accounts than the
+# live database. In that case keep the live database and restore only the
+# stores (patient logins, appointments, ...) from the backup.
+KEEP_CURRENT_DB=0
+SAVED_DB="$SAVE_DIR/$(basename "$DB")"
+if [[ -f "$SAVED_DB" && "$(check_integrity "$SAVED_DB" || echo error)" == "ok" ]]; then
+  CURRENT_USERS=$(count_users "$SAVED_DB" || echo 0)
+  CHOSEN_USERS=$(count_users "$DBFILE" || echo 0)
+  if [[ "${CURRENT_USERS:-0}" -gt "${CHOSEN_USERS:-0}" ]]; then
+    KEEP_CURRENT_DB=1
+    echo "Current DB has more users ($CURRENT_USERS) than the backup ($CHOSEN_USERS)."
+    echo "Keeping the current DB. Restoring only stores and chain."
+  fi
+fi
 shopt -s nullglob
 for f in "$DATA_DIR"/chain.json "$DATA_DIR"/*-store.json "$DATA_DIR"/*-store.enc.json "$DATA_DIR"/telehealth-*.json "$DATA_DIR"/telehealth-*.enc.json; do
   cp -a "$f" "$SAVE_DIR/"
@@ -275,15 +290,25 @@ $SUDO systemctl stop "$SERVICE"
 REF="$DB"
 if [[ ! -f "$REF" ]]; then REF="$APP_DIR/.env"; fi
 
-cp -f "$DBFILE" "$DB"
-if [[ -n "$OWNER" ]]; then chown "$OWNER" "$DB" 2>/dev/null || true; else chown --reference="$REF" "$DB" 2>/dev/null || true; fi
-rm -f "$DB.lock" "$DB-wal" "$DB-shm"
-echo "Restored DB: $DB"
+if [[ "$KEEP_CURRENT_DB" -eq 1 ]]; then
+  # Keep the live database. Reset the WAL side files so SQLite reads the DB clean.
+  rm -f "$DB-wal" "$DB-shm" "$DB.lock"
+  echo "Kept current DB: $DB"
+else
+  cp -f "$DBFILE" "$DB"
+  if [[ -n "$OWNER" ]]; then chown "$OWNER" "$DB" 2>/dev/null || true; else chown --reference="$REF" "$DB" 2>/dev/null || true; fi
+  rm -f "$DB.lock" "$DB-wal" "$DB-shm"
+  echo "Restored DB: $DB"
+fi
 
 shopt -s nullglob
 RESTORED_STORES=0
 while IFS= read -r f; do
   [[ -n "$f" ]] || continue
+  if [[ "$KEEP_CURRENT_DB" -eq 1 && "$(basename "$f")" == "chain.json" ]]; then
+    echo "Kept current chain.json (current DB kept)"
+    continue
+  fi
   restore_runtime_file "$f" "$DATA_DIR" "$REF"
   if [[ -n "$OWNER" ]]; then chown "$OWNER" "$DATA_DIR/$(basename "$f")" 2>/dev/null || true; fi
   RESTORED_STORES=$((RESTORED_STORES + 1))
