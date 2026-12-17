@@ -27,7 +27,7 @@ None of this is code, and most of it is somebody else's decision. It is here bec
 | 3 | 31 supportive-care entries | Clinical completeness; cannot be faked | Small, needs clinical input |
 | 4 | Dose ranges for more than ~10 drugs | The largest clinical gap | Medium, needs pharmacy review |
 | 5 | PHI key off the host (KMS/HSM) | Accepted risk S2 | Medium |
-| 6 | Warm standby | RTO 4–8 h today | Medium, one snapshot add-on to start |
+| 6 | Warm standby | RTO 4–8 h today. Automatic Lightsail snapshots were enabled on 2026-12-17 (daily 17:00 UTC, 7 kept), the first step | Medium: warm standby still not built |
 | 7 | Container in production | Deployed ≠ in repo today | Medium |
 | 8 | `nodemailer` and `zod` major upgrades | 2 high prod advisories, 0 critical (measured 30 Nov) | **Done**: v2.7.2 — `nodemailer` 10.6.2, `zod` 4.6.7, `npm audit --omit=dev` clean, 237/237 |
 | 9 | Argon2id password migration | Better than PBKDF2 today | **Done**: 7.0.3 — argon2id (pure JS) with PBKDF2 fallback and rehash-on-login |
@@ -143,18 +143,18 @@ and it says who or what has to move for it to close.
 
 | Item | State | What closes it |
 |---|---|---|
-| One VM, no standby (O3) | Single host, RPO ≤ 24 h, RTO 4–8 h — the largest availability gap in the report | A warm standby; a snapshot add-on is the first step |
+| One VM, no standby (O3) | Single host, RPO ≤ 24 h, RTO 4–8 h — the largest availability gap in the report. **First step done:** Lightsail automatic snapshots are on (confirmed 2026-12-17, daily at 17:00 UTC, 7 kept; ~1 h to launch from a snapshot) | A warm standby |
 | Deployed ≠ in the repo | Production runs systemd and a checkout, not the Docker container in the repo; the two are separately verifiable claims | Run the container in production, or delete it from the repo |
 | Two renewal moving parts (O4) | Certificate renewal and DuckDNS are separate pieces where one would do | One managed DNS + certificate pair |
 | A failed deploy can brick the service (O5) | Restore-from-backup is the only rollback | A blue/green or image-tag rollback |
 | Data loss (O1) | Mitigated, not eliminated, by the freshness guard, the pre-update snapshot and offsite key custody | A restore drill on a timer, not on memory |
-| Audit chain gap | **Check and reconcile script added in the working tree.** The live VM still reports `auditChain: gap` (16 chain entries against 761 audit rows) until the operator runs it | Run `scripts/audit-chain.mjs --db <DB_PATH> --chain <dir>/chain.json --reconcile` on the VM, then confirm `/health?deep=1` reports `auditChain: valid` |
+| Audit chain gap | **Closed on the live VM on 2026-12-17.** The reconcile archived the old chain to `/home/ubuntu/veltruvia/app/chain.json.gap-2026-12-17T09-50-01` and rebuilt 762 blocks (761 entries, `recovered: true`) from `audit_log`. `/health?deep=1` now reports `auditChain: valid`, `auditEntryCount: 761`, `auditEntries: 761` | Keep it covered: run `scripts/audit-chain.mjs` on a daily cron and alert on a gap (see §4.17) |
 
-Audit-chain reconcile on the VM, from `/home/ubuntu/veltruvia-repo` (confirm the paths
-from `DB_PATH` in `/home/ubuntu/veltruvia/app/.env` first):
-`node scripts/audit-chain.mjs --db /home/ubuntu/veltruvia/app/data/veltruvia.db --chain /home/ubuntu/veltruvia/app/data/chain.json --reconcile`.
-It archives `chain.json` to `chain.json.gap-<timestamp>` before writing, marks rebuilt
-blocks `recovered: true`, and exits 0 only when the new links verify.
+The reconcile ran from `/home/ubuntu/veltruvia-repo` with the live paths:
+`node scripts/audit-chain.mjs --db /home/ubuntu/veltruvia/app/chemocure.db --chain /home/ubuntu/veltruvia/app/chain.json --reconcile`.
+The database is `chemocure.db` in the app folder; `chain.json` sits next to it,
+because the server writes the chain in the DB folder. The old chain is kept, never
+deleted. Rebuilt blocks are derived from `audit_log` and marked `recovered: true`.
 
 ### Distribution and trust
 
@@ -360,11 +360,11 @@ which one is fatal for each purpose.
 | Supportive-care content has gaps | 31 of 201 entries lack monitoring or contraindication text. The report refuses to fill them with placeholder text | §7.5, C4 | Clinician writes the 31 entries; then raise the test floor |
 | HIPAA readiness is incomplete | No signed BAAs with Resend/Gmail, Cloudflare, GitHub or Sentry. Only AWS's BAA covers the region | §6.5, §8.1 item 2 | A signed BAA per subprocessor |
 | PHI key sits on the host | One host compromise yields ciphertext and key. The report calls this the largest architectural compromise | §6.2, S2 | KMS/HSM custody of the key ring |
-| Single point of failure | One VM, one operator, no warm standby, RPO 24 hours, RTO 48 hours in the review's reading (this report says RTO 4–8 hours in §8.6; the longer figure is the outside bound) | §5.9, O3, §8.6 | A warm standby; a snapshot add-on first |
+| Single point of failure | One VM, one operator, no warm standby, RPO 24 hours, RTO 48 hours in the review's reading (this report says RTO 4–8 hours in §8.6; the longer figure is the outside bound) | §5.9, O3, §8.6 | Snapshot add-on is now enabled (2026-12-17); next is a warm standby |
 | Unsigned Windows binaries | SmartScreen says "Unknown publisher". SHA-256 verification is a workaround, not a substitute | P4, §8.1 item 4 | An OV/EV code-signing certificate |
 | Multi-tenancy is not close | "Just add another tenant" is not a config flag and would be a large architectural lift | §8.4 v3.0, §8.6 | v3.0: per-tenant keys, storage and query boundary |
 | Some testing was not re-run at 2.7.13 | **Closed in the working tree.** Dependencies were installed and the suites ran on 2026-12-17: root 248/248, bundle 42/42 | §4.17, §7.2 | Nothing for this item; keep the result in the release notes |
-| The live audit chain has a gap | `/health` reports `auditChain: gap` with 16 entries after the restore. Check and reconcile script added in the working tree and tested; not yet run on the VM | §8.6 Reliability, §4.16, §4.17 | Run `scripts/audit-chain.mjs --reconcile` on the VM with the live paths |
+| The live audit chain has a gap | **Closed on the live VM on 2026-12-17.** The operator ran `scripts/audit-chain.mjs --reconcile` with the live paths; it archived the old chain (`chain.json.gap-2026-12-17T09-50-01`) and rebuilt 762 blocks from `audit_log`. `/health?deep=1` now reports `auditChain: valid` with 761 of 761 entries | §8.6 Reliability, §4.16, §4.17 | Add a daily cron check that alerts on a new gap |
 | Production and repository drift | Production runs systemd from a checkout, not the Docker container in the repo, so "deployed" and "in the repo" are separate claims | §5.5, §8.6 | Run the container in production, or delete it from the repo |
 | No WAF and no human pen test | Credential stuffing is slowed only by rate limits and TOTP; the ZAP runs are automated, not an assessor-led test | S5, §6.4, §8.1.1 | A WAF, and a scoped human pentest (`PENTEST-SCOPE.md`) |
 | CSP still allows inline styles | Pass 1 in the working tree cut inline attributes from 2,193 to 1,710 (483 HTML attributes to 268 classes). 1,621 static + 89 dynamic in JS and 11 style blocks remain; the CSP header is unchanged | S4, §3.8.2, §4.17 | Finish passes 2–4, then tighten the policy (`docs/CSP-STYLE-MIGRATION.md`) |

@@ -19,6 +19,13 @@ application backups or the offsite copy; it shortens recovery from
 
 ## 1. Enable automatic snapshots (one time)
 
+**Status: enabled (confirmed in the AWS console on 2026-12-17).** The console
+shows automatic snapshots on for `veltruvia-prod`, daily at **10:30 PM IST
+(17:00 UTC)**, keeping the **7 most recent** snapshots. Daily snapshots were
+listed for 11–17 December 2026. 17:00 UTC is after the 02:15 UTC database
+backup, so each snapshot holds a fresh dump. Keep a monthly manual copy (step 3),
+because automatic snapshots disappear with the instance.
+
 Snapshots are daily, kept 7 days, billed at ~$0.05/GB-month (a small instance
 is typically a few dollars per month). Time is **UTC**, on the hour.
 
@@ -184,4 +191,5 @@ Trigger for a cold standby: first paid clinic, or > 1,000 patient records.
 | 2026-12-01 | `veltruvia-2026-12-01T04-41-05.db` (VM, newest) | not booted — read-only drill | owner, production VM (`ip-172-26-8-38`) | `integrity_check` ok, 1156 KB, 48 tables, users 2 / patients 8 / `audit_log` 1204 / sessions 10 — identical to the live DB on users, patients and audit. **PHI decrypt: ok** (decrypted one user name, `admin@veltruvia.local`). The key was read from `/home/ubuntu/veltruvia/app/.env`; an off-box copy of that key was **not** checked by this drill. Also note `deploy-hardened.sh` ships only `src/`, `public/` and `electron/`, so no `scripts/` exists on the VM — the drill ran from a copy fetched to `/tmp`. |
 | 2026-12-17 | synthetic seed snapshot (rehearsal, not production) | seed → destroy → restore → login → logout of health in **3 s** | cloud workspace | `scripts/restore-rehearsal.mjs`: **12/12 pass**, 912 KB backup, version 2.7.13, PHI name decrypts after restore, deep health usable, `auditChain=gap` reported honestly. Timed record for the *code path*, not a production backup. |
 | 2026-12-17 | `veltruvia-2026-12-17T09-13-52.db` (synthetic rehearsal backup) | restore to scratch in **0.2 s** | cloud workspace | `scripts/restore-drill.mjs`: **PASS**, integrity ok, 52 tables, users=1, audit_log=4; PHI decrypt skipped (no key here). Fix found by running it: `restore-backup.mjs` rejected the backup path when `--app-dir` was absent. Re-run on the VM with the live `.env` to add the PHI proof and a production duration. |
+| 2026-12-17 | `veltruvia-backup-20261217T021501Z.tar.gz` (VM nightly, 166 KB) | restore to scratch in **0.4 s** | owner, production VM (`ip-172-26-8-38`) | `scripts/restore-drill.mjs --source /home/ubuntu/veltruvia-backups --ledger`: **PASS** — integrity ok, 53 tables, users=9, audit_log=761, kv_store=34, chain.json 17 blocks (the 02:15 backup holds the chain before reconcile), **PHI decrypt: ok** with the live `.env` key. Appended to `data/restore-drill.log` and the ledger. |
 | _pending_ | | | | |

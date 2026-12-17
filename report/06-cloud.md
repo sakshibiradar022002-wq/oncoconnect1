@@ -101,6 +101,6 @@ Three guides exist because "just open the port" is not an answer:
 In order, if I had a month:
 
 1. **A named Cloudflare tunnel or a stable elastic IP** — the DuckDNS + Caddy path works, but DNS and certificate renewal are two moving parts where one would do.
-2. **A warm standby.** `STANDBY-RUNBOOK.md` is written; the Lightsail snapshot add-on is one command and is not enabled. RTO 4–8 h is honest for one clinic and unacceptable for ten.
+2. **A warm standby.** `STANDBY-RUNBOOK.md` is written. Lightsail automatic snapshots are now enabled (confirmed 2026-12-17: daily at 17:00 UTC, 7 kept), which shortens recovery to about 1 h. A warm standby is still not built; RTO 4–8 h is honest for one clinic and unacceptable for ten.
 3. **The database key in a KMS or HSM.** Today the PHI key lives in `.env` on the same host as the database. That is accepted risk S2, and it is the single largest architectural compromise in the build.
 4. **Container in production.** The compose file exists and is not what production runs. Production runs systemd + a checkout, which makes "deployed" and "in the repo" two claims that must be checked separately — and §3.9 explains why that is dangerous.
