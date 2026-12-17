@@ -269,7 +269,139 @@ as done, are in **`OWNER-ACTIONS.md`**.
 | Inventory checked from source, not by clicking | A device click-through pass. |
 | 56 environment variables | A boot-time config check. |
 
-## 8.7 The honest closing note
+## 8.7 The multi-dimension review: what 8.5 means, and what it does not
+
+Every score in §3.8 answered one question: does the code do what this report says it does?
+An independent multi-dimension review then read the same report as a medical system and
+as a commercial product. It returned three numbers for the same code:
+
+| View | Score | The question it answers | What moves it |
+|---|---|---|---|
+| Engineering artifact | **8.5 / 10** | Does the code do what the report says? | Nothing needed. Hold it. |
+| Medical system | **5.5 / 10** | Can a clinic use it safely on a real patient? | Pilot, BAAs, disclosure decision, drug data — about 7 / 10 |
+| Regulated commercial product | **3 / 10** | Can it be sold and supported at scale? | The four above, plus certificate, pentest, signed risk analysis, support organization, multi-tenancy |
+
+The review's central sentence is the most important sentence in this edition:
+**the code is far ahead of the clinical and regulatory evidence.** The 8.5 is not
+wrong. It answers a narrower question than "is this ready for a patient?" The
+self-ratings in §3.8 did not separate those questions. This section does.
+
+### 8.7.1 Rating by dimension
+
+| Dimension | Score | Why the review gave it | Where to check |
+|---|---|---|---|
+| Engineering quality | 8.5 / 10 | 351 commits, 19,359 server lines, 235 handlers, four apps, strong release discipline | Part 7, Part 4 |
+| Security engineering | 8 / 10 | AES-256-GCM, PBKDF2, RBAC, TOTP, audit chain, ZAP scans; weakened by key on host and no WAF | §6.1, §6.2, §6.4, §8.6 |
+| Clinical safety | 5 / 10 | Dose ranges for about 10 drugs; 85 static interaction rules; 31 supportive-care entries lack text | §7.5, §8.6 Clinical safety |
+| Regulatory readiness | 3 / 10 | No BAAs, no signed risk analysis, no human pentest, no code-signing certificate | §6.5, §8.1.1 |
+| Real-world validation | 1 / 10 | Never used on a real patient by a real clinic | §8.1 item 3, §8.6 Business |
+| Scalability | 4 / 10 | Single-clinic by design; multi-tenancy is "not a config flag" | §8.6 Architecture |
+| Reliability and operations | 5 / 10 | One VM, no warm standby, RPO 24 hours, RTO 48 hours | §5.3, §5.4, §8.6 Reliability |
+| Documentation and governance | 9 / 10 | 3,935 lines of governance docs, risk register with evidence dates | §6.6, §11 |
+| Commercial readiness | 3 / 10 | No pilot, no BAAs, unsigned installers, no sales or support organization | §8.6 Business |
+| Publication value | 7 / 10 | Strong as an implementation and security case study; weak as a clinical efficacy paper | §8.7.4 below |
+| Future relevance | 6 / 10 | Offline-first and data-residency needs are durable; blockchain anchoring was not | §6.3, Appendix D |
+
+### 8.7.2 Green flags: what the review credits, and where the proof sits
+
+These are the twelve strengths the review accepted as proven by this report, not
+claimed. Each line names the section that holds the evidence.
+
+1. **Encryption is real, not claimed.** Patient data is encrypted at rest with
+   AES-256-GCM, a fresh IV per record, and an authentication tag. A test opens the
+   raw database and confirms names and diagnoses are not plaintext (§6.2).
+2. **Access control is enforced per query.** Role-based access is backed by
+   ownership checks such as `WHERE doctor_id = ?`, not by hiding buttons (§6.1).
+3. **The audit trail is technically credible.** Append-only, encrypted and
+   hash-chained, with optional hash-only anchoring after the design was corrected
+   (§6.3).
+4. **Offline and LAN operation is a genuine differentiator.** A clinic with poor
+   connectivity can run the server locally and connect the Doctor, Patient and Lab
+   apps over the LAN (§5.3, §5.8).
+5. **Data residency is addressed.** Production runs on a Lightsail VM in Mumbai,
+   and the database file sits on a disk the operator controls (§5.3, §5.4).
+6. **Testing depth is strong for a solo project.** Root suite 238/238 at 2.7.7,
+   bundle API suite 36/36, and 360 feature checks across four apps (§7.2).
+7. **Security testing found no authentication bypass.** ZAP active scanning passed
+   120 rules, including SQL injection, XSS, SSRF, XXE and path traversal probes
+   (§6.4).
+8. **Release provenance is unusually mature.** A packaged binary reports the commit
+   it was built from, tags are checked against versions, and SHA-256 checksums are
+   published (§4.3, §4.11).
+9. **The 2.7.13 data-safety work is meaningful.** The update script snapshots the
+   database, patient and lab stores and chain before installing source, and
+   recovery keeps a newer live database when a backup has fewer users (§4.16).
+10. **The report is honest.** It names its own failures, including the public-chain
+    disclosure, the missing pilot and the unsigned binaries (§8.6, §8.1).
+11. **The operational cost is low.** Production runs on a $7/month VM with free
+    TLS, DNS, uptime monitoring and error tracking (§5.3).
+12. **Clinical surface is broad.** DICOM imaging, FHIR endpoints, HL7 intake,
+    e-prescribing refusal instead of fake DEA numbers, tumour boards, caregiver
+    access and claims (§7.4, Part 9).
+
+### 8.7.3 Red flags: what the review names, and what closes it
+
+Every red flag below maps to a row already in §8.6. None is new to this report.
+The review's value is that it puts them in one ordered list and says out loud
+which one is fatal for each purpose.
+
+| Red flag | Why it matters | Where recorded | What closes it |
+|---|---|---|---|
+| No real clinical validation | The report says plainly the product has never been used on a real patient by a real clinic; rated high. The single biggest red flag for any medical publication | §8.1 item 3, P3 | A pilot: named clinic, signed scope, recorded use |
+| Public blockchain disclosure | 1,008 anchored events carried 70 identifiers, including at least one live MRN. A public chain cannot be edited. The notification decision is open with counsel | §6.3, S8, §8.1.1 | Counsel answers Decisions A and B; then a notification decision. Deadline 2027-01-13 |
+| Clinical decision support is thin | Dose ranges exist for about 10 drugs; every other drug returns `null` with no alert. The interaction engine has 85 hand-curated rules, not a live licensed feed | §7.5, C2, C1 | Pharmacy review; a signed range table; a licensed feed |
+| Supportive-care content has gaps | 31 of 201 entries lack monitoring or contraindication text. The report refuses to fill them with placeholder text | §7.5, C4 | Clinician writes the 31 entries; then raise the test floor |
+| HIPAA readiness is incomplete | No signed BAAs with Resend/Gmail, Cloudflare, GitHub or Sentry. Only AWS's BAA covers the region | §6.5, §8.1 item 2 | A signed BAA per subprocessor |
+| PHI key sits on the host | One host compromise yields ciphertext and key. The report calls this the largest architectural compromise | §6.2, S2 | KMS/HSM custody of the key ring |
+| Single point of failure | One VM, one operator, no warm standby, RPO 24 hours, RTO 48 hours in the review's reading (this report says RTO 4–8 hours in §8.6; the longer figure is the outside bound) | §5.9, O3, §8.6 | A warm standby; a snapshot add-on first |
+| Unsigned Windows binaries | SmartScreen says "Unknown publisher". SHA-256 verification is a workaround, not a substitute | P4, §8.1 item 4 | An OV/EV code-signing certificate |
+| Multi-tenancy is not close | "Just add another tenant" is not a config flag and would be a large architectural lift | §8.4 v3.0, §8.6 | v3.0: per-tenant keys, storage and query boundary |
+| Some testing was not re-run at 2.7.13 | The root suite was last green at 2.7.7 and was not re-run at 2.7.13 here because dependencies were missing | §7.2, §11 | Install dependencies, run `npm test` at 2.7.13, record the result |
+| The live audit chain has a gap | `/health` reports `auditChain: gap` with 16 entries after the restore | §8.6 Reliability, §4.16 | Reconcile or document the gap before a clinic relies on the chain |
+| Production and repository drift | Production runs systemd from a checkout, not the Docker container in the repo, so "deployed" and "in the repo" are separate claims | §5.5, §8.6 | Run the container in production, or delete it from the repo |
+| No WAF and no human pen test | Credential stuffing is slowed only by rate limits and TOTP; the ZAP runs are automated, not an assessor-led test | S5, §6.4, §8.1.1 | A WAF, and a scoped human pentest (`PENTEST-SCOPE.md`) |
+| CSP still allows inline styles | 2,152 inline style attributes and 11 style blocks accepted as a known medium risk | S4, §3.8.2 | Move styles to classes, then tighten the policy (`docs/CSP-STYLE-MIGRATION.md`) |
+| Blockchain added risk without proportional value | The audit chain became the source of the most serious issue, and anchoring was later retired from the active architecture | §6.3, Appendix D | Decided: anchoring is retired; record the lesson |
+
+The review adds one correction of emphasis, not of fact: it reads the RTO as 48 hours,
+where §8.6 states 4–8 hours for a practised restore and `SUPPORT-POLICY.md` is the
+contract. Both numbers are in the report. The 48-hour figure is the safe planning
+bound until a timed restore drill produces a better one.
+
+### 8.7.4 What the rating really means for publication
+
+The 8.5 is an engineering confidence score, not a medical-readiness score. It
+measures whether the code does what the report says. It does not measure whether
+the system improves patient outcomes.
+
+> As a future publication, the defensible claim is: "We built and evaluated a secure, offline-first oncology EMR for low-connectivity clinics, and here is what broke, what we fixed, and what remains unsafe." That is a strong implementation and safety paper.
+>
+> The indefensible claim is: "This system is ready for clinical use and improves care." The report contains no pilot, no outcome data, no regulatory clearance, and no real-patient evidence to support that.
+
+The review rates publication value 7/10 for exactly that reason: strong as an
+implementation and security case study, weak as a clinical efficacy paper. I accept
+that framing. The history chapters are the evidence for the defensible claim; this
+chapter is the boundary of it.
+
+### 8.7.5 The path from 5.5 to about 7 as a medical system
+
+The review states the condition directly: fix the pilot, the BAAs, the disclosure
+decision and the drug data, and the same system could move from about 5.5 to about
+7 as a medical system. Without those, it remains an impressive prototype with
+unusually honest documentation. In order:
+
+| Step | What it is | Who does it | Evidence that counts as done |
+|---|---|---|---|
+| 1. Pilot | One named clinic uses it on real patients under a signed scope | Clinic and operator | A written record: dates, workflows, failures, fixes |
+| 2. BAAs | Signed business associate agreement with every subprocessor | Legal and vendors | One signed document per vendor, dated |
+| 3. Disclosure decision | Counsel answers Decisions A and B on S8 | Counsel | A written decision before 2027-01-13, then the action it requires |
+| 4. Drug data | Dose ranges beyond ~10 drugs, a licensed interaction feed, the 31 supportive-care entries | Pharmacy, clinician, budget | Reviewed text and a dated feed, with tests raised to match |
+| 5. Commercial blockers | Certificate, human pentest, signed risk analysis, standby host, container in production, tenant boundary | Money and people | The documents and a second clinic |
+
+Steps 1 to 4 are the medical-system move. Step 5 is the commercial-product move,
+and it is why the third number stays at 3/10 even after the medical score rises.
+
+## 8.8 The honest closing note
 
 Three months, one person, 351 commits, four apps, 235 endpoints, 56 env vars in `src`, 3,935 lines of governance, 1,008 audit events on a public chain that should never have carried identifiers.
 
@@ -278,7 +410,9 @@ weakness is measured, dated and scheduled — the risk register even enforces th
 "closed requires evidence". The genuinely dangerous ones are external and cannot
 be fixed in code: the S8 notification deadline, the total absence of real-world
 use, the missing BAAs and the missing code-signing certificate. That is why the
-number is 8.5 and not higher.
+engineering number is 8.5 and not higher — and why the multi-dimension view in
+§8.7 gives the same code 5.5 / 10 as a medical system and 3 / 10 as a regulated
+commercial product.
 
 The thing I am most pleased with is not a feature. It is that the project now has a habit of asking "how do I know?" before "does it look done?". `check.mjs` is that habit. The `::error::` annotations are that habit. Refusing to publish on a red smoke is that habit. `build-info.json` is that habit. The 31 blank supportive-care entries are that habit too — the gap is visible instead of papered over.
 

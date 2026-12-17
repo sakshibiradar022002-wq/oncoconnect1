@@ -11,6 +11,10 @@ So this document is three things at once:
 If you want the bad news first, §8.6 is the complete weakness ledger: every
 clinical, security, operational, distribution, compliance, architectural and
 feature gap the report admits, in one table set, with what would close each one.
+§8.7 is the multi-dimension review: the same code scored 8.5 / 10 as an
+engineering artifact, about 5.5 / 10 as a medical system and 3 / 10 as a
+regulated commercial product, with every green flag and red flag mapped to its
+evidence in this report.
 
 It covers the whole arc: the first HealthIO/OncoConnect line in August 2026, the reset into VELTRUVIA in September, every 2.x release, the cloud from Vercel and Render to a real Lightsail VM in Mumbai, and finally **v2.7.13** — the current release, running live on the VM, with the GitHub release still pending at the time of this edition.
 
@@ -56,7 +60,7 @@ If you only read one page, read this one.
 - **2.7.8 to 2.7.12** fixed the desktop e-mail code field, added invoice delete and imaging merge, tracked adaptive Android icons, blocked the Doctor web UI in browsers, removed the hard-coded server address from docs and then baked a live-server default into installed apps, and moved the release workflow to Node 24 actions. Release run #34 from `bda31be` finished green in 25 m 51 s.
 - **2.7.13** is the data-safety release. The VM update script now snapshots the DB, patient/lab stores and chain before installing source; recovery keeps a newer live DB when a backup has fewer users; patient/lab stores are included in backups and restores; a stale login store heals from `kv_store`; an unreadable encrypted store is never overwritten; the offline queue is encrypted and owner-gated; appointment confirmation targets the right row and notifies the patient; schedule save normalises numeric fields and shows the real server error; and desktop session restore requires a live server session. The live VM runs 2.7.13 with 9 doctors and 9 patients, and `/health` reports `db:true`, `auditEntries:761`, `auditChain:gap` with 16 entries.
 
-The honest score I gave myself at 2.6.8 was **7.8 / 10**; 2.7.0 was plumbing and did not move it; 2.7.1 was **8.1 / 10**, because the parts that were only quiet became checkable; **2.7.2 is 8.5 / 10**, with both advisories gone and the care gaps closed. 2.7.5–2.7.7 are packaging and release work, and 2.7.8–2.7.13 are fixes and data-safety work; they do not move the number. The other half of that sentence has not changed: it is genuinely good for one clinic and one operator, and not yet a regulated multi-tenant product.
+The honest score I gave myself at 2.6.8 was **7.8 / 10**; 2.7.0 was plumbing and did not move it; 2.7.1 was **8.1 / 10**, because the parts that were only quiet became checkable; **2.7.2 is 8.5 / 10**, with both advisories gone and the care gaps closed. 2.7.5–2.7.7 are packaging and release work, and 2.7.8–2.7.13 are fixes and data-safety work; they do not move the number. The other half of that sentence has not changed: it is genuinely good for one clinic and one operator, and not yet a regulated multi-tenant product. An independent multi-dimension review put the same code at **8.5 / 10 engineering, about 5.5 / 10 medical, 3 / 10 commercial** — the code is far ahead of the clinical and regulatory evidence. §8.7 records that review in full and gives the path from 5.5 to about 7 as a medical system.
 
 # The numbers I can defend
 

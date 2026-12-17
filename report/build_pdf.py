@@ -556,7 +556,7 @@ def cover(pdf: Doc):
         ("360", "feature checks, four apps"),
         ("1,008", "audit events on Sepolia"),
         ("39.3 MB", "payload per app, down from 87.9"),
-        ("8.5 / 10", "honest self-rating"),
+        ("8.5 · 5.5 · 3.0", "engineering · medical · commercial"),
     ]
     col_w = CONTENT_W / 3
     for idx, (big, small) in enumerate(stats):
