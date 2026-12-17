@@ -7,7 +7,7 @@
 // a missing language, skipped heading levels.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import path from 'node:path';
 
@@ -24,6 +24,20 @@ function audit(file) {
   const html = readFileSync(file, 'utf8');
   const dom = new JSDOM(html, { runScripts: 'outside-only', pretendToBeVisual: false });
   const { window } = dom;
+  // jsdom does not fetch external stylesheets. Inline styles are being moved
+  // to css/inline-styles.css for the CSP migration, so load every local
+  // <link rel=stylesheet> into the DOM first; otherwise hidden panels look
+  // visible to axe and unlabeled fields inside them show up as violations.
+  const pageDir = path.dirname(file);
+  for (const m of html.matchAll(/<link[^>]*href="([^"]+\.css(?:\?[^"]*)?)"[^>]*>/g)) {
+    const href = m[1].split('?')[0];
+    if (/^(https?:)?\/\//.test(href)) continue;
+    const cssPath = path.join(pageDir, href.replace(/^\//, ''));
+    if (!existsSync(cssPath)) continue;
+    const style = window.document.createElement('style');
+    style.textContent = readFileSync(cssPath, 'utf8');
+    window.document.head.appendChild(style);
+  }
   // axe needs a DOM with a document element and getComputedStyle; jsdom has both.
   window.eval(axeSource);
   return window.axe.run(window.document, {

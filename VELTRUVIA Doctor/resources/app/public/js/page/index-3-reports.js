@@ -1454,9 +1454,9 @@ async function rCdsCheckDosage(){
       // The dangerous case: the engine had no reference for this drug. Saying
       // nothing (or worse, green) reads as "checked, fine" at the bedside.
       const cov=r.coverage||{};
-      el.innerHTML=`<div style="padding:12px;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.35);border-radius:10px;font-size:13px;color:var(--text)">
-        <div style="font-weight:700;color:var(--orange);text-transform:uppercase;font-size:10px;letter-spacing:.05em">Not checked</div>
-        <div style="margin-top:4px"><strong>${med}</strong> is not in the dosage reference table (${cov.drugs||0} drugs, as of ${cov.rulesAsOf||'unknown'}). No dose check was performed — verify against your protocol.</div>
+      el.innerHTML=`<div role="alert" style="padding:12px;background:rgba(245,158,11,.12);border:2px solid var(--orange);border-radius:10px;font-size:13px;color:var(--text)">
+        <div style="font-weight:800;color:var(--orange);text-transform:uppercase;font-size:12px;letter-spacing:.05em">⚠ Not checked — no dose check was performed</div>
+        <div style="margin-top:6px"><strong>${med}</strong> is not in the dosage reference table (${cov.drugs||0} drugs total: ${cov.staticDrugs||cov.drugs||0} built-in, ${cov.reviewedDrugs||0} pharmacist-reviewed; as of ${cov.reviewedAsOf||cov.rulesAsOf||'unknown'}). This is NOT a pass. Verify the dose against your protocol before prescribing.</div>
       </div>`;
       return;
     }

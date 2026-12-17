@@ -13,6 +13,7 @@
 <link rel="icon" type="image/png" href="/icons/doctor-192.png">
 <link href="/fonts/fonts.css" rel="stylesheet">
 <link href="/css/index.css" rel="stylesheet">
+<link href="/css/inline-styles.css" rel="stylesheet">
 </head>
 
 <body>
@@ -23,8 +24,8 @@
 <main id="auth-screen" aria-label="VELTRUVIA Doc sign in">
   <div class="auth-card">
     <div class="auth-logo">
-      <div class="auth-logo-icon"><img src="/icons/brand/veltruvia-doc.jpg" alt="VELTRUVIA Doc" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"></div>
-      <div><h1 class="auth-logo-text" style="margin:0;">VELTRUVIA Doc</h1><div style="font-size:11px;color:var(--text-muted);">Doctor Software<span data-app-version></span></div></div>
+      <div class="auth-logo-icon"><img src="/icons/brand/veltruvia-doc.jpg" alt="VELTRUVIA Doc" class="iv-8634c161"></div>
+      <div><h1 class="auth-logo-text iv-11696618">VELTRUVIA Doc</h1><div class="iv-7491483f">Doctor Software<span data-app-version></span></div></div>
     </div>
     <div class="tab-switcher">
       <button class="ts-btn active" data-action="switchATab:login,@this">Sign In</button>
@@ -34,70 +35,70 @@
       <div class="msg err" id="login-msg"></div>
       <div class="fg"><label for="li-email">Email</label><input id="li-email" type="email" placeholder="dr.smith@hospital.com"></div>
       <div class="fg"><label for="li-pass">Password</label><span class="pw-wrap"><input id="li-pass" type="password" placeholder="••••••••" autocomplete="current-password"></span></div>
-      <div id="li-totp-field" style="display:none"><div class="fg"><label for="li-totp">Authenticator Code</label><input id="li-totp" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="000000" style="text-align:center;letter-spacing:4px;font-size:16px;"></div></div>
-      <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-muted);margin:6px 0 2px;cursor:pointer"><input type="checkbox" id="stay-signed-in-doc" checked style="width:16px;height:16px;accent-color:var(--blue)"> Stay signed in on this device</label>
-      <button class="btn btn-primary btn-full" style="margin-top:4px;" data-action="doLogin">Sign In →</button>
-      <div style="text-align:center;margin-top:10px;"><a href="#" data-recover="doctor" style="font-size:12px;color:var(--blue);text-decoration:none;">Forgot password?</a></div>
+      <div id="li-totp-field" class="iv-6b99de8b"><div class="fg"><label for="li-totp">Authenticator Code</label><input id="li-totp" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="000000" class="iv-cd3c2389"></div></div>
+      <label class="iv-1359bb15"><input type="checkbox" id="stay-signed-in-doc" checked class="iv-e042395b"> Stay signed in on this device</label>
+      <button class="btn btn-primary btn-full iv-96ad6099" data-action="doLogin">Sign In →</button>
+      <div class="iv-be1e3772"><a href="#" data-recover="doctor" class="iv-c17f3137">Forgot password?</a></div>
     </div>
-    <div id="a-register" style="display:none;">
+    <div id="a-register" class="iv-6b99de8b">
       <div class="msg err" id="reg-msg"></div>
       <div class="msg ok" id="reg-ok"></div>
       <div id="reg-step-1">
         <div class="g2">
           <div class="fg"><label>Full Name *</label><input id="rg-name" placeholder="Dr. Sarah Johnson"></div>
-          <div class="fg"><label>Email Address *</label><input id="rg-email" type="email" placeholder="dr@hospital.com" data-action-input="checkEmailExists:@value"><div id="rg-email-status" style="font-size:11px;margin-top:3px;min-height:14px;"></div></div>
+          <div class="fg"><label>Email Address *</label><input id="rg-email" type="email" placeholder="dr@hospital.com" data-action-input="checkEmailExists:@value"><div id="rg-email-status" class="iv-d7a3654e"></div></div>
           <div class="fg"><label>Specialty</label><select id="rg-spec"><option>Neuro-Oncology</option><option>Neurosurgery</option><option>Radiation Oncology</option><option>Medical Oncology</option><option>Neurology</option></select></div>
           <div class="fg"><label>Institution</label><input id="rg-hosp" placeholder="City General Hospital"></div>
         </div>
         <div class="fg">
-          <label>Password <span style="font-weight:400;color:var(--text-dim);">(min 10 characters)</span></label>
+          <label>Password <span class="iv-65d1d3ae">(min 10 characters)</span></label>
           <span class="pw-wrap"><input id="rg-pass" type="password" placeholder="Min 10 characters" autocomplete="new-password" data-action-input="checkPassStrength:@value"></span>
-          <div id="rg-pass-bar" style="height:4px;border-radius:2px;background:var(--border2);margin-top:6px;overflow:hidden;"><div id="rg-pass-fill" style="height:100%;width:0%;border-radius:2px;transition:all .3s;"></div></div>
-          <div id="rg-pass-label" style="font-size:11px;color:var(--text-dim);margin-top:3px;"></div>
+          <div id="rg-pass-bar" class="iv-8b6ce5a5"><div id="rg-pass-fill" class="iv-9917842f"></div></div>
+          <div id="rg-pass-label" class="iv-f97e62c0"></div>
         </div>
         <!-- EMAIL VERIFICATION -->
-        <div id="rg-verify-section" style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:12px">
-          <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
-            <span style="font-size:18px">📧</span>
-            <div style="font-weight:700;font-size:13px;color:var(--text)">Email Verification</div>
-            <span id="rg-verify-badge" style="margin-left:auto;font-size:10px;font-weight:700;padding:3px 10px;border-radius:8px;background:rgba(245,158,11,.1);color:var(--amber-text)">Required</span>
+        <div id="rg-verify-section" class="iv-9e8f359d">
+          <div class="iv-f03a7bdb">
+            <span class="iv-4ff818ff">📧</span>
+            <div class="iv-eaf33499">Email Verification</div>
+            <span id="rg-verify-badge" class="iv-345b5ef6">Required</span>
           </div>
           <div id="rg-verify-send">
-            <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">We'll send a 6-digit code to verify your email address.</div>
+            <div class="iv-430b60a3">We'll send a 6-digit code to verify your email address.</div>
             <button class="btn btn-ghost btn-full" id="btn-send-otp" data-action="sendRegOtp">📧 Send Verification Code</button>
           </div>
-          <div id="rg-verify-input" style="display:none">
-            <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">Enter the 6-digit code sent to your email:</div>
-            <div style="display:flex;gap:8px">
-              <input id="rg-otp" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="000000" style="flex:1;text-align:center;letter-spacing:4px;font-size:18px;font-weight:700;font-family:var(--mono);padding:10px;background:var(--surface);border:1.5px solid var(--border2);border-radius:10px;color:var(--text);outline:none">
-              <button class="btn btn-primary" data-action="verifyRegOtp" style="padding:10px 16px">Verify</button>
+          <div id="rg-verify-input" class="iv-6b99de8b">
+            <div class="iv-430b60a3">Enter the 6-digit code sent to your email:</div>
+            <div class="iv-a76d597a">
+              <input id="rg-otp" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="000000" class="iv-28aa1e1d">
+              <button class="btn btn-primary iv-8bfeea65" data-action="verifyRegOtp">Verify</button>
             </div>
-            <div style="margin-top:10px;font-size:12px;color:var(--text-dim);display:flex;align-items:center;gap:8px;flex-wrap:wrap">Didn't get the code? <button type="button" class="btn btn-ghost" id="btn-resend-otp" data-action="sendRegOtp" style="padding:6px 14px;font-size:12px;font-weight:700">📧 Send Code Again</button> <span id="rg-resend-status" style="color:var(--green);font-weight:700"></span></div>
+            <div class="iv-d62c067c">Didn't get the code? <button type="button" class="btn btn-ghost iv-de9f977b" id="btn-resend-otp" data-action="sendRegOtp">📧 Send Code Again</button> <span id="rg-resend-status" class="iv-7026cc0f"></span></div>
           </div>
-          <div id="rg-verify-done" style="display:none;text-align:center;padding:8px 0">
-            <div style="font-size:20px;margin-bottom:4px">✅</div>
-            <div style="font-size:13px;font-weight:700;color:var(--green)">Email Verified!</div>
+          <div id="rg-verify-done" class="iv-1f52caa3">
+            <div class="iv-b921bf60">✅</div>
+            <div class="iv-12e1adbf">Email Verified!</div>
           </div>
         </div>
-        <button class="btn btn-primary btn-full" id="btn-create-account" style="margin-top:8px" data-action="createAccount" disabled>Create Account →</button>
-        <div id="rg-create-hint" style="font-size:11px;color:var(--text-dim);text-align:center;margin-top:6px">Verify your email above first</div>
+        <button class="btn btn-primary btn-full iv-8a77e5a3" id="btn-create-account" data-action="createAccount" disabled>Create Account →</button>
+        <div id="rg-create-hint" class="iv-adb790e9">Verify your email above first</div>
       </div>
     </div>
-    <div id="storage-note" style="margin-top:16px;text-align:center;font-size:11px;color:var(--text-dim);display:none;"></div>
+    <div id="storage-note" class="iv-bf66c5f5"></div>
   </div>
 </main>
 
 <!-- ═══ MAIN APP ═══ -->
-<div id="app" style="display:none;flex-direction:column;flex:1;overflow:hidden;">
+<div id="app" class="iv-e69266ff">
   <div class="app-body">
     <!-- SIDEBAR -->
     <div class="sidebar" role="navigation" aria-label="Main navigation">
-      <div style="padding:16px 14px 8px;display:flex;align-items:center;gap:10px;">
-        <div style="width:32px;height:32px;border-radius:8px;overflow:hidden;background:#0d1420;display:flex;align-items:center;justify-content:center;"><img src="/icons/brand/veltruvia-doc.jpg" alt="" style="width:100%;height:100%;object-fit:cover"></div>
-        <div><div style="font-weight:800;font-size:13px;color:var(--text);">VELTRUVIA</div><div style="font-size:9px;color:var(--text-dim);font-family:var(--mono);">SOFTWARE</div></div>
+      <div class="iv-46dd2f23">
+        <div class="iv-5c23619e"><img src="/icons/brand/veltruvia-doc.jpg" alt="" class="iv-618aa598"></div>
+        <div><div class="iv-78672921">VELTRUVIA</div><div class="iv-bdbe1ba2">SOFTWARE</div></div>
       </div>
       <div class="sidebar-scroll">
-      <button class="nav-item" data-action="openPatientSearch"><span class="ni">🔍</span>Search patients <span style="margin-left:auto;font-size:10px;color:var(--text-muted);font-family:var(--mono);">Ctrl K</span></button>
+      <button class="nav-item" data-action="openPatientSearch"><span class="ni">🔍</span>Search patients <span class="iv-3806d1e9">Ctrl K</span></button>
 
       <div class="sidebar-section">Overview</div>
       <button class="nav-item active" data-action="showPanel:overview,@this"><span class="ni">📊</span>Dashboard</button>
@@ -109,10 +110,10 @@
       <button class="nav-item" data-action="showPanel:telehealth,@this;;renderTelehealthPanel"><span class="ni">📹</span>Video Calls</button>
 
       <div class="sidebar-section">Communication</div>
-      <button class="nav-item" data-action="showPanel:messages,@this"><span class="ni">💬</span>Messages<span class="nav-badge" id="msg-badge" style="display:none;"></span></button>
+      <button class="nav-item" data-action="showPanel:messages,@this"><span class="ni">💬</span>Messages<span class="nav-badge iv-6b99de8b" id="msg-badge"></span></button>
 
       <div class="sidebar-section">Clinical</div>
-      <button class="nav-item" data-action="showPanel:labs,@this"><span class="ni">🔬</span>Labs<span class="nav-badge" id="lab-badge" style="display:none;"></span></button>
+      <button class="nav-item" data-action="showPanel:labs,@this"><span class="ni">🔬</span>Labs<span class="nav-badge iv-6b99de8b" id="lab-badge"></span></button>
 
       <div class="sidebar-section">Financial</div>
       <button class="nav-item" data-action="showPanel:billing,@this;;renderBillingDashboard"><span class="ni">💰</span>Billing</button>
@@ -123,8 +124,8 @@
       <div class="sidebar-section">System</div>
       <button class="nav-item" data-action="showPanel:settings,@this;;renderSettingsPanel"><span class="ni">⚙️</span>Settings</button>
       <button class="nav-item" data-action="showPanel:audit,@this;;renderAuditPanel"><span class="ni">📋</span>Audit Trail</button>
-      <div style="padding:10px 14px 0;">
-        <div style="font-size:10px;color:var(--text-dim);margin-bottom:5px;display:flex;justify-content:space-between;"><span>Storage</span><span id="storage-pct">0%</span></div>
+      <div class="iv-e1eb18f5">
+        <div class="iv-94c6f566"><span>Storage</span><span id="storage-pct">0%</span></div>
         <div class="storage-bar-wrap"><div class="storage-bar-fill" id="storage-bar"></div></div>
       </div>
       </div><!-- close sidebar-scroll -->
@@ -134,12 +135,12 @@
           <div class="theme-label" id="theme-label">Dark Mode</div>
           <div class="theme-toggle-track" id="theme-track"><div class="theme-toggle-thumb"></div></div>
         </div>
-        <div class="status-row" style="margin-top:10px;"><span class="pulse"></span><span style="font-size:11px;color:var(--text-muted);">System Online</span></div>
+        <div class="status-row iv-d2c171b1"><span class="pulse"></span><span class="iv-7491483f">System Online</span></div>
         <div class="user-card">
           <div class="avatar" id="doc-av">D</div>
           <div><div class="user-name" id="doc-name">Doctor</div><div class="user-role" id="doc-role">Neuro-Oncology</div></div>
           <button class="logout-btn" data-action="doLogout" title="Logout">⎋</button>
-          <button class="logout-btn" data-action="show2FASetup" title="2FA Settings" style="font-size:13px;">🔐</button>
+          <button class="logout-btn iv-5e0faad2" data-action="show2FASetup" title="2FA Settings">🔐</button>
         </div>
       </div>
     </div>
@@ -159,9 +160,9 @@
           <div class="stat-card"><div class="stat-label">Pending Appts</div><div class="stat-num" id="st-msgs">0</div></div>
         </div>
         <!-- v2.5.1: Doctor welcome card — same pattern as Lab. Graces the doctor by name with glanceable stats. -->
-        <div class="welcome-card" id="doc-welcome-card" style="display:none">
+        <div class="welcome-card iv-6b99de8b" id="doc-welcome-card">
           <div class="welcome-left">
-            <div class="welcome-avatar"><img src="/icons/brand/veltruvia-doc.jpg" alt="" style="width:100%;height:100%;object-fit:cover"></div>
+            <div class="welcome-avatar"><img src="/icons/brand/veltruvia-doc.jpg" alt="" class="iv-618aa598"></div>
             <div>
               <div class="welcome-title">Welcome back</div>
               <div class="welcome-sub">Neuro-oncology command center</div>
@@ -186,9 +187,9 @@
           <button class="btn btn-primary" data-action="openAddPat">+ Add Patient</button>
         </div>
         <div class="card">
-          <div style="display:flex;gap:10px;flex-wrap:wrap;">
-            <input class="search-bar" id="pat-search" style="flex:1;min-width:200px;" placeholder="Search by name, MRN, or diagnosis…" data-action-input="renderPatList">
-            <select id="pat-phase-filter" aria-label="Filter patients by treatment phase" data-action-change="renderPatList" style="padding:10px 12px;border:1px solid var(--border2);border-radius:8px;font-family:inherit;font-size:13px;background:var(--surface);color:var(--text);"><option value="">All phases</option><option>Diagnosis</option><option>Pre-Treatment</option><option>Treatment Phase</option><option>Post-Treatment</option><option>Monitoring</option><option>Palliative</option></select>
+          <div class="iv-6002dd78">
+            <input class="search-bar iv-7b1dd1f4" id="pat-search" placeholder="Search by name, MRN, or diagnosis…" data-action-input="renderPatList">
+            <select id="pat-phase-filter" aria-label="Filter patients by treatment phase" data-action-change="renderPatList" class="iv-1713e830"><option value="">All phases</option><option>Diagnosis</option><option>Pre-Treatment</option><option>Treatment Phase</option><option>Post-Treatment</option><option>Monitoring</option><option>Palliative</option></select>
           </div>
           <div id="pat-list"></div>
         </div>
@@ -197,7 +198,7 @@
       <!-- CALENDAR -->
       <div class="panel" id="panel-calendars">
         <div class="page-header"><div><div class="page-title">Health Calendar</div><div class="page-sub">Monitor daily symptom logs</div></div></div>
-        <div class="card"><div class="fg" style="max-width:280px;margin-bottom:0;"><label for="cal-sel">Select Patient</label><select id="cal-sel" data-action-change="renderDocCal"><option value="">— Choose a patient —</option></select></div></div>
+        <div class="card"><div class="fg iv-534c85d8"><label for="cal-sel">Select Patient</label><select id="cal-sel" data-action-change="renderDocCal"><option value="">— Choose a patient —</option></select></div></div>
         <div id="cal-view"></div>
       </div>
 
@@ -205,27 +206,27 @@
       <div class="panel" id="panel-appt-calendar">
         <div class="page-header">
           <div><div class="page-title">📅 Weekly Appointments</div><div class="page-sub">All your appointments for the current week</div></div>
-          <div style="display:flex;gap:6px;align-items:center;">
+          <div class="iv-25b52886">
             <button class="btn btn-ghost btn-sm" data-action="apptWeekNav:-1;;renderApptCalendar">◀ Prev</button>
-            <button class="btn btn-ghost btn-sm" data-action="apptWeekNav:0;;renderApptCalendar" style="font-weight:700">Today</button>
-            <a class="btn btn-ghost btn-sm" href="/api/schedule/appointments.ics" download style="text-decoration:none">📅 Export .ics</a>
+            <button class="btn btn-ghost btn-sm iv-e3ec02ac" data-action="apptWeekNav:0;;renderApptCalendar">Today</button>
+            <a class="btn btn-ghost btn-sm iv-80d654f9" href="/api/schedule/appointments.ics" download>📅 Export .ics</a>
             <button class="btn btn-ghost btn-sm" data-action="apptWeekNav:1;;renderApptCalendar">Next ▶</button>
           </div>
         </div>
-        <div id="appt-week-label" style="font-size:12px;color:var(--text-muted);margin-bottom:14px;font-weight:600;"></div>
+        <div id="appt-week-label" class="iv-0dacff89"></div>
         <div id="appt-cal-view"></div>
       </div>
 
       <!-- MESSAGES -->
       <div class="panel" id="panel-messages">
         <div class="page-header"><div><div class="page-title">Patient Messages</div><div class="page-sub">Secure communication</div></div></div>
-        <div class="card" style="padding:0;overflow:hidden;">
+        <div class="card iv-22a26743">
           <div class="chat-container">
-            <div class="chat-sidebar" id="chat-convos"><div style="padding:8px;font-size:11px;color:var(--text-dim);">No patients yet.</div></div>
+            <div class="chat-sidebar" id="chat-convos"><div class="iv-2a34a874">No patients yet.</div></div>
             <div class="chat-main">
-              <div style="padding:12px 16px;border-bottom:1px solid var(--border);font-weight:500;font-size:12.5px;" id="chat-header">Select a patient</div>
+              <div id="chat-header" class="iv-d169dd7b">Select a patient</div>
               <div class="chat-messages" id="chat-msgs"></div>
-              <div class="chat-input-row" id="chat-inp-row" style="display:none;">
+              <div class="chat-input-row iv-6b99de8b" id="chat-inp-row">
                 <input id="chat-inp" placeholder="Type message…" data-action-enter="sendDocMsg">
                 <button class="btn btn-primary btn-sm" data-action="sendDocMsg">Send</button>
               </div>
@@ -240,34 +241,34 @@
           <div><div class="page-title">Lab Management</div><div class="page-sub">Partner laboratories &amp; test assignments</div></div>
           <button class="btn btn-primary" data-action="openAddLabModal">+ Add Laboratory</button>
         </div>
-        <div style="display:flex;gap:4px;background:var(--surface2);padding:3px;border-radius:8px;margin-bottom:20px;width:fit-content;">
-          <button class="btn btn-ghost btn-sm lab-main-tab active" id="lmt-labs" data-action="switchLabMainTab:labs,@this" style="border-radius:6px;">🏥 Registered Labs</button>
-          <button class="btn btn-ghost btn-sm lab-main-tab" id="lmt-pending" data-action="switchLabMainTab:pending,@this" style="border-radius:6px;">⏳ Pending Submissions</button>
-          <button class="btn btn-ghost btn-sm lab-main-tab" id="lmt-assign" data-action="switchLabMainTab:assign,@this" style="border-radius:6px;">📤 Assign Tests</button>
+        <div class="iv-a050f2af">
+          <button class="btn btn-ghost btn-sm lab-main-tab active iv-0dc8408c" id="lmt-labs" data-action="switchLabMainTab:labs,@this">🏥 Registered Labs</button>
+          <button class="btn btn-ghost btn-sm lab-main-tab iv-0dc8408c" id="lmt-pending" data-action="switchLabMainTab:pending,@this">⏳ Pending Submissions</button>
+          <button class="btn btn-ghost btn-sm lab-main-tab iv-0dc8408c" id="lmt-assign" data-action="switchLabMainTab:assign,@this">📤 Assign Tests</button>
         </div>
         <div id="lv-labs"><div id="labs-list-container"><div class="empty-card">No laboratories added yet.</div></div></div>
-        <div id="lv-pending" style="display:none;"><div id="pending-submissions-container"><div class="empty-card">No pending submissions.</div></div></div>
-        <div id="lv-assign" style="display:none;">
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;">
+        <div id="lv-pending" class="iv-6b99de8b"><div id="pending-submissions-container"><div class="empty-card">No pending submissions.</div></div></div>
+        <div id="lv-assign" class="iv-6b99de8b">
+          <div class="iv-7c8a9ec0">
             <div class="card">
-              <div class="card-title" style="margin-bottom:4px;">📤 Assign Lab Tests</div>
-              <div style="font-size:12px;color:var(--text-muted);margin-bottom:16px;">Select patient + lab, describe tests, send.</div>
+              <div class="card-title iv-c81ce4b2">📤 Assign Lab Tests</div>
+              <div class="iv-57a63a8c">Select patient + lab, describe tests, send.</div>
               <div class="fg"><label>Select Patient</label><select id="pqr-patient"><option value="">— Select —</option></select></div>
               <div class="fg"><label>Assign to Lab</label><select id="pqr-lab"><option value="">— Select —</option></select></div>
               <div class="fg"><label>Test Description</label><textarea id="pqr-desc" rows="3" placeholder="e.g. CBC + LFT, Post-chemo cycle 3"></textarea></div>
               <div class="g2">
-                <div class="fg" style="margin:0;"><label>Report Due By</label><input type="date" id="pqr-due-date" data-action-input="updateAutoprioFromDate:@value"></div>
-                <div class="fg" style="margin:0;"><label>Priority</label><div style="display:flex;gap:6px;margin-top:4px;">
-                  <label style="display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer;padding:5px 10px;border-radius:6px;border:1.5px solid var(--border);background:var(--surface);"><input type="radio" name="pqr-prio" value="STAT" style="accent-color:var(--red);"> <span style="color:var(--red);">STAT</span></label>
-                  <label style="display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer;padding:5px 10px;border-radius:6px;border:1.5px solid var(--border);background:var(--surface);"><input type="radio" name="pqr-prio" value="Urgent" checked style="accent-color:var(--orange);"> <span style="color:var(--orange);">Urgent</span></label>
-                  <label style="display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer;padding:5px 10px;border-radius:6px;border:1.5px solid var(--border);background:var(--surface);"><input type="radio" name="pqr-prio" value="Routine" style="accent-color:var(--green);"> <span style="color:var(--green);">Routine</span></label>
+                <div class="fg iv-11696618"><label>Report Due By</label><input type="date" id="pqr-due-date" data-action-input="updateAutoprioFromDate:@value"></div>
+                <div class="fg iv-11696618"><label>Priority</label><div class="iv-90237fa4">
+                  <label class="iv-6136c0ae"><input type="radio" name="pqr-prio" value="STAT" class="iv-1ce7e011"> <span class="iv-45e7ae4d">STAT</span></label>
+                  <label class="iv-6136c0ae"><input type="radio" name="pqr-prio" value="Urgent" checked class="iv-9ab11a36"> <span class="iv-1e2faccf">Urgent</span></label>
+                  <label class="iv-6136c0ae"><input type="radio" name="pqr-prio" value="Routine" class="iv-77348bfa"> <span class="iv-7f24e27d">Routine</span></label>
                 </div></div>
               </div>
-              <div id="pqr-due-hint" style="font-size:11px;color:var(--text-dim);margin-bottom:12px;"></div>
+              <div id="pqr-due-hint" class="iv-31f266ca"></div>
               <button class="btn btn-primary btn-full" data-action="sendLabTask">📤 Send to Lab Portal</button>
             </div>
             <div class="card">
-              <div class="card-title" style="margin-bottom:12px;">📋 Active Task Queue</div>
+              <div class="card-title iv-da12f285">📋 Active Task Queue</div>
               <div id="lab-task-queue"></div>
             </div>
           </div>
@@ -280,31 +281,31 @@
           <div><div class="page-title">🧠 Imaging</div><div class="page-sub">Upload, review and share patient scans</div></div>
           <button class="btn btn-ghost btn-sm" data-action="imgLoadGallery">↻ Refresh</button>
         </div>
-        <div class="g2" style="align-items:start;">
+        <div class="g2 iv-dfb21652">
           <div class="card">
-            <div class="card-title" style="margin-bottom:10px;">Upload study</div>
+            <div class="card-title iv-761d3add">Upload study</div>
             <div class="fg"><label for="img-mrn">Patient</label>
               <select id="img-mrn" data-action-change="imgLoadGallery"><option value="">— Select patient —</option></select>
             </div>
             <div class="fg"><label for="img-file">Image file</label>
-              <input id="img-file" type="file" accept=".png,.jpg,.jpeg,.gif,.webp,.bmp,.dcm" style="width:100%;padding:8px;background:var(--surface2);border:1.5px solid var(--border);border-radius:10px;color:var(--text);font-size:12px;">
+              <input id="img-file" type="file" accept=".png,.jpg,.jpeg,.gif,.webp,.bmp,.dcm" class="iv-63413a3f">
             </div>
             <div class="fg"><label for="img-note">Note (optional)</label>
               <input id="img-note" placeholder="e.g. Baseline MRI, cycle 1" maxlength="300">
             </div>
-            <div id="img-msg" style="font-size:12px;margin-bottom:10px;"></div>
+            <div id="img-msg" class="iv-195de0c4"></div>
             <button class="btn btn-primary btn-full" data-action="imgUpload">⬆ Upload image</button>
-            <div style="font-size:11px;color:var(--text-dim);margin-top:8px;">PNG, JPG, GIF, WEBP, BMP or DICOM · max 10 MB · every read is SHA-256 verified.</div>
+            <div class="iv-e7beaa55">PNG, JPG, GIF, WEBP, BMP or DICOM · max 10 MB · every read is SHA-256 verified.</div>
           </div>
           <div class="card">
-            <div class="card-title" style="margin-bottom:10px;">Gallery</div>
+            <div class="card-title iv-761d3add">Gallery</div>
             <div id="img-gallery"><div class="empty-card">Select a patient to view imaging studies.</div></div>
           </div>
         </div>
         <!-- Imaging Reports (tumor baseline & progression tracking) -->
-        <div class="card" style="margin-top:16px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-            <div class="card-title" style="margin:0;">🖼 Imaging Reports — tumor baseline &amp; progression</div>
+        <div class="card iv-1b0f4999">
+          <div class="iv-7f5b67ce">
+            <div class="card-title iv-11696618">🖼 Imaging Reports — tumor baseline &amp; progression</div>
             <button class="btn btn-ghost btn-sm" data-action="imgOpenRecordImaging">Open patient record to add/edit</button>
           </div>
           <div id="img-reports-list"><div class="empty-card">Select a patient to view imaging reports.</div></div>
@@ -314,22 +315,22 @@
       <!-- CLINICAL DECISION SUPPORT -->
       <div class="panel" id="panel-cds">
         <div class="page-header"><div><div class="page-title">⚕️ Clinical Decision Support</div><div class="page-sub">Drug interactions, allergy alerts, dosage safety</div></div></div>
-        <div class="g2" style="margin-bottom:20px">
+        <div class="g2 iv-49f14f8f">
           <div class="card">
-            <div class="card-title" style="margin-bottom:12px">🔍 Drug Interaction Checker</div>
+            <div class="card-title iv-da12f285">🔍 Drug Interaction Checker</div>
             <div class="fg"><label>Medications (comma-separated, min 2)</label><textarea id="cds-meds" rows="2" placeholder="e.g. temozolomide, valproic acid, dexamethasone"></textarea></div>
             <button class="btn btn-primary" data-action="checkInteractions">Check Interactions</button>
-            <div id="cds-interaction-results" style="margin-top:14px"></div>
+            <div id="cds-interaction-results" class="iv-d6f2af6e"></div>
           </div>
           <div class="card">
-            <div class="card-title" style="margin-bottom:12px">⚠️ Patient Allergy Check</div>
+            <div class="card-title iv-da12f285">⚠️ Patient Allergy Check</div>
             <div class="fg"><label for="cds-patient">Select Patient</label><select id="cds-patient" data-action-change="loadPatientAllergies"><option value="">— Select —</option></select></div>
             <div id="cds-allergy-list"></div>
-            <div style="margin-top:12px;border-top:1px solid var(--border);padding-top:12px">
-              <div class="card-title" style="margin-bottom:8px;font-size:12px">Add Allergy</div>
+            <div class="iv-5e0b7366">
+              <div class="card-title iv-1bd93325">Add Allergy</div>
               <div class="g2">
-                <div class="fg" style="margin:0"><label>Drug Name</label><input id="cds-allergy-drug" placeholder="e.g. penicillin"></div>
-                <div class="fg" style="margin:0"><label>Reaction</label><input id="cds-allergy-rxn" placeholder="e.g. rash, anaphylaxis"></div>
+                <div class="fg iv-11696618"><label>Drug Name</label><input id="cds-allergy-drug" placeholder="e.g. penicillin"></div>
+                <div class="fg iv-11696618"><label>Reaction</label><input id="cds-allergy-rxn" placeholder="e.g. rash, anaphylaxis"></div>
               </div>
               <div class="fg"><label for="cds-allergy-sev">Severity</label><select id="cds-allergy-sev"><option value="mild">Mild</option><option value="moderate" selected>Moderate</option><option value="severe">Severe</option><option value="anaphylaxis">Anaphylaxis</option></select></div>
               <button class="btn btn-primary btn-sm" data-action="addAllergy">+ Add Allergy</button>
@@ -337,49 +338,49 @@
           </div>
         </div>
         <div class="card">
-          <div class="card-title" style="margin-bottom:12px">💊 Dosage Reference</div>
-          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
-            <div class="nav-btn-style" style="cursor:pointer;font-size:11px" data-action="showDrugInfo:temozolomide"><strong>Temozolomide</strong><br><span style="font-size:10px;color:var(--text-dim)">TMZ · Temodar</span></div>
-            <div class="nav-btn-style" style="cursor:pointer;font-size:11px" data-action="showDrugInfo:bevacizumab"><strong>Bevacizumab</strong><br><span style="font-size:10px;color:var(--text-dim)">Anti-VEGF · Avastin</span></div>
-            <div class="nav-btn-style" style="cursor:pointer;font-size:11px" data-action="showDrugInfo:carboplatin"><strong>Carboplatin</strong><br><span style="font-size:10px;color:var(--text-dim)">Platinum agent</span></div>
-            <div class="nav-btn-style" style="cursor:pointer;font-size:11px" data-action="showDrugInfo:lomustine"><strong>Lomustine</strong><br><span style="font-size:10px;color:var(--text-dim)">CCNU · Nitrosourea</span></div>
-            <div class="nav-btn-style" style="cursor:pointer;font-size:11px" data-action="showDrugInfo:procarbazine"><strong>Procarbazine</strong><br><span style="font-size:10px;color:var(--text-dim)">MAO inhibitor</span></div>
-            <div class="nav-btn-style" style="cursor:pointer;font-size:11px" data-action="showDrugInfo:levetiracetam"><strong>Levetiracetam</strong><br><span style="font-size:10px;color:var(--text-dim)">Antiepileptic · Keppra</span></div>
-            <div class="nav-btn-style" style="cursor:pointer;font-size:11px" data-action="showDrugInfo:dexamethasone"><strong>Dexamethasone</strong><br><span style="font-size:10px;color:var(--text-dim)">Steroid · Decadron</span></div>
-            <div class="nav-btn-style" style="cursor:pointer;font-size:11px" data-action="showDrugInfo:valproic-acid"><strong>Valproic Acid</strong><br><span style="font-size:10px;color:var(--text-dim)">Antiepileptic · Depakote</span></div>
+          <div class="card-title iv-da12f285">💊 Dosage Reference</div>
+          <div class="iv-cb76189d">
+            <div class="nav-btn-style iv-34689591" data-action="showDrugInfo:temozolomide"><strong>Temozolomide</strong><br><span class="iv-78d033dd">TMZ · Temodar</span></div>
+            <div class="nav-btn-style iv-34689591" data-action="showDrugInfo:bevacizumab"><strong>Bevacizumab</strong><br><span class="iv-78d033dd">Anti-VEGF · Avastin</span></div>
+            <div class="nav-btn-style iv-34689591" data-action="showDrugInfo:carboplatin"><strong>Carboplatin</strong><br><span class="iv-78d033dd">Platinum agent</span></div>
+            <div class="nav-btn-style iv-34689591" data-action="showDrugInfo:lomustine"><strong>Lomustine</strong><br><span class="iv-78d033dd">CCNU · Nitrosourea</span></div>
+            <div class="nav-btn-style iv-34689591" data-action="showDrugInfo:procarbazine"><strong>Procarbazine</strong><br><span class="iv-78d033dd">MAO inhibitor</span></div>
+            <div class="nav-btn-style iv-34689591" data-action="showDrugInfo:levetiracetam"><strong>Levetiracetam</strong><br><span class="iv-78d033dd">Antiepileptic · Keppra</span></div>
+            <div class="nav-btn-style iv-34689591" data-action="showDrugInfo:dexamethasone"><strong>Dexamethasone</strong><br><span class="iv-78d033dd">Steroid · Decadron</span></div>
+            <div class="nav-btn-style iv-34689591" data-action="showDrugInfo:valproic-acid"><strong>Valproic Acid</strong><br><span class="iv-78d033dd">Antiepileptic · Depakote</span></div>
           </div>
-          <div id="cds-drug-info" style="margin-top:14px"></div>
+          <div id="cds-drug-info" class="iv-d6f2af6e"></div>
         </div>
       </div>
 
       <!-- PRESCRIPTIONS -->
       <div class="panel" id="panel-rx">
         <div class="page-header"><div><div class="page-title">💊 Prescriptions</div><div class="page-sub">E-prescribing & medication management</div></div></div>
-        <div class="g2" style="margin-bottom:20px">
+        <div class="g2 iv-49f14f8f">
           <div class="card">
-            <div class="card-title" style="margin-bottom:12px">✍️ New Prescription</div>
+            <div class="card-title iv-da12f285">✍️ New Prescription</div>
             <div class="fg"><label for="rx-patient">Patient</label><select id="rx-patient"><option value="">— Select —</option></select></div>
             <div class="fg"><label>Medication *</label><input id="rx-med" placeholder="e.g. Temozolomide"></div>
             <div class="fg"><label>Generic Name</label><input id="rx-generic" placeholder="Optional generic name"></div>
             <div class="g2">
-              <div class="fg" style="margin:0"><label>Dosage *</label><input id="rx-dose" placeholder="e.g. 150 mg/m²"></div>
-              <div class="fg" style="margin:0"><label for="rx-freq">Frequency *</label><select id="rx-freq"><option>QD</option><option>BID</option><option>TID</option><option>QID</option><option>QAM</option><option>QHS</option><option>PRN</option><option>Q6H</option><option>Q8H</option><option>Monthly</option><option>Cycle Day 1-5</option></select></div>
+              <div class="fg iv-11696618"><label>Dosage *</label><input id="rx-dose" placeholder="e.g. 150 mg/m²"></div>
+              <div class="fg iv-11696618"><label for="rx-freq">Frequency *</label><select id="rx-freq"><option>QD</option><option>BID</option><option>TID</option><option>QID</option><option>QAM</option><option>QHS</option><option>PRN</option><option>Q6H</option><option>Q8H</option><option>Monthly</option><option>Cycle Day 1-5</option></select></div>
             </div>
             <div class="g2">
-              <div class="fg" style="margin:0"><label for="rx-route">Route</label><select id="rx-route"><option value="oral">Oral</option><option value="iv">IV</option><option value="im">IM</option><option value="subcutaneous">Subcutaneous</option><option value="intrathecal">Intrathecal</option><option value="topical">Topical</option></select></div>
-              <div class="fg" style="margin:0"><label>Duration</label><input id="rx-dur" placeholder="e.g. 30 days"></div>
+              <div class="fg iv-11696618"><label for="rx-route">Route</label><select id="rx-route"><option value="oral">Oral</option><option value="iv">IV</option><option value="im">IM</option><option value="subcutaneous">Subcutaneous</option><option value="intrathecal">Intrathecal</option><option value="topical">Topical</option></select></div>
+              <div class="fg iv-11696618"><label>Duration</label><input id="rx-dur" placeholder="e.g. 30 days"></div>
             </div>
             <div class="g2">
-              <div class="fg" style="margin:0"><label>Quantity</label><input id="rx-qty" type="number" placeholder="# pills"></div>
-              <div class="fg" style="margin:0"><label for="rx-refills">Refills</label><input id="rx-refills" type="number" value="0" min="0" max="12"></div>
+              <div class="fg iv-11696618"><label>Quantity</label><input id="rx-qty" type="number" placeholder="# pills"></div>
+              <div class="fg iv-11696618"><label for="rx-refills">Refills</label><input id="rx-refills" type="number" value="0" min="0" max="12"></div>
             </div>
             <div class="fg"><label>Pharmacy</label><input id="rx-pharmacy" placeholder="Pharmacy name/address"></div>
             <div class="fg"><label>Special Instructions</label><textarea id="rx-instructions" rows="2" placeholder="e.g. Take with food, avoid sunlight"></textarea></div>
-            <div id="rx-safety-warnings" style="display:none;margin-bottom:12px"></div>
+            <div id="rx-safety-warnings" class="iv-ea0cc7e3"></div>
             <button class="btn btn-primary btn-full" data-action="createPrescription">💊 Prescribe</button>
           </div>
           <div class="card">
-            <div class="card-title" style="margin-bottom:12px">📋 Active Prescriptions</div>
+            <div class="card-title iv-da12f285">📋 Active Prescriptions</div>
             <div id="rx-active-list"><div class="empty-card">Select a patient to view prescriptions</div></div>
           </div>
         </div>
@@ -390,27 +391,27 @@
         <div class="page-header"><div><div class="page-title">📹 Video Consultations</div><div class="page-sub">Start a telehealth session with a patient</div></div></div>
         <div class="g2">
           <div class="card">
-            <div class="card-title" style="margin-bottom:12px">🎬 Start Video Call</div>
-            <div class="fg" style="position:relative;"><label>Search Patient by MRN / Name</label>
-              <input id="th-mrn-input" placeholder="Type MRN or patient name..." autocomplete="off" data-action-input="searchPatientForVideo:@value" style="width:100%;padding:10px 14px;background:var(--surface2);border:1.5px solid var(--border);border-radius:11px;color:var(--text);font-family:inherit;font-size:13px;">
-              <div id="th-search-results" style="display:none;position:absolute;left:0;right:0;z-index:100;background:var(--surface);border:1.5px solid var(--border);border-radius:10px;margin-top:4px;max-height:200px;overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,.25);"></div>
+            <div class="card-title iv-da12f285">🎬 Start Video Call</div>
+            <div class="fg iv-d461c96d"><label>Search Patient by MRN / Name</label>
+              <input id="th-mrn-input" placeholder="Type MRN or patient name..." autocomplete="off" data-action-input="searchPatientForVideo:@value" class="iv-80fd5fae">
+              <div id="th-search-results" class="iv-f760b3bd"></div>
             </div>
             <input type="hidden" id="th-selected-mrn" value="">
-            <div id="th-selected-patient" style="display:none;padding:10px 14px;background:var(--blue-pale);border:1px solid rgba(37,99,235,.2);border-radius:10px;margin-bottom:12px;">
-              <div style="display:flex;justify-content:space-between;align-items:center;">
-                <div><span style="font-weight:700;font-size:13px;" id="th-selected-name"></span><span style="font-size:11px;color:var(--text-muted);margin-left:6px;" id="th-selected-mrn-label"></span></div>
-                <button class="btn btn-ghost btn-sm" data-action="clearVideoPatientSelection" style="color:var(--red);font-size:11px;">✕ Clear</button>
+            <div id="th-selected-patient" class="iv-6df5f2ad">
+              <div class="iv-13313b1a">
+                <div><span id="th-selected-name" class="iv-88697aec"></span><span id="th-selected-mrn-label" class="iv-8bda362d"></span></div>
+                <button class="btn btn-ghost btn-sm iv-811aae30" data-action="clearVideoPatientSelection">✕ Clear</button>
               </div>
             </div>
             <button class="btn btn-primary" data-action="startTelehealth">📹 Start Video Room</button>
-            <div id="th-room-info" style="margin-top:14px"></div>
+            <div id="th-room-info" class="iv-d6f2af6e"></div>
           </div>
           <div class="card">
-            <div class="card-title" style="margin-bottom:12px">📋 Active Rooms</div>
+            <div class="card-title iv-da12f285">📋 Active Rooms</div>
             <div id="th-active-rooms"><div class="empty-card">No active video rooms</div></div>
           </div>
           <div class="card">
-            <div class="card-title" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">🪑 Waiting Room <button class="btn btn-ghost btn-sm" data-action="loadThQueue">↻ Refresh</button></div>
+            <div class="card-title iv-02dd1474">🪑 Waiting Room <button class="btn btn-ghost btn-sm" data-action="loadThQueue">↻ Refresh</button></div>
             <div id="th-waiting-queue"><div class="empty-card">Waiting room is empty</div></div>
           </div>
         </div>
@@ -420,27 +421,27 @@
       <div class="panel" id="panel-availability">
         <div class="page-header"><div><div class="page-title">🕐 My Availability</div><div class="page-sub">Configure when patients can book appointments</div></div></div>
         <div class="card">
-          <div class="card-title" style="margin-bottom:16px">Weekly Schedule</div>
+          <div class="card-title iv-87c136df">Weekly Schedule</div>
           <div id="avail-grid">
-            <div style="display:grid;grid-template-columns:100px 1fr 1fr 80px 1fr;gap:8px;margin-bottom:8px">
-              <div style="font-size:10px;font-weight:700;color:var(--text-dim);text-transform:uppercase">Day</div>
-              <div style="font-size:10px;font-weight:700;color:var(--text-dim);text-transform:uppercase">Start Time</div>
-              <div style="font-size:10px;font-weight:700;color:var(--text-dim);text-transform:uppercase">End Time</div>
-              <div style="font-size:10px;font-weight:700;color:var(--text-dim);text-transform:uppercase">Slot (min)</div>
-              <div style="font-size:10px;font-weight:700;color:var(--text-dim);text-transform:uppercase">Active</div>
+            <div class="iv-54949c59">
+              <div class="iv-85b16175">Day</div>
+              <div class="iv-85b16175">Start Time</div>
+              <div class="iv-85b16175">End Time</div>
+              <div class="iv-85b16175">Slot (min)</div>
+              <div class="iv-85b16175">Active</div>
             </div>
             <div id="avail-rows"></div>
           </div>
-          <div style="display:flex;gap:8px;margin-top:14px;align-items:center;">
+          <div class="iv-78ef6915">
             <button class="btn btn-primary" data-action="saveAvailability">💾 Save Schedule</button>
             <button class="btn btn-ghost" data-action="addDefaultAvailRow">+ Add Time Block</button>
           </div>
-          <div id="avail-msg" style="display:none;padding:10px 14px;border-radius:8px;font-size:12.5px;font-weight:600;margin-top:10px;"></div>
+          <div id="avail-msg" class="iv-a7cd8f23"></div>
         </div>
         <!-- SLOT PREVIEW -->
-        <div class="card" style="margin-top:16px;">
-          <div class="card-title" style="margin-bottom:12px">👁 Slot Preview — What Patients See</div>
-          <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">Generated available time slots for the next 7 days based on your schedule above.</div>
+        <div class="card iv-1b0f4999">
+          <div class="card-title iv-da12f285">👁 Slot Preview — What Patients See</div>
+          <div class="iv-b8b1bc57">Generated available time slots for the next 7 days based on your schedule above.</div>
           <div id="avail-slot-preview"><div class="empty-card">Loading preview...</div></div>
         </div>
       </div>
@@ -448,14 +449,14 @@
       <!-- AUDIT TRAIL -->
       <div class="panel" id="panel-audit">
         <div class="page-header"><div><div class="page-title">📋 Audit Trail</div><div class="page-sub">HIPAA-compliant activity log</div></div></div>
-        <div style="display:flex;gap:8px;margin-bottom:16px;align-items:center;flex-wrap:wrap;">
-          <div class="fg" style="margin:0;flex:1;min-width:200px;"><label>Patient MRN</label><input id="audit-mrn" placeholder="Search patient MRN..."></div>
-          <div class="fg" style="margin:0;min-width:150px;"><label for="audit-cat">Category</label><select id="audit-cat"><option value="">All</option><option value="prescription">Prescriptions</option><option value="allergy">Allergies</option><option value="clinical_note">Clinical Notes</option><option value="referral">Referrals</option><option value="imaging">Documents</option><option value="lab">Labs</option></select></div>
-          <div class="fg" style="margin:0;min-width:100px;"><label for="audit-days">Days</label><select id="audit-days" data-action-change="renderAuditPanel"><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option><option value="365">1 year</option></select></div>
-          <button class="btn btn-primary btn-sm" data-action="renderAuditPanel" style="margin-top:18px;">🔍 Search</button>
+        <div class="iv-e9d1ad95">
+          <div class="fg iv-9e04028d"><label>Patient MRN</label><input id="audit-mrn" placeholder="Search patient MRN..."></div>
+          <div class="fg iv-50703514"><label for="audit-cat">Category</label><select id="audit-cat"><option value="">All</option><option value="prescription">Prescriptions</option><option value="allergy">Allergies</option><option value="clinical_note">Clinical Notes</option><option value="referral">Referrals</option><option value="imaging">Documents</option><option value="lab">Labs</option></select></div>
+          <div class="fg iv-9527bd98"><label for="audit-days">Days</label><select id="audit-days" data-action-change="renderAuditPanel"><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option><option value="365">1 year</option></select></div>
+          <button class="btn btn-primary btn-sm iv-86de7ac6" data-action="renderAuditPanel">🔍 Search</button>
         </div>
         <div class="card">
-          <div class="card-header"><div class="card-title">Activity Log</div><span id="audit-count" style="font-size:11px;color:var(--text-muted);"></span></div>
+          <div class="card-header"><div class="card-title">Activity Log</div><span id="audit-count" class="iv-7491483f"></span></div>
           <div id="audit-list"><div class="empty-card">Select a patient and click Search to view audit trail.</div></div>
         </div>
       </div>
@@ -469,54 +470,54 @@
         </div>
         <div class="g2">
           <div class="card">
-            <div class="card-title" style="margin-bottom:8px;">⬇ Export Backup</div>
-            <div style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">Download all VELTRUVIA data as a single JSON file.</div>
+            <div class="card-title iv-fdf33f23">⬇ Export Backup</div>
+            <div class="iv-c0a2eb1a">Download all VELTRUVIA data as a single JSON file.</div>
             <button class="btn btn-primary btn-full" data-action="exportAllData">⬇ Download JSON Backup</button>
           </div>
           <div class="card">
-            <div class="card-title" style="margin-bottom:8px;">⬆ Import Backup</div>
-            <div style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">Restore from a previously exported file.</div>
+            <div class="card-title iv-fdf33f23">⬆ Import Backup</div>
+            <div class="iv-c0a2eb1a">Restore from a previously exported file.</div>
             <div class="msg err" id="import-err"></div>
             <div class="msg ok" id="import-ok"></div>
-            <div style="border:2px dashed var(--border2);border-radius:10px;padding:20px;text-align:center;cursor:pointer;margin-bottom:10px;" data-action="clickid:import-file-inp">
-              <div style="font-size:24px;margin-bottom:6px;">📂</div>
-              <div style="font-size:13px;font-weight:600;">Click to select backup file</div>
+            <div data-action="clickid:import-file-inp" class="iv-4f3ba42a">
+              <div class="iv-83eb60e4">📂</div>
+              <div class="iv-eb673ec6">Click to select backup file</div>
             </div>
-            <input type="file" id="import-file-inp" accept=".json" style="display:none;" data-action-change="importBackup:@this">
+            <input type="file" id="import-file-inp" accept=".json" data-action-change="importBackup:@this" class="iv-6b99de8b">
           </div>
         </div>
-        <div class="card" style="margin-bottom:20px;">
+        <div class="card iv-49f14f8f">
           <div class="card-header">
-            <div><div class="card-title">🏢 Hospital Letterhead</div><div style="font-size:11.5px;color:var(--text-muted);">Configure hospital details for clinical reports</div></div>
+            <div><div class="card-title">🏢 Hospital Letterhead</div><div class="iv-93f7d3a8">Configure hospital details for clinical reports</div></div>
           </div>
-          <div class="g2" style="margin-bottom:12px;">
-            <div class="fg" style="margin:0;"><label>Hospital Address</label><input id="lh-address" placeholder="123 Medical Center Dr, City, State 12345"></div>
-            <div class="fg" style="margin:0;"><label>Phone</label><input id="lh-phone" placeholder="+1 (555) 123-4567"></div>
-            <div class="fg" style="margin:0;"><label>Fax</label><input id="lh-fax" placeholder="+1 (555) 123-4568"></div>
-            <div class="fg" style="margin:0;"><label>Website</label><input id="lh-website" placeholder="www.hospital.com"></div>
-            <div class="fg" style="margin:0;"><label>Medical License No.</label><input id="lh-license" placeholder="MD-12345678"></div>
-            <div class="fg" style="margin:0;"><label>Registration No.</label><input id="lh-regno" placeholder="REG-001234"></div>
+          <div class="g2 iv-da12f285">
+            <div class="fg iv-11696618"><label>Hospital Address</label><input id="lh-address" placeholder="123 Medical Center Dr, City, State 12345"></div>
+            <div class="fg iv-11696618"><label>Phone</label><input id="lh-phone" placeholder="+1 (555) 123-4567"></div>
+            <div class="fg iv-11696618"><label>Fax</label><input id="lh-fax" placeholder="+1 (555) 123-4568"></div>
+            <div class="fg iv-11696618"><label>Website</label><input id="lh-website" placeholder="www.hospital.com"></div>
+            <div class="fg iv-11696618"><label>Medical License No.</label><input id="lh-license" placeholder="MD-12345678"></div>
+            <div class="fg iv-11696618"><label>Registration No.</label><input id="lh-regno" placeholder="REG-001234"></div>
           </div>
-          <div style="display:flex;gap:8px;align-items:center;">
+          <div class="iv-01ef7fc9">
             <button class="btn btn-primary btn-sm" data-action="saveLetterhead">💾 Save Letterhead</button>
-            <div id="lh-msg" style="font-size:12px;display:none;"></div>
+            <div id="lh-msg" class="iv-348120e3"></div>
           </div>
         </div>
-        <div class="card" style="margin-bottom:20px;">
+        <div class="card iv-49f14f8f">
           <div class="card-header">
-            <div><div class="card-title">🏥 FHIR R4 Export</div><div style="font-size:11.5px;color:var(--text-muted);">HL7 FHIR R4 patient bundles</div></div>
+            <div><div class="card-title">🏥 FHIR R4 Export</div><div class="iv-93f7d3a8">HL7 FHIR R4 patient bundles</div></div>
           </div>
-          <div class="g2" style="margin-bottom:12px;">
-            <div class="fg" style="margin:0;"><label for="fhir-pat-sel">Select patient</label><select id="fhir-pat-sel"><option value="">— Choose —</option></select></div>
-            <div class="fg" style="margin:0;"><label>FHIR Server URL (optional)</label><input id="fhir-server-url" placeholder="https://your-fhir-server.com/fhir"></div>
+          <div class="g2 iv-da12f285">
+            <div class="fg iv-11696618"><label for="fhir-pat-sel">Select patient</label><select id="fhir-pat-sel"><option value="">— Choose —</option></select></div>
+            <div class="fg iv-11696618"><label>FHIR Server URL (optional)</label><input id="fhir-server-url" placeholder="https://your-fhir-server.com/fhir"></div>
           </div>
-          <div style="display:flex;gap:8px;">
+          <div class="iv-a76d597a">
             <button class="btn btn-primary" data-action="exportFHIR">⬇ Download FHIR Bundle</button>
             <button class="btn btn-ghost btn-sm" data-action="sendFHIRToServer">↗ POST to Server</button>
           </div>
-          <div id="fhir-result" style="font-size:12px;margin-top:8px;display:none;"></div>
+          <div id="fhir-result" class="iv-274b3c36"></div>
         </div>
-        <div class="card" style="margin-bottom:20px;">
+        <div class="card iv-49f14f8f">
           <div class="card-header"><div><div class="card-title">✉ Email Setup (EmailJS)</div></div></div>
           <div class="g2">
             <div class="fg"><label>Public Key</label><input id="ejs-pubkey" placeholder="user_abc123"></div>
@@ -524,15 +525,15 @@
             <div class="fg"><label>Verification Template</label><input id="ejs-tmpl-verify" placeholder="template_verify"></div>
             <div class="fg"><label>Appointment Template</label><input id="ejs-tmpl-appt" placeholder="template_appt"></div>
           </div>
-          <div style="display:flex;gap:8px;">
+          <div class="iv-a76d597a">
             <button class="btn btn-primary" data-action="saveEmailJSConfig">💾 Save Config</button>
             <button class="btn btn-ghost btn-sm" data-action="testEmailJS">🧪 Test Email</button>
           </div>
-          <div id="emailjs-config-msg" style="font-size:12px;margin-top:8px;display:none;"></div>
+          <div id="emailjs-config-msg" class="iv-274b3c36"></div>
         </div>
-        <div class="card" style="border-color:rgba(220,38,38,.2);">
-          <div class="card-title" style="color:var(--red);margin-bottom:8px;">⚠ Danger Zone</div>
-          <div style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">Permanently delete all VELTRUVIA data from this browser.</div>
+        <div class="card iv-fec84ecc">
+          <div class="card-title iv-dfdb62a5">⚠ Danger Zone</div>
+          <div class="iv-c0a2eb1a">Permanently delete all VELTRUVIA data from this browser.</div>
           <button class="btn btn-danger btn-full" data-action="clearAllData">🗑 Clear All Data</button>
         </div>
       </div>
@@ -540,41 +541,41 @@
       <!-- BROADCAST EMAIL -->
       <div class="panel" id="panel-broadcast">
         <div class="page-header"><div><div class="page-title">📧 Broadcast Email</div><div class="page-sub">Send free emails to all registered patients &amp; doctors — powered by Resend (100/day free)</div></div></div>
-        <div id="bc-email-status" class="card" style="margin-bottom:18px;"></div>
-        <div class="g2" style="margin-bottom:18px;">
-          <div class="card" style="margin-bottom:0;">
-            <div class="card-title" style="margin-bottom:10px;">📋 Recipients</div>
-            <div class="fg" style="margin:0;"><label for="bc-to">Send to</label>
-              <select id="bc-to" data-action-change="loadBroadcastContacts" style="width:100%;padding:10px 14px;background:var(--surface2);border:1.5px solid var(--border);border-radius:11px;color:var(--text);font-family:inherit;font-size:13px;">
+        <div id="bc-email-status" class="card iv-905d8b3d"></div>
+        <div class="g2 iv-905d8b3d">
+          <div class="card iv-ef0b7a11">
+            <div class="card-title iv-761d3add">📋 Recipients</div>
+            <div class="fg iv-11696618"><label for="bc-to">Send to</label>
+              <select id="bc-to" data-action-change="loadBroadcastContacts" class="iv-80fd5fae">
                 <option value="all">All (Doctors + Patients)</option>
                 <option value="doctors">Doctors only</option>
                 <option value="patients">Patients only</option>
               </select>
             </div>
-            <div id="bc-contacts-list" style="max-height:200px;overflow-y:auto;margin-top:10px;"></div>
-            <div id="bc-contacts-count" style="font-size:11px;color:var(--text-muted);margin-top:8px;"></div>
+            <div id="bc-contacts-list" class="iv-6379090d"></div>
+            <div id="bc-contacts-count" class="iv-8a040220"></div>
           </div>
-          <div class="card" style="margin-bottom:0;">
-            <div class="card-title" style="margin-bottom:10px;">✍ Compose</div>
-            <div class="fg" style="margin:0;"><label>Subject *</label><input id="bc-subject" placeholder="e.g. Clinic hours update, Health advisory..."></div>
-            <div class="fg" style="margin-top:10px;"><label>Message * <span style="font-weight:400;color:var(--text-dim);">(use {name} to personalize)</span></label>
-              <textarea id="bc-body" rows="7" placeholder="Hello {name},&#10;&#10;We wanted to inform you about...&#10;&#10;Best regards,&#10;Your care team" style="width:100%;padding:12px 16px;background:var(--surface2);border:1.5px solid var(--border);border-radius:11px;color:var(--text);font-family:inherit;font-size:13px;resize:vertical;outline:none;"></textarea>
+          <div class="card iv-ef0b7a11">
+            <div class="card-title iv-761d3add">✍ Compose</div>
+            <div class="fg iv-11696618"><label>Subject *</label><input id="bc-subject" placeholder="e.g. Clinic hours update, Health advisory..."></div>
+            <div class="fg iv-d2c171b1"><label>Message * <span class="iv-65d1d3ae">(use {name} to personalize)</span></label>
+              <textarea id="bc-body" rows="7" placeholder="Hello {name},&#10;&#10;We wanted to inform you about...&#10;&#10;Best regards,&#10;Your care team" class="iv-dda90606"></textarea>
             </div>
-            <div id="bc-msg" class="msg" style="margin-top:10px;"></div>
-            <div style="display:flex;gap:8px;margin-top:12px;">
+            <div id="bc-msg" class="msg iv-d2c171b1"></div>
+            <div class="iv-ab6fd1c0">
               <button class="btn btn-primary" id="bc-send-btn" data-action="sendBroadcastEmail">📧 Send Email to All</button>
               <button class="btn btn-ghost" data-action="previewBroadcast">👁 Preview</button>
             </div>
           </div>
         </div>
-        <div id="bc-result" style="margin-top:16px;"></div>
+        <div id="bc-result" class="iv-1b0f4999"></div>
       </div>
 
       <!-- BILLING & CLAIMS -->
       <div class="panel" id="panel-billing">
         <div class="page-header"><div><div class="page-title">💰 Billing &amp; Claims</div><div class="page-sub">ICD-10/CPT coding, claims, insurance, payments</div></div></div>
-        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;" id="billing-stats"></div>
-        <div style="display:flex;gap:4px;background:var(--surface2);padding:3px;border-radius:8px;margin-bottom:20px;width:fit-content;">
+        <div id="billing-stats" class="iv-f76e9f9e"></div>
+        <div class="iv-a050f2af">
           <button class="btn btn-ghost btn-sm active" data-action="switchBillingTab:invoices,@this">📄 Invoices</button>
           <button class="btn btn-ghost btn-sm" data-action="switchBillingTab:claims,@this">📤 Claims</button>
           <button class="btn btn-ghost btn-sm" data-action="switchBillingTab:payments,@this">💳 Payments</button>
@@ -582,20 +583,20 @@
           <button class="btn btn-ghost btn-sm" data-action="switchBillingTab:codes,@this">🔍 Code Lookup</button>
         </div>
         <div id="bv-invoices" class="billing-tab-content"><div id="billing-invoices-list"><div class="empty-card">No invoices yet. Create one from a patient record.</div></div></div>
-        <div id="bv-claims" class="billing-tab-content" style="display:none;"><div id="billing-claims-list"><div class="empty-card">No claims yet.</div></div></div>
-        <div id="bv-payments" class="billing-tab-content" style="display:none;"><div id="billing-payments-list"><div class="empty-card">No payments recorded.</div></div></div>
-        <div id="bv-insurance" class="billing-tab-content" style="display:none;"><div id="billing-insurance-list"><div class="empty-card">No insurance records.</div></div></div>
-        <div id="bv-codes" class="billing-tab-content" style="display:none;">
+        <div id="bv-claims" class="billing-tab-content iv-6b99de8b"><div id="billing-claims-list"><div class="empty-card">No claims yet.</div></div></div>
+        <div id="bv-payments" class="billing-tab-content iv-6b99de8b"><div id="billing-payments-list"><div class="empty-card">No payments recorded.</div></div></div>
+        <div id="bv-insurance" class="billing-tab-content iv-6b99de8b"><div id="billing-insurance-list"><div class="empty-card">No insurance records.</div></div></div>
+        <div id="bv-codes" class="billing-tab-content iv-6b99de8b">
           <div class="g2">
             <div class="card">
-              <div class="card-title" style="margin-bottom:12px;">ICD-10 Code Lookup</div>
+              <div class="card-title iv-da12f285">ICD-10 Code Lookup</div>
               <div class="fg"><label>Search</label><input id="icd10-search" placeholder="e.g. C71, glioblastoma" data-action-input="lookupICD10"></div>
-              <div id="icd10-results" style="max-height:300px;overflow-y:auto;"></div>
+              <div id="icd10-results" class="iv-30baa243"></div>
             </div>
             <div class="card">
-              <div class="card-title" style="margin-bottom:12px;">CPT Code Lookup</div>
+              <div class="card-title iv-da12f285">CPT Code Lookup</div>
               <div class="fg"><label>Search</label><input id="cpt-search" placeholder="e.g. MRI, chemotherapy, biopsy" data-action-input="lookupCPT"></div>
-              <div id="cpt-results" style="max-height:300px;overflow-y:auto;"></div>
+              <div id="cpt-results" class="iv-30baa243"></div>
             </div>
           </div>
         </div>
@@ -604,7 +605,7 @@
       <!-- REPORTS & ANALYTICS -->
       <div class="panel" id="panel-reports">
         <div class="page-header"><div><div class="page-title">📊 Reports &amp; Analytics</div><div class="page-sub">Panel health, financial, operational, quality metrics</div></div></div>
-        <div style="display:flex;gap:4px;background:var(--surface2);padding:3px;border-radius:8px;margin-bottom:20px;width:fit-content;">
+        <div class="iv-a050f2af">
           <button class="btn btn-ghost btn-sm active" data-action="switchReportTab:panel,@this">👥 Panel Health</button>
           <button class="btn btn-ghost btn-sm" data-action="switchReportTab:financial,@this">💰 Financial</button>
           <button class="btn btn-ghost btn-sm" data-action="switchReportTab:operational,@this">⚙️ Operational</button>
@@ -612,10 +613,10 @@
           <button class="btn btn-ghost btn-sm" data-action="switchReportTab:registry,@this">📋 Cancer Registry</button>
         </div>
         <div id="rv-panel" class="report-tab-content"><div id="report-panel-health"></div></div>
-        <div id="rv-financial" class="report-tab-content" style="display:none;"><div id="report-financial"></div></div>
-        <div id="rv-operational" class="report-tab-content" style="display:none;"><div id="report-operational"></div></div>
-        <div id="rv-quality" class="report-tab-content" style="display:none;"><div id="report-quality"></div></div>
-        <div id="rv-registry" class="report-tab-content" style="display:none;"><div id="report-registry"></div></div>
+        <div id="rv-financial" class="report-tab-content iv-6b99de8b"><div id="report-financial"></div></div>
+        <div id="rv-operational" class="report-tab-content iv-6b99de8b"><div id="report-operational"></div></div>
+        <div id="rv-quality" class="report-tab-content iv-6b99de8b"><div id="report-quality"></div></div>
+        <div id="rv-registry" class="report-tab-content iv-6b99de8b"><div id="report-registry"></div></div>
       </div>
 
       <!-- SETTINGS & COMPLIANCE -->
@@ -625,18 +626,18 @@
           <div class="settings-section">
             <h3>🔐 Role-Based Access Control</h3>
             <div id="settings-roles-list"></div>
-            <div style="margin-top:12px;border-top:1px solid var(--border);padding-top:12px;">
-              <div class="card-title" style="font-size:12px;margin-bottom:8px;">Add Custom Role</div>
-              <div class="g2"><div class="fg" style="margin:0;"><label for="new-role-name">Role Name</label><input id="new-role-name" placeholder="e.g. Pharmacist"></div></div>
-              <button class="btn btn-primary btn-sm" style="margin-top:8px;" data-action="addCustomRole">+ Add Role</button>
+            <div class="iv-5e0b7366">
+              <div class="card-title iv-8d2c7096">Add Custom Role</div>
+              <div class="g2"><div class="fg iv-11696618"><label for="new-role-name">Role Name</label><input id="new-role-name" placeholder="e.g. Pharmacist"></div></div>
+              <button class="btn btn-primary btn-sm iv-8a77e5a3" data-action="addCustomRole">+ Add Role</button>
             </div>
           </div>
           <div class="settings-section">
             <h3>⏱ Session Management</h3>
-            <div style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">HIPAA requires automatic session timeout after inactivity.</div>
+            <div class="iv-f0aa7018">HIPAA requires automatic session timeout after inactivity.</div>
             <div class="fg"><label for="session-timeout">Session Timeout (minutes)</label><input type="number" id="session-timeout" value="30" min="5" max="120"></div>
             <div class="fg"><label for="max-login-attempts">Max Failed Login Attempts</label><input type="number" id="max-login-attempts" value="5" min="3" max="10"></div>
-            <button class="btn btn-primary btn-sm" style="margin-top:8px;">💾 Save Policies</button>
+            <button class="btn btn-primary btn-sm iv-8a77e5a3">💾 Save Policies</button>
           </div>
         </div>
         <div class="g2">
@@ -646,37 +647,37 @@
           </div>
           <div class="settings-section">
             <h3>🚨 Break-the-Glass Access Log</h3>
-            <div style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">Emergency access to restricted records. All actions are logged.</div>
+            <div class="iv-f0aa7018">Emergency access to restricted records. All actions are logged.</div>
             <div id="settings-breakglass-log"></div>
           </div>
         </div>
         <div class="settings-section">
           <h3>🔐 Two-Factor Coverage</h3>
-          <div style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">Privileged accounts (doctor, admin, specialist, lab) and whether they hold an authenticator. Set <code>REQUIRE_PRIVILEGED_2FA=true</code> to make enrolment mandatory — a privileged session then reaches nothing but the authenticator setup until it is enrolled.</div>
+          <div class="iv-f0aa7018">Privileged accounts (doctor, admin, specialist, lab) and whether they hold an authenticator. Set <code>REQUIRE_PRIVILEGED_2FA=true</code> to make enrolment mandatory — a privileged session then reaches nothing but the authenticator setup until it is enrolled.</div>
           <div id="settings-2fa-list"></div>
         </div>
         <div class="settings-section">
           <h3>🧪 Lab Reference Ranges</h3>
-          <div style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">Age/sex-aware normal bands used by delta-check &amp; result flagging. Edits are audit-logged.</div>
-          <div id="settings-ranges-list" style="max-height:280px;overflow:auto;"></div>
-          <div class="g2" style="margin-top:12px;">
-            <div class="fg" style="margin:0;"><label for="rng-bio">Analyte</label><input id="rng-bio" placeholder="e.g. Creatinine"></div>
-            <div class="fg" style="margin:0;"><label for="rng-unit">Unit</label><input id="rng-unit" placeholder="mg/dL"></div>
-            <div class="fg" style="margin:0;"><label for="rng-sex">Sex</label><select id="rng-sex"><option value="any">Any</option><option value="male">Male</option><option value="female">Female</option></select></div>
-            <div class="fg" style="margin:0;"><label for="rng-min">Min</label><input type="number" id="rng-min" step="any"></div>
-            <div class="fg" style="margin:0;"><label for="rng-max">Max</label><input type="number" id="rng-max" step="any"></div>
-            <div class="fg" style="margin:0;"><label for="rng-agemin">Age ≥</label><input type="number" id="rng-agemin" value="0" min="0" max="120"></div>
+          <div class="iv-f0aa7018">Age/sex-aware normal bands used by delta-check &amp; result flagging. Edits are audit-logged.</div>
+          <div id="settings-ranges-list" class="iv-e672ad1f"></div>
+          <div class="g2 iv-56f43562">
+            <div class="fg iv-11696618"><label for="rng-bio">Analyte</label><input id="rng-bio" placeholder="e.g. Creatinine"></div>
+            <div class="fg iv-11696618"><label for="rng-unit">Unit</label><input id="rng-unit" placeholder="mg/dL"></div>
+            <div class="fg iv-11696618"><label for="rng-sex">Sex</label><select id="rng-sex"><option value="any">Any</option><option value="male">Male</option><option value="female">Female</option></select></div>
+            <div class="fg iv-11696618"><label for="rng-min">Min</label><input type="number" id="rng-min" step="any"></div>
+            <div class="fg iv-11696618"><label for="rng-max">Max</label><input type="number" id="rng-max" step="any"></div>
+            <div class="fg iv-11696618"><label for="rng-agemin">Age ≥</label><input type="number" id="rng-agemin" value="0" min="0" max="120"></div>
           </div>
-          <button class="btn btn-primary btn-sm" style="margin-top:8px;" data-action="rngAdd">+ Add / Update Range</button>
+          <button class="btn btn-primary btn-sm iv-8a77e5a3" data-action="rngAdd">+ Add / Update Range</button>
         </div>
         <div class="settings-section">
           <h3>🔗 FHIR R4 Server</h3>
-          <div style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">Configure external FHIR server for data exchange.</div>
+          <div class="iv-f0aa7018">Configure external FHIR server for data exchange.</div>
           <div class="g2">
-            <div class="fg" style="margin:0;"><label for="fhir-server-base">FHIR Server Base URL</label><input id="fhir-server-base" placeholder="https://hapi.fhir.org/baseR4"></div>
-            <div class="fg" style="margin:0;"><label for="fhir-api-key">API Key (optional)</label><input id="fhir-api-key" placeholder="Bearer token or API key" type="password"></div>
+            <div class="fg iv-11696618"><label for="fhir-server-base">FHIR Server Base URL</label><input id="fhir-server-base" placeholder="https://hapi.fhir.org/baseR4"></div>
+            <div class="fg iv-11696618"><label for="fhir-api-key">API Key (optional)</label><input id="fhir-api-key" placeholder="Bearer token or API key" type="password"></div>
           </div>
-          <button class="btn btn-primary btn-sm" style="margin-top:8px;">💾 Save FHIR Config</button>
+          <button class="btn btn-primary btn-sm iv-8a77e5a3">💾 Save FHIR Config</button>
         </div>
       </div>
 
@@ -686,36 +687,36 @@
 
 <!-- ═══ COMMAND-PALETTE PATIENT SEARCH (Ctrl+K) ═══ -->
 <div class="overlay" id="search-palette" role="dialog" aria-modal="true" aria-label="Patient search">
-  <div class="modal" style="max-width:560px;padding:20px">
+  <div class="modal iv-73b57c91">
     <input id="palette-q" class="search-bar" type="text" placeholder="Search patients by name or MRN…" aria-label="Search patients"
            autocomplete="off" data-action-input="renderPaletteResults">
-    <div id="palette-results" role="listbox" aria-label="Search results" style="margin-top:12px;max-height:50vh;overflow-y:auto"></div>
+    <div id="palette-results" role="listbox" aria-label="Search results" class="iv-3038a85f"></div>
   </div>
 </div>
 
 <!-- ═══ RECORD SHELL ═══ -->
 <div class="record-shell" id="record-shell">
   <div class="record-topbar">
-    <div style="display:flex;align-items:center;gap:12px;">
-      <span style="font-weight:800;font-size:14px;" id="rec-pat-name">Patient</span>
-      <span style="font-size:11px;opacity:.7;font-family:var(--mono);" id="rec-pat-mrn">MRN: —</span>
+    <div class="iv-95fd837e">
+      <span id="rec-pat-name" class="iv-96e5935d">Patient</span>
+      <span id="rec-pat-mrn" class="iv-a08d6f36">MRN: —</span>
     </div>
-    <div style="display:flex;gap:8px;align-items:center;">
+    <div class="iv-01ef7fc9">
       <button class="btn btn-ghost btn-sm" data-action="closeRecord">✕ Close</button>
       <button class="btn btn-primary btn-sm" data-action="saveRecord">⬆ Save Record</button>
     </div>
   </div>
   <div class="record-body">      <div class="record-nav" role="navigation" aria-label="Record sections">
-      <div style="font-size:9px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--text-dim);padding:12px 14px 4px;">Clinical</div>
+      <div class="iv-9dbf3527">Clinical</div>
       <button class="rnav-item active" data-action="showRTab:rt-identity,@this">🪪 Identity</button>
       <button class="rnav-item" data-action="showRTab:rt-metrics,@this">📊 Metrics</button>
       <button class="rnav-item" data-action="showRTab:rt-diagnosis,@this">🔬 Diagnosis</button>
-      <div style="font-size:9px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--text-dim);padding:14px 14px 4px;">Treatment</div>
+      <div class="iv-6f7760e2">Treatment</div>
       <button class="rnav-item" data-action="showRTab:rt-prescriptions,@this">💊 Prescriptions</button>
       <button class="rnav-item" data-action="showRTab:rt-clinical-support,@this">⚕️ CDS</button>
       <button class="rnav-item" data-action="showRTab:rt-treatment,@this">⚡ Treatment</button>
       <button class="rnav-item" data-action="showRTab:rt-chemo,@this">🧪 Chemo</button>
-      <div style="font-size:9px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--text-dim);padding:14px 14px 4px;">Care</div>
+      <div class="iv-6f7760e2">Care</div>
       <button class="rnav-item" data-action="showRTab:rt-labs,@this">🧪 Labs</button>
       <button class="rnav-item" data-action="showRTab:rt-imaging,@this">🖼 Imaging</button>
       <button class="rnav-item" data-action="showRTab:rt-logs">📋 Daily Logs</button>
@@ -723,7 +724,7 @@
       <button class="rnav-item" data-action="showRTab:rt-mdt,@this">🏛 Tumor Board</button>
       <button class="rnav-item" data-action="showRTab:rt-notes,@this">📝 Notes</button>
       <button class="rnav-item" data-action="showRTab:rt-docs,@this">📎 Docs</button>
-      <div style="font-size:9px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--text-dim);padding:14px 14px 4px;">Tracking</div>
+      <div class="iv-6f7760e2">Tracking</div>
       <button class="rnav-item" data-action="showRTab:rt-appointments,@this">🗓 Appts</button>
       <button class="rnav-item" data-action="showRTab:rt-outcomes,@this">📈 Outcomes</button>
       <button class="rnav-item" data-action="showRTab:rt-billing,@this">💰 Billing</button>
@@ -735,21 +736,21 @@
 
 <!-- ═══ ICD LOOKUP MODAL ═══ -->
 <div class="overlay" id="icd-lookup-modal">
-  <div class="modal modal-xl" style="max-height:80vh;">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
-      <div><div class="modal-title">ICD Code Browser</div><div style="font-size:11px;color:var(--text-muted);">ICD-10-CM &amp; ICD-11 · Neuro-Oncology codes</div></div>
+  <div class="modal modal-xl iv-2dd57391">
+    <div class="iv-aba76af3">
+      <div><div class="modal-title">ICD Code Browser</div><div class="iv-7491483f">ICD-10-CM &amp; ICD-11 · Neuro-Oncology codes</div></div>
       <button class="btn btn-ghost btn-sm" data-action="closeOverlay:icd-lookup-modal">✕ Close</button>
     </div>
-    <input id="icd-search" placeholder="Search by code or name…" data-action-input="filterICD" style="width:100%;padding:9px 12px;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;color:var(--text);font-family:inherit;font-size:13px;outline:none;margin-bottom:12px;">
-    <div style="display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap;">
+    <input id="icd-search" placeholder="Search by code or name…" data-action-input="filterICD" class="iv-4af002ed">
+    <div class="iv-d1ed7809">
       <button class="icd-filter-btn active" data-action="setICDFilter:all,@this">All</button>
       <button class="icd-filter-btn" data-action="setICDFilter:icd10,@this">ICD-10-CM</button>
       <button class="icd-filter-btn" data-action="setICDFilter:icd11,@this">ICD-11</button>
       <button class="icd-filter-btn" data-action="setICDFilter:malignant,@this">Malignant</button>
       <button class="icd-filter-btn" data-action="setICDFilter:benign,@this">Benign</button>
     </div>
-    <div id="icd-results" style="max-height:400px;overflow-y:auto;"></div>
-    <div id="icd-selected-preview" style="display:none;margin-top:12px;padding:12px;background:var(--blue-pale);border-radius:8px;"></div>
+    <div id="icd-results" class="iv-6208d826"></div>
+    <div id="icd-selected-preview" class="iv-bf108d79"></div>
   </div>
 </div>
 
@@ -770,25 +771,25 @@
       <div class="fg"><label>Diagnosis *</label><input id="ap-diag" placeholder="e.g. Glioblastoma"></div>
       <div class="fg"><label for="ap-phase">Treatment Phase</label><select id="ap-phase"><option>Diagnosis</option><option>Pre-Treatment</option><option>Treatment Phase</option><option>Post-Treatment</option><option>Monitoring</option><option>Palliative</option></select></div>
     </div>
-    <div style="display:flex;gap:8px;margin-top:8px;">
-      <button class="btn btn-ghost" style="flex:1;" data-action="closeOverlay:add-pat-modal">Cancel</button>
-      <button class="btn btn-primary" style="flex:2;" data-action="createPatient">Create Patient</button>
+    <div class="iv-a7d4afc9">
+      <button class="btn btn-ghost iv-97445a8d" data-action="closeOverlay:add-pat-modal">Cancel</button>
+      <button class="btn btn-primary iv-4b3de78f" data-action="createPatient">Create Patient</button>
     </div>
     <!-- Credentials display (shown after creation) -->
-    <div id="ap-creds" style="display:none;margin-top:16px;">
+    <div id="ap-creds" class="iv-9a7b8ec1">
       <div class="cred-box">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-          <div class="cred-label" style="margin-bottom:0">✅ Patient Login Credentials</div>
-          <button data-action="closeOverlay:add-pat-modal" data-hover="border+color:var(--blue):var(--border),var(--text-muted)" style="background:none;border:1.5px solid var(--border);border-radius:8px;color:var(--text-muted);width:28px;height:28px;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s">✕</button>
+        <div class="iv-02dd1474">
+          <div class="cred-label iv-ef0b7a11">✅ Patient Login Credentials</div>
+          <button data-action="closeOverlay:add-pat-modal" data-hover="border+color:var(--blue):var(--border),var(--text-muted)" class="iv-e4986580">✕</button>
         </div>
         <div class="cred-row"><span class="cred-key">MRN</span><span class="cred-val" id="ap-creds-mrn"></span></div>
-        <div class="cred-row"><span class="cred-key">Password</span><span class="cred-val" id="ap-creds-pass" style="word-break:break-all;"></span></div>
-        <div style="font-size:11px;color:var(--text-muted);margin-top:10px;">⚠ Copy these now — password cannot be viewed again after closing.</div>
-        <div style="display:flex;gap:8px;margin-top:14px">
-          <button class="btn btn-ghost" style="flex:1" id="ap-creds-copy-btn" data-action="copyPatientCreds">📋 Copy</button>
-          <button class="btn btn-primary" style="flex:2" data-action="printPatientWelcomeCard">🖨 Print Welcome Card</button>
+        <div class="cred-row"><span class="cred-key">Password</span><span class="cred-val iv-75239738" id="ap-creds-pass"></span></div>
+        <div class="iv-9b6267e0">⚠ Copy these now — password cannot be viewed again after closing.</div>
+        <div class="iv-01f7712f">
+          <button class="btn btn-ghost iv-97445a8d" id="ap-creds-copy-btn" data-action="copyPatientCreds">📋 Copy</button>
+          <button class="btn btn-primary iv-4b3de78f" data-action="printPatientWelcomeCard">🖨 Print Welcome Card</button>
         </div>
-        <button class="btn btn-primary btn-full" style="margin-top:8px" data-action="closeOverlay:add-pat-modal">Done — Close</button>
+        <button class="btn btn-primary btn-full iv-8a77e5a3" data-action="closeOverlay:add-pat-modal">Done — Close</button>
       </div>
     </div>
   </div>
@@ -807,13 +808,13 @@
       <div class="fg"><label>Address</label><input id="lab-address" placeholder="City, State"></div>
       <div class="fg"><label>Specialty</label><input id="lab-specialty" placeholder="Clinical Pathology"></div>
     </div>
-    <div style="display:flex;gap:8px;margin-top:8px;">
-      <button class="btn btn-ghost" style="flex:1;" data-action="closeOverlay:add-lab-modal">Cancel</button>
-      <button class="btn btn-primary" style="flex:2;" data-action="createLab">Create Lab</button>
+    <div class="iv-a7d4afc9">
+      <button class="btn btn-ghost iv-97445a8d" data-action="closeOverlay:add-lab-modal">Cancel</button>
+      <button class="btn btn-primary iv-4b3de78f" data-action="createLab">Create Lab</button>
     </div>
   </div>
 </div>
-<div id="lab-creds-display" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:600;background:var(--surface);border:2px solid var(--green);border-radius:16px;padding:24px;width:90%;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,.4);"></div>
+<div id="lab-creds-display" class="iv-5d308318"></div>
 
 <!-- ═══ NAV FAB (mobile) ═══ -->
 <div id="nav-backdrop" data-action="document.body.classList.remove:nav-open"></div>
@@ -823,25 +824,25 @@
 <!-- SCRIPT BLOCK 1 — Core, Auth, Storage                       -->
 <!-- ═══════════════════════════════════════════════════════════ -->
 <!-- Full-size image viewer (opened from the imaging gallery) -->
-<div id="img-viewer" role="dialog" aria-modal="true" aria-label="Image viewer" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.85);align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;" data-action="imgCloseViewer">
-  <img id="img-viewer-img" alt="" data-action="stop" style="max-width:92vw;max-height:82vh;border-radius:10px;background:#fff;box-shadow:0 20px 60px rgba(0,0,0,.6);">
-  <div id="img-viewer-cap" style="color:#e5e7eb;font-size:12px;text-align:center;max-width:80vw;"></div>
-  <button class="btn btn-ghost btn-sm" data-action="stop;;imgCloseViewer" style="color:#fff;border-color:rgba(255,255,255,.3);">✕ Close</button>
+<div id="img-viewer" role="dialog" aria-modal="true" aria-label="Image viewer" data-action="imgCloseViewer" class="iv-5023f954">
+  <img id="img-viewer-img" alt="" data-action="stop" class="iv-aa3b311b">
+  <div id="img-viewer-cap" class="iv-8ea59081"></div>
+  <button class="btn btn-ghost btn-sm iv-b2a2d264" data-action="stop;;imgCloseViewer">✕ Close</button>
 </div>
 <!-- DICOM viewer (Cornerstone3D, loaded lazily on first DICOM open) -->
-<div id="img-dcm-viewer" role="dialog" aria-modal="true" aria-label="DICOM viewer" style="display:none;position:fixed;inset:0;z-index:10000;background:#0b0f16;flex-direction:column;">
-  <div style="display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid rgba(255,255,255,.12);color:#e5e7eb;flex-wrap:wrap;">
-    <strong id="img-dcm-title" style="font-size:12.5px;">DICOM</strong>
-    <span id="img-dcm-status" style="color:#9ca3af;font-size:11px;"></span>
-    <span style="margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-      <button class="btn btn-ghost btn-sm" data-action="imgDcmZoom:-1" style="color:#e5e7eb;border-color:rgba(255,255,255,.2);">−</button>
-      <button class="btn btn-ghost btn-sm" data-action="imgDcmZoom:1" style="color:#e5e7eb;border-color:rgba(255,255,255,.2);">+</button>
-      <button class="btn btn-ghost btn-sm" data-action="imgDcmReset" style="color:#e5e7eb;border-color:rgba(255,255,255,.2);">Reset</button>
-      <a id="img-dcm-download" class="btn btn-ghost btn-sm" href="#" style="color:#e5e7eb;border-color:rgba(255,255,255,.2);text-decoration:none;">Download</a>
-      <button class="btn btn-ghost btn-sm" data-action="imgDcmClose" style="color:#fff;border-color:rgba(255,255,255,.3);">✕ Close</button>
+<div id="img-dcm-viewer" role="dialog" aria-modal="true" aria-label="DICOM viewer" class="iv-992a9f0a">
+  <div class="iv-296490b0">
+    <strong id="img-dcm-title" class="iv-6750b234">DICOM</strong>
+    <span id="img-dcm-status" class="iv-3d3d4767"></span>
+    <span class="iv-85d2edc1">
+      <button class="btn btn-ghost btn-sm iv-f01ce661" data-action="imgDcmZoom:-1">−</button>
+      <button class="btn btn-ghost btn-sm iv-f01ce661" data-action="imgDcmZoom:1">+</button>
+      <button class="btn btn-ghost btn-sm iv-f01ce661" data-action="imgDcmReset">Reset</button>
+      <a id="img-dcm-download" class="btn btn-ghost btn-sm iv-c543d56e" href="#">Download</a>
+      <button class="btn btn-ghost btn-sm iv-b2a2d264" data-action="imgDcmClose">✕ Close</button>
     </span>
   </div>
-  <div id="img-dcm-element" style="flex:1;background:#000;touch-action:none;min-height:0;"></div>
+  <div id="img-dcm-element" class="iv-025f3da7"></div>
 </div>
 <script src="js/actions.js"></script>
 <script src="js/vendor/qrcode-generator.js"></script>

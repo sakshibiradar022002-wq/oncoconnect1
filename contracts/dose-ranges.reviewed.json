@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "status": "awaiting-pharmacist-review",
+  "instructions": "Pharmacist-reviewed dose ranges only. Put this file next to the database (data/dose-ranges.reviewed.json) or set DOSE_RANGES_REVIEWED_PATH. Every entry MUST have reviewedBy, reviewedAt (YYYY-MM-DD), source and unit, plus at least one of commonDoses, maxDaily or maxPerDose. Entries without review fields are rejected, never loaded silently. An empty entries object is valid: the built-in static table still applies and every other drug stays 'Not checked'.",
+  "entries": {}
+}

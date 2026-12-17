@@ -18,14 +18,16 @@ There is also `scripts/guard-canonical.mjs`, installed as a pre-commit hook, whi
 
 | Suite | Count | What it covers |
 |---|---|---|
-| Root suite (`npm test`) | **238 / 238, 0 fail** at 2.7.7; 30 files. Not re-run at 2.7.13 in this workspace: the sandbox is missing `dotenv` and `jsdom` | Hardening, imaging, anomaly scan, offsite backup, heartbeat, TOTP replay, artifact versions, session caps (with a real 63-second idle wait), anchor health, CDS coverage, version labels, clinical scoring, alerting, accessibility contrast, drug catalogue |
-| Bundle API suite | **36 / 36** | API behaviour of the shipped bundle |
+| Root suite (`npm test`) | **248 / 248, 0 fail** at 2.7.13 on 2026-12-17; 32 files; 89.3 s. The previous 238/238 was at 2.7.7 | Hardening, imaging, anomaly scan, offsite backup, heartbeat, TOTP replay, artifact versions, session caps (with a real 63-second idle wait), anchor health, CDS coverage, version labels, clinical scoring, alerting, accessibility contrast, drug catalogue, audit-chain gap/reconcile, reviewed dose ranges |
+| Bundle API suite | **42 / 42, 0 fail** at 2.7.13 on 2026-12-17; 46.2 s | API behaviour of the shipped bundle |
 | Feature verification (`verify-app.mjs`) | **90 checks per app — 360 / 360 across all four** | Every feature, per role, over live HTTP |
 | Auth flows (`pentest:auth`) | **35 pass / 0 warn / 0 fail / 0 skip** | Real TTL waits, mail sink, replay |
 | Passive HTTP audit | **15 / 0 / 3** | Production headers and probes |
 | ZAP baseline + active | **1M / 1L / 5I**, 120 rules pass | Injection classes, auth bypass |
 
 The feature verification runner deserves a note because it is not a unit test. It boots its own server on a free port, seeds demo accounts, registers a patient, then walks every GET as every role — including the negative cases (patient hitting a doctor route must be 403, unauthenticated must be 401, a malformed token must be rejected). The imaging block alone is 20 checks: upload returns 201 with a sha256, gallery lists the study and a total, the file endpoint returns exactly the uploaded byte length, share returns a token, the share URL serves without a session, delete succeeds, patient and lab sessions get 403 on the gallery, five unauthenticated probes expect 401, a patient delete expects 403, malformed and unknown share tokens expect 404.
+
+The a11y suite now loads each page's local `<link rel="stylesheet">` files into jsdom, because jsdom does not fetch external CSS and hidden panels exposed by the CSP migration showed up as false violations (32 / 32 pass with the real CSS).
 
 The suite also caught its own blind spots twice:
 
@@ -63,7 +65,7 @@ Measured at v2.7.13 on 16 December 2026.
 | Page JS modules | 13 files, 9,390 lines |
 | HTML pages | 2,784 lines |
 | Env vars read by code | 56 in `src`; 58 including Electron |
-| Test files (root) | 30 |
+| Test files (root) | 32 |
 | Governance docs | 3,935 lines |
 
 Route files, by name, because the list is the product:

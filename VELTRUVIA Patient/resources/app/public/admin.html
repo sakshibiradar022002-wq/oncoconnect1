@@ -62,12 +62,13 @@ input:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-pale);outli
 .theme-btn:hover{background:rgba(255,255,255,.25);}
 </style>
 <link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/css/inline-styles.css" rel="stylesheet">
 </head>
 <body>
 <a class="skip-link" href="#panel">Skip to main content</a>
 <script src="js/actions.js"></script>
 <script src="js/ui.js"></script>
-<header class="top"><span>🛡️</span><h1>VELTRUVIA Admin</h1><div style="margin-left:auto;display:flex;align-items:center;gap:10px;"><a href="/" style="color:#fff;text-decoration:none;font-size:12px;padding:5px 12px;border:1px solid rgba(255,255,255,.2);border-radius:8px;position:relative;z-index:1">👨‍⚕️ Software</a><a href="/patient.html" style="color:#fff;text-decoration:none;font-size:12px;padding:5px 12px;border:1px solid rgba(255,255,255,.2);border-radius:8px;position:relative;z-index:1">📱 App</a><button class="theme-btn" data-action="toggleTheme" id="theme-btn">🌙</button><span class="who" id="who"></span></div></header>
+<header class="top"><span>🛡️</span><h1>VELTRUVIA Admin</h1><div class="iv-47a76506"><a href="/" class="iv-39c556e3">👨‍⚕️ Software</a><a href="/patient.html" class="iv-39c556e3">📱 App</a><button class="theme-btn" data-action="toggleTheme" id="theme-btn">🌙</button><span class="who" id="who"></span></div></header>
 <script src="js/page/admin-1-boot.js"></script>
 <div class="wrap">
 
@@ -76,73 +77,73 @@ input:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-pale);outli
     <div class="msg" id="login-msg"></div>
     <input id="email" type="email" placeholder="Email" aria-label="Email address">
     <span class="pw-wrap"><input id="pass" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password"></span>
-    <button class="btn-p" style="width:100%;padding:11px;" data-action="doLogin">Sign In →</button>
+    <button class="btn-p iv-a0ba62a0" data-action="doLogin">Sign In →</button>
     <div class="hint">Only the instance admin (the first registered account) can use this console. Set <b>REQUIRE_DOCTOR_APPROVAL=true</b> in the server environment to make new doctor accounts wait for approval here.</div>
   </div>
 
-  <div id="panel" role="main" style="display:none;">
+  <div id="panel" role="main" class="iv-6b99de8b">
     <!-- Dashboard Metrics -->
     <div id="dashboard-section">
-      <div class="dash-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:18px;">
-        <div class="card" style="margin-bottom:0;text-align:center;padding:16px;">
-          <div style="font-size:28px;font-weight:800;color:var(--blue2);" id="d-users">—</div>
-          <div style="font-size:11px;color:var(--muted);margin-top:2px;">Total Users</div>
+      <div class="dash-grid iv-930935b7">
+        <div class="card iv-fe306625">
+          <div id="d-users" class="iv-19fb5aed">—</div>
+          <div class="iv-3823a5b5">Total Users</div>
         </div>
-        <div class="card" style="margin-bottom:0;text-align:center;padding:16px;">
-          <div style="font-size:28px;font-weight:800;color:var(--green);" id="d-active">—</div>
-          <div style="font-size:11px;color:var(--muted);margin-top:2px;">Active Users</div>
+        <div class="card iv-fe306625">
+          <div id="d-active" class="iv-1c45575c">—</div>
+          <div class="iv-3823a5b5">Active Users</div>
         </div>
-        <div class="card" style="margin-bottom:0;text-align:center;padding:16px;">
-          <div style="font-size:28px;font-weight:800;color:var(--blue);" id="d-sessions">—</div>
-          <div style="font-size:11px;color:var(--muted);margin-top:2px;">Active Sessions</div>
+        <div class="card iv-fe306625">
+          <div id="d-sessions" class="iv-d556f496">—</div>
+          <div class="iv-3823a5b5">Active Sessions</div>
         </div>
-        <div class="card" style="margin-bottom:0;text-align:center;padding:16px;">
-          <div style="font-size:28px;font-weight:800;color:#7c3aed;" id="d-audit7d">—</div>
-          <div style="font-size:11px;color:var(--muted);margin-top:2px;">Audit Events (7d)</div>
+        <div class="card iv-fe306625">
+          <div id="d-audit7d" class="iv-ee660372">—</div>
+          <div class="iv-3823a5b5">Audit Events (7d)</div>
         </div>
-        <div class="card" style="margin-bottom:0;text-align:center;padding:16px;">
-          <div style="font-size:28px;font-weight:800;color:#ea580c;" id="d-logins">—</div>
-          <div style="font-size:11px;color:var(--muted);margin-top:2px;">Logins (24h)</div>
+        <div class="card iv-fe306625">
+          <div id="d-logins" class="iv-1080adcf">—</div>
+          <div class="iv-3823a5b5">Logins (24h)</div>
         </div>
-        <div class="card" style="margin-bottom:0;text-align:center;padding:16px;">
-          <div style="font-size:28px;font-weight:800;color:var(--dim);" id="d-uptime">—</div>
-          <div style="font-size:11px;color:var(--muted);margin-top:2px;">Uptime</div>
+        <div class="card iv-fe306625">
+          <div id="d-uptime" class="iv-b9baac40">—</div>
+          <div class="iv-3823a5b5">Uptime</div>
         </div>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px;">
-        <div class="card" style="margin-bottom:0;">
-          <h2 style="margin-bottom:8px;">📊 Activity (30 days)</h2>
-          <div id="d-activity-chart" style="height:120px;display:flex;align-items:flex-end;gap:2px;"></div>
+      <div class="iv-9806ead3">
+        <div class="card iv-ef0b7a11">
+          <h2 class="iv-fdf33f23">📊 Activity (30 days)</h2>
+          <div id="d-activity-chart" class="iv-a4821c81"></div>
         </div>
-        <div class="card" style="margin-bottom:0;">
-          <h2 style="margin-bottom:8px;">🔥 Top Actions (7d)</h2>
+        <div class="card iv-ef0b7a11">
+          <h2 class="iv-fdf33f23">🔥 Top Actions (7d)</h2>
           <div id="d-top-actions"></div>
         </div>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px;">
-        <div class="card" style="margin-bottom:0;">
-          <h2 style="margin-bottom:8px;">💾 System Health</h2>
-          <div id="d-health" style="font-size:12.5px;line-height:1.8;"></div>
+      <div class="iv-9806ead3">
+        <div class="card iv-ef0b7a11">
+          <h2 class="iv-fdf33f23">💾 System Health</h2>
+          <div id="d-health" class="iv-f33e99c5"></div>
         </div>
-        <div class="card" style="margin-bottom:0;">
-          <h2 style="margin-bottom:8px;">🗄️ Storage</h2>
-          <div id="d-storage" style="font-size:12.5px;line-height:1.8;"></div>
+        <div class="card iv-ef0b7a11">
+          <h2 class="iv-fdf33f23">🗄️ Storage</h2>
+          <div id="d-storage" class="iv-f33e99c5"></div>
         </div>
       </div>
     </div>
     <div class="card">
       <h2>🚀 First-run setup</h2>
-      <div id="setup-status" style="font-size:12.5px;line-height:1.7;">Loading…</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
-        <label class="btn-g" style="font-size:11px;cursor:pointer;">📥 Import patients (CSV)<input type="file" id="csv-file" accept=".csv,text/csv" style="display:none;"></label>
+      <div id="setup-status" class="iv-abe7b778">Loading…</div>
+      <div class="iv-ab94f75e">
+        <label class="btn-g iv-eac2c7e5">📥 Import patients (CSV)<input type="file" id="csv-file" accept=".csv,text/csv" class="iv-6b99de8b"></label>
       </div>
-      <div id="setup-import-result" style="font-size:12px;margin-top:10px;line-height:1.6;"></div>
+      <div id="setup-import-result" class="iv-2acebbcb"></div>
     </div>
     <div class="card">
       <h2>💾 Backups</h2>
-      <div id="backup-status" style="font-size:12.5px;line-height:1.7;">Loading…</div>
-      <button class="btn-g" data-action="verifyBackup" style="font-size:11px;margin-top:10px;">Verify newest backup</button>
-      <div id="backup-report" style="font-size:12px;margin-top:10px;line-height:1.6;"></div>
+      <div id="backup-status" class="iv-abe7b778">Loading…</div>
+      <button class="btn-g iv-4eb69663" data-action="verifyBackup">Verify newest backup</button>
+      <div id="backup-report" class="iv-2acebbcb"></div>
     </div>
     <div class="card">
       <h2>👥 Accounts</h2>
@@ -152,7 +153,7 @@ input:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-pale);outli
       </table></div>
     </div>
     <div class="card">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;"><h2>📜 Audit log (latest 100)</h2><button class="btn-g" data-action="exportAuditCSV" style="font-size:11px;">⬇ Export CSV</button></div>
+      <div class="iv-3daa0382"><h2>📜 Audit log (latest 100)</h2><button class="btn-g iv-11a50812" data-action="exportAuditCSV">⬇ Export CSV</button></div>
       <div class="tbl-scroll" role="region" aria-label="Audit log table" tabindex="0"><table>
         <thead><tr><th scope="col">Time</th><th scope="col">Actor</th><th scope="col">Action</th><th class="hide-sm">Target</th><th class="hide-sm">IP</th></tr></thead>
         <tbody id="audit-body"></tbody>

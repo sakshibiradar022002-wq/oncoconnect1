@@ -51,7 +51,12 @@ if (dbFile.startsWith('/') || /^[A-Za-z]:[\\/]/.test(dbFile)) {
   dbFile = basename(dbFile);
 }
 
-const backupArg = args.find((a, i) => !a.startsWith('--') && a !== args[dataDirIdx + 1] && a !== args[appDirIdx + 1]);
+const backupArg = args.find((a, i) => {
+  if (a.startsWith('--')) return false;
+  if (dataDirIdx !== -1 && i === dataDirIdx + 1) return false;
+  if (appDirIdx !== -1 && i === appDirIdx + 1) return false;
+  return true;
+});
 if (!backupArg) {
   console.error('Usage: node scripts/restore-backup.mjs <backup.db> [--data-dir <dir>] [--app-dir <dir>] [--yes]');
   process.exit(1);

@@ -13,6 +13,7 @@
 <link rel="apple-touch-icon" href="/icons/lab-192.png">
 <link rel="icon" type="image/png" href="/icons/lab-192.png">
 <link href="/fonts/fonts.css" rel="stylesheet"><link href="/css/lab.css" rel="stylesheet">
+<link href="/css/inline-styles.css" rel="stylesheet">
 </head>
 
 <body>
@@ -20,26 +21,26 @@
 
 <!-- ═══ SPLASH SCREEN ═══ -->
 <div id="splash">
-  <div class="splash-icon"><img src="/icons/brand/veltruvia-lab.jpg" alt="VELTRUVIA Lab" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"></div>
+  <div class="splash-icon"><img src="/icons/brand/veltruvia-lab.jpg" alt="VELTRUVIA Lab" class="iv-8634c161"></div>
   <div class="splash-title">VELTRUVIA Lab</div>
   <div class="splash-sub">Laboratory Management Portal</div>
   <div class="splash-loader"><div class="splash-loader-bar"></div></div>
 </div>
 
 <!-- ═══ AUTH SCREEN ═══ -->
-<div id="auth-screen" style="display:none">
+<div id="auth-screen" class="iv-6b99de8b">
   <div class="auth-card">
     <div class="auth-logo">
-      <div class="auth-logo-icon"><img src="/icons/brand/veltruvia-lab.jpg" alt="VELTRUVIA Lab" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"></div>
+      <div class="auth-logo-icon"><img src="/icons/brand/veltruvia-lab.jpg" alt="VELTRUVIA Lab" class="iv-8634c161"></div>
       <div class="auth-title">VELTRUVIA Lab</div>
       <div class="auth-sub">Laboratory Portal</div>
     </div>
     <div class="err-box" id="login-err"></div>
     <div class="fg"><label>Username</label><input id="li-user" placeholder="lab_username" autocomplete="username"></div>
     <div class="fg"><label>Password</label><span class="pw-wrap"><input id="li-pass" type="password" placeholder="••••••••" autocomplete="current-password"></span></div>
-    <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-muted);margin-bottom:12px;cursor:pointer"><input type="checkbox" id="stay-signed-in-lab" checked style="width:16px;height:16px;accent-color:var(--purple)"> Stay signed in on this device</label>
-    <button class="big-btn btn-purple" data-action="doLogin" style="margin-bottom:12px">Sign In →</button>
-    <div style="text-align:center;margin-bottom:10px;"><a href="#" data-recover="lab" style="font-size:12.5px;color:#7dd3fc;text-decoration:none;">Forgot password?</a></div>
+    <label class="iv-740d8fce"><input type="checkbox" id="stay-signed-in-lab" checked class="iv-dccf7384"> Stay signed in on this device</label>
+    <button class="big-btn btn-purple iv-da12f285" data-action="doLogin">Sign In →</button>
+    <div class="iv-ffee3380"><a href="#" data-recover="lab" class="iv-185a7853">Forgot password?</a></div>
 
   </div>
 </div>
@@ -49,7 +50,7 @@
   <!-- TOPBAR (becomes sidebar on desktop) -->
   <div class="topbar">
     <div>
-      <h1 class="topbar-title" style="margin:0;">🔬 VELTRUVIA Lab</h1>
+      <h1 class="topbar-title iv-11696618">🔬 VELTRUVIA Lab</h1>
       <div class="topbar-sub" id="lab-greeting">Laboratory Portal</div>
     </div>
     <nav class="sidebar-nav">
@@ -73,7 +74,7 @@
       <div class="stat-card blue"><div class="stat-emoji">👥</div><div class="stat-value" id="st-patients">0</div><div class="stat-label">Patients</div></div>
     </div>
     <div class="sec-head">🔬 Instrument / HL7 Feed</div>
-    <div id="instrument-status-card" class="info-card" style="border-left:4px solid var(--blue)"><div class="empty-card" style="margin:0">Checking MLLP listener…</div></div>
+    <div id="instrument-status-card" class="info-card iv-dc8dff63"><div class="empty-card iv-11696618">Checking MLLP listener…</div></div>
 
     <div class="sec-head">⚡ Quick Actions</div>
     <div class="actions-grid">
@@ -90,7 +91,7 @@
   <div class="screen" id="screen-tasks" role="region" aria-label="Assigned tasks" tabindex="0">
     <div class="page-title">Assigned Tasks</div>
     <div class="page-sub">Lab tests assigned by your doctor</div>
-    <input class="search-bar" placeholder="🔍 Search tasks..." id="task-search" data-action-input="renderTasks" style="margin-bottom:12px">
+    <input class="search-bar iv-da12f285" placeholder="🔍 Search tasks..." id="task-search" data-action-input="renderTasks">
     <div id="task-list"></div>
   </div>
 
@@ -105,7 +106,7 @@
   <div class="screen" id="screen-history" role="region" aria-label="Results history" tabindex="0">
     <div class="page-title">Results History</div>
     <div class="page-sub">Past test submissions</div>
-    <input class="search-bar" placeholder="🔍 Search history..." id="hist-search" data-action-input="renderHistory" style="margin-bottom:12px">
+    <input class="search-bar iv-da12f285" placeholder="🔍 Search history..." id="hist-search" data-action-input="renderHistory">
     <div id="history-list"></div>
   </div>
 
@@ -138,10 +139,10 @@
 <div class="sheet-overlay" id="batch-sheet">
   <div class="sheet">
     <div class="sheet-title">Batch Upload <button class="sheet-x" data-action="closeSheet:batch-sheet">✕</button></div>
-    <div style="font-size:12px;color:var(--text-muted);margin-bottom:14px">Upload multiple results at once.<br>CSV format: <code style="background:var(--surface2);padding:2px 6px;border-radius:4px;font-size:11px">MRN, Test Name, Date, Results, Notes</code></div>
-    <div class="fg"><label>CSV File</label><input type="file" id="batch-file" accept=".csv" aria-label="Batch CSV file" data-action-change="previewBatchCSV:@this" style="font-size:12px"></div>
-    <div id="batch-preview" style="display:none"></div>
-    <button class="big-btn btn-purple" data-action="submitBatchCSV" id="batch-submit" style="display:none;margin-top:8px">📤 Upload All Results</button>
+    <div class="iv-5788e82d">Upload multiple results at once.<br>CSV format: <code class="iv-e12f9bcf">MRN, Test Name, Date, Results, Notes</code></div>
+    <div class="fg"><label>CSV File</label><input type="file" id="batch-file" accept=".csv" aria-label="Batch CSV file" data-action-change="previewBatchCSV:@this" class="iv-6cb285c6"></div>
+    <div id="batch-preview" class="iv-6b99de8b"></div>
+    <button class="big-btn btn-purple iv-9714b43b" data-action="submitBatchCSV" id="batch-submit">📤 Upload All Results</button>
   </div>
 </div>
 

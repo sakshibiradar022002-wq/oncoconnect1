@@ -13,24 +13,25 @@
 <link rel="icon" type="image/png" href="/icons/patient-192.png">
 <link href="/fonts/fonts.css" rel="stylesheet">
 <link href="/css/patient.css" rel="stylesheet">
+<link href="/css/inline-styles.css" rel="stylesheet">
 </head>
 
 <body>
 <a class="skip-link" href="#app-shell">Skip to main content</a>
 
 <!-- ═══ SPLASH SCREEN ═══ -->
-<div id="splash" style="position:fixed;inset:0;z-index:9999;background:linear-gradient(160deg,#040c0a 0%,#071210 35%,#0d1c18 70%,#122620 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .5s,visibility .5s">
-  <div style="width:88px;height:88px;border-radius:24px;overflow:hidden;box-shadow:0 12px 48px rgba(5,150,105,.4);animation:splashPulse 2s ease-in-out infinite;margin-bottom:20px"><img src="/icons/brand/veltruvia-patient.jpg" alt="VELTRUVIA Patient" style="width:100%;height:100%;object-fit:cover"></div>
-  <div style="font-size:1.6rem;font-weight:800;color:#e8faf2;letter-spacing:-.5px;margin-bottom:6px">VELTRUVIA Patient</div>
-  <div style="font-size:13px;color:#7d9b8e;margin-bottom:28px">Patient Portal</div>
-  <div style="width:120px;height:3px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden"><div style="height:100%;width:0%;background:linear-gradient(90deg,#059669,#34d399,#60a5fa);border-radius:3px;animation:splashLoad 1.5s ease-in-out forwards"></div></div>
+<div id="splash" class="iv-459d18ca">
+  <div class="iv-43e65ad9"><img src="/icons/brand/veltruvia-patient.jpg" alt="VELTRUVIA Patient" class="iv-618aa598"></div>
+  <div class="iv-0af614a4">VELTRUVIA Patient</div>
+  <div class="iv-213da896">Patient Portal</div>
+  <div class="iv-04b9985e"><div class="iv-675b949e"></div></div>
 </div>
 <style>@keyframes splashPulse{0%,100%{box-shadow:0 12px 48px rgba(5,150,105,.4)}50%{box-shadow:0 12px 64px rgba(5,150,105,.6)}}@keyframes splashLoad{0%{width:0%}60%{width:70%}100%{width:100%}}</style>
 
 <div id="screen-login">
   <div class="auth-logo">
-    <div class="auth-logo-icon"><img src="/icons/brand/veltruvia-patient.jpg" alt="VELTRUVIA Patient" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"></div>
-    <h1 class="app-title" style="margin:0;">VELTRUVIA Patient</h1>
+    <div class="auth-logo-icon"><img src="/icons/brand/veltruvia-patient.jpg" alt="VELTRUVIA Patient" class="iv-8634c161"></div>
+    <h1 class="app-title iv-11696618">VELTRUVIA Patient</h1>
     <div class="app-sub">Patient Portal</div>
   </div>
   <div class="conn-banner" id="conn-banner">🔗 Connected to Doctor Software</div>
@@ -39,33 +40,33 @@
   </div>
   <div class="auth-card" id="login-patient">
     <div class="err-box" id="pat-login-err"></div>
-    <div class="fg"><label>MRN</label><input id="li-mrn" placeholder="MRN-XXXXXXXX" style="text-transform:uppercase" data-action-input="upper" aria-label="Medical record number"></div>
+    <div class="fg"><label>MRN</label><input id="li-mrn" placeholder="MRN-XXXXXXXX" data-action-input="upper" aria-label="Medical record number" class="iv-a484feb8"></div>
     <div class="fg"><label>Password</label><span class="pw-wrap"><input id="li-pass" type="password" placeholder="••••••••" aria-label="Password" autocomplete="current-password"></span></div>
-    <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-muted);margin-bottom:12px;cursor:pointer"><input type="checkbox" id="stay-signed-in" checked style="width:16px;height:16px;accent-color:var(--green)"> Stay signed in on this device</label>
-    <button class="big-btn log-btn" data-action="doLogin" style="margin-bottom:12px">Sign In →</button>
-    <div style="text-align:center;margin-bottom:10px;"><a href="#" data-recover="patient" style="font-size:12.5px;color:#7dd3fc;text-decoration:none;">Forgot password?</a></div>
-    <div id="pat-accounts-list" style="margin-top:10px;font-size:12px;color:var(--text-muted)"></div>
+    <label class="iv-0a2d0838"><input type="checkbox" id="stay-signed-in" checked class="iv-fa27daa4"> Stay signed in on this device</label>
+    <button class="big-btn log-btn iv-da12f285" data-action="doLogin">Sign In →</button>
+    <div class="iv-ffee3380"><a href="#" data-recover="patient" class="iv-185a7853">Forgot password?</a></div>
+    <div id="pat-accounts-list" class="iv-4588f135"></div>
   </div>
 
 </div>
 
 <div id="app-shell" role="main">
-  <div id="pat-pcr-banner" style="display:none;background:linear-gradient(135deg,rgba(251,191,36,.12),rgba(251,191,36,.05));border:1px solid rgba(251,191,36,.25);border-radius:12px;padding:12px 16px;margin:12px 18px 0;cursor:pointer;" data-action="openSheet:pcr-sheet">
-    <div style="display:flex;align-items:center;gap:10px;">
-      <span style="font-size:22px;">🔑</span>
-      <div style="flex:1;">
-        <div style="font-size:13px;font-weight:700;color:var(--orange);">Password Change Requested</div>
-        <div style="font-size:11px;color:var(--text-muted);">Your doctor has requested a password change. Tap to approve.</div>
+  <div id="pat-pcr-banner" data-action="openSheet:pcr-sheet" class="iv-14d44dc5">
+    <div class="iv-b87ca324">
+      <span class="iv-881f70f9">🔑</span>
+      <div class="iv-97445a8d">
+        <div class="iv-31621ed4">Password Change Requested</div>
+        <div class="iv-7491483f">Your doctor has requested a password change. Tap to approve.</div>
       </div>
-      <span style="font-size:16px;color:var(--orange);">→</span>
+      <span class="iv-8cf52c20">→</span>
     </div>
   </div>
   <div class="screen active" id="screen-symptoms">
     <div class="page-title">📅 Symptom Tracker</div>
     <!-- v2.5.1: Patient welcome card — same pattern as Doctor/Lab portals. -->
-    <div class="welcome-card" id="pat-welcome-card" style="display:none">
+    <div class="welcome-card iv-6b99de8b" id="pat-welcome-card">
       <div class="welcome-left">
-        <div class="welcome-avatar"><img src="/icons/brand/veltruvia-patient.jpg" alt="" style="width:100%;height:100%;object-fit:cover"></div>
+        <div class="welcome-avatar"><img src="/icons/brand/veltruvia-patient.jpg" alt="" class="iv-618aa598"></div>
         <div>
           <div class="welcome-title">Hello 👋</div>
           <div class="welcome-sub">Stay on top of your symptoms</div>
@@ -77,19 +78,19 @@
         <div class="welcome-stat"><div class="welcome-stat-num" id="wc-appts">0</div><div class="welcome-stat-label">Appts</div></div>
       </div>
     </div>
-    <div class="info-card" style="display:flex;align-items:center;justify-content:space-between">
-      <div><div style="font-weight:700" id="cal-greeting">Hello 👋</div><div style="font-size:12px;color:var(--text-muted)" id="cal-phase"></div></div>
-      <div id="cal-today-badge" style="background:var(--blue-pale);color:var(--blue);padding:4px 10px;border-radius:8px;font-size:11px;font-weight:700"></div>
+    <div class="info-card iv-69be3752">
+      <div><div id="cal-greeting" class="iv-e3ec02ac">Hello 👋</div><div id="cal-phase" class="iv-865c33f0"></div></div>
+      <div id="cal-today-badge" class="iv-60ec240f"></div>
     </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-      <button data-action="calNav:-1" style="background:none;border:none;color:var(--text);font-size:18px;cursor:pointer">◀</button>
-      <span style="font-weight:700;font-size:14px" id="cal-title"></span>
-      <button data-action="calNav:1" style="background:none;border:none;color:var(--text);font-size:18px;cursor:pointer">▶</button>
+    <div class="iv-02617c92">
+      <button data-action="calNav:-1" class="iv-3942d5c5">◀</button>
+      <span id="cal-title" class="iv-4aaa2433"></span>
+      <button data-action="calNav:1" class="iv-3942d5c5">▶</button>
     </div>
     <div class="cal-grid7" id="cal-grid"></div>
-    <div style="display:flex;gap:8px;margin-top:16px">
-      <button class="big-btn log-btn" data-action="openSheet:log-sheet" style="flex:1">📋 Log Today</button>
-      <button class="big-btn" data-action="openFactBr" style="flex:1;background:linear-gradient(135deg,#6d28d9,#7c3aed);color:#fff">🧠 FACT-Br</button>
+    <div class="iv-acb4b57a">
+      <button class="big-btn log-btn iv-97445a8d" data-action="openSheet:log-sheet">📋 Log Today</button>
+      <button class="big-btn iv-63d3538f" data-action="openFactBr">🧠 FACT-Br</button>
     </div>
   </div>
 
@@ -105,47 +106,47 @@
 
   <div class="screen" id="screen-messages">
     <div class="page-title">💬 Messages</div>
-    <div id="chat-msgs" style="display:flex;flex-direction:column;flex:1;overflow-y:auto"></div>
-    <div style="display:flex;gap:8px;margin-top:12px;padding-bottom:10px">
-      <input id="chat-inp" placeholder="Type message..." style="flex:1;padding:12px 14px;background:var(--surface);border:1.5px solid var(--border2);border-radius:12px;color:var(--text);font-family:inherit;font-size:14px;outline:none" data-action-enter="sendPatMsg" aria-label="Type a message to your care team">
-      <button class="big-btn log-btn" data-action="sendPatMsg" style="width:auto;padding:12px 20px">Send</button>
+    <div id="chat-msgs" class="iv-50ffb600"></div>
+    <div class="iv-d4d0ca40">
+      <input id="chat-inp" placeholder="Type message..." data-action-enter="sendPatMsg" aria-label="Type a message to your care team" class="iv-e374e990">
+      <button class="big-btn log-btn iv-0fd89336" data-action="sendPatMsg">Send</button>
     </div>
   </div>
 
   <div class="screen" id="screen-appointments">
     <div class="page-title">📅 Appointments</div>
     <div id="appt-book-view">
-      <div style="display:flex;gap:8px;margin-bottom:16px">
-        <button class="big-btn" id="appt-tab-book" data-action="switchApptTab:book" style="flex:1;background:var(--green);color:#fff;border-radius:12px;font-size:13px">📅 Book</button>
-        <button class="big-btn" id="appt-tab-my" data-action="switchApptTab:my" style="flex:1;background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:12px;font-size:13px">🗓 My Appts</button>
+      <div class="iv-6c07a8ab">
+        <button class="big-btn iv-3bd4374a" id="appt-tab-book" data-action="switchApptTab:book">📅 Book</button>
+        <button class="big-btn iv-78622e08" id="appt-tab-my" data-action="switchApptTab:my">🗓 My Appts</button>
       </div>
       <div id="appt-book-panel">
         <div class="info-card">
           <div class="info-card-title">Available Time Slots</div>
-          <div id="slot-date-nav" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-            <button data-action="slotNav:-1" style="background:none;border:none;color:var(--text);font-size:18px;cursor:pointer">◀</button>
-            <span id="slot-date-label" style="font-weight:700;font-size:14px"></span>
-            <button data-action="slotNav:1" style="background:none;border:none;color:var(--text);font-size:18px;cursor:pointer">▶</button>
+          <div id="slot-date-nav" class="iv-02dd1474">
+            <button data-action="slotNav:-1" class="iv-3942d5c5">◀</button>
+            <span id="slot-date-label" class="iv-4aaa2433"></span>
+            <button data-action="slotNav:1" class="iv-3942d5c5">▶</button>
           </div>
-          <div id="slot-list" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"></div>
-          <div id="slot-empty" class="empty-card" style="margin-top:12px;display:none">No available slots on this date.</div>
+          <div id="slot-list" class="iv-bdb7dbd4"></div>
+          <div id="slot-empty" class="empty-card iv-9d656d90">No available slots on this date.</div>
         </div>
-        <div id="slot-selected-info" style="display:none">
+        <div id="slot-selected-info" class="iv-6b99de8b">
           <div class="info-card">
             <div class="info-card-title">Selected Appointment</div>
-            <div id="slot-selected-details" style="font-size:13px;margin-bottom:12px"></div>
+            <div id="slot-selected-details" class="iv-8bf00c0a"></div>
             <div class="fg"><label>Type</label><select id="book-appt-type"><option>Follow-up</option><option>MRI Review</option><option>Lab Review</option><option>Treatment Planning</option><option>Teleconsult</option></select></div>
             <div class="fg"><label>Notes (optional)</label><textarea id="book-appt-notes" rows="2" placeholder="Reason for visit..."></textarea></div>
             <button class="big-btn log-btn" data-action="confirmBookAppt">✅ Confirm Booking</button>
           </div>
         </div>
       </div>
-      <div id="appt-my-panel" style="display:none">
+      <div id="appt-my-panel" class="iv-6b99de8b">
         <div id="my-appt-list"><div class="empty-card">Loading appointments...</div></div>
       </div>
     </div>
-    <div id="video-call-btn-container" style="margin-top:12px">
-      <button class="big-btn" data-action="promptJoinVideo" style="background:linear-gradient(135deg,#6d28d9,#7c3aed);color:#fff;border-radius:12px">📹 Join Video Call</button>
+    <div id="video-call-btn-container" class="iv-56f43562">
+      <button class="big-btn iv-fa87afa2" data-action="promptJoinVideo">📹 Join Video Call</button>
     </div>
   </div>
 
@@ -157,18 +158,18 @@
   <div class="screen" id="screen-profile">
     <div class="page-title">👤 Profile</div>
     <div id="profile-content"><div class="empty-card">Loading...</div></div>
-    <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border)">
-      <div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-dim);margin-bottom:10px">Appearance</div>
-      <div data-action="toggleTheme" style="display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:12px;background:var(--surface);border:1px solid var(--border);cursor:pointer;margin-bottom:16px;transition:all .2s">
-        <span id="theme-icon" style="font-size:20px">🌙</span>
-        <div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--text)" id="theme-label">Dark Mode</div><div style="font-size:11px;color:var(--text-muted)">Switch between light and dark</div></div>
-        <div id="theme-track" style="width:40px;height:22px;border-radius:11px;background:var(--green);position:relative;transition:background .3s"><div id="theme-thumb" style="position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .3s cubic-bezier(.4,0,.2,1);box-shadow:0 2px 6px rgba(0,0,0,.2)"></div></div>
+    <div class="iv-83441097">
+      <div class="iv-bd6e0a8f">Appearance</div>
+      <div data-action="toggleTheme" class="iv-fd672592">
+        <span id="theme-icon" class="iv-b9199e22">🌙</span>
+        <div class="iv-97445a8d"><div id="theme-label" class="iv-3da06802">Dark Mode</div><div class="iv-7491483f">Switch between light and dark</div></div>
+        <div id="theme-track" class="iv-cda8be2c"><div id="theme-thumb" class="iv-9de06275"></div></div>
       </div>
       <!-- v2.6: portal links removed — a patient account opens the patient
            portal only. Doctor/Admin surfaces were reachable from here, which
            was confusing (and a wide-open door to the admin login screen). -->
     </div>
-    <button class="big-btn" style="background:rgba(239,68,68,.1);color:var(--red);border:1px solid rgba(239,68,68,.2);border-radius:12px;transition:all .2s" data-action="doLogout">Sign Out</button>
+    <button class="big-btn iv-c959d1bf" data-action="doLogout">Sign Out</button>
   </div>
 
   <div class="bottom-nav">
@@ -186,17 +187,17 @@
   <div class="sheet">
     <div class="sheet-title">Daily Health Log <button class="sheet-x" data-action="closeSheet:log-sheet">✕</button></div>
     <div id="log-form-content">
-      <div class="log-sec"><div class="log-sec-hdr"><div class="log-sec-title">🧠 Cognitive Function</div><div class="log-sec-score" id="sc-cog">5/10</div></div><input type="range" min="0" max="10" value="5" id="s-cog" aria-label="Cognition, 0 to 10" data-action-input="mirror:sc-cog%/10" aria-label="Cognitive score"><div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px"><div class="check-item" data-action="toggle:@this">Clear thinking</div><div class="check-item" data-action="toggle:@this">Confused</div><div class="check-item" data-action="toggle:@this">Memory gaps</div></div></div>
-      <div class="log-sec"><div class="log-sec-hdr"><div class="log-sec-title">⚡ Seizure Activity</div><div class="log-sec-score" id="sc-sz">0/10</div></div><input type="range" min="0" max="10" value="0" id="s-sz" aria-label="Seizure activity, 0 to 10" data-action-input="mirror:sc-sz%/10" aria-label="Seizure frequency"><div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px"><div class="check-item" data-action="toggle:@this">None</div><div class="check-item" data-action="toggle:@this">Mild</div><div class="check-item" data-action="toggle:@this">Tonic-clonic</div><div class="check-item" data-action="toggle:@this">Absence</div></div></div>
-      <div class="log-sec"><div class="log-sec-hdr"><div class="log-sec-title">👁️ Vision & Balance</div><div class="log-sec-score" id="sc-vis">5/10</div></div><input type="range" min="0" max="10" value="5" id="s-vis" aria-label="Vision changes, 0 to 10" data-action-input="mirror:sc-vis%/10" aria-label="Vision score"><div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px"><div class="check-item" data-action="toggle:@this">Normal</div><div class="check-item" data-action="toggle:@this">Blurred</div><div class="check-item" data-action="toggle:@this">Double vision</div></div></div>
-      <div class="log-sec"><div class="log-sec-hdr"><div class="log-sec-title">🤕 Headache Severity</div><div class="log-sec-score" id="sc-head">0/10</div></div><input type="range" min="0" max="10" value="0" id="s-head" aria-label="Headache severity, 0 to 10" data-action-input="mirror:sc-head%/10" aria-label="Headache severity"><div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px"><div class="check-item" data-action="toggle:@this">Frontal</div><div class="check-item" data-action="toggle:@this">Temporal</div><div class="check-item" data-action="toggle:@this">Occipital</div><div class="check-item" data-action="toggle:@this">Diffuse</div><div class="check-item" data-action="toggle:@this">Throbbing</div><div class="check-item" data-action="toggle:@this">Pressure</div></div></div>
-      <div class="log-sec"><div class="log-sec-hdr"><div class="log-sec-title">😴 Fatigue</div><div class="log-sec-score" id="sc-fat">3/10</div></div><input type="range" min="0" max="10" value="3" id="s-fat" aria-label="Fatigue, 0 to 10" data-action-input="mirror:sc-fat%/10" aria-label="Fatigue level"><div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px"><div class="check-item" data-action="toggle:@this">Cannot get out of bed</div><div class="check-item" data-action="toggle:@this">Limits activities</div><div class="check-item" data-action="toggle:@this">Daytime rest needed</div></div></div>
-      <div class="log-sec"><div class="log-sec-hdr"><div class="log-sec-title">🤢 Nausea / Vomiting</div><div class="log-sec-score" id="sc-naus">0/10</div></div><input type="range" min="0" max="10" value="0" id="s-naus" aria-label="Nausea, 0 to 10" data-action-input="mirror:sc-naus%/10"><div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px"><div class="check-item" data-action="toggle:@this">Mild nausea</div><div class="check-item" data-action="toggle:@this">Vomited once</div><div class="check-item" data-action="toggle:@this">Could not take meds</div></div></div>
-      <div class="log-sec"><div class="log-sec-hdr"><div class="log-sec-title">🍽️ Appetite</div><div class="log-sec-score" id="sc-app">7/10</div></div><input type="range" min="0" max="10" value="7" id="s-app" aria-label="Appetite, 0 to 10" data-action-input="mirror:sc-app%/10"><div style="font-size:10px;color:var(--text-dim);margin-top:2px">0 = No appetite, 10 = Normal</div></div>
-      <div class="log-sec"><div class="log-sec-hdr"><div class="log-sec-title">🌙 Sleep Quality</div><div class="log-sec-score" id="sc-sleep">6/10</div></div><input type="range" min="0" max="10" value="6" id="s-sleep" aria-label="Sleep quality, 0 to 10" data-action-input="mirror:sc-sleep%/10"><div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px"><div class="check-item" data-action="toggle:@this">Difficulty falling asleep</div><div class="check-item" data-action="toggle:@this">Woke multiple times</div><div class="check-item" data-action="toggle:@this">Nightmares</div></div></div>
-      <div class="log-sec"><div class="log-sec-hdr"><div class="log-sec-title">😊 Mood & Wellbeing</div><div class="log-sec-score" id="sc-mood">6/10</div></div><input type="range" min="0" max="10" value="6" id="s-mood" aria-label="Mood, 0 to 10" data-action-input="mirror:sc-mood%/10"><div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px"><div class="check-item" data-action="toggle:@this">Hopeful</div><div class="check-item" data-action="toggle:@this">Anxious</div><div class="check-item" data-action="toggle:@this">Sad</div><div class="check-item" data-action="toggle:@this">Irritable</div><div class="check-item" data-action="toggle:@this">Content</div></div></div>
+      <div class="log-sec"><div class="log-sec-hdr"><div class="log-sec-title">🧠 Cognitive Function</div><div class="log-sec-score" id="sc-cog">5/10</div></div><input type="range" min="0" max="10" value="5" id="s-cog" aria-label="Cognition, 0 to 10" data-action-input="mirror:sc-cog%/10" aria-label="Cognitive score"><div class="iv-1b851a94"><div class="check-item" data-action="toggle:@this">Clear thinking</div><div class="check-item" data-action="toggle:@this">Confused</div><div class="check-item" data-action="toggle:@this">Memory gaps</div></div></div>
+      <div class="log-sec"><div class="log-sec-hdr"><div class="log-sec-title">⚡ Seizure Activity</div><div class="log-sec-score" id="sc-sz">0/10</div></div><input type="range" min="0" max="10" value="0" id="s-sz" aria-label="Seizure activity, 0 to 10" data-action-input="mirror:sc-sz%/10" aria-label="Seizure frequency"><div class="iv-1b851a94"><div class="check-item" data-action="toggle:@this">None</div><div class="check-item" data-action="toggle:@this">Mild</div><div class="check-item" data-action="toggle:@this">Tonic-clonic</div><div class="check-item" data-action="toggle:@this">Absence</div></div></div>
+      <div class="log-sec"><div class="log-sec-hdr"><div class="log-sec-title">👁️ Vision & Balance</div><div class="log-sec-score" id="sc-vis">5/10</div></div><input type="range" min="0" max="10" value="5" id="s-vis" aria-label="Vision changes, 0 to 10" data-action-input="mirror:sc-vis%/10" aria-label="Vision score"><div class="iv-1b851a94"><div class="check-item" data-action="toggle:@this">Normal</div><div class="check-item" data-action="toggle:@this">Blurred</div><div class="check-item" data-action="toggle:@this">Double vision</div></div></div>
+      <div class="log-sec"><div class="log-sec-hdr"><div class="log-sec-title">🤕 Headache Severity</div><div class="log-sec-score" id="sc-head">0/10</div></div><input type="range" min="0" max="10" value="0" id="s-head" aria-label="Headache severity, 0 to 10" data-action-input="mirror:sc-head%/10" aria-label="Headache severity"><div class="iv-1b851a94"><div class="check-item" data-action="toggle:@this">Frontal</div><div class="check-item" data-action="toggle:@this">Temporal</div><div class="check-item" data-action="toggle:@this">Occipital</div><div class="check-item" data-action="toggle:@this">Diffuse</div><div class="check-item" data-action="toggle:@this">Throbbing</div><div class="check-item" data-action="toggle:@this">Pressure</div></div></div>
+      <div class="log-sec"><div class="log-sec-hdr"><div class="log-sec-title">😴 Fatigue</div><div class="log-sec-score" id="sc-fat">3/10</div></div><input type="range" min="0" max="10" value="3" id="s-fat" aria-label="Fatigue, 0 to 10" data-action-input="mirror:sc-fat%/10" aria-label="Fatigue level"><div class="iv-1b851a94"><div class="check-item" data-action="toggle:@this">Cannot get out of bed</div><div class="check-item" data-action="toggle:@this">Limits activities</div><div class="check-item" data-action="toggle:@this">Daytime rest needed</div></div></div>
+      <div class="log-sec"><div class="log-sec-hdr"><div class="log-sec-title">🤢 Nausea / Vomiting</div><div class="log-sec-score" id="sc-naus">0/10</div></div><input type="range" min="0" max="10" value="0" id="s-naus" aria-label="Nausea, 0 to 10" data-action-input="mirror:sc-naus%/10"><div class="iv-1b851a94"><div class="check-item" data-action="toggle:@this">Mild nausea</div><div class="check-item" data-action="toggle:@this">Vomited once</div><div class="check-item" data-action="toggle:@this">Could not take meds</div></div></div>
+      <div class="log-sec"><div class="log-sec-hdr"><div class="log-sec-title">🍽️ Appetite</div><div class="log-sec-score" id="sc-app">7/10</div></div><input type="range" min="0" max="10" value="7" id="s-app" aria-label="Appetite, 0 to 10" data-action-input="mirror:sc-app%/10"><div class="iv-7ca96e2d">0 = No appetite, 10 = Normal</div></div>
+      <div class="log-sec"><div class="log-sec-hdr"><div class="log-sec-title">🌙 Sleep Quality</div><div class="log-sec-score" id="sc-sleep">6/10</div></div><input type="range" min="0" max="10" value="6" id="s-sleep" aria-label="Sleep quality, 0 to 10" data-action-input="mirror:sc-sleep%/10"><div class="iv-1b851a94"><div class="check-item" data-action="toggle:@this">Difficulty falling asleep</div><div class="check-item" data-action="toggle:@this">Woke multiple times</div><div class="check-item" data-action="toggle:@this">Nightmares</div></div></div>
+      <div class="log-sec"><div class="log-sec-hdr"><div class="log-sec-title">😊 Mood & Wellbeing</div><div class="log-sec-score" id="sc-mood">6/10</div></div><input type="range" min="0" max="10" value="6" id="s-mood" aria-label="Mood, 0 to 10" data-action-input="mirror:sc-mood%/10"><div class="iv-1b851a94"><div class="check-item" data-action="toggle:@this">Hopeful</div><div class="check-item" data-action="toggle:@this">Anxious</div><div class="check-item" data-action="toggle:@this">Sad</div><div class="check-item" data-action="toggle:@this">Irritable</div><div class="check-item" data-action="toggle:@this">Content</div></div></div>
       <div class="sec-head">Vitals Today</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="iv-4e330d89">
         <div class="fg"><label>Temperature °C</label><input id="v-temp" type="number" step="0.1" min="30" max="45" placeholder="36.5"></div>
         <div class="fg"><label>BP (sys/dia)</label><input id="v-bp" placeholder="120/80"></div>
         <div class="fg"><label>Weight (kg)</label><input id="v-weight" type="number" step="0.1" min="2" max="400" placeholder="70"></div>
@@ -233,36 +234,36 @@
   <div class="sheet">
     <div class="sheet-title">🔑 Password Change Request <button class="sheet-x" data-action="closeSheet:pcr-sheet">✕</button></div>
     <div id="pcr-content">
-      <div style="text-align:center;padding:20px 0;">
-        <div style="font-size:36px;margin-bottom:12px;">🔐</div>
-        <div style="font-size:15px;font-weight:700;margin-bottom:6px;">Your doctor has requested a password change</div>
-        <div style="font-size:12px;color:var(--text-muted);margin-bottom:20px;">Enter the 6-digit OTP code your doctor gave you to approve this change.</div>
-        <div class="fg" style="text-align:center;">
-          <input id="pcr-otp" type="text" inputmode="numeric" maxlength="6" placeholder="000000" style="font-size:28px;font-family:var(--mono);text-align:center;letter-spacing:8px;font-weight:700;max-width:200px;margin:0 auto;" data-action-input="numeric6">
+      <div class="iv-57ea022d">
+        <div class="iv-4228e6be">🔐</div>
+        <div class="iv-d3af0f7c">Your doctor has requested a password change</div>
+        <div class="iv-e4000d95">Enter the 6-digit OTP code your doctor gave you to approve this change.</div>
+        <div class="fg iv-91a87015">
+          <input id="pcr-otp" type="text" inputmode="numeric" maxlength="6" placeholder="000000" data-action-input="numeric6" class="iv-a0bf8bf8">
         </div>
-        <div id="pcr-err" class="err-box" style="margin:12px auto;max-width:320px;"></div>
-        <div id="pcr-ok" style="display:none;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.2);color:var(--green);border-radius:10px;padding:14px;margin:12px auto;max-width:320px;font-size:13px;"></div>
-        <button class="big-btn log-btn" data-action="approvePCR" style="max-width:320px;margin:0 auto;">Approve Password Change</button>
-        <div style="margin-top:12px;">
-          <button class="big-btn nav-btn-style" data-action="closeSheet:pcr-sheet" style="max-width:320px;margin:0 auto;font-size:12px;">Cancel</button>
+        <div id="pcr-err" class="err-box iv-4113972a"></div>
+        <div id="pcr-ok" class="iv-32536d54"></div>
+        <button class="big-btn log-btn iv-74ce3e42" data-action="approvePCR">Approve Password Change</button>
+        <div class="iv-56f43562">
+          <button class="big-btn nav-btn-style iv-6087c3ac" data-action="closeSheet:pcr-sheet">Cancel</button>
         </div>
       </div>
       <!-- SET NEW PASSWORD (shown after OTP approval) -->
-      <div id="pcr-setpw" style="display:none;text-align:center;padding:20px 0;">
-        <div style="font-size:36px;margin-bottom:12px;">✅</div>
-        <div style="font-size:15px;font-weight:700;margin-bottom:6px;">OTP accepted — set your new password</div>
-        <div style="font-size:12px;color:var(--text-muted);margin-bottom:20px;">Choose a new password (at least 8 characters). This token works once.</div>
-        <div class="fg" style="text-align:center;max-width:320px;margin:0 auto;">
+      <div id="pcr-setpw" class="iv-ac12970a">
+        <div class="iv-4228e6be">✅</div>
+        <div class="iv-d3af0f7c">OTP accepted — set your new password</div>
+        <div class="iv-e4000d95">Choose a new password (at least 8 characters). This token works once.</div>
+        <div class="fg iv-d89ee8cf">
           <label>New password</label>
           <input id="pcr-newpw" type="password" placeholder="New password">
         </div>
-        <div class="fg" style="text-align:center;max-width:320px;margin:0 auto;">
+        <div class="fg iv-d89ee8cf">
           <label>Confirm password</label>
           <input id="pcr-confirmpw" type="password" placeholder="Confirm password">
         </div>
-        <div id="pcr-setpw-err" class="err-box" style="margin:12px auto;max-width:320px;"></div>
-        <div id="pcr-setpw-ok" style="display:none;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.2);color:var(--green);border-radius:10px;padding:14px;margin:12px auto;max-width:320px;font-size:13px;"></div>
-        <button class="big-btn log-btn" data-action="setPCRPassword" style="max-width:320px;margin:0 auto;">Set New Password</button>
+        <div id="pcr-setpw-err" class="err-box iv-4113972a"></div>
+        <div id="pcr-setpw-ok" class="iv-32536d54"></div>
+        <button class="big-btn log-btn iv-74ce3e42" data-action="setPCRPassword">Set New Password</button>
       </div>
     </div>
   </div>
@@ -272,9 +273,9 @@
 <div class="sheet-overlay" id="factbr-sheet">
   <div class="sheet">
     <div class="sheet-title">FACT-Br Quality of Life <button class="sheet-x" data-action="closeSheet:factbr-sheet">✕</button></div>
-    <div style="font-size:12px;color:var(--text-muted);margin-bottom:16px">Rate each statement for the past 7 days. 0 = Not at all, 4 = Very much.</div>
+    <div class="iv-57a63a8c">Rate each statement for the past 7 days. 0 = Not at all, 4 = Very much.</div>
     <div id="factbr-questions"></div>
-    <button class="big-btn log-btn" data-action="saveFactBr" style="margin-top:16px">Submit Survey</button>
+    <button class="big-btn log-btn iv-1b0f4999" data-action="saveFactBr">Submit Survey</button>
   </div>
 </div>
 

@@ -59,6 +59,7 @@ const SOURCE = resolve(arg('--source', join(process.env.HOME || '/home/ubuntu', 
 const STAMP = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
 const SCRATCH = resolve(arg('--scratch', join('/tmp', `veltruvia-drill-${STAMP}`)));
 const DATA_DIR = join(SCRATCH, 'data');
+const STARTED_AT = Date.now();
 
 function die(msg, code = 1) { console.error('✗ ' + msg); process.exit(code); }
 function log(msg) { console.log('• ' + msg); }
@@ -219,13 +220,15 @@ if (restoredDb) restoredDb.close();
 
 // ── 7. Record it ─────────────────────────────────────────────────────────
 const status = fail ? 'FAIL' : 'PASS';
+const elapsedSec = ((Date.now() - STARTED_AT) / 1000).toFixed(1);
+notes.push(`duration_s=${elapsedSec}`);
 const row = [new Date().toISOString(), basename(backup), status, notes.join(' ')].join('\t');
 const drillLog = join(ROOT, 'data', 'restore-drill.log');
 mkdirSync(dirname(drillLog), { recursive: true });
 appendFileSync(drillLog, row + '\n');
-log(`appended to ${drillLog}`);
+log(`appended to ${drillLog} (took ${elapsedSec}s)`);
 
-const mdRow = `| ${new Date().toISOString().slice(0, 10)} | \`${basename(backup)}\` | restored to scratch, integrity ok | restore-drill.mjs | ${notes.join(', ')} |`;
+const mdRow = `| ${new Date().toISOString().slice(0, 10)} | \`${basename(backup)}\` | restored to scratch: ${status} | restore-drill.mjs | ${elapsedSec}s; ${notes.join(', ')} |`;
 
 if (LEDGER) {
   // Gitignored ledger: safe to write from cron.

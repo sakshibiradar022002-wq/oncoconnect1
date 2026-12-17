@@ -58,6 +58,7 @@ If you only read one page, read this one.
 - **2.7.6** made auto-update work for every build: all four `latest-*.yml` feeds are uploaded, the dashed filenames electron-builder actually emits are the ones matched, the Android job prepares its web payload before `cap add`, and a failing workflow step stops hiding its exit code.
 - **2.7.7** is the release that carries all of it — six manifests at 2.7.7, installers, portable zips and both APKs published, and the changelog, checksums and APK links regenerated from the release itself rather than typed by hand.
 - **2.7.8 to 2.7.12** fixed the desktop e-mail code field, added invoice delete and imaging merge, tracked adaptive Android icons, blocked the Doctor web UI in browsers, removed the hard-coded server address from docs and then baked a live-server default into installed apps, and moved the release workflow to Node 24 actions. Release run #34 from `bda31be` finished green in 25 m 51 s.
+- **After 2.7.13 (working tree, unreleased):** the full suite ran green at 2.7.13 (root **248/248**, bundle **42/42**); an audit-chain check and reconcile script; a pharmacist-reviewed dose-range file path with zero invented doses; pass 1 of the CSP inline-style migration (483 attributes in 7 HTML pages to 268 classes); and a timed restore-drill record (rehearsal 12/12 in 3 s, drill PASS in 0.2 s, PHI proof pending on the VM). §4.17 records it.
 - **2.7.13** is the data-safety release. The VM update script now snapshots the DB, patient/lab stores and chain before installing source; recovery keeps a newer live DB when a backup has fewer users; patient/lab stores are included in backups and restores; a stale login store heals from `kv_store`; an unreadable encrypted store is never overwritten; the offline queue is encrypted and owner-gated; appointment confirmation targets the right row and notifies the patient; schedule save normalises numeric fields and shows the real server error; and desktop session restore requires a live server session. The live VM runs 2.7.13 with 9 doctors and 9 patients, and `/health` reports `db:true`, `auditEntries:761`, `auditChain:gap` with 16 entries.
 
 The honest score I gave myself at 2.6.8 was **7.8 / 10**; 2.7.0 was plumbing and did not move it; 2.7.1 was **8.1 / 10**, because the parts that were only quiet became checkable; **2.7.2 is 8.5 / 10**, with both advisories gone and the care gaps closed. 2.7.5–2.7.7 are packaging and release work, and 2.7.8–2.7.13 are fixes and data-safety work; they do not move the number. The other half of that sentence has not changed: it is genuinely good for one clinic and one operator, and not yet a regulated multi-tenant product. An independent multi-dimension review put the same code at **8.5 / 10 engineering, about 5.5 / 10 medical, 3 / 10 commercial** — the code is far ahead of the clinical and regulatory evidence. §8.7 records that review in full and gives the path from 5.5 to about 7 as a medical system.
@@ -79,13 +80,13 @@ carried forward is a weaker claim than a number measured today.
 | HTTP handlers | 235, across 29 route files | `grep '<name>Router\.(get\|post\|put\|patch\|delete)('` |
 | Page JavaScript | 9,390 lines in 13 page modules | `public/js/page/*.js` |
 | HTML pages | 2,784 lines | `public/*.html` |
-| Root test files | 30 | `tests/*.test.mjs` |
+| Root test files | 32 | `tests/*.test.mjs` |
 | Environment variables read by code | 56 in `src`; 58 including the Electron layer | `grep process.env` |
 | Root governance docs | 3,935 lines of Markdown | `cat *.md` |
 | Published assets on v2.7.13 | not confirmed at the time of writing; the live VM runs 2.7.13 | GitHub Releases API / `/health` |
 | Payload per desktop app (2.6.9+) | 39.3 MB, down from 87.9 MB — measured at 2.6.9, not re-measured at 2.7.13 | `npm run measure:size` |
-| Root test suite | last green run at 2.7.7: **238 / 238, 0 fail**; not re-run at 2.7.13 in this workspace (missing `dotenv` and `jsdom`) | `npm test` |
-| Bundle API suite | 36 / 36 — measured at 2.7.2 | `npm test` in the bundle |
+| Root test suite | **248 / 248, 0 fail** at 2.7.13 on 2026-12-17 (32 files, 89.3 s); the previous 238/238 run was at 2.7.7 | `npm test` |
+| Bundle API suite | **42 / 42, 0 fail** at 2.7.13 on 2026-12-17 (46.2 s) | `npm test` in the bundle |
 | Feature verification | 90 checks on the Server bundle, 360 as designed across four | `scripts/verify-app.mjs` |
 | Production advisories | 0 — measured at 2.7.2 after the upgrades | `npm audit --omit=dev` |
 | Live VM health (2026-12-16) | version 2.7.13, `db:true`, 9 doctors, 9 patients, 761 audit entries, `auditChain:gap` with 16 entries | `GET /health` on the live VM |

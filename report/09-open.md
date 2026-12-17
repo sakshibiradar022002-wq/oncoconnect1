@@ -135,7 +135,7 @@ and it says who or what has to move for it to close.
 | Share links (S9) | Bearer tokens: anyone with the URL gets in. Revocation shipped in 7.0.3. The owed expiry re-probe now passes: `tests/share-expiry.test.mjs` moves a stored expiry into the past and the same URL answers **410** | Run the same probe once against the deployed host and record the date |
 | No WAF (S5) | Credential stuffing is slowed only by rate limits and TOTP | A WAF in front of the VM, or an equivalent managed rule set |
 | PHI key on the host (S2) | The key sits in `.env` on the same machine as the database, so one host compromise yields ciphertext and key | KMS/HSM custody of the key ring |
-| Inline styles (S4) | CSP still allows `style-src 'unsafe-inline'`: 2,152 inline attributes and 11 style blocks. The rewrite never happened | Move styles to classes, then tighten the policy |
+| Inline styles (S4) | CSP still allows `style-src 'unsafe-inline'`. Pass 1 of the rewrite is in the working tree (unreleased): 483 static attributes in 7 HTML pages became 268 classes in `css/inline-styles.css`. 1,621 static + 89 dynamic attributes remain in JS template strings, plus 11 style blocks. Pages not viewed in a browser | Finish passes 2–4, then tighten the policy (§4.17) |
 | Cross-Origin-Embedder-Policy | **Fixed in the working tree.** `require-corp` now ships on every response. Every asset is same-origin and the two cross-origin calls are CORS fetches, so the policy should not block anything — but the six pages were not viewed in a browser after the change | A browser pass over the six pages |
 | Password hashing | **Fixed in the working tree.** argon2id is now the default for patient and lab accounts too, not only doctor accounts. Legacy PBKDF2 hashes upgrade on the next successful login, and the LEG001 migration test now asserts a strong hash instead of one specific format | Nothing — but the change is unreleased |
 
@@ -148,7 +148,13 @@ and it says who or what has to move for it to close.
 | Two renewal moving parts (O4) | Certificate renewal and DuckDNS are separate pieces where one would do | One managed DNS + certificate pair |
 | A failed deploy can brick the service (O5) | Restore-from-backup is the only rollback | A blue/green or image-tag rollback |
 | Data loss (O1) | Mitigated, not eliminated, by the freshness guard, the pre-update snapshot and offsite key custody | A restore drill on a timer, not on memory |
-| Audit chain gap | `/health` on the live VM after the 2.7.13 update reported `auditChain: gap` with 16 entries after the restore | Reconcile or document the gap before a clinic relies on the chain |
+| Audit chain gap | **Check and reconcile script added in the working tree.** The live VM still reports `auditChain: gap` (16 chain entries against 761 audit rows) until the operator runs it | Run `scripts/audit-chain.mjs --db <DB_PATH> --chain <dir>/chain.json --reconcile` on the VM, then confirm `/health?deep=1` reports `auditChain: valid` |
+
+Audit-chain reconcile on the VM, from `/home/ubuntu/veltruvia-repo` (confirm the paths
+from `DB_PATH` in `/home/ubuntu/veltruvia/app/.env` first):
+`node scripts/audit-chain.mjs --db /home/ubuntu/veltruvia/app/data/veltruvia.db --chain /home/ubuntu/veltruvia/app/data/chain.json --reconcile`.
+It archives `chain.json` to `chain.json.gap-<timestamp>` before writing, marks rebuilt
+blocks `recovered: true`, and exits 0 only when the new links verify.
 
 ### Distribution and trust
 
@@ -248,7 +254,7 @@ as done, are in **`OWNER-ACTIONS.md`**.
 | Share-link expiry re-probe | One probe against the deployed host is still owed. |
 | No WAF | A WAF service — money. |
 | PHI key on the same host | KMS/HSM — money. |
-| 2,152 inline styles, 11 style blocks | A ~2,000-edit rewrite. Plan exists in `docs/CSP-STYLE-MIGRATION.md`. |
+| Inline styles (S4) | Pass 1 done in the working tree: 483 HTML attributes converted. 1,621 static + 89 dynamic in JS and 11 style blocks remain. Plan: `docs/CSP-STYLE-MIGRATION.md`. |
 | One VM, RPO 24 h, RTO 4–8 h | A standby host — money. |
 | Production runs systemd, not the container | A deploy decision. I cannot reach the server. |
 | Certificate renewal + DuckDNS | DNS and certificate config. |
@@ -320,8 +326,9 @@ claimed. Each line names the section that holds the evidence.
    apps over the LAN (§5.3, §5.8).
 5. **Data residency is addressed.** Production runs on a Lightsail VM in Mumbai,
    and the database file sits on a disk the operator controls (§5.3, §5.4).
-6. **Testing depth is strong for a solo project.** Root suite 238/238 at 2.7.7,
-   bundle API suite 36/36, and 360 feature checks across four apps (§7.2).
+6. **Testing depth is strong for a solo project.** Root suite **248/248** at
+   2.7.13 (2026-12-17; previous 238/238 at 2.7.7), bundle API suite **42/42**,
+   and 360 feature checks across four apps (§7.2, §4.17).
 7. **Security testing found no authentication bypass.** ZAP active scanning passed
    120 rules, including SQL injection, XSS, SSRF, XXE and path traversal probes
    (§6.4).
@@ -356,11 +363,11 @@ which one is fatal for each purpose.
 | Single point of failure | One VM, one operator, no warm standby, RPO 24 hours, RTO 48 hours in the review's reading (this report says RTO 4–8 hours in §8.6; the longer figure is the outside bound) | §5.9, O3, §8.6 | A warm standby; a snapshot add-on first |
 | Unsigned Windows binaries | SmartScreen says "Unknown publisher". SHA-256 verification is a workaround, not a substitute | P4, §8.1 item 4 | An OV/EV code-signing certificate |
 | Multi-tenancy is not close | "Just add another tenant" is not a config flag and would be a large architectural lift | §8.4 v3.0, §8.6 | v3.0: per-tenant keys, storage and query boundary |
-| Some testing was not re-run at 2.7.13 | The root suite was last green at 2.7.7 and was not re-run at 2.7.13 here because dependencies were missing | §7.2, §11 | Install dependencies, run `npm test` at 2.7.13, record the result |
-| The live audit chain has a gap | `/health` reports `auditChain: gap` with 16 entries after the restore | §8.6 Reliability, §4.16 | Reconcile or document the gap before a clinic relies on the chain |
+| Some testing was not re-run at 2.7.13 | **Closed in the working tree.** Dependencies were installed and the suites ran on 2026-12-17: root 248/248, bundle 42/42 | §4.17, §7.2 | Nothing for this item; keep the result in the release notes |
+| The live audit chain has a gap | `/health` reports `auditChain: gap` with 16 entries after the restore. Check and reconcile script added in the working tree and tested; not yet run on the VM | §8.6 Reliability, §4.16, §4.17 | Run `scripts/audit-chain.mjs --reconcile` on the VM with the live paths |
 | Production and repository drift | Production runs systemd from a checkout, not the Docker container in the repo, so "deployed" and "in the repo" are separate claims | §5.5, §8.6 | Run the container in production, or delete it from the repo |
 | No WAF and no human pen test | Credential stuffing is slowed only by rate limits and TOTP; the ZAP runs are automated, not an assessor-led test | S5, §6.4, §8.1.1 | A WAF, and a scoped human pentest (`PENTEST-SCOPE.md`) |
-| CSP still allows inline styles | 2,152 inline style attributes and 11 style blocks accepted as a known medium risk | S4, §3.8.2 | Move styles to classes, then tighten the policy (`docs/CSP-STYLE-MIGRATION.md`) |
+| CSP still allows inline styles | Pass 1 in the working tree cut inline attributes from 2,193 to 1,710 (483 HTML attributes to 268 classes). 1,621 static + 89 dynamic in JS and 11 style blocks remain; the CSP header is unchanged | S4, §3.8.2, §4.17 | Finish passes 2–4, then tighten the policy (`docs/CSP-STYLE-MIGRATION.md`) |
 | Blockchain added risk without proportional value | The audit chain became the source of the most serious issue, and anchoring was later retired from the active architecture | §6.3, Appendix D | Decided: anchoring is retired; record the lesson |
 
 The review adds one correction of emphasis, not of fact: it reads the RTO as 48 hours,

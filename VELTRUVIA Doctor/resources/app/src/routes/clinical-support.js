@@ -10,6 +10,8 @@ import { db, writeAudit } from '../db/index.js';
 import { encryptPHI, decryptPHI, randomToken } from '../crypto.js';
 import { authenticate, requireRole } from '../middleware/auth.js';
 import { validate, asyncHandler } from '../middleware/validate.js';
+import { config } from '../config.js';
+import { loadReviewedDoseRanges, mergeDoseRanges, reviewedRangesPath } from '../clinical/dose-ranges.js';
 
 export const clinicalRouter = Router();
 
@@ -445,12 +447,23 @@ const dosageRanges = {
   },
 };
 
+// Pharmacist-reviewed entries load over the built-in table from
+// data/dose-ranges.reviewed.json (or DOSE_RANGES_REVIEWED_PATH). An entry
+// without reviewedBy + reviewedAt + source + unit is rejected, so an
+// un-reviewed value cannot silently turn a drug into "checked". Missing file
+// means zero reviewed drugs: today's behaviour, stated in the response.
+const reviewedRanges = loadReviewedDoseRanges(reviewedRangesPath(config.dbPath));
+if (reviewedRanges.warnings.length) {
+  console.warn('[CDS] reviewed dose ranges rejected: ' + reviewedRanges.warnings.join('; '));
+}
+const allDosageRanges = mergeDoseRanges(dosageRanges, reviewedRanges);
+
 clinicalRouter.post('/dosage-check', authenticate, requireRole('doctor', 'admin'),
   validate(dosageSchema),
   asyncHandler(async (req, res) => {
     const { medication, dosage, frequency, patientWeight, patientBsa, age } = req.valid;
     const medLower = medication.toLowerCase().trim();
-    const ref = dosageRanges[medLower];
+    const ref = allDosageRanges[medLower];
 
     const alerts = [];
     let reference = null;
@@ -508,7 +521,10 @@ clinicalRouter.post('/dosage-check', authenticate, requireRole('doctor', 'admin'
       ok: true,
       checked: Boolean(ref),
       coverage: {
-        drugs: Object.keys(dosageRanges).length,
+        drugs: Object.keys(allDosageRanges).length,
+        staticDrugs: Object.keys(dosageRanges).length,
+        reviewedDrugs: reviewedRanges.reviewedDrugs,
+        reviewedAsOf: reviewedRanges.reviewedAsOf,
         rulesAsOf: DOSAGE_RULES_AS_OF,
         note: ref ? undefined : 'This drug is outside the reference table; no dose check was performed.',
       },
@@ -584,7 +600,7 @@ clinicalRouter.delete('/allergies/:id', authenticate, requireRole('doctor', 'adm
 clinicalRouter.get('/drug-info/:name', authenticate, requireRole('doctor', 'admin'),
   asyncHandler(async (req, res) => {
     const name = req.params.name.toLowerCase().trim();
-    const info = dosageRanges[name];
+    const info = allDosageRanges[name];
 
     // Also check interactions in the DB
     const interactions = await db.prepare(`
