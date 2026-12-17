@@ -1,8 +1,8 @@
 # Appendix D — Every app and what it actually contains
 
-An inventory built from the source and the docs rather than from memory, at product version **2.7.7.** The Server bundle is canonical and is mirrored into the three clients, so a feature described here exists in four byte-identical bundles unless it is web-only.
+An inventory built from the source and the docs rather than from memory, at product version **2.7.13.** The Server bundle is canonical and is mirrored into the three clients, so a feature described here exists in four byte-identical bundles unless it is web-only.
 
-This is a source-and-docs inventory: the running apps were not clicked through. A few capabilities exist only as mounted API surface rather than a visible screen — the breach-incident register, HIPAA role and retention admin, DICOM STOW and 837P export, and the FHIR AllergyIntolerance write. Some screens also differ between the desktop build and the deployed build, because the newest client changes are not deployed yet.
+This is a source-and-docs inventory: the running apps were not clicked through. A few capabilities exist only as mounted API surface rather than a visible screen — the breach-incident register, HIPAA role and retention admin, DICOM STOW and 837P export, and the FHIR AllergyIntolerance write. The live VM runs 2.7.13; the GitHub release for 2.7.13 was not confirmed at the time of writing.
 
 ## D.1 The system at a glance
 
@@ -41,7 +41,7 @@ This is a source-and-docs inventory: the running apps were not clicked through. 
 
 ### Clinical and records API (routers mounted in `src/app.js`)
 
-Twenty-seven router modules across twenty-eight `/api` mounts: `auth`, `email-otp` (`/api/auth/otp`), `sync`, `schedule`, `rx` (prescriptions), `cds` (interactions/allergy/dosage), `features` (notes, chemo, protocols, referrals, documents, adherence, outcomes, export/erase), `clinical` (scoring), `tb` (tumour board), `care` (care-ops), `ops` (admin ops), `interop` (DICOM STOW, 837P), `telehealth`, `fhir`, `hl7`, `eprescribe`, `hipaa`, `breach`, `x` (attachments, trends, lab reference ranges), `images`, `admin` (core plus dashboard), `team`, `push`, `email`, `billing`/`nccn`/`reports`, `docs` (OpenAPI).
+Twenty-nine route files, 29 `/api` mounts and 235 handlers: `auth`, `email-otp` (`/api/auth/otp`), `sync`, `schedule`, `rx` (prescriptions), `cds` (interactions/allergy/dosage), `features` (notes, chemo, protocols, referrals, documents, adherence, outcomes, export/erase), `clinical` (scoring), `tb` (tumour board), `care` (care-ops), `ops` (admin ops), `interop` (DICOM STOW, 837P), `telehealth`, `fhir`, `hl7`, `eprescribe`, `hipaa`, `breach`, `x` (attachments, trends, lab reference ranges), `images`, `admin` (core plus dashboard), `team`, `push`, `email`, `billing`/`nccn`/`reports`, `docs` (OpenAPI).
 
 ### Interop and compliance
 
@@ -109,7 +109,7 @@ Twenty-seven router modules across twenty-eight `/api` mounts: `auth`, `email-ot
 - **FACT-Br** quality-of-life survey (0–4 per statement, past 7 days).
 - **Treatment plan** and **visits** views pushed from the doctor.
 - **Appointments**: available-slot booking by date with type and notes, "My appointments", cancel, and separate appointment requests (follow-up, MRI review, lab review, treatment planning, emergency, teleconsult).
-- **Appointment reminders on a tablet**: the Android app is the tablet app. It has no Web Push, so the server's hourly reminder scan cannot reach it; instead the app schedules its own OS alarm one day before each upcoming appointment (LocalNotifications, ids 2000+). Alarms are re-armed every time the app opens, returns to the foreground, or reminders are switched on. An appointment booked less than a day ahead now fires two hours before (ten minutes before, if it is sooner than that) instead of getting no alarm; before this change it was skipped. This change is in the working tree, not in a release or an APK yet. Not verified on a real tablet — no APK has been installed. See §8.6.1 for what is still missing.
+- **Appointment reminders on a tablet**: the Android app is the tablet app. It has no Web Push, so the server's hourly reminder scan cannot reach it; instead the app schedules its own OS alarm one day before each upcoming appointment (LocalNotifications, ids 2000+). Alarms are re-armed every time the app opens, returns to the foreground, or reminders are switched on. An appointment booked less than a day ahead now fires two hours before (ten minutes before, if it is sooner than that) instead of getting no alarm; before this change it was skipped. The fixes are in 2.7.13 and the APK manifest now declares `SCHEDULE_EXACT_ALARM` and `USE_EXACT_ALARM`. Not verified on a real tablet — no APK has been installed. See §8.6.1 for what is still missing.
 - **Prescriptions**: list, self-reported meds, adherence check-off with dose-time reminders (native scheduled notifications on Android), refill requests.
 - **Messages** to the care team.
 - **Video call**: join room, waiting room, mute/camera/end.
@@ -132,7 +132,7 @@ Twenty-seven router modules across twenty-eight `/api` mounts: `auth`, `email-ot
 
 ## D.6 Web surfaces
 
-- **`/` (Doctor web portal)** — the same UI as the desktop Doctor app in a browser, including login/register, RBAC, sessions, retention, break-glass, 2FA coverage, lab reference ranges, FHIR server panels.
+- **`/` (Doctor web portal)** — since 2.7.11, a browser request is redirected to `download.html`; the Doctor console is a desktop app. The desktop build still has login/register, RBAC, sessions, retention, break-glass, 2FA coverage, lab reference ranges and FHIR server panels.
 - **`/admin.html`** — metrics dashboard (users, active users, sessions, audit events over 7 days, logins in 24 h, uptime), 30-day activity chart, top actions, system health, storage; first-run setup status and patient CSV import; backup list with "verify newest backup"; account approve/deactivate; audit search and CSV export.
 - **`/verify.html`** — local SHA-256 checksum verification of downloaded installers (the file is never uploaded, nothing leaves the browser) and a ledger verifier. Both halves work in this build: the ledger side reads `/api/blockchain/blocks` and `/status` and re-checks every inter-block link in the browser.
 - **`/blockchain.html`** — chain explorer view; its `/api/blockchain/{status,verify}` calls are served in this build, so the badge, entry count and hash lookup return real data.
@@ -144,13 +144,13 @@ Twenty-seven router modules across twenty-eight `/api` mounts: `auth`, `email-ot
 
 ## D.7 Mobile apps
 
-Capacitor Android shells for **Patient** (`com.veltruvia.patient`) and **Lab** (`com.veltruvia.lab`). They load the same web portal, talk to the server over HTTPS with a bearer token, bake in an API base at build time, and expose a ⚙ button to change the server address. Release APKs are signed with the project keystore.
+Capacitor Android shells for **Patient** (`com.veltruvia.patient`) and **Lab** (`com.veltruvia.lab`). They load the same web portal, talk to the server over HTTPS with a bearer token, bake in an API base at build time (since 2.7.12 the default is the live server), and expose a ⚙ button to change the server address. Release APKs are signed with the project keystore.
 
 ---
 
 ## D.8 Cross-cutting features
 
-- **Cloud-first connection** (current code): explicit `VELTRUVIA_SERVER_URL` → saved `config/server-config.json` → cloud probe → LAN scan → embedded backend (Doctor only) → thin client.
+- **Cloud-first connection** (current code): explicit `VELTRUVIA_SERVER_URL` → saved `config/server-config.json` → cloud probe → LAN scan → embedded backend (Doctor only) → thin client. Since 2.7.12 the installed apps default to the live server on first launch.
 - **Secure local store** (AES-GCM in the renderer) mirroring every `cc_*` write to `/api/sync`, with an offline queue.
 - **Audit chain forwarding** from desktop clients (metadata and hashes only) into the server chain.
 - **E-mail/OTP, web-push, QR pairing** for phone↔desktop pairing.
@@ -162,10 +162,10 @@ Capacitor Android shells for **Patient** (`com.veltruvia.patient`) and **Lab** (
 
 ## D.9 What is in the code but not reachable
 
-Each claim above was re-checked against the 2.7.5 source and a running server on 2026-12-06; the delivery items in D.8 were checked against the 2.7.7 tree on 2026-12-11. The inventory is corrected where it disagreed; this section keeps the discrepancies on the record.
+Each claim above was re-checked against the 2.7.5 source and a running server on 2026-12-06; the delivery items in D.8 were checked against the 2.7.7 tree on 2026-12-11 and the 2.7.13 tree on 2026-12-16. The inventory is corrected where it disagreed; this section keeps the discrepancies on the record.
 
 - **The audit chain had no HTTP endpoint — fixed in the working tree.** `src/app.js` used to mount twenty-eight `/api` routers and none of them was a blockchain router, so `/api/blockchain/{status,blocks,verify}` returned `404 {"error":"Endpoint not found"}`. `src/routes/blockchain.js` now mounts on `/api/blockchain` with its own rate limit and returns metadata and hashes only; a block's `data` (action, actor, target) is never sent. Checked against a running server on 2026-12-11: status 200, blocks 200, verify `true` for a real hash and 400 for a bad one. The paragraph below records what the source used to do. `src/blockchain/index.js` exposes `recordAudit`, `verifyRecord`, `snapshot` and `getStats` only — no `verify`. The desktop shims do define `/api/blockchain/stats` and `/api/blockchain/verify` (`electron/main-doctor.js:111,116`, `main-lab.js:106`), but those checks sit after the generic `if (pathname.startsWith('/api/'))` pass-through in `serveStatic`, so Express answers first and the handlers never run. Live result: `/api/blockchain/blocks`, `/status` and `/verify` all return `404 {"error":"Endpoint not found"}`. Chain health is therefore visible only in `/health` (`auditChain: valid | gap | invalid`, `auditEntryCount`).
 - **The chain is not anchored to a public network.** Sepolia anchoring was retired; the chain is a local `chain.json` (`network: veltruvia-local-file`, `chainId: local`). The hash-only guard is real and still enforced.
 - **Two ledger screens depended on the missing endpoint — now served.** `/verify.html` and `/blockchain.html` both fetch `/api/blockchain/*`; both can render a chain in this build. Neither page was viewed in a browser after the router landed.
-- **Router inventory.** The earlier draft of D.2 listed 23 names and omitted `clinical`, `tb`, `care` and `ops`, while including `blockchain`, which was not mounted. At 2.7.7 that was 27 modules over 28 mounts; this build adds `blockchain.js`, so it is 28 modules over 29 mounts and 230 handlers.
+- **Router inventory.** The earlier draft of D.2 listed 23 names and omitted `clinical`, `tb`, `care` and `ops`, while including `blockchain`, which was not mounted. At 2.7.13 that is 29 route files over 29 mounts and 235 handlers; `blockchain.js` is one of them.
 - **The update path is reviewed, not observed.** No Windows machine or phone was available here, so no installed app was seen taking an update. The feeds exist on the release and the code path is checked; that is weaker than watching it happen, and it is written down as weaker.

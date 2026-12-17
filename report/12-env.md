@@ -1,6 +1,6 @@
 # Appendix C — Environment variables the code reads
 
-58 distinct variables, extracted from `process.env.*` across the Server bundle at v2.7.7 (was 45 at 2.7.1). Most are optional; the two that are required in production are `JWT_SECRET` and `PHI_ENCRYPTION_KEY`. Four that the earlier editions listed are gone because the code that read them is gone: `ANCHOR_DRIFT_GRACE_MIN`, `ANCHOR_PRIVATE_KEY`, `BLOCKCHAIN_MODE` and `SEPOLIA_RPC_URL` — anchoring was retired and the chain is a local file.
+56 distinct variables in `src/`, extracted from `process.env.*` across the Server bundle at v2.7.13; 58 if the Electron-only `VELTRUVIA_DATA_DIR` and `VELTRUVIA_SERVER_URL` are counted (was 45 at 2.7.1). Most are optional; the two that are required in production are `JWT_SECRET` and `PHI_ENCRYPTION_KEY`. Four that the earlier editions listed are gone because the code that read them is gone: `ANCHOR_DRIFT_GRACE_MIN`, `ANCHOR_PRIVATE_KEY`, `BLOCKCHAIN_MODE` and `SEPOLIA_RPC_URL` — anchoring was retired and the chain is a local file.
 
 | Variable | Variable | Variable |
 |---|---|---|

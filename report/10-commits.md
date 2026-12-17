@@ -1,6 +1,6 @@
 # Appendix A — Every commit in the v2 history
 
-324 commits. The numbered table below is the first 206, newest first, as published in the v2.7.0 edition; the sections after it carry every commit that came later. This is the raw record the rest of this report is built from.
+351 commits. The numbered table below is the first 206, newest first, as published in the v2.7.0 edition; the sections after it carry every commit that came later. This is the raw record the rest of this report is built from.
 
 | # | Date | Commit | Subject |
 |---|---|---|---|
@@ -342,3 +342,38 @@
 | `99010e4` | 2026-12-01 | Clear all dependency advisories and record a restore drill |
 | `a2f7692` | 2026-12-01 | Rate 2.7.1 at 8.1 and record why the number moved |
 | `fbae00a` | 2026-12-01 | Stop the site and the login card from showing versions that are not running |
+
+
+### 2.7.8 → 2.7.13 (2026-12-14 → 2026-12-16)
+
+26 commits, oldest first. These are the commits that produced 2.7.8, 2.7.9, 2.7.10,
+2.7.11, 2.7.12 and 2.7.13.
+
+| Commit | Date | Subject |
+|---|---|---|
+| `b2fffcb` | 2026-12-14 | Release workflow: default tag input is v2.7.8 |
+| `1e84f36` | 2026-12-14 | Merge imaging scans and reports in patient profile; remove top-level Imaging nav; update invoice/print and video signaling |
+| `7e53f21` | 2026-12-14 | Add invoice delete endpoint and tax/discount prompts; delete button in billing UI |
+| `a65926b` | 2026-12-14 | Bump product version to 2.7.9 so the release tag matches the manifests |
+| `014d991` | 2026-12-15 | Track adaptive launcher icons and bump version to 2.7.10 |
+| `c7daba5` | 2026-12-15 | Site release pages: point to v2.7.10 and refresh checksums |
+| `1f94f5f` | 2026-12-15 | Remove the hard-coded duckdns server address from apps, scripts, docs and workflows |
+| `b833f7c` | 2026-12-15 | Bump product version to 2.7.11 for the release without the hard-coded server address |
+| `6435190` | 2026-12-15 | Block the Doctor web UI in browsers; send them to the download page |
+| `5ff70b4` | 2026-12-15 | Site release pages: point to v2.7.11 and refresh checksums |
+| `c3c679a` | 2026-12-15 | Release workflow: use Node 24 versions of artifact and release actions |
+| `a17cbfd` | 2026-12-15 | Bump product version to 2.7.12 for the release with updated workflow actions |
+| `f2a5e9e` | 2026-12-15 | Add AI-era plan report and ignore local AI working copy |
+| `bda31be` | 2026-12-15 | Bake live server URL (https://veltruvia.duckdns.org) into all apps and APK build script |
+| `0030202` | 2026-12-16 | Keep doctor accounts safe during updates: safe VM updater, backup recovery script, and move desktop data out of the install folder |
+| `e95fc4d` | 2026-12-16 | Make doctor appointment confirmation hit the right request and tell the patient |
+| `467fcde` | 2026-12-16 | Open the patient profile when a doctor clicks a weekly appointment. |
+| `b86176f` | 2026-12-16 | Restore patient and lab stores with the database, and back them up before updates |
+| `4943c40` | 2026-12-16 | Rebuild patient and lab logins from synced records and include stores in backups |
+| `93f2715` | 2026-12-16 | Keep newer live DB when recovery backup has fewer users |
+| `ad98d21` | 2026-12-16 | Add script for fresh database with old data archived |
+| `9da3da7` | 2026-12-16 | Fix 15 data-safety, login, sync and recovery problems |
+| `fc193c2` | 2026-12-16 | Skip missing runtime files in update and recovery scripts |
+| `6520cb5` | 2026-12-16 | Fix schedule save and desktop session restore |
+| `436578e` | 2026-12-16 | Update lab mobile package lock after dependency install |
+| `ad6f33f` | 2026-12-16 | Bump product version to 2.7.13 |

@@ -18,7 +18,7 @@ There is also `scripts/guard-canonical.mjs`, installed as a pre-commit hook, whi
 
 | Suite | Count | What it covers |
 |---|---|---|
-| Root suite (`npm test`) | **238 / 238, 0 fail** at 2.7.7; 30 files | Hardening, imaging, anomaly scan, offsite backup, heartbeat, TOTP replay, artifact versions, session caps (with a real 63-second idle wait), anchor health, CDS coverage, version labels, clinical scoring, alerting, accessibility contrast, drug catalogue |
+| Root suite (`npm test`) | **238 / 238, 0 fail** at 2.7.7; 30 files. Not re-run at 2.7.13 in this workspace: the sandbox is missing `dotenv` and `jsdom` | Hardening, imaging, anomaly scan, offsite backup, heartbeat, TOTP replay, artifact versions, session caps (with a real 63-second idle wait), anchor health, CDS coverage, version labels, clinical scoring, alerting, accessibility contrast, drug catalogue |
 | Bundle API suite | **36 / 36** | API behaviour of the shipped bundle |
 | Feature verification (`verify-app.mjs`) | **90 checks per app — 360 / 360 across all four** | Every feature, per role, over live HTTP |
 | Auth flows (`pentest:auth`) | **35 pass / 0 warn / 0 fail / 0 skip** | Real TTL waits, mail sink, replay |
@@ -52,19 +52,19 @@ Rules I now treat as non-negotiable, all learned the hard way:
 
 ## 7.4 The code, measured
 
-Measured at v2.7.7 on 11 December 2026.
+Measured at v2.7.13 on 16 December 2026.
 
 | Thing | Count |
 |---|---|
-| Route files | 28 |
-| HTTP handlers | 230 |
-| Server source files | 62 |
-| Server source lines | 19,106 |
-| Page JS modules | 13 files, 9,049 lines |
-| HTML pages | 2,778 lines |
-| Env vars read by code | 58 |
-| Test files (root) | 29 |
-| Governance docs | 3,337 lines |
+| Route files | 29 |
+| HTTP handlers | 235 |
+| Server source files | 63 |
+| Server source lines | 19,359 |
+| Page JS modules | 13 files, 9,390 lines |
+| HTML pages | 2,784 lines |
+| Env vars read by code | 56 in `src`; 58 including Electron |
+| Test files (root) | 30 |
+| Governance docs | 3,935 lines |
 
 Route files, by name, because the list is the product:
 
@@ -94,7 +94,7 @@ Two Capacitor 8 shells, `mobile/patient` and `mobile/lab`. They are build target
 - `npm run apk:patient` copies the shared UI into `mobile/patient/www`, syncs, then runs Gradle when an `android/` project and the SDK are present.
 - Nothing in `mobile/` is deployable on its own.
 - Release APKs are signed in CI from repository secrets; only the signed `app-release.apk` is publishable.
-- Version stamped per release (checked-in Gradle files still read 2.6.8 / versionCode 20608; `scripts/gradle-stamp.mjs` rewrites them in CI — 2.7.1 stamps versionName 2.7.1 / versionCode 20701).
+- Version stamped per release. The checked-in Gradle files read `versionName "2.7.13"` / `versionCode 20712`; `scripts/gradle-stamp.mjs` rewrites `versionCode` to 20713 in CI. The release build also adds `SCHEDULE_EXACT_ALARM` and `USE_EXACT_ALARM` to the manifest so reminders can be exact.
 - Real OS-level alarms via LocalNotifications, so reminders fire with the app closed.
 - Session refresh swapped in from a response header, so active users are not logged out monthly.
 

@@ -46,8 +46,10 @@ Zero critical. The critical one that was there earlier (`proxy-addr`) was patche
 
 This list was written forward-looking, and four of its items have since shipped: **2.7.2**,
 **2.7.5** (Doctor carries the backend), **2.7.6** (the update feeds) and **2.7.7** (the
-release that carries them). It is kept in the order it was written, because the order is
-the argument, and each item says what actually happened.
+release that carries them). **2.7.8 to 2.7.13** then fixed the delivery and data-safety
+gaps a pilot clinic would hit first, including the live VM update, recovery and store
+restore paths. The list is kept in the order it was written, because the order is the
+argument, and each item says what actually happened.
 
 **v2.7.1 — done, and it was not just the release loop.** It shipped the four fixes a hostile read of this report demanded: browser sessions capped (30 min idle / 12 h absolute, revoked on idle), `/health/anchor` plus a drift cron script, strict-by-default anomaly scanning, and `checked: false` with a dated, static-labelled CDS. It also closed the loop it was planned for: 13 assets published, site regenerated from the release, 10 checksums on the verify page, hero and changelog no longer advertising an older tag.
 
@@ -92,6 +94,12 @@ the argument, and each item says what actually happened.
 | **v2.7.5** | 2026-12-04 | Doctor ships the backend; same-origin download proxy with fallback — published |
 | **v2.7.6** | 2026-12-10 | All four update feeds uploaded and matched to real filenames; Android job and workflow repaired — published |
 | **v2.7.7** | 2026-12-10 | The release that carries it: 15 assets, site changelog and checksums regenerated, APK links moved forward — published |
+| **v2.7.8** | 2026-12-14 | Desktop e-mail verification and storage note fixed — published |
+| **v2.7.9** | 2026-12-14 | Invoice delete, imaging merge, invoice/print and video updates — published |
+| **v2.7.10** | 2026-12-15 | Adaptive launcher icons tracked for Android — published |
+| **v2.7.11** | 2026-12-15 | Hard-coded server removed from docs and code, Doctor web UI blocked — published |
+| **v2.7.12** | 2026-12-15 | Live server URL baked into apps, Node 24 release actions — published (run #34) |
+| **v2.7.13** | 2026-12-16 | Data-safety, login, sync and recovery fixes — live on the VM; GitHub release pending |
 
 ## 8.6 The complete weakness ledger
 
@@ -139,7 +147,8 @@ and it says who or what has to move for it to close.
 | Deployed ≠ in the repo | Production runs systemd and a checkout, not the Docker container in the repo; the two are separately verifiable claims | Run the container in production, or delete it from the repo |
 | Two renewal moving parts (O4) | Certificate renewal and DuckDNS are separate pieces where one would do | One managed DNS + certificate pair |
 | A failed deploy can brick the service (O5) | Restore-from-backup is the only rollback | A blue/green or image-tag rollback |
-| Data loss (O1) | Mitigated, not eliminated, by the freshness guard and offsite key custody | A restore drill on a timer, not on memory |
+| Data loss (O1) | Mitigated, not eliminated, by the freshness guard, the pre-update snapshot and offsite key custody | A restore drill on a timer, not on memory |
+| Audit chain gap | `/health` on the live VM after the 2.7.13 update reported `auditChain: gap` with 16 entries after the restore | Reconcile or document the gap before a clinic relies on the chain |
 
 ### Distribution and trust
 
@@ -147,7 +156,7 @@ and it says who or what has to move for it to close.
 |---|---|---|
 | Unsigned Windows binaries (P4) | SmartScreen says "Unknown publisher"; SHA-256 verification on `verify.html` is a workaround | An OV/EV code-signing certificate |
 | Nothing installed, ever | No installer has been run, no APK installed, no auto-update observed. The update code path is reviewed, not proven | A clean machine and a real tablet, once each, with the result written down |
-| Deployed build drifts from the repo | The newest client changes are not in the deployed build, so the running screens and the shipped code disagree | A deploy of the current commit, then re-run the smoke test |
+| Deployed build drifts from the repo | 2.7.13 is deployed on the live VM. The GitHub release for 2.7.13 was not confirmed at the time of writing | Publish the 2.7.13 release, then re-run the smoke test |
 | Version-label fragility | A 7.0.2–7.0.4 typing mistake and a 63-character "SHA-256" both slipped through before guards caught them | The guards are now in the suite; the lesson is that labels need tests too |
 
 ### Business and compliance blockers
@@ -175,7 +184,7 @@ and it says who or what has to move for it to close.
 | API-only surfaces | The breach-incident register, HIPAA role and retention admin, DICOM STOW, 837P export and FHIR AllergyIntolerance write exist as mounted endpoints, not visible screens | A screen per surface, or stop advertising them |
 | Audit chain had no endpoint | **Fixed in the working tree.** `/api/blockchain/{status,blocks,verify}` now serve chain metadata and SHA-256 hashes. A block's `data` never leaves the server, because it holds the audit action, actor and target. Checked against a running server: status 200, blocks 200, verify `true` for a real hash, 400 for a bad one, and 404 before the fix | Deploy it, then open the two pages |
 | Inventory checked from source | Counts and routes were re-checked from source and a running server, not by clicking through the apps, so some advertised flows are unverified end to end | A click-through pass, recorded |
-| 58 environment variables | A wide configuration surface that is easy to misconfigure | Fewer variables with defaults, and a config check on boot |
+| 56 environment variables in `src` (58 including Electron) | A wide configuration surface that is easy to misconfigure | Fewer variables with defaults, and a config check on boot |
 
 ### 8.6.1 Appointment reminders on a tablet
 
@@ -258,11 +267,11 @@ as done, are in **`OWNER-ACTIONS.md`**.
 | Apps not containerised | Container work. |
 | API-only surfaces (breach register, HIPAA admin, DICOM STOW, 837P, FHIR allergy write) | A screen per surface. |
 | Inventory checked from source, not by clicking | A device click-through pass. |
-| 58 environment variables | A boot-time config check. |
+| 56 environment variables | A boot-time config check. |
 
 ## 8.7 The honest closing note
 
-Three months, one person, 324 commits, four apps, 230 endpoints, 58 env vars, 3,337 lines of governance, 1,008 audit events on a public chain that should never have carried identifiers.
+Three months, one person, 351 commits, four apps, 235 endpoints, 56 env vars in `src`, 3,935 lines of governance, 1,008 audit events on a public chain that should never have carried identifiers.
 
 The split in §8.6 is the whole story of the score. Nearly every engineering
 weakness is measured, dated and scheduled — the risk register even enforces that

@@ -12,7 +12,7 @@ A new reader should be able to open the repository and know what each root file 
 | `RELEASE-NOTES-2.6.9.txt` | Notes for the size and publish-safety work that 2.7.0 carries |
 | `RELEASE-NOTES-2.7.1.txt` | Notes for 2.7.1: session caps, anchor health, strict-by-default scan, CDS honesty — and what deliberately is not in it |
 | `RELEASE-NOTES-2.7.5.txt` | Notes for 2.7.5: Doctor ships the backend, same-origin downloads, PWA banner removed |
-| — | 2.7.6 and 2.7.7 have no notes file in the tree: their GitHub releases carry the auto-generated changelog, which is the honest statement of their scope |
+| — | 2.7.6, 2.7.7 and 2.7.8–2.7.13 have no notes file in the tree: their GitHub releases carry the auto-generated changelog, which is the honest statement of their scope |
 | `SECURITY.md` | How to report a vulnerability, and what is in scope |
 | `ACCESS-CONTROL.md` | Roles, permissions, and the admin approval workflow |
 | `CERT-PATH.md` | Code-signing certificate path and the trust chain |
@@ -58,8 +58,8 @@ VELTRUVIA <Role>/
     electron-builder.json  packaging config (identical across all four)
 ```
 
-`scripts/` holds the operational surface: `verify-app.mjs`, `feature-sweep.mjs`, `measure-bundle.mjs`, `write-build-info.mjs`, `check-parity.mjs`, `seed-imaging.mjs`, `offsite-backup.mjs`, `verify-backup.mjs`, `restore-backup.mjs`, `rotate-secrets.mjs`, `wipe-accounts.mjs`, `audit-anomaly.mjs`, `anomaly-alert.mjs`, `check-anchor-drift.mjs`, `uptime-heartbeat.mjs`, `sepolia-replay.mjs`, `audit-rxnorm-cui.mjs`, `enrich-drug-labels.mjs`, `build-apk.mjs`, `gradle-stamp.mjs`, `check-cert-expiry.mjs`, `fetch-changelog.mjs`, `guard-canonical.mjs`, `install-hooks.mjs`, `deploy-hardened.sh`, and the `pentest/` folder.
+`scripts/` holds the operational surface: `verify-app.mjs`, `feature-sweep.mjs`, `measure-bundle.mjs`, `write-build-info.mjs`, `check-parity.mjs`, `seed-imaging.mjs`, `offsite-backup.mjs`, `verify-backup.mjs`, `restore-backup.mjs`, `rotate-secrets.mjs`, `wipe-accounts.mjs`, `audit-anomaly.mjs`, `anomaly-alert.mjs`, `check-anchor-drift.mjs`, `uptime-heartbeat.mjs`, `sepolia-replay.mjs`, `audit-rxnorm-cui.mjs`, `enrich-drug-labels.mjs`, `build-apk.mjs`, `gradle-stamp.mjs`, `check-cert-expiry.mjs`, `fetch-changelog.mjs`, `guard-canonical.mjs`, `install-hooks.mjs`, `deploy-hardened.sh`, `vm-update-safe.sh`, `vm-recover-doctors.sh`, `vm-fresh-db.sh`, and the `pentest/` folder.
 
 `contracts/` is a Hardhat project: `AuditTrail.sol`, deploy script, four passing tests, plus `drug-labels-extra.txt` used by the label enrichment script.
 
-`tests/` is the root suite (30 files, **238 tests**, run at 2.7.7 on 2026-12-11: 238 pass, 0 fail). `reports/` holds the audit evidence: ratings (`PROJECT-RATING-v2.7.2.md` is the most recent one), the Sepolia replay JSON, the disclosure pack, ZAP output, RxNorm audit, pentest results. `site/` is the static site. `mobile/` holds the two Capacitor build targets.
+`tests/` is the root suite (30 files; the last recorded run at 2.7.7 on 2026-12-11 was **238 pass, 0 fail**). It was not re-run at 2.7.13 in this workspace because the sandbox is missing `dotenv` and `jsdom`. `reports/` holds the audit evidence: ratings (`PROJECT-RATING-v2.7.2.md` is the most recent one), the Sepolia replay JSON, the disclosure pack, ZAP output, RxNorm audit, pentest results. `site/` is the static site. `mobile/` holds the two Capacitor build targets.

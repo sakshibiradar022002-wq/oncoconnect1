@@ -12,11 +12,11 @@ If you want the bad news first, §8.6 is the complete weakness ledger: every
 clinical, security, operational, distribution, compliance, architectural and
 feature gap the report admits, in one table set, with what would close each one.
 
-It covers the whole arc: the first HealthIO/OncoConnect line in August 2026, the reset into VELTRUVIA in September, every 2.x release, the cloud from Vercel and Render to a real Lightsail VM in Mumbai, and finally **v2.7.7** — the release that is published, verified and live on the website.
+It covers the whole arc: the first HealthIO/OncoConnect line in August 2026, the reset into VELTRUVIA in September, every 2.x release, the cloud from Vercel and Render to a real Lightsail VM in Mumbai, and finally **v2.7.13** — the current release, running live on the VM, with the GitHub release still pending at the time of this edition.
 
-**This edition is v2.7.7, and it corrects the record.** The 7.0.2–7.0.4 numbers that
+**This edition is product version 2.7.13; the report edition label stays 2.7.7** in `docs/VERSIONS.md`, because the report edition and the product version are separate labels. The 7.0.2–7.0.4 numbers that
 briefly sat in the manifests were a typing mistake, recorded in `docs/VERSIONS.md`; the
-correct line is 2.7.x, and 2.7.7 is the version on all six manifests and in `GET /health`.
+correct line is 2.7.x, and 2.7.13 is the version on all six manifests and in `GET /health`.
 The hardening work published under 7.0.3 is still what it was — encrypted reset tokens,
 fatal migrations, versioned schema migrations, thin clients with no bundled `src/`,
 argon2id with rehash-on-login, a PHI key ring, an allowlist on every logged field, a
@@ -29,6 +29,12 @@ the six releases that came after 2.7.1: **2.7.2** (the two advisories, the care 
 (the updater feeds actually shipped) and **2.7.7** (the release that carries all of it).
 There is no 2.7.3 or 2.7.4: the work in between was version-bump churn on the download
 page, not a release.
+
+Then **2.7.8 to 2.7.13** closed the gaps a pilot clinic would hit first: desktop
+e-mail verification, invoice delete and imaging merge, adaptive Android icons, the
+Doctor web UI redirect, a live-server default in installed apps, and — in
+2.7.13 — the data-safety, login, sync and recovery work that followed the live VM
+data loss. Section 4.11 to 4.16 records each release in detail.
 
 # The short version
 
@@ -47,34 +53,38 @@ If you only read one page, read this one.
 - **2.7.5** stopped shipping a second program: Doctor starts the backend itself, headlessly, keeps it running after the window closes, and starts it at login. The same release put the download page on a same-origin `/dl` proxy with a fallback to the previous release, because a cross-origin download link that a browser blocks is a dead button.
 - **2.7.6** made auto-update work for every build: all four `latest-*.yml` feeds are uploaded, the dashed filenames electron-builder actually emits are the ones matched, the Android job prepares its web payload before `cap add`, and a failing workflow step stops hiding its exit code.
 - **2.7.7** is the release that carries all of it — six manifests at 2.7.7, installers, portable zips and both APKs published, and the changelog, checksums and APK links regenerated from the release itself rather than typed by hand.
+- **2.7.8 to 2.7.12** fixed the desktop e-mail code field, added invoice delete and imaging merge, tracked adaptive Android icons, blocked the Doctor web UI in browsers, removed the hard-coded server address from docs and then baked a live-server default into installed apps, and moved the release workflow to Node 24 actions. Release run #34 from `bda31be` finished green in 25 m 51 s.
+- **2.7.13** is the data-safety release. The VM update script now snapshots the DB, patient/lab stores and chain before installing source; recovery keeps a newer live DB when a backup has fewer users; patient/lab stores are included in backups and restores; a stale login store heals from `kv_store`; an unreadable encrypted store is never overwritten; the offline queue is encrypted and owner-gated; appointment confirmation targets the right row and notifies the patient; schedule save normalises numeric fields and shows the real server error; and desktop session restore requires a live server session. The live VM runs 2.7.13 with 9 doctors and 9 patients, and `/health` reports `db:true`, `auditEntries:761`, `auditChain:gap` with 16 entries.
 
-The honest score I gave myself at 2.6.8 was **7.8 / 10**; 2.7.0 was plumbing and did not move it; 2.7.1 was **8.1 / 10**, because the parts that were only quiet became checkable; **2.7.2 is 8.5 / 10**, with both advisories gone and the care gaps closed. 2.7.5–2.7.7 are packaging and release work and do not move the number. The other half of that sentence has not changed: it is genuinely good for one clinic and one operator, and not yet a regulated multi-tenant product.
+The honest score I gave myself at 2.6.8 was **7.8 / 10**; 2.7.0 was plumbing and did not move it; 2.7.1 was **8.1 / 10**, because the parts that were only quiet became checkable; **2.7.2 is 8.5 / 10**, with both advisories gone and the care gaps closed. 2.7.5–2.7.7 are packaging and release work, and 2.7.8–2.7.13 are fixes and data-safety work; they do not move the number. The other half of that sentence has not changed: it is genuinely good for one clinic and one operator, and not yet a regulated multi-tenant product.
 
 # The numbers I can defend
 
-Measured from this checkout on **11 December 2026** at v2.7.7, unless the row says
+Measured from this checkout on **16 December 2026** at v2.7.13, unless the row says
 otherwise. Rows that come from an earlier measurement name the date, because a number
 carried forward is a weaker claim than a number measured today.
 
 | Measure | Value | Where it comes from |
 |---|---|---|
-| Commits in the history | 324 | `git rev-list --count HEAD` |
-| Commits since the v2.7.2 tag | 42 | `git log --oneline v2.7.2..HEAD \| wc -l` |
-| Diff for those 42 commits | 216 files, +30,261 / −1,405 | `git diff --shortstat v2.7.2..HEAD` |
-| Version tags | 19 local, 8 published since 2.7.0 | `git tag` |
-| Server source | 63 files, 19,106 lines | `find … src -name '*.js'` |
-| HTTP handlers | 230, across 29 route files | `grep '<name>Router\.(get\|post\|put\|patch\|delete)('` |
-| Page JavaScript | 9,049 lines in 13 page modules | `public/js/page/*.js` |
-| HTML pages | 2,778 lines | `public/*.html` |
-| Root test files | 29 | `tests/*.test.mjs` |
-| Environment variables read by code | 58 | `grep process.env` |
-| Root governance docs | 3,337 lines of Markdown | `cat *.md` |
-| Published assets on v2.7.7 | 15, with `SHA256SUMS.txt` | GitHub Releases API |
-| Payload per desktop app (2.6.9+) | 39.3 MB, down from 87.9 MB — measured at 2.6.9, not re-measured at 2.7.7 | `npm run measure:size` |
-| Root test suite | 238 / 238, 0 fail — run at 2.7.7 on 2026-12-11 | `npm test` |
+| Commits in the history | 351 | `git rev-list --count HEAD` |
+| Commits since the v2.7.2 tag | 69 | `git log --oneline v2.7.2..HEAD \| wc -l` |
+| Diff for those 69 commits | 308 files, +35,766 / −2,028 | `git diff --shortstat v2.7.2..HEAD` |
+| Diff since v2.7.8 | 26 commits, 148 files, +4,121 / −636 | `git diff --shortstat v2.7.8..HEAD` |
+| Version tags | 21 local (v2.7.13 tag created locally, not pushed) | `git tag` |
+| Server source | 63 files, 19,359 lines | `find … src -name '*.js'` |
+| HTTP handlers | 235, across 29 route files | `grep '<name>Router\.(get\|post\|put\|patch\|delete)('` |
+| Page JavaScript | 9,390 lines in 13 page modules | `public/js/page/*.js` |
+| HTML pages | 2,784 lines | `public/*.html` |
+| Root test files | 30 | `tests/*.test.mjs` |
+| Environment variables read by code | 56 in `src`; 58 including the Electron layer | `grep process.env` |
+| Root governance docs | 3,935 lines of Markdown | `cat *.md` |
+| Published assets on v2.7.13 | not confirmed at the time of writing; the live VM runs 2.7.13 | GitHub Releases API / `/health` |
+| Payload per desktop app (2.6.9+) | 39.3 MB, down from 87.9 MB — measured at 2.6.9, not re-measured at 2.7.13 | `npm run measure:size` |
+| Root test suite | last green run at 2.7.7: **238 / 238, 0 fail**; not re-run at 2.7.13 in this workspace (missing `dotenv` and `jsdom`) | `npm test` |
 | Bundle API suite | 36 / 36 — measured at 2.7.2 | `npm test` in the bundle |
 | Feature verification | 90 checks on the Server bundle, 360 as designed across four | `scripts/verify-app.mjs` |
 | Production advisories | 0 — measured at 2.7.2 after the upgrades | `npm audit --omit=dev` |
+| Live VM health (2026-12-16) | version 2.7.13, `db:true`, 9 doctors, 9 patients, 761 audit entries, `auditChain:gap` with 16 entries | `GET /health` on the live VM |
 
 # What v2.7.0 was, and what 2.7.1 changed
 
