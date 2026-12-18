@@ -5,6 +5,27 @@
 // value: every line comes from the record, or is left out.
 // ═══════════════════════════════════════════════════════════════════
 
+// ── Feature switch (server setting, on by default) ──
+// When the admin turns patientSummary off, the Summary buttons hide and
+// this function refuses to open. Turn it on again in the admin panel.
+function psEnabled(){
+  const f=window.VELTRUVIA_FLAGS;
+  return !(f&&f.patientSummary===false);
+}
+function applySummaryFlag(){
+  const on=psEnabled();
+  document.querySelectorAll('[data-summary-btn]').forEach(el=>{el.style.display=on?'':'none';});
+}
+async function loadFeatureFlags(){
+  try{
+    const r=await api('/settings/features');
+    if(r&&r.flags&&typeof r.flags==='object')window.VELTRUVIA_FLAGS=r.flags;
+  }catch(e){}
+  applySummaryFlag();
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',loadFeatureFlags);
+else loadFeatureFlags();
+
 function _psAge(p){
   if(p.age)return p.age;
   if(!p.dob)return '';
@@ -139,6 +160,7 @@ function psBuildSummary(p,appts,logs){
 
 // Collect appointments and logs for one patient, then open the summary.
 async function showPatientSummary(mrn){
+  if(!psEnabled()){AppDialog.alert('Patient summary is turned off by the administrator.');return;}
   const wanted=String(mrn||'').trim();
   if(!wanted){AppDialog.alert('Select a patient first.');return;}
 

@@ -29,6 +29,23 @@ async function loadAll(){
   document.getElementById('users-body').innerHTML=u.users.map(x=>`<tr><td><b>${esc(x.name||'—')}</b></td><td>${esc(x.email)}</td><td class="hide-sm">${esc(x.role)}</td><td><span class="badge ${x.active?'b-on':'b-off'}">${x.active?'Active':'Awaiting approval'}</span></td><td class="hide-sm">${x.lastLogin?new Date(x.lastLogin).toLocaleString():'never'}</td><td>${x.active?`<button class="btn-r" data-action="setActive:${esc(x.id)},false">Deactivate</button>`:`<button class="btn-g" data-action="setActive:${esc(x.id)},true">Approve ✓</button>`}</td></tr>`).join('');
   document.getElementById('audit-body').innerHTML=_auditData.slice(0,100).map(e=>`<tr><td>${new Date(e.ts).toLocaleString()}</td><td>${esc(e.actorRole||'')}</td><td><b>${esc(e.action)}</b></td><td class="hide-sm" style="font-family:monospace;font-size:11px;">${esc((e.targetId||'—').slice(0,14))}</td><td class="hide-sm">${esc(e.ip||'')}</td></tr>`).join('');
   loadSetup();
+  loadFeatureFlags();
+}
+// ── Feature switches ─────────────────────────────────────────────
+async function loadFeatureFlags(){
+  const el=document.getElementById('feature-flags');if(!el)return;
+  try{
+    const r=await api('/settings/features/list');
+    el.innerHTML=(r.flags||[]).map(f=>'<div style="display:flex;gap:12px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);">'+
+      '<div><b>'+esc(f.label)+'</b><div style="font-size:11.5px;color:var(--dim);">'+esc(f.description)+'</div></div>'+
+      '<button class="'+(f.enabled?'btn-r':'btn-g')+'" data-action="setFeatureFlag:'+esc(f.name)+','+(f.enabled?'false':'true')+'">'+(f.enabled?'Turn off':'Turn on')+'</button></div>').join('')||'<div style="color:var(--dim);">No switches.</div>';
+  }catch(e){el.textContent='Feature switches unavailable: '+e.message;}
+}
+async function setFeatureFlag(name,enabled){
+  try{
+    await api('/settings/features/'+encodeURIComponent(name),{method:'PUT',body:JSON.stringify({enabled:!!enabled})});
+    await loadFeatureFlags();
+  }catch(e){AppDialog.alert(e.message||'Failed to change switch.');}
 }
 // ── Approve / deactivate a user account ───────────────────────────
 async function setActive(id, active){

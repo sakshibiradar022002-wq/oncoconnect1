@@ -39,6 +39,7 @@ import { securityMiddleware, sqlInjectionGuard, pathTraversalGuard, methodGuard,
 import { authRouter } from './routes/auth.js';
 import { syncRouter, healLoginStoreFromKv } from './routes/sync.js';
 import { adminRouter } from './routes/admin.js';
+import { featureFlagsRouter } from './routes/feature-flags.js';
 import { adminDashboardRouter } from './routes/admin-dashboard.js';
 import { openapiRouter } from './routes/openapi.js';
 import { teamRouter } from './routes/team.js';
@@ -332,6 +333,7 @@ app.use('/api/sync', apiLimiter, syncRouter);
 const syncStoreLimiter = rateLimit({ windowMs: 60 * 1000, max: 60, standardHeaders: true, legacyHeaders: false, message: { error: 'Too many store requests' } });
 app.use('/api/team', apiLimiter, teamRouter);
 app.use('/api/admin', apiLimiter, adminRouter);
+app.use('/api/settings/features', apiLimiter, featureFlagsRouter);
 app.use('/api/admin', apiLimiter, adminDashboardRouter);
 app.use('/api/docs', openapiRouter);
 app.use('/api/push', apiLimiter, pushRouter);
