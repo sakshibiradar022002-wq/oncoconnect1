@@ -95,15 +95,19 @@ function ltBuildTrend(labs){
     const prev=rows.length>1?rows[rows.length-2]:null;
     const lastN=_ltNum(last.value);
     const prevN=prev?_ltNum(prev.value):null;
-    let dir=null,pct=null;
+    let dir=null,pct=null,unitChanged=false;
     if(prev){
-      if(lastN!==null&&prevN!==null){
+      // Different units are not comparable (for example g/dL and g/L).
+      const uPrev=String(prev.unit||'').trim().toLowerCase();
+      const uLast=String(last.unit||'').trim().toLowerCase();
+      if(lastN!==null&&prevN!==null&&uPrev===uLast){
         if(lastN>prevN)dir='up';
         else if(lastN<prevN)dir='down';
         else dir='same';
         if(prevN!==0)pct=Math.round(((lastN-prevN)/Math.abs(prevN))*1000)/10;
-      } else if(String(last.value)!==String(prev.value)){
+      } else if(uPrev!==uLast||String(last.value)!==String(prev.value)){
         dir='changed';
+        if(uPrev!==uLast)unitChanged=true;
       }
     }
     const status=String(last.status||'');
@@ -116,7 +120,8 @@ function ltBuildTrend(labs){
     } else {
       const arrow=dir==='up'?'went up':dir==='down'?'went down':dir==='same'?'stayed the same':dir==='changed'?'changed':'was recorded again';
       text=g.name+' '+arrow+' from '+withUnit(prev.value,prev.unit)+' ('+_ltDate(prev.date)+') to '+withUnit(last.value,last.unit)+' ('+_ltDate(last.date)+')';
-      if(pct!==null&&dir!=='same')text+=' — about '+Math.abs(pct)+'% '+(dir==='up'?'higher':'lower');
+      if(unitChanged)text+='. The unit changed, so the two values are not compared directly';
+      else if(pct!==null&&dir!=='same')text+=' — about '+Math.abs(pct)+'% '+(dir==='up'?'higher':'lower');
       text+='.';
       if(status==='Critical')text+=' This result is marked Critical.';
       else if(status==='High')text+=' This result is above the normal range (High).';
@@ -158,7 +163,7 @@ async function showLabTrend(mrn){
     ?shown.map(r=>`<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:12.5px;">
         <div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;">
           <b>${esc(r.name)}</b>
-          <span style="color:${r.color};font-weight:700;flex:0 0 auto;">${esc(String(r.last.value||'')+(r.last.unit?' '+r.last.unit:''))}${r.status?' · '+esc(r.status):''}</span>
+          <span style="color:${r.color};font-weight:700;flex:0 0 auto;">${esc((r.last.value===null||r.last.value===undefined?'':String(r.last.value))+(r.last.unit?' '+r.last.unit:''))}${r.status?' · '+esc(r.status):''}</span>
         </div>
         <div style="color:var(--text-muted);margin-top:2px;line-height:1.4;">${esc(r.text)}</div>
         ${r.last.ref?`<div style="color:var(--text-dim);font-size:11px;margin-top:1px;">Ref: ${esc(String(r.last.ref))}</div>`:''}

@@ -40,6 +40,7 @@ export const FEATURE_FLAGS = [
 ];
 
 const KNOWN = Object.fromEntries(FEATURE_FLAGS.map(f => [f.name, f.default]));
+const isKnown = (name) => typeof name === 'string' && Object.hasOwn(KNOWN, name);
 
 function readFileFlags() {
   try {
@@ -49,7 +50,7 @@ function readFileFlags() {
     if (!data || typeof data !== 'object' || Array.isArray(data)) return {};
     const out = {};
     for (const [k, v] of Object.entries(data)) {
-      if (k in KNOWN && typeof v === 'boolean') out[k] = v;
+      if (isKnown(k) && typeof v === 'boolean') out[k] = v;
     }
     return out;
   } catch (e) {
@@ -65,11 +66,11 @@ export function readFeatureFlags() {
 
 // Change one switch. Returns null when the name is unknown.
 export function setFeatureFlag(name, enabled) {
-  if (!(name in KNOWN)) return null;
+  if (!isKnown(name)) return null;
   const next = { ...readFeatureFlags(), [name]: !!enabled };
   const path = flagsPath();
   mkdirSync(dirname(path), { recursive: true });
-  const tmp = path + '.tmp';
+  const tmp = path + '.' + process.pid + '.tmp';
   writeFileSync(tmp, JSON.stringify(next, null, 2), { mode: 0o600 });
   renameSync(tmp, path);
   return next;

@@ -587,7 +587,7 @@ function buildRecordTabs(p){
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
       <div class="rt-title" style="margin:0;padding:0;border:none;">Appointments</div>
       <div style="display:flex;gap:6px;">
-        <button class="btn btn-ghost btn-sm" data-summary-btn data-action="showPatientSummary:@v:selectedMRN">🧠 Summary</button>
+        <button class="btn btn-ghost btn-sm" data-summary-btn ${typeof psEnabled==='function'&&!psEnabled()?'style="display:none;"':''} data-action="showPatientSummary:@v:selectedMRN">🧠 Summary</button>
         <button class="btn btn-primary btn-sm" data-action="openAddApptForm">+ Schedule</button>
       </div>
     </div>

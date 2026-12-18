@@ -30,9 +30,9 @@ function laCheckLog(log){
   const seizure=n('seizure');
   if(seizure!==null&&seizure>3)alerts.push('Seizure activity reported: '+seizure+'/10');
   const cog=n('cognitive');
-  if(cog!==null&&cog>0&&cog<4)alerts.push('Low cognition: '+cog+'/10');
+  if(cog!==null&&Number.isFinite(cog)&&cog<4)alerts.push('Low cognition: '+cog+'/10');
   const temp=String(log.temp||'').trim();
-  const tempN=temp?Number(temp):null;
+  const tempN=temp?Number(temp.replace(',','.')):null;
   if(tempN!==null&&Number.isFinite(tempN)&&tempN>=38)alerts.push('Fever: '+temp+' °C');
   const nausea=n('nausea');
   if(nausea!==null&&nausea>=8)alerts.push('Severe nausea: '+nausea+'/10');

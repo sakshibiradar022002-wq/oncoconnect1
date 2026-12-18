@@ -139,16 +139,18 @@ function psBuildSummary(p,appts,logs){
   labs.forEach(l=>{const k=String(l.name).toLowerCase();if(seenLab[k])return;seenLab[k]=1;latestLabs.push(l);});
   const abnormal=latestLabs.filter(l=>['High','Low','Critical'].includes(l.status)).slice(0,6);
   const labPick=abnormal.length?abnormal:latestLabs.slice(0,3);
+  const _hasVal=v=>v!==undefined&&v!==null&&v!=='';
   const labItems=labPick.map(l=>({
     main:l.name,
-    meta:[l.value,l.status].filter(Boolean).join(' · '),
+    meta:[_hasVal(l.value)?l.value:'',l.status].filter(_hasVal).join(' · '),
     color:l.status==='Critical'?'var(--red)':l.status==='High'?'var(--orange)':l.status==='Low'?'var(--blue)':'var(--green)',
   }));
   rows.push(_psItems(abnormal.length?'Latest abnormal lab results':'Latest lab results',labItems,'No lab results recorded.'));
 
   // ── Next appointment ──
   const today=new Date().toISOString().slice(0,10);
-  const upcoming=(appts||[]).filter(a=>a&&a.date&&a.date>=today&&!['Cancelled','Declined','Completed','cancelled','completed'].includes(a.status||''))
+  const _closedStatus=['cancelled','declined','completed','no-show','noshow'];
+  const upcoming=(appts||[]).filter(a=>a&&a.date&&a.date>=today&&!_closedStatus.includes(String(a.status||'').toLowerCase()))
     .sort((a,b)=>String(a.date+(a.start_time||a.time||'')).localeCompare(String(b.date+(b.start_time||b.time||''))));
   const apptItems=upcoming.slice(0,2).map(a=>({
     main:_psDate(a.date)+(a.type?' · '+a.type:''),
@@ -166,14 +168,20 @@ function psBuildSummary(p,appts,logs){
       const n=Number(latestLog[key]);
       if(Number.isFinite(n)&&n>0)parts.push(label+' '+n+'/10');
     });
-    const cog=Number(latestLog.cognitive)||0;
-    const bad=(Number(latestLog.headache)||0)>7||(cog>0&&cog<4);
+    const cogRaw=latestLog.cognitive;
+    const cog=cogRaw===undefined||cogRaw===null||cogRaw===''?null:Number(cogRaw);
+    const bad=(Number(latestLog.headache)||0)>7||(cog!==null&&Number.isFinite(cog)&&cog<4);
     logItems=[{
       main:_psDate(latestLog.date),
       meta:parts.join(' · ')||(latestLog.notes?String(latestLog.notes).slice(0,80):''),
       color:bad?'var(--red)':'var(--text-muted)',
     }];
-    if(bad)logItems.push({main:'⚠ High pain score or low cognition in last log',meta:'',color:'var(--red)'});
+    if(bad){
+      const highPain=(Number(latestLog.headache)||0)>7;
+      const lowCog=cog!==null&&Number.isFinite(cog)&&cog<4;
+      const what=highPain&&lowCog?'High pain score and low cognition':highPain?'High pain score':'Low cognition';
+      logItems.push({main:'⚠ '+what+' in last log',meta:'',color:'var(--red)'});
+    }
   }
   rows.push(_psItems('Last patient log',logItems,'No patient log recorded.'));
 
