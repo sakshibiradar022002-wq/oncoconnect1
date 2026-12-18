@@ -1098,7 +1098,10 @@ function renderWeeklyView(el,appts,monday,sunday){
             <span style="font-size:9px;padding:1px 6px;border-radius:3px;background:${statusCol}22;color:${statusCol};font-weight:700;">${status}</span>
           </div>
           <div style="font-weight:600;margin-top:2px;">${name}</div>
-          <div style="color:var(--text-dim);font-size:10px;">${type}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+            <span style="color:var(--text-dim);font-size:10px;">${type}</span>
+            ${mrn?`<button data-action="stop;;showPatientSummary:${escAttr(mrn)}" title="Show patient summary" style="background:transparent;border:1px solid var(--border);color:var(--text-muted);border-radius:5px;padding:1px 5px;font-size:9px;cursor:pointer;font-family:inherit;">🧠 Summary</button>`:''}
+          </div>
         </div>`;
       });
     }
