@@ -22,6 +22,7 @@ async function loadFeatureFlags(){
     if(r&&r.flags&&typeof r.flags==='object')window.VELTRUVIA_FLAGS=r.flags;
   }catch(e){}
   applySummaryFlag();
+  try{window.dispatchEvent(new Event('veltruvia:flags'));}catch(e){}
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',loadFeatureFlags);
 else loadFeatureFlags();

@@ -292,7 +292,10 @@ function buildRecordTabs(p){
   <div id="rt-labs" class="rtab">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
       <div class="rt-title" style="margin:0;padding:0;border:none;">Laboratory Results</div>
-      <button class="btn btn-primary btn-sm" data-action="showLabForm">+ Add Result</button>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-ghost btn-sm" data-labtrend-btn style="display:none;" data-action="showLabTrend:@v:selectedMRN">📈 Lab trend</button>
+        <button class="btn btn-primary btn-sm" data-action="showLabForm">+ Add Result</button>
+      </div>
     </div>
     <div id="r-lab-form" style="display:none;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:14px;">
       <div style="display:grid;grid-template-columns:1fr 1.6fr 1fr 1fr 1fr;gap:8px;margin-bottom:10px;">

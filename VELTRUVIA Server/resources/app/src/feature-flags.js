@@ -25,6 +25,18 @@ export const FEATURE_FLAGS = [
     description: 'Shows the Summary button on appointment cards and the record Appointments tab. It reads only the saved record and uses no outside service.',
     default: true,
   },
+  {
+    name: 'labTrend',
+    label: 'Lab trend explainer (local)',
+    description: 'Shows a Lab trend button in the record Labs tab. It compares saved lab results and explains the change in simple words. No outside service. Off by default.',
+    default: false,
+  },
+  {
+    name: 'symptomAlert',
+    label: 'Symptom-log alert (local)',
+    description: 'Shows a Check symptom logs button in Health Calendar. It flags recent logs with high pain, seizure, fever, or low cognition. No outside service. Off by default.',
+    default: false,
+  },
 ];
 
 const KNOWN = Object.fromEntries(FEATURE_FLAGS.map(f => [f.name, f.default]));

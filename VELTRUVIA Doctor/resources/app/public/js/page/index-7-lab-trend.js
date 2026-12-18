@@ -1,0 +1,148 @@
+// ═══════════════════════════════════════════════════════════════════
+// LAB TREND EXPLAINER (local, rule-based)
+// Compares the saved lab results of one patient and writes a short
+// plain-language line for each test. It reads only saved values, calls
+// no outside service, and gives no diagnosis and no dose.
+// Feature switch: labTrend (off by default).
+// To undo: delete this file and its <script> line in index.html.
+// ═══════════════════════════════════════════════════════════════════
+
+function ltEnabled(){
+  const f=window.VELTRUVIA_FLAGS;
+  return !!(f&&f.labTrend===true);
+}
+function applyLabTrendFlag(){
+  const on=ltEnabled();
+  document.querySelectorAll('[data-labtrend-btn]').forEach(el=>{el.style.display=on?'':'none';});
+}
+window.addEventListener('veltruvia:flags',applyLabTrendFlag);
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',applyLabTrendFlag);
+else applyLabTrendFlag();
+
+function _ltDate(d){
+  if(!d)return '';
+  const dt=new Date(String(d)+'T00:00:00');
+  if(isNaN(dt))return String(d);
+  return dt.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+}
+
+function _ltNum(v){
+  if(v===null||v===undefined||v==='')return null;
+  const n=Number(String(v).trim());
+  return Number.isFinite(n)?n:null;
+}
+
+// Build one trend row per test name from a lab list.
+// Each lab entry: {date, name, value, ref, status}.
+function ltBuildTrend(labs){
+  const byName={};
+  (labs||[]).forEach(l=>{
+    if(!l||!l.name)return;
+    const key=String(l.name).trim().toLowerCase();
+    if(!key)return;
+    (byName[key]=byName[key]||{name:String(l.name).trim(),rows:[]}).rows.push(l);
+  });
+  const out=[];
+  Object.values(byName).forEach(g=>{
+    const rows=g.rows.slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
+    const last=rows[rows.length-1];
+    const prev=rows.length>1?rows[rows.length-2]:null;
+    const lastN=_ltNum(last.value);
+    const prevN=prev?_ltNum(prev.value):null;
+    let dir=null,pct=null;
+    if(prev){
+      if(lastN!==null&&prevN!==null){
+        if(lastN>prevN)dir='up';
+        else if(lastN<prevN)dir='down';
+        else dir='same';
+        if(prevN!==0)pct=Math.round(((lastN-prevN)/Math.abs(prevN))*1000)/10;
+      } else if(String(last.value)!==String(prev.value)){
+        dir='changed';
+      }
+    }
+    const status=String(last.status||'');
+    const serious=status==='Critical'?3:['High','Low'].includes(status)?2:(dir==='up'||dir==='down'||dir==='changed')?1:0;
+
+    let text='';
+    if(!prev){
+      text='First recorded result for this test: '+String(last.value)+(status?' ('+status+')':'')+'.';
+    } else {
+      const arrow=dir==='up'?'went up':dir==='down'?'went down':dir==='same'?'stayed the same':dir==='changed'?'changed':'was recorded again';
+      text=g.name+' '+arrow+' from '+String(prev.value)+' ('+_ltDate(prev.date)+') to '+String(last.value)+' ('+_ltDate(last.date)+')';
+      if(pct!==null&&dir!=='same')text+=' — about '+Math.abs(pct)+'% '+(dir==='up'?'higher':'lower');
+      text+='.';
+      if(status==='Critical')text+=' This result is marked Critical.';
+      else if(status==='High')text+=' This result is above the normal range (High).';
+      else if(status==='Low')text+=' This result is below the normal range (Low).';
+      else if(status==='Normal')text+=' This result is marked Normal.';
+    }
+    const color=status==='Critical'?'var(--red)':status==='High'?'var(--orange)':status==='Low'?'var(--blue)':status==='Normal'?'var(--green)':'var(--text-muted)';
+    out.push({
+      name:g.name, last, prev, dir, pct, status, serious, color, text,
+    });
+  });
+  out.sort((a,b)=>b.serious-a.serious||String(b.last.date||'').localeCompare(String(a.last.date||''))||a.name.localeCompare(b.name));
+  return out;
+}
+
+async function showLabTrend(mrn){
+  if(!ltEnabled()){AppDialog.alert('Lab trend is turned off by the administrator.');return;}
+  const wanted=String(mrn||'').trim();
+  if(!wanted){AppDialog.alert('Select a patient first.');return;}
+  let p=LS.get('pat_'+wanted);
+  if(!p){
+    const k=LS.keys('pat_').find(k=>k.toLowerCase()==='pat_'+wanted.toLowerCase());
+    if(k)p=LS.get(k);
+  }
+  if(!p){
+    try{
+      const r=await api('/sync');
+      const keys=(r&&r.keys)||{};
+      for(const [k,e] of Object.entries(keys)){
+        if(k.toLowerCase()==='pat_'+wanted.toLowerCase()&&e&&e.v!==undefined){p=e.v;break;}
+      }
+    }catch(e){}
+  }
+  if(!p){AppDialog.alert('Patient profile not found for '+wanted+'.');return;}
+
+  const rows=ltBuildTrend(p.labs||[]);
+  const shown=rows.slice(0,15);
+  const body=shown.length
+    ?shown.map(r=>`<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:12.5px;">
+        <div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;">
+          <b>${esc(r.name)}</b>
+          <span style="color:${r.color};font-weight:700;flex:0 0 auto;">${esc(String(r.last.value||''))}${r.status?' · '+esc(r.status):''}</span>
+        </div>
+        <div style="color:var(--text-muted);margin-top:2px;line-height:1.4;">${esc(r.text)}</div>
+        ${r.last.ref?`<div style="color:var(--text-dim);font-size:11px;margin-top:1px;">Ref: ${esc(String(r.last.ref))}</div>`:''}
+      </div>`).join('')
+    :'<div style="color:var(--text-dim);font-size:12px;padding:8px 0;">No lab results recorded.</div>';
+
+  const old=document.getElementById('lab-trend-modal');
+  if(old)old.remove();
+  const overlay=document.createElement('div');
+  overlay.id='lab-trend-modal';
+  overlay.setAttribute('role','dialog');
+  overlay.setAttribute('aria-modal','true');
+  overlay.setAttribute('aria-labelledby','lab-trend-title');
+  overlay.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:10050;display:flex;align-items:center;justify-content:center;padding:16px;';
+  overlay.innerHTML=`<div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;max-width:600px;width:100%;max-height:88vh;overflow-y:auto;padding:20px;position:relative;box-shadow:0 20px 50px rgba(0,0,0,.45);">
+    <button data-action="elRemove:lab-trend-modal" aria-label="Close lab trend" style="position:absolute;top:12px;right:12px;background:none;border:none;color:var(--text-dim);font-size:18px;cursor:pointer;">✕</button>
+    <div style="font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--blue);margin-bottom:4px;">🧠 Lab trend · local</div>
+    <div id="lab-trend-title" style="font-size:19px;font-weight:800;padding-right:28px;">${esc(p.name||wanted)}</div>
+    <div style="font-size:12px;color:var(--text-muted);font-family:var(--mono);margin-top:2px;">MRN ${esc(p.mrn||wanted)}</div>
+    <div style="margin-top:10px;">${body}</div>
+    ${rows.length>15?`<div style="font-size:11px;color:var(--text-dim);margin-top:6px;">Showing 15 of ${rows.length} tests.</div>`:''}
+    <div style="margin-top:14px;padding:8px 10px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);font-size:11px;color:var(--text-muted);">
+      This compares only the lab results saved in this record. It explains the numbers and does not give a diagnosis or a dose. It does not replace clinical judgment.
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">
+      <button class="btn btn-ghost btn-sm" data-action="elRemove:lab-trend-modal">Close</button>
+      <button class="btn btn-primary btn-sm" data-action="elRemove:lab-trend-modal;;openCalendarPatient:${escAttr(p.mrn||wanted)}">Open full record</button>
+    </div>
+  </div>`;
+  overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove();});
+  document.body.appendChild(overlay);
+  const closeBtn=overlay.querySelector('button');
+  if(closeBtn)closeBtn.focus();
+}
