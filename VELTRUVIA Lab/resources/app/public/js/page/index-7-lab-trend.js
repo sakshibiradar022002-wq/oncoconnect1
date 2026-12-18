@@ -32,6 +32,52 @@ function _ltNum(v){
   return Number.isFinite(n)?n:null;
 }
 
+// Read the low and high limit from a recorded range like "12.0–15.5".
+// Returns null when the range is not a simple two-number range.
+function _ltRange(ref){
+  const m=String(ref||'').match(/^\s*([\d.]+)\s*(?:-|–|—|to)\s*([\d.]+)/i);
+  if(!m)return null;
+  const lo=Number(m[1]),hi=Number(m[2]);
+  if(!Number.isFinite(lo)||!Number.isFinite(hi)||hi<lo)return null;
+  return {lo,hi};
+}
+
+// Collect all saved lab results for one patient:
+// 1) results typed into the record (p.labs), and
+// 2) reports sent by a partner lab (lab_subs_*), which keep their own shape.
+function ltCollectLabs(p){
+  const out=(p&&Array.isArray(p.labs)?p.labs:[]).filter(l=>l&&l.name);
+  const mrn=String((p&&p.mrn)||'').toLowerCase();
+  if(!mrn)return out;
+  let keys=[];
+  try{keys=LS.keys('lab_subs_');}catch(e){}
+  keys.forEach(k=>{
+    const subs=LS.get(k);
+    if(!Array.isArray(subs))return;
+    subs.forEach(s=>{
+      if(!s||String(s.mrn||'').toLowerCase()!==mrn||!Array.isArray(s.results))return;
+      s.results.forEach(r=>{
+        if(!r||!r.test)return;
+        const val=r.value;
+        const n=_ltNum(val);
+        const rg=_ltRange(r.refRange);
+        let status='';
+        if(n!==null&&rg){status=n<rg.lo?'Low':n>rg.hi?'High':'';}
+        out.push({
+          date:s.date||s.submittedAt||'',
+          name:r.test,
+          value:val,
+          unit:r.unit||'',
+          ref:r.refRange||'',
+          status:status,
+          source:s.labName||'Lab report',
+        });
+      });
+    });
+  });
+  return out;
+}
+
 // Build one trend row per test name from a lab list.
 // Each lab entry: {date, name, value, ref, status}.
 function ltBuildTrend(labs){
@@ -63,12 +109,13 @@ function ltBuildTrend(labs){
     const status=String(last.status||'');
     const serious=status==='Critical'?3:['High','Low'].includes(status)?2:(dir==='up'||dir==='down'||dir==='changed')?1:0;
 
+    const withUnit=(v,u)=>String(v)+(u?' '+u:'');
     let text='';
     if(!prev){
-      text='First recorded result for this test: '+String(last.value)+(status?' ('+status+')':'')+'.';
+      text='First recorded result for this test: '+withUnit(last.value,last.unit)+(status?' ('+status+')':'')+'.';
     } else {
       const arrow=dir==='up'?'went up':dir==='down'?'went down':dir==='same'?'stayed the same':dir==='changed'?'changed':'was recorded again';
-      text=g.name+' '+arrow+' from '+String(prev.value)+' ('+_ltDate(prev.date)+') to '+String(last.value)+' ('+_ltDate(last.date)+')';
+      text=g.name+' '+arrow+' from '+withUnit(prev.value,prev.unit)+' ('+_ltDate(prev.date)+') to '+withUnit(last.value,last.unit)+' ('+_ltDate(last.date)+')';
       if(pct!==null&&dir!=='same')text+=' — about '+Math.abs(pct)+'% '+(dir==='up'?'higher':'lower');
       text+='.';
       if(status==='Critical')text+=' This result is marked Critical.';
@@ -105,13 +152,13 @@ async function showLabTrend(mrn){
   }
   if(!p){AppDialog.alert('Patient profile not found for '+wanted+'.');return;}
 
-  const rows=ltBuildTrend(p.labs||[]);
+  const rows=ltBuildTrend(ltCollectLabs(p));
   const shown=rows.slice(0,15);
   const body=shown.length
     ?shown.map(r=>`<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:12.5px;">
         <div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;">
           <b>${esc(r.name)}</b>
-          <span style="color:${r.color};font-weight:700;flex:0 0 auto;">${esc(String(r.last.value||''))}${r.status?' · '+esc(r.status):''}</span>
+          <span style="color:${r.color};font-weight:700;flex:0 0 auto;">${esc(String(r.last.value||'')+(r.last.unit?' '+r.last.unit:''))}${r.status?' · '+esc(r.status):''}</span>
         </div>
         <div style="color:var(--text-muted);margin-top:2px;line-height:1.4;">${esc(r.text)}</div>
         ${r.last.ref?`<div style="color:var(--text-dim);font-size:11px;margin-top:1px;">Ref: ${esc(String(r.last.ref))}</div>`:''}

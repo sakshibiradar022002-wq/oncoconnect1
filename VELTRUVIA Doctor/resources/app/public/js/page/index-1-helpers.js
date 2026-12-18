@@ -909,7 +909,7 @@ function refreshStorageInfo(){
   if(pct>80)document.getElementById('storage-bar').style.background='var(--orange)';
 }
 
-function refreshAll(){refreshOverview();refreshStorageInfo();renderPatList();renderFHIRPatSel();populateCalSel();populateLabDropdowns();renderChatConvos();refreshLabList();renderLabTaskQueue();loadLetterheadUI();}
+function refreshAll(){refreshOverview();refreshStorageInfo();renderPatList();renderFHIRPatSel();populateCalSel();populateLabDropdowns();renderChatConvos();refreshLabList();renderLabTaskQueue();loadLetterheadUI();if(typeof loadFeatureFlags==='function')loadFeatureFlags();}
 function loadLetterheadUI(){const lh=_getLetterhead();const fields={address:'lh-address',phone:'lh-phone',fax:'lh-fax',license:'lh-license',regno:'lh-regno',website:'lh-website'};Object.entries(fields).forEach(([k,id])=>{const el=document.getElementById(id);if(el&&lh[k])el.value=lh[k];});}
 
 // ── Calendar ──

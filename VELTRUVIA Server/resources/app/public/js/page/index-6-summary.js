@@ -112,7 +112,28 @@ function psBuildSummary(p,appts,logs){
   rows.push(medHtml);
 
   // ── Recent lab results ──
-  const labs=[...(p.labs||[])].filter(l=>l&&l.name).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  // Saved record labs plus results from reports sent by a partner lab.
+  const allLabs=[...(p.labs||[])].filter(l=>l&&l.name);
+  const _mrn=String(p.mrn||'').toLowerCase();
+  if(_mrn){
+    let _ks=[];try{_ks=LS.keys('lab_subs_');}catch(e){}
+    _ks.forEach(k=>{
+      const subs=LS.get(k);
+      if(!Array.isArray(subs))return;
+      subs.forEach(s=>{
+        if(!s||String(s.mrn||'').toLowerCase()!==_mrn||!Array.isArray(s.results))return;
+        s.results.forEach(r=>{
+          if(!r||!r.test)return;
+          const n=Number(r.value);
+          const m=String(r.refRange||'').match(/^\s*([\d.]+)\s*(?:-|–|—|to)\s*([\d.]+)/i);
+          let status='';
+          if(Number.isFinite(n)&&m){const lo=Number(m[1]),hi=Number(m[2]);if(n<lo)status='Low';else if(n>hi)status='High';}
+          allLabs.push({date:s.date||'',name:r.test,value:String(r.value)+(r.unit?' '+r.unit:''),status});
+        });
+      });
+    });
+  }
+  const labs=allLabs.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
   const seenLab={};
   const latestLabs=[];
   labs.forEach(l=>{const k=String(l.name).toLowerCase();if(seenLab[k])return;seenLab[k]=1;latestLabs.push(l);});
