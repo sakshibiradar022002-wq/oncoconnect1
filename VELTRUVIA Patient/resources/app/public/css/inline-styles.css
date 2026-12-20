@@ -10,6 +10,13 @@
 .iv-8a351bb4{font-size:16px;font-weight:700;color:var(--green);}
 .iv-df2bc080{font-size:16px;font-weight:700;color:var(--orange);}
 .iv-802f51db{font-size:16px;font-weight:700;color:var(--red);}
+.iv-76b175b6{font-size:11px;color:var(--red);padding:2px 0;}
+.iv-81a579e8{font-size:11px;color:var(--orange);padding:2px 0;}
+.iv-553536d7{font-weight:700;font-size:14px;color:var(--green);}
+.iv-a7cda117{font-weight:700;font-size:14px;color:var(--red);}
+.iv-b633660f{width:10px;height:10px;border-radius:50%;background:var(--blue);}
+.iv-3addb36e{width:10px;height:10px;border-radius:50%;background:var(--green);}
+.iv-cf24075d{width:10px;height:10px;border-radius:50%;background:var(--text-dim);}
 .iv-47a76506{margin-left:auto;display:flex;align-items:center;gap:10px}
 .iv-39c556e3{color:#fff;text-decoration:none;font-size:12px;padding:5px 12px;border:1px solid rgba(255,255,255,.2);border-radius:8px;position:relative;z-index:1}
 .iv-a0ba62a0{width:100%;padding:11px}

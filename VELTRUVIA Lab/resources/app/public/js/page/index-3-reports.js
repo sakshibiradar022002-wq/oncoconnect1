@@ -1078,8 +1078,8 @@ function renderWeeklyView(el,appts,monday,sunday){
     const dayAppts=appts.filter(a=>a.date===dateStr).sort((a,b)=>(a.start_time||a.time||'').localeCompare(b.start_time||b.time||''));
     html+=`<div style="min-height:120px;border:1px solid ${isToday?'var(--blue)':'var(--border)'};border-radius:10px;overflow:hidden;background:${isToday?'var(--blue-pale)':'var(--surface)'};">
       <div style="padding:8px 10px;text-align:center;border-bottom:1px solid var(--border);background:${isToday?'rgba(37,99,235,.1)':'var(--surface2)'};">
-        <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:${isToday?'var(--blue)':'var(--text-muted)'};">${DAY_SHORT[i]}</div>
-        <div style="font-size:16px;font-weight:800;color:${isToday?'var(--blue)':'var(--text)'};">${d.getDate()}</div>
+        <div class="${isToday?'iv-0498b1c7':'iv-e904e79d'}">${DAY_SHORT[i]}</div>
+        <div class="${isToday?'iv-7bef6360':'iv-9b24d0ee'}">${d.getDate()}</div>
       </div>
       <div tabindex="0" role="region" aria-label="${DAY_FULL[i]} appointments" class="iv-25822009">`;
     if(!dayAppts.length){
@@ -1539,7 +1539,7 @@ async function rCdsShowDrugInfo(name){
       ${info.notes?`<div class="iv-eac0a985">📋 ${info.notes}</div>`:''}
       ${info.blackBox?`<div class="iv-ced1a0f0">⚠️ BLACK BOX: ${info.blackBox}</div>`:''}
       ${info.interactions&&info.interactions.length?`<div class="iv-8a77e5a3"><div class="iv-c1248636">Known Interactions</div>${info.interactions.map(i=>`<div class="iv-81a579e8">• ${i}</div>`).join('')}</div>`:''}
-      ${r.interactions&&r.interactions.length?`<div class="iv-8a77e5a3"><div class="iv-c1248636">DB Interactions</div>${r.interactions.map(i=>`<div style="font-size:11px;color:${i.severity==='severe'?'var(--red)':'var(--orange)'};padding:2px 0;">• ${i.drug_a} ↔ ${i.drug_b} (${i.severity})</div>`).join('')}</div>`:''}
+      ${r.interactions&&r.interactions.length?`<div class="iv-8a77e5a3"><div class="iv-c1248636">DB Interactions</div>${r.interactions.map(i=>`<div class="${i.severity==='severe'?'iv-76b175b6':'iv-81a579e8'}">• ${i.drug_a} ↔ ${i.drug_b} (${i.severity})</div>`).join('')}</div>`:''}
     </div>`;
   }catch(e){}
 }
@@ -1991,7 +1991,7 @@ async function renderQualityReport(){
           <div class="iv-aad60bd8">${m.description}</div>
         </div>
         <div class="iv-54c2afb7">
-          <div style="font-weight:700;font-size:14px;color:${m.value>=m.target?'var(--green)':'var(--red)'}">${m.value}%</div>
+          <div class="${m.value>=m.target?'iv-553536d7':'iv-a7cda117'}">${m.value}%</div>
           <div class="iv-78d033dd">Target: ${m.target}%</div>
         </div>
       </div>`).join('');
@@ -2030,7 +2030,7 @@ async function renderSettingsPanel(){
   try{
     const roles=await api('/hipaa/roles');
     document.getElementById('settings-roles-list').innerHTML=roles.map(r=>`<div class="iv-d8a39396">
-      <div style="width:10px;height:10px;border-radius:50%;background:${r.is_system?'var(--blue)':'var(--green)'};"></div>
+      <div class="${r.is_system?'iv-b633660f':'iv-3addb36e'}"></div>
       <div class="iv-59eddc67">
         <div class="iv-55babddb">${esc(r.name)}</div>
         <div class="iv-78d033dd">${esc(r.description||'')} ${r.is_system?'(System)':''}</div>
@@ -2197,7 +2197,7 @@ async function loadPatientBilling(mrn){
     if(!ins.length){iel.innerHTML='<div class="empty-card">No insurance on file.</div>';return;}
     iel.innerHTML=`<div class="iv-be265379">${ins.map(x=>`
       <div class="iv-1fb654da">
-        <div style="width:10px;height:10px;border-radius:50%;background:${x.is_primary?'var(--blue)':'var(--text-dim)'};"></div>
+        <div class="${x.is_primary?'iv-b633660f':'iv-cf24075d'}"></div>
         <div class="iv-97445a8d"><div class="iv-160b0675">${esc(x.payer_name)}</div><div class="iv-aad60bd8">${esc(x.plan_type||'')} · ID: ${esc(x.member_id||'N/A')}</div></div>
         ${x.copay!=null?`<div class="iv-aad60bd8">Copay: $${x.copay}</div>`:''}
       </div>`).join('')}</div>`;
