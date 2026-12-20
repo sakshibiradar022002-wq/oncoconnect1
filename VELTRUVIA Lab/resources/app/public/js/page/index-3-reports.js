@@ -1077,7 +1077,7 @@ function renderWeeklyView(el,appts,monday,sunday){
     const isToday=dateStr===today;
     const dayAppts=appts.filter(a=>a.date===dateStr).sort((a,b)=>(a.start_time||a.time||'').localeCompare(b.start_time||b.time||''));
     html+=`<div class="${isToday?'iv-c4cbc02d':'iv-4eabcb09'}">
-      <div style="padding:8px 10px;text-align:center;border-bottom:1px solid var(--border);background:${isToday?'rgba(37,99,235,.1)':'var(--surface2)'};">
+      <div class="${isToday?'iv-60a7517b':'iv-36afbec9'}">
         <div class="${isToday?'iv-0498b1c7':'iv-e904e79d'}">${DAY_SHORT[i]}</div>
         <div class="${isToday?'iv-7bef6360':'iv-9b24d0ee'}">${d.getDate()}</div>
       </div>
@@ -1092,10 +1092,10 @@ function renderWeeklyView(el,appts,monday,sunday){
         const mrn=a.patient_mrn||a.patientMrn||a.mrn||'';
         const name=a.patient_name||a.patName||patLookup[mrn]?.name||a.patient_mrn||'Unknown';
         const type=a.type||'Follow-up';
-        html+=`<div data-action="openCalendarPatient:${escAttr(mrn)}" title="Open patient profile" role="button" tabindex="0" style="cursor:pointer;padding:6px 8px;margin-bottom:4px;border-radius:8px;border-left:3px solid ${statusCol};background:var(--surface2);font-size:11px;">
+        html+=`<div data-action="openCalendarPatient:${escAttr(mrn)}" title="Open patient profile" role="button" tabindex="0" class="${status==='confirmed'||status==='Confirmed'?'iv-ce8d337c':status==='pending'||status==='Requested'?'iv-bcebe16f':status==='Scheduled'?'iv-17d465f1':status==='completed'?'iv-6c728b0b':'iv-0d09deec'}">
           <div class="iv-13313b1a">
             <span class="iv-e3ec02ac">${time}</span>
-            <span style="font-size:9px;padding:1px 6px;border-radius:3px;background:${statusCol}22;color:${statusCol};font-weight:700;">${status}</span>
+            <span class="${status==='confirmed'||status==='Confirmed'?'iv-71ddd642':status==='pending'||status==='Requested'?'iv-14365f2e':status==='Scheduled'?'iv-7edd1761':status==='completed'?'iv-b90598e9':'iv-a3245e93'}">${status}</span>
           </div>
           <div class="iv-739de422">${name}</div>
           <div class="iv-f480a3dd">
@@ -1218,10 +1218,10 @@ async function checkInteractions(){
     if(!r.ok||!r.interactions||!r.interactions.length){el.innerHTML='<div class="iv-10831d88">✅ No known interactions found between these medications.</div>'+rulesFoot;return}
     const sevColors={severe:'var(--red)',moderate:'var(--orange)',mild:'var(--text-muted)'};
     el.innerHTML=r.interactions.map(i=>`
-      <div style="padding:12px;background:rgba(${i.severity==='severe'?'239,68,68':i.severity==='moderate'?'245,158,11':'100,116,139'},.06);border:1px solid rgba(${i.severity==='severe'?'239,68,68':i.severity==='moderate'?'245,158,11':'100,116,139'},.2);border-radius:10px;margin-bottom:8px">
+      <div class="${i.severity==='severe'?'iv-577b53a0':i.severity==='moderate'?'iv-ff465726':'iv-71834578'}">
         <div class="iv-02617c92">
           <span class="iv-88697aec">${i.drug_a} ↔ ${i.drug_b}</span>
-          <span style="font-size:10px;font-weight:700;color:${sevColors[i.severity]};text-transform:uppercase">${i.severity}</span>
+          <span class="${i.severity==='severe'?'iv-cbc89d19':i.severity==='moderate'?'iv-8ee5e3e2':'iv-e563a2ab'}">${i.severity}</span>
         </div>
         <div class="iv-bf992ad0">${i.description}</div>
         ${i.recommendation?`<div class="iv-00cf9c0f">💡 ${i.recommendation}</div>`:''}
@@ -1242,7 +1242,7 @@ async function loadPatientAllergies(){
       <div class="iv-8025a737">
         <span class="iv-e671c5b9">⚠ ${a.drug_name}</span>
         ${a.reaction?`<span class="iv-5872de20">— ${a.reaction}</span>`:''}
-        <span style="margin-left:auto;font-size:10px;font-weight:700;color:${sevColors[a.severity]};text-transform:uppercase">${a.severity}</span>
+        <span class="${a.severity==='mild'?'iv-d2d5807b':a.severity==='moderate'?'iv-f7c26126':a.severity==='severe'?'iv-880b2c7e':'iv-3a687711'}">${a.severity}</span>
         <button data-action="removeAllergy:${a.id}" class="iv-2eb817bb">✕</button>
       </div>
     `).join('');
@@ -1299,7 +1299,7 @@ async function loadDoctorRxs(mrn){
       <div class="iv-cb13c5bb">
         <div class="iv-0d971c0c">
           <div><div class="iv-e3ec02ac">${rx.medication}</div><div class="iv-865c33f0">${rx.dosage} · ${rx.frequency} · ${rx.route||'oral'}</div></div>
-          <span style="font-size:10px;font-weight:700;color:${statusColors[rx.status]};text-transform:uppercase">${rx.status}</span>
+          <span class="${rx.status==='active'?'iv-b95365e4':rx.status==='completed'?'iv-e563a2ab':rx.status==='cancelled'?'iv-cbc89d19':'iv-8ee5e3e2'}">${rx.status}</span>
         </div>
         <div class="iv-1a6be0e9">
           ${rx.status==='active'?`<button class="btn btn-ghost btn-sm" data-action="updateRx:${rx.id},completed">Complete</button>`:''}
@@ -1368,7 +1368,7 @@ async function rCdsLoadAllergies(mrn){
       <div class="iv-8953f3cf">
         <span class="iv-e671c5b9">⚠ ${a.drug_name}</span>
         ${a.reaction?`<span class="iv-5872de20">— ${a.reaction}</span>`:''}
-        <span style="margin-left:auto;font-size:10px;font-weight:700;color:${sevColors[a.severity]};text-transform:uppercase">${a.severity}</span>
+        <span class="${a.severity==='mild'?'iv-d2d5807b':a.severity==='moderate'?'iv-f7c26126':a.severity==='severe'?'iv-880b2c7e':'iv-3a687711'}">${a.severity}</span>
         <button data-action="rCdsRemoveAllergy:${a.id}" title="Remove" class="iv-2eb817bb">✕</button>
       </div>
     `).join('');
@@ -1429,10 +1429,10 @@ async function rCdsCheckInteractions(){
     }
     const sevColors={severe:'var(--red)',moderate:'var(--orange)',mild:'var(--text-muted)'};
     el.innerHTML=r.interactions.map(i=>`
-      <div style="padding:12px;background:rgba(${i.severity==='severe'?'239,68,68':i.severity==='moderate'?'245,158,11':'100,116,139'},.06);border:1px solid rgba(${i.severity==='severe'?'239,68,68':i.severity==='moderate'?'245,158,11':'100,116,139'},.2);border-radius:10px;margin-bottom:8px">
+      <div class="${i.severity==='severe'?'iv-577b53a0':i.severity==='moderate'?'iv-ff465726':'iv-71834578'}">
         <div class="iv-02617c92">
           <span class="iv-88697aec">${i.drug_a} ↔ ${i.drug_b}</span>
-          <span style="font-size:10px;font-weight:700;color:${sevColors[i.severity]};text-transform:uppercase">${i.severity}</span>
+          <span class="${i.severity==='severe'?'iv-cbc89d19':i.severity==='moderate'?'iv-8ee5e3e2':'iv-e563a2ab'}">${i.severity}</span>
         </div>
         <div class="iv-bf992ad0">${i.description}</div>
         ${i.recommendation?`<div class="iv-00cf9c0f">💡 ${i.recommendation}</div>`:''}
@@ -1479,8 +1479,8 @@ async function rCdsCheckDosage(){
     }
     const sevColors={severe:'var(--red)',moderate:'var(--orange)',mild:'var(--text-muted)'};
     el.innerHTML=r.alerts.map(a=>`
-      <div style="padding:10px;background:rgba(${a.severity==='severe'?'239,68,68':'245,158,11'},.06);border:1px solid rgba(${a.severity==='severe'?'239,68,68':'245,158,11'},.2);border-radius:8px;margin-bottom:6px;font-size:12px;">
-        <span style="font-weight:700;color:${sevColors[a.severity]};text-transform:uppercase;font-size:10px;">${a.severity}</span>
+      <div class="${a.severity==='severe'?'iv-4a1aee30':'iv-89bd3276'}">
+        <span class="${a.severity==='mild'?'iv-b95365e4':a.severity==='moderate'?'iv-8ee5e3e2':a.severity==='severe'?'iv-cbc89d19':'iv-a1242c96'}">${a.severity}</span>
         <div class="iv-b1500409">${a.message}</div>
       </div>
     `).join('');
@@ -1681,10 +1681,10 @@ async function rChemoLoad(){
   try{
     const r=await api('/features/chemo/'+selectedMRN);
     if(!r.ok||!r.cycles||!r.cycles.length){el.innerHTML='<div class="empty-card">No chemotherapy protocols started.</div>';return;}
-    el.innerHTML=r.cycles.map(c=>{const pct=Math.round((c.current_cycle/c.total_cycles)*100);const statusCol={active:'var(--green)',completed:'var(--text-muted)',paused:'var(--orange)',discontinued:'var(--red)'}[c.status]||'var(--text-dim)';return `<div class="info-card" style="border-left:3px solid ${statusCol};">
+    el.innerHTML=r.cycles.map(c=>{const pct=Math.round((c.current_cycle/c.total_cycles)*100);const statusCol={active:'var(--green)',completed:'var(--text-muted)',paused:'var(--orange)',discontinued:'var(--red)'}[c.status]||'var(--text-dim)';return `<div class="info-card ${c.status==='active'?'iv-3ebe59be':c.status==='completed'?'iv-12286e67':c.status==='paused'?'iv-cc2e30f9':c.status==='discontinued'?'iv-445b0297':'iv-58c2ac62'}">
       <div class="iv-b442e3b7">
         <div><div class="iv-4aaa2433">${c.protocol_name}</div><div class="iv-865c33f0">Started: ${c.start_date}</div></div>
-        <span class="badge" style="background:${statusCol}22;color:${statusCol};">${c.status}</span>
+        <span class="badge ${c.status==='active'?'iv-334d79a8':c.status==='completed'?'iv-1e134ec6':c.status==='paused'?'iv-0506a774':c.status==='discontinued'?'iv-547f66e5':'iv-020330ce'}">${c.status}</span>
       </div>
       <div class="iv-f4e719ae"><div class="iv-ed8112dc"><span>Cycle ${c.current_cycle} of ${c.total_cycles}</span><span>${pct}%</span></div><div class="iv-cf408ad9"><div style="height:100%;background:linear-gradient(90deg,var(--blue),var(--green));border-radius:4px;width:${pct}%;transition:width .5s;"></div></div></div>
       <div class="iv-ecc5a632">
@@ -1737,10 +1737,10 @@ async function rRefLoad(){
     if(!r.ok||!r.referrals||!r.referrals.length){el.innerHTML='<div class="empty-card">No referrals yet.</div>';return;}
     const urgencyCol={urgent:'var(--red)',expedited:'var(--orange)',routine:'var(--blue)'};
     const statusCol={pending:'var(--orange)',accepted:'var(--green)',completed:'var(--text-muted)',declined:'var(--red)'};
-    el.innerHTML=r.referrals.map(ref=>`<div style="padding:12px 16px;background:var(--surface);border:1px solid var(--border);border-left:3px solid ${urgencyCol[ref.urgency]||'var(--blue)'};border-radius:10px;margin-bottom:8px;">
+    el.innerHTML=r.referrals.map(ref=>`<div class="${ref.urgency==='urgent'?'iv-c6f10368':ref.urgency==='expedited'?'iv-03d95b85':'iv-6c3d7c0b'}">
       <div class="iv-0d971c0c">
         <div><div class="iv-e3ec02ac">→ ${ref.to_specialty}${ref.to_provider?' · '+ref.to_provider:''}</div><div class="iv-1f394abe">${ref.reason}</div></div>
-        <div class="iv-54c2afb7"><span class="badge" style="background:${statusCol[ref.status]||'var(--text-dim)'}22;color:${statusCol[ref.status]||'var(--text-dim)'};">${ref.status}</span><div class="iv-7ca96e2d">${ref.created_at?.split('T')[0]||''}</div></div>
+        <div class="iv-54c2afb7"><span class="badge ${ref.status==='pending'?'iv-0506a774':ref.status==='accepted'?'iv-334d79a8':ref.status==='completed'?'iv-1e134ec6':ref.status==='declined'?'iv-547f66e5':'iv-020330ce'}">${ref.status}</span><div class="iv-7ca96e2d">${ref.created_at?.split('T')[0]||''}</div></div>
       </div>
       ${ref.status==='pending'?`<div class="iv-1a6be0e9">
         <button class="btn btn-ghost btn-sm" data-action="rRefUpdate:${ref.id},accepted">✓ Accept</button>
@@ -1806,7 +1806,7 @@ async function rOutLoad(){
     if(!r.ok||!r.outcomes||!r.outcomes.length){el.innerHTML='<div class="empty-card">No outcomes recorded.</div>';return;}
     const typeIcons={response:'📊',survival:'💓',qol:'😊',toxicity:'⚠️',milestone:'🎯'};
     const typeColors={response:'var(--blue)',survival:'var(--green)',qol:'var(--cyan)',toxicity:'var(--red)',milestone:'var(--orange)'};
-    el.innerHTML=r.outcomes.map(o=>`<div style="padding:12px 16px;background:var(--surface);border:1px solid var(--border);border-left:3px solid ${typeColors[o.outcome_type]||'var(--blue)'};border-radius:10px;margin-bottom:8px;">
+    el.innerHTML=r.outcomes.map(o=>`<div class="${o.outcome_type==='response'?'iv-6c3d7c0b':o.outcome_type==='survival'?'iv-6aa52cda':o.outcome_type==='qol'?'iv-831fd6fc':o.outcome_type==='toxicity'?'iv-c6f10368':'iv-03d95b85'}">
       <div class="iv-0d971c0c">
         <div class="iv-657a0db8"><span class="iv-4ff818ff">${typeIcons[o.outcome_type]||'📊'}</span><div><div class="iv-160b0675">${o.outcome_type.toUpperCase()}</div><div class="iv-1b74e33a">${esc(o.value)}</div>${o.notes?`<div class="iv-cdf4b444">${esc(o.notes)}</div>`:''}</div></div>
         <div class="iv-54c2afb7"><div class="iv-aad60bd8">${o.date}</div><button class="btn btn-danger btn-sm iv-a2aa6124" data-action="rOutDelete:${o.id}">✕</button></div>
