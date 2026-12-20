@@ -37,6 +37,9 @@
 .iv-e2d8a2f3{background:rgba(239,68,68,.12);color:var(--red);}
 .iv-2266b1d0{background:rgba(251,191,36,.12);color:var(--orange);}
 .iv-56a20d9c{background:rgba(16,185,129,.12);color:var(--green);}
+.iv-1c038f68{color:#dc2626;font-weight:700;}
+.iv-60a7517b{padding:6px 8px;text-align:center;border-bottom:1px solid var(--border);background:rgba(37,99,235,.08);}
+.iv-36afbec9{padding:6px 8px;text-align:center;border-bottom:1px solid var(--border);background:var(--surface2);}
 .iv-47a76506{margin-left:auto;display:flex;align-items:center;gap:10px}
 .iv-39c556e3{color:#fff;text-decoration:none;font-size:12px;padding:5px 12px;border:1px solid rgba(255,255,255,.2);border-radius:8px;position:relative;z-index:1}
 .iv-a0ba62a0{width:100%;padding:11px}

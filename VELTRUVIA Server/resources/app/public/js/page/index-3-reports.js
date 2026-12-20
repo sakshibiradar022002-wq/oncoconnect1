@@ -611,7 +611,7 @@ function printPatientSummary(){
       ${logs.map(log=>`<tr>
         <td class="iv-eed0f8fb">${log.date||'—'}</td>
         <td>${log.cognitive||'—'}/10</td>
-        <td style="${(log.headache||0)>7?'color:#dc2626;font-weight:700;':''}">${log.headache||'—'}/10</td>
+        <td class="${(log.headache||0)>7?'iv-1c038f68':''}">${log.headache||'—'}/10</td>
         <td>${log.fatigue||'—'}/10</td>
         <td>${log.mood||'—'}/10</td>
         <td class="iv-fb2957a3">${log.temp?log.temp+'°C ':''}${log.bp||''}${log.weight?' '+log.weight+'kg':''}</td>
@@ -2482,7 +2482,7 @@ function renderAvailRows(){
   el.innerHTML=_availRows.map((r,i)=>{
     const isDate=!!r.date;
     return `
-    <div style="display:grid;grid-template-columns:110px ${isDate?'110px':'110px'} 1fr 1fr 70px 1fr;gap:6px;align-items:center;margin-bottom:6px">
+    <div style="display:grid;grid-template-columns:110px 110px 1fr 1fr 70px 1fr;gap:6px;align-items:center;margin-bottom:6px">
       ${isDate
         ?`<input type="date" value="${r.date}" data-action-change="availRow:${i}:date:@value" title="One-off date" aria-label="One-off date, block ${i+1}" class="iv-f53bea8c">
           <span class="iv-48411d80">One-off</span>`
@@ -2548,7 +2548,7 @@ function renderAvailSlotPreview(){
     totalSlots+=daySlots.length;
     const isToday=dateStr===today.toISOString().slice(0,10);
     html+=`<div class="${isToday?'iv-55632365':'iv-2b0bbc6b'}">
-      <div style="padding:6px 8px;text-align:center;border-bottom:1px solid var(--border);background:${isToday?'rgba(37,99,235,.08)':'var(--surface2)'};">
+      <div class="${isToday?'iv-60a7517b':'iv-36afbec9'}">
         <div class="${isToday?'iv-0498b1c7':'iv-e904e79d'}">${DAY_SHORT[dayOfWeek]}</div>
         <div class="${isToday?'iv-7bef6360':'iv-9b24d0ee'}">${d.getDate()}</div>
       </div>
