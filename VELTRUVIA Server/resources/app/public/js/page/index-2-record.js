@@ -170,6 +170,7 @@ function buildRecordTabs(p){
             <button data-action="rAddAllergy" class="iv-e10f01f6">+</button>
           </div>
           <div id="r-allergy-tags" class="iv-5ccd2f35"></div>
+          <div class="iv-612952c6 iv-2acebbcb"><button class="btn btn-ghost btn-sm" data-action="rImportFhirAllergies">Import FHIR bundle</button><input type="file" id="r-fhir-allergy-file" accept="application/json,.json" class="iv-6b99de8b"></div>
         </div>
 
         <!-- COMORBIDITIES -->
@@ -929,6 +930,18 @@ function rCalcHR(){const hr=parseFloat(document.getElementById('r-hr')?.value);c
 
 // ── Allergies ──
 function rAddAllergy(){const name=v('r-allergy-inp'),sev=v('r-allergy-sev');if(!name)return;rAllergies.push({name,severity:sev});document.getElementById('r-allergy-inp').value='';renderAllergyTags();}
+async function rImportFhirAllergies(){
+  const fi=document.getElementById('r-fhir-allergy-file');if(!fi||!fi.files||!fi.files[0]){alert('Choose a FHIR JSON file first.');return;}
+  try{
+    const text=await fi.files[0].text();
+    const bundle=JSON.parse(text);
+    const r=await api('/fhir/AllergyIntolerance',{method:'POST',body:bundle});
+    if(r.imported&&r.imported.length){alert('Imported '+r.imported.length+' allerg'+(r.imported.length===1?'y':'ies')+'. '+(r.rejected&&r.rejected.length?r.rejected.length+' rejected.':''));}
+    else if(r.rejected&&r.rejected.length){alert('No allergies imported. '+r.rejected.length+' rejected: '+(r.rejected[0].reason||''));
+    } else {alert('Import finished.');}
+    if(fi)fi.value='';
+  }catch(e){alert('Import failed: '+e.message);}
+}
 function rRemoveAllergy(idx){rAllergies.splice(idx,1);renderAllergyTags();}
 function renderAllergyTags(){const el=document.getElementById('r-allergy-tags');const badge=document.getElementById('r-allergy-count-badge');if(!el)return;el.innerHTML=rAllergies.map((a,i)=>{const col={Mild:'var(--green)',Moderate:'var(--orange)',Severe:'var(--red)','Life-threatening':'var(--red)'}[a.severity]||'var(--red)';return `<span class="atag ${a.severity==='Mild'?'iv-6ffcf77c':a.severity==='Moderate'?'iv-585bc537':'iv-c0e90953'}">${esc(a.name)} <span class="atag-x" data-action="rRemoveAllergy:${i}">✕</span></span>`;}).join('');if(badge){badge.textContent=rAllergies.length;badge.style.display=rAllergies.length?'inline':'none';}}
 function checkDrugAllergyWarning(){const el=document.getElementById('r-allergy-drug-warn');if(!el)return;const allergyNames=rAllergies.map(a=>a.name.toLowerCase());const activeMeds=rMeds.filter(m=>m.status==='Active').map(m=>m.name.toLowerCase());const hits=allergyNames.filter(an=>activeMeds.some(m=>m.includes(an)));if(hits.length){el.style.display='block';el.innerHTML='⚠️ <strong>Drug-Allergy Alert:</strong> Active medications may match allergies: '+hits.map(h=>'<strong>'+esc(h)+'</strong>').join(', ');}else{el.style.display='none';}}

@@ -104,6 +104,24 @@
       </table></div>
     </div>
     <div class="card">
+      <h2>🚨 Breach register</h2>
+      <div id="breach-list" class="iv-abe7b778">Loading…</div>
+      <details class="iv-2acebbcb"><summary>Report a new incident</summary>
+        <div class="iv-2acebbcb">
+          <select id="breach-type" class="iv-2acebbcb" aria-label="Incident type"></select>
+          <select id="breach-class" class="iv-2acebbcb" aria-label="Severity">
+            <option value="low">Low (&lt;500 individuals)</option>
+            <option value="high">High (500+ individuals)</option>
+            <option value="critical">Critical (500+ in a state)</option>
+          </select>
+          <input id="breach-count" type="number" min="1" placeholder="Individuals affected" class="iv-2acebbcb" aria-label="Individuals affected">
+          <textarea id="breach-desc" placeholder="Description of the incident" class="iv-2acebbcb" aria-label="Description"></textarea>
+          <button class="btn-p iv-a0ba62a0" data-action="reportBreach">Report incident</button>
+          <div id="breach-result" class="iv-2acebbcb"></div>
+        </div>
+      </details>
+    </div>
+    <div class="card">
       <div class="iv-3daa0382"><h2>📜 Audit log (latest 100)</h2><button class="btn-g iv-11a50812" data-action="exportAuditCSV">⬇ Export CSV</button></div>
       <div class="tbl-scroll" role="region" aria-label="Audit log table" tabindex="0"><table>
         <thead><tr><th scope="col">Time</th><th scope="col">Actor</th><th scope="col">Action</th><th class="hide-sm">Target</th><th class="hide-sm">IP</th></tr></thead>

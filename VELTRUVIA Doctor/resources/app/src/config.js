@@ -26,6 +26,44 @@ function secret(name, bytes = 32) {
   return generated;
 }
 
+// ── Boot-time environment validation ──────────────────────────────
+// Warns about missing or misconfigured variables at startup.
+// Required vars throw in production; recommended vars log a warning.
+const _envWarnings = [];
+function _checkEnv(name, { required = false, hint = '' } = {}) {
+  const val = process.env[name];
+  if (!val || val.trim() === '') {
+    if (required && isProd) {
+      throw new Error(`Missing required environment variable: ${name}${hint ? ' — ' + hint : ''}`);
+    }
+    if (required) {
+      _envWarnings.push(`[dev] ${name} not set${hint ? ' — ' + hint : ''}`);
+    }
+    return false;
+  }
+  return true;
+}
+
+// Recommended vars (critical vars JWT_SECRET/PHI_ENCRYPTION_KEY are validated above by secret()/phiKeyHex()).
+
+// Recommended for production deployments
+if (isProd) {
+  if (!process.env.EMAIL_FROM && !process.env.SMTP_FROM) {
+    _envWarnings.push('[warn] Neither EMAIL_FROM nor SMTP_FROM is set — outbound email will fail');
+  }
+  if (!process.env.VAPID_PUBLIC_KEY || !process.env.VAPID_PRIVATE_KEY) {
+    _envWarnings.push('[warn] VAPID keys not set — web push notifications disabled');
+  }
+  if (!process.env.CLINIC_NAME) {
+    _envWarnings.push('[warn] CLINIC_NAME not set — reports will show default clinic name');
+  }
+}
+
+// Log warnings after a short delay so they appear after startup banner
+setTimeout(() => {
+  for (const w of _envWarnings) console.warn(w);
+}, 100);
+
 export const config = {
   // `|| 3000` also rescues PORT=0 (empty/0 must not yield an ephemeral port).
   port: parseInt(process.env.PORT || '3000', 10) || 3000,

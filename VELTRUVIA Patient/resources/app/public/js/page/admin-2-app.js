@@ -178,3 +178,36 @@ document.getElementById('csv-file')?.addEventListener('change',async function(){
   }catch(e){out.innerHTML='<span class="iv-45e7ae4d">'+esc(e.message)+'</span>';}
   this.value='';
 });
+
+async function loadBreaches(){
+  const el=document.getElementById('breach-list');if(!el)return;
+  try{
+    const r=await api('/breach/incidents');
+    const types=await api('/breach/incident-types');
+    const sel=document.getElementById('breach-type');
+    if(sel && types.types){
+      sel.innerHTML=Object.entries(types.types).map(([k,v])=>'<option value="'+k+'">'+esc(v)+'</option>').join('');
+    }
+    if(!r.incidents||!r.incidents.length){el.innerHTML='<div class="iv-1e2faccf">No incidents recorded.</div>';return;}
+    el.innerHTML=r.incidents.map(i=>{
+      const overdue=i.isOverdue?' <span class="iv-3469900d">OVERDUE</span>':'';
+      return '<div class="iv-b41544ce"><b>'+esc(i.incident_type)+'</b> — '+esc(i.severity)+' — '+i.affected_count+' affected — '+esc(i.status)+overdue+'<br><span class="iv-4d4aa1d1">'+esc(i.description.slice(0,120))+'</span></div>';
+    }).join('');
+  }catch(e){el.textContent='Breach register unavailable: '+e.message;}
+}
+async function reportBreach(){
+  const result=document.getElementById('breach-result');
+  const type=document.getElementById('breach-type').value;
+  const cls=document.getElementById('breach-class').value;
+  const count=parseInt(document.getElementById('breach-count').value,10);
+  const desc=document.getElementById('breach-desc').value;
+  if(!desc||desc.length<10){result.textContent='Description must be at least 10 characters.';return;}
+  if(!count||count<1){result.textContent='Individuals affected must be at least 1.';return;}
+  result.textContent='Reporting…';
+  try{
+    const r=await api('/breach/incidents',{method:'POST',body:JSON.stringify({incidentType:type,description:desc,individualsCount:count,dataTypes:['name'],breachClass:cls})});
+    result.innerHTML='<div class="iv-7026cc0f">Incident reported. ID: '+esc(r.incident.id)+'</div>';
+    loadBreaches();
+  }catch(e){result.innerHTML='<div class="iv-45e7ae4d">'+esc(e.message)+'</div>';}
+}
+loadBreaches();
