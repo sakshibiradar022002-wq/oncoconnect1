@@ -512,9 +512,9 @@ html.vd-text-sm{font-size:92%}html.vd-text-lg{font-size:110%}html.vd-text-xl{fon
           if (Date.now() - since < 8000) return;
           if (el.dataset.vxStuckNoted) return;
           el.dataset.vxStuckNoted = '1';
-          el.innerHTML = '<div style="padding:6px 0;">⏳ Still loading… the server may be slow or unreachable.</div>'
-            + '<button class="big-btn" data-vx-retry style="margin-top:8px;padding:8px 18px;font-size:13px;">↻ Retry</button>'
-            + '<div style="font-size:11px;color:var(--text-dim);margin-top:6px;">If this keeps happening, check your internet or the server status page.</div>'
+          el.innerHTML = '<div class="iv-cc9967f8">⏳ Still loading… the server may be slow or unreachable.</div>'
+            + '<button class="big-btn iv-53587f58" data-vx-retry>↻ Retry</button>'
+            + '<div class="iv-fcd2b690">If this keeps happening, check your internet or the server status page.</div>'
             + '<style>[data-vx-retry]{background:var(--green,#059669);color:#fff;border:none;border-radius:10px;cursor:pointer;font-family:inherit;}</style>';
           const btn = el.querySelector('[data-vx-retry]');
           if (btn) btn.addEventListener('click', () => { delete el.dataset.vxLoadingSince; delete el.dataset.vxStuckNoted; el.innerHTML = 'Loading...'; location.reload(); });

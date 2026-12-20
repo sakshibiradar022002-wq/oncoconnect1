@@ -27,7 +27,7 @@ async function loadAll(){
   const [u,a]=await Promise.all([api('/admin/users'),api('/admin/audit?limit=500')]);
   _auditData=a.entries||[];
   document.getElementById('users-body').innerHTML=u.users.map(x=>`<tr><td><b>${esc(x.name||'—')}</b></td><td>${esc(x.email)}</td><td class="hide-sm">${esc(x.role)}</td><td><span class="badge ${x.active?'b-on':'b-off'}">${x.active?'Active':'Awaiting approval'}</span></td><td class="hide-sm">${x.lastLogin?new Date(x.lastLogin).toLocaleString():'never'}</td><td>${x.active?`<button class="btn-r" data-action="setActive:${esc(x.id)},false">Deactivate</button>`:`<button class="btn-g" data-action="setActive:${esc(x.id)},true">Approve ✓</button>`}</td></tr>`).join('');
-  document.getElementById('audit-body').innerHTML=_auditData.slice(0,100).map(e=>`<tr><td>${new Date(e.ts).toLocaleString()}</td><td>${esc(e.actorRole||'')}</td><td><b>${esc(e.action)}</b></td><td class="hide-sm" style="font-family:monospace;font-size:11px;">${esc((e.targetId||'—').slice(0,14))}</td><td class="hide-sm">${esc(e.ip||'')}</td></tr>`).join('');
+  document.getElementById('audit-body').innerHTML=_auditData.slice(0,100).map(e=>`<tr><td>${new Date(e.ts).toLocaleString()}</td><td>${esc(e.actorRole||'')}</td><td><b>${esc(e.action)}</b></td><td class="hide-sm iv-1852e8f8">${esc((e.targetId||'—').slice(0,14))}</td><td class="hide-sm">${esc(e.ip||'')}</td></tr>`).join('');
   loadSetup();
   loadFeatureFlags();
 }
@@ -36,9 +36,9 @@ async function loadFeatureFlags(){
   const el=document.getElementById('feature-flags');if(!el)return;
   try{
     const r=await api('/settings/features/list');
-    el.innerHTML=(r.flags||[]).map(f=>'<div style="display:flex;gap:12px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);">'+
-      '<div><b>'+esc(f.label)+'</b><div style="font-size:11.5px;color:var(--dim);">'+esc(f.description)+'</div></div>'+
-      '<button class="'+(f.enabled?'btn-r':'btn-g')+'" data-action="setFeatureFlag:'+esc(f.name)+','+(f.enabled?'false':'true')+'">'+(f.enabled?'Turn off':'Turn on')+'</button></div>').join('')||'<div style="color:var(--dim);">No switches.</div>';
+    el.innerHTML=(r.flags||[]).map(f=>'<div class="iv-3e83bbb6">'+
+      '<div><b>'+esc(f.label)+'</b><div class="iv-c73f23f9">'+esc(f.description)+'</div></div>'+
+      '<button class="'+(f.enabled?'btn-r':'btn-g')+'" data-action="setFeatureFlag:'+esc(f.name)+','+(f.enabled?'false':'true')+'">'+(f.enabled?'Turn off':'Turn on')+'</button></div>').join('')||'<div class="iv-4d4aa1d1">No switches.</div>';
   }catch(e){el.textContent='Feature switches unavailable: '+e.message;}
 }
 async function setFeatureFlag(name,enabled){
@@ -101,23 +101,23 @@ async function loadDashboard(){
 function formatUptime(s){const d=Math.floor(s/86400);const h=Math.floor((s%86400)/3600);const m=Math.floor((s%3600)/60);return d>0?d+'d '+h+'h':h>0?h+'h '+m+'m':m+'m';}
 function renderActivityChart(daily){
   const el=document.getElementById('d-activity-chart');
-  if(!daily||!daily.length){el.innerHTML='<div style="color:var(--dim);font-size:12px;">No activity data</div>';return;}
+  if(!daily||!daily.length){el.innerHTML='<div class="iv-8854d15e">No activity data</div>';return;}
   const max=Math.max(...daily.map(d=>d.count),1);
-  el.innerHTML=daily.map(d=>{const h=Math.round((d.count/max)*100);return '<div style="flex:1;background:var(--blue);border-radius:3px 3px 0 0;height:'+h+'%;min-width:4px;position:relative;" title="'+esc(d.day)+': '+Number(d.count)+'"></div>'}).join('');
+  el.innerHTML=daily.map(d=>{const h=Math.round((d.count/max)*100);return '<div title="'+esc(d.day)+': '+Number(d.count)+'" class="iv-15bd1da0"></div>'}).join('');
 }
 function renderTopActions(actions){
   const el=document.getElementById('d-top-actions');
-  if(!actions||!actions.length){el.innerHTML='<div style="color:var(--dim);font-size:12px;">No actions recorded</div>';return;}
+  if(!actions||!actions.length){el.innerHTML='<div class="iv-8854d15e">No actions recorded</div>';return;}
   const max=actions[0].count;
-  el.innerHTML=actions.map(a=>{const w=Math.round((a.count/max)*100);return '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:12px;"><span style="min-width:140px;font-family:monospace;font-size:10.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+esc(a.action)+'</span><div style="flex:1;height:14px;background:#e2e8f0;border-radius:3px;overflow:hidden;"><div style="width:'+w+'%;height:100%;background:var(--blue2);border-radius:3px;"></div></div><span style="min-width:24px;text-align:right;font-weight:700;">'+a.count+'</span></div>'}).join('');
+  el.innerHTML=actions.map(a=>{const w=Math.round((a.count/max)*100);return '<div class="iv-25637dcb"><span class="iv-57c6bf2f">'+esc(a.action)+'</span><div class="iv-c15c02f1"><div class="iv-8c07382e"></div></div><span class="iv-abd3fe3e">'+a.count+'</span></div>'}).join('');
 }
 function renderHealth(health,dash){
   const el=document.getElementById('d-health');
   const dbOk=health.checks&&health.checks.database?health.checks.database.ok:true;
   const memOk=health.checks&&health.checks.memory?health.checks.memory.ok:true;
   el.innerHTML=
-    '<div>Database: <b style="color:'+(dbOk?'var(--green)':'var(--red)')+'">'+(dbOk?'✓ Healthy':'✗ Unhealthy')+'</b></div>'+
-    '<div>Memory: <b style="color:'+(memOk?'var(--green)':'var(--red)')+'">'+dash.system.memoryMB.rss+' MB RSS</b></div>'+
+    '<div>Database: <b class="iv-52c5a143">'+(dbOk?'✓ Healthy':'✗ Unhealthy')+'</b></div>'+
+    '<div>Memory: <b class="iv-d9fdb5c9">'+dash.system.memoryMB.rss+' MB RSS</b></div>'+
     '<div>Heap: '+dash.system.memoryMB.heapUsed+' / '+dash.system.memoryMB.heapTotal+' MB</div>'+
     '<div>Node: '+dash.system.nodeVersion+' ('+dash.system.environment+')</div>';
 }
@@ -138,16 +138,16 @@ async function loadSetup(){
   const el=document.getElementById('setup-status');if(!el)return;
   try{
     const s=await api('/ops/setup/status');
-    el.innerHTML='<div style="margin-bottom:6px;font-weight:700;">'+s.completed+' of '+s.total+' checks complete</div>'+
-      s.steps.map(st=>'<div style="display:flex;gap:8px;align-items:flex-start;padding:3px 0;"><span style="color:'+(st.done?'var(--green)':'var(--orange)')+';">'+(st.done?'✓':'○')+'</span><span><b>'+esc(st.label)+'</b> <span style="color:var(--dim);">— '+esc(st.detail)+'</span></span></div>').join('');
+    el.innerHTML='<div class="iv-58a41437">'+s.completed+' of '+s.total+' checks complete</div>'+
+      s.steps.map(st=>'<div class="iv-2c5de76b"><span class="iv-02b9ba97">'+(st.done?'✓':'○')+'</span><span><b>'+esc(st.label)+'</b> <span class="iv-4d4aa1d1">— '+esc(st.detail)+'</span></span></div>').join('');
   }catch(e){el.textContent='Setup status unavailable: '+e.message;}
   const b=document.getElementById('backup-status');
   if(b){
     try{
       const r=await api('/ops/backups');
       b.innerHTML=r.count
-        ? '<div>'+r.count+' backup(s) in <code>backups/</code></div>'+r.files.slice(0,4).map(f=>'<div style="color:var(--dim);font-size:11.5px;">'+esc(f.file)+' — '+(f.bytes/1024/1024).toFixed(1)+' MB — '+esc(f.modifiedAt.slice(0,19).replace('T',' '))+'</div>').join('')
-        : '<div style="color:var(--orange);">No backups yet. A boot snapshot is written on every start.</div>';
+        ? '<div>'+r.count+' backup(s) in <code>backups/</code></div>'+r.files.slice(0,4).map(f=>'<div class="iv-b41544ce">'+esc(f.file)+' — '+(f.bytes/1024/1024).toFixed(1)+' MB — '+esc(f.modifiedAt.slice(0,19).replace('T',' '))+'</div>').join('')
+        : '<div class="iv-1e2faccf">No backups yet. A boot snapshot is written on every start.</div>';
     }catch(e){b.textContent='Backups unavailable: '+e.message;}
   }
 }
@@ -156,10 +156,10 @@ async function verifyBackup(){
   el.innerHTML='Running restore drill…';
   try{
     const r=await api('/ops/backups/verify',{method:'POST',body:'{}'});
-    el.innerHTML='<div style="font-weight:700;color:'+(r.ok?'var(--green)':'var(--red)')+';">'+(r.ok?'✓ Backup verified':'✗ Backup failed verification')+' — '+esc(r.file)+'</div>'+
-      (r.checks||[]).map(c=>'<div style="font-size:11.5px;"><span style="color:'+(c.ok?'var(--green)':'var(--red)')+';">'+(c.ok?'✓':'✗')+'</span> '+esc(c.name)+': '+esc(c.detail)+'</div>').join('')+
-      (r.error?'<div style="color:var(--red);font-size:11.5px;">'+esc(r.error)+'</div>':'');
-  }catch(e){el.innerHTML='<div style="color:var(--red);">Drill failed: '+esc(e.message)+'</div>';}
+    el.innerHTML='<div class="iv-ec5b5298">'+(r.ok?'✓ Backup verified':'✗ Backup failed verification')+' — '+esc(r.file)+'</div>'+
+      (r.checks||[]).map(c=>'<div class="iv-1ca9a2e3"><span class="iv-1167a825">'+(c.ok?'✓':'✗')+'</span> '+esc(c.name)+': '+esc(c.detail)+'</div>').join('')+
+      (r.error?'<div class="iv-3469900d">'+esc(r.error)+'</div>':'');
+  }catch(e){el.innerHTML='<div class="iv-45e7ae4d">Drill failed: '+esc(e.message)+'</div>';}
 }
 document.getElementById('csv-file')?.addEventListener('change',async function(){
   const file=this.files&&this.files[0];if(!file)return;
@@ -168,13 +168,13 @@ document.getElementById('csv-file')?.addEventListener('change',async function(){
   try{
     const csv=await file.text();
     const r=await api('/ops/setup/import-patients',{method:'POST',body:JSON.stringify({csv})});
-    if(!r.created){out.innerHTML='<span style="color:var(--orange);">No patients created.</span> '+(r.skipReasons||[]).map(s=>esc(s.reason)).join(', ');return;}
+    if(!r.created){out.innerHTML='<span class="iv-1e2faccf">No patients created.</span> '+(r.skipReasons||[]).map(s=>esc(s.reason)).join(', ');return;}
     const rows=r.patients.map(p=>p.mrn+','+p.name.replace(/,/g,' ')+','+p.password).join('\n');
-    out.innerHTML='<div style="color:var(--green);font-weight:700;">'+r.created+' patient(s) created — passwords shown once.</div>'+
-      '<div style="font-size:11px;color:var(--orange);margin:4px 0;">Download and hand these out securely, then delete the file.</div>'+
-      '<a class="btn-g" style="font-size:11px;display:inline-block;text-decoration:none;" download="veltruvia-import-credentials.csv" href="data:text/csv;charset=utf-8,'+encodeURIComponent('mrn,name,password\n'+rows)+'">⬇ Download credentials CSV</a>'+
-      (r.skipped?'<div style="font-size:11.5px;color:var(--dim);margin-top:6px;">'+r.skipped+' row(s) skipped.</div>':'');
+    out.innerHTML='<div class="iv-7026cc0f">'+r.created+' patient(s) created — passwords shown once.</div>'+
+      '<div class="iv-c3c0617f">Download and hand these out securely, then delete the file.</div>'+
+      '<a class="btn-g iv-a9784dd9" download="veltruvia-import-credentials.csv" href="data:text/csv;charset=utf-8,'+encodeURIComponent('mrn,name,password\n'+rows)+'">⬇ Download credentials CSV</a>'+
+      (r.skipped?'<div class="iv-e384b9c5">'+r.skipped+' row(s) skipped.</div>':'');
     loadSetup();
-  }catch(e){out.innerHTML='<span style="color:var(--red);">'+esc(e.message)+'</span>';}
+  }catch(e){out.innerHTML='<span class="iv-45e7ae4d">'+esc(e.message)+'</span>';}
   this.value='';
 });

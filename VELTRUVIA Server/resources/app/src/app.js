@@ -129,11 +129,9 @@ app.use(helmet({
 
 app.use(observability); // correlation IDs + structured logs + flow metrics
 app.use('/api/x/attachments', express.raw({ limit: '10mb', type: () => true })); // v2.1: raw file bytes
-// v2.6.4: imaging uploads are raw image bytes; the share endpoint stays JSON.
-app.use('/api/images', express.raw({
-  limit: '10mb',
-  type: (req) => req.method === 'POST' && !/json/i.test(String(req.headers['content-type'] || '')),
-}));
+// Imaging uploads are streamed straight to disk by the route (POST /api/images/:mrn
+// and /library), so they must NOT pass through express.raw — that buffered the
+// whole body in memory. The JSON share endpoint still uses express.json below.
 // DICOMweb STOW-RS posts raw DICOM (or multipart/related) up to 50 MB.
 app.use('/api/interop/dicom', express.raw({
   limit: '50mb',
@@ -146,7 +144,7 @@ app.use(cookieParser());
 app.use(methodGuard);           // Reject non-standard HTTP methods
 app.use(sqlInjectionGuard);     // SQL injection pattern scanning
 app.use(pathTraversalGuard);    // Prevent directory traversal
-app.use(requestTimeout(30000)); // 30s request timeout
+app.use(requestTimeout(30000, (req) => req.method === 'POST' && req.path.startsWith('/api/images'))); // 30s timeout; image uploads stream to disk and can take longer
 
 // ── Native mobile app origins (Capacitor WebView) ────────────────
 // The Android/iOS APKs load their UI from the app bundle itself, so their

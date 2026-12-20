@@ -17,25 +17,17 @@ import { mailConfigured, sendMail } from '../mail.js';
 import { smsConfigured, sendSms } from '../sms.js';
 import { validate, asyncHandler } from '../middleware/validate.js';
 import { notifySubject } from '../push.js';
-import { validateLabSubmission, validateLabResult } from '../validators/labResults.js';
-import { effectiveAvailabilityRows } from '../lib/availability.js';
+import { validateLabSubmission, validateLabResult, criticalResultsFromSubmission } from '../validators/labResults.js';
+import { effectiveAvailabilityRows, localDateStr } from '../lib/availability.js';
 
 // v2.5.2: real per-result criticality for lab pushes. Returns the critical
 // results found in a lab_subs_ payload (each { test, value, direction }).
 function criticalLabResults(subs) {
+  // Same parser the validator uses, so free-text lab uploads ("K: 6.8 mEq/L")
+  // raise critical alerts too, not only structured result arrays.
   const critical = [];
   for (const s of (Array.isArray(subs) ? subs : [])) {
-    const results = Array.isArray(s?.results) ? s.results : [];
-    for (const r of results) {
-      if (!r || !r.test) continue;
-      const num = parseFloat(r.value);
-      if (isNaN(num)) continue;
-      const v = validateLabResult(r.test, num);
-      // validateLabResult puts the CRITICAL LOW/HIGH text into warning.
-      if (v && v.valid && v.warning && /CRITICAL (LOW|HIGH)/.test(v.warning)) {
-        critical.push({ test: r.test, value: num, direction: /CRITICAL LOW/.test(v.warning) ? 'low' : 'high' });
-      }
-    }
+    for (const c of criticalResultsFromSubmission(s)) critical.push(c);
   }
   return critical;
 }
@@ -1565,6 +1557,7 @@ syncRouter.post('/save-availability', authenticate, requireRole('doctor', 'admin
     ...(s.date ? { date: s.date } : { dayOfWeek: s.dayOfWeek }),
     startTime: s.startTime, endTime: s.endTime,
     slotDuration: s.slotDuration || 30, active: s.active !== false,
+    ...(s.blocked ? { blocked: true } : {}),
     savedAt: new Date().toISOString()
   }));
   writeAvailStore(store);
@@ -1601,7 +1594,7 @@ async function buildSlotCalendar(ownerId, days) {
   const slotsByDate = {};
   for (let i = 0; i < days; i++) {
     const d = new Date(today); d.setDate(today.getDate() + i);
-    const dateStr = d.toISOString().slice(0, 10);
+    const dateStr = localDateStr(d);
     // v2.6.1: don't offer slots already in the past — a 20:00 visitor should
     // never see (or book) this morning's 09:00 slot.
     const nowMins = today.getHours() * 60 + today.getMinutes();

@@ -47,20 +47,20 @@ function _psDate(d){
 
 function _psRow(label,val){
   if(val===undefined||val===null||val==='')return '';
-  return `<div style="display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--border);font-size:13px;">
-    <span style="color:var(--text-muted);flex:0 0 auto;">${esc(label)}</span>
-    <span style="font-weight:600;text-align:right;">${esc(String(val))}</span>
+  return `<div class="iv-c3b74f31">
+    <span class="iv-399c4cd7">${esc(label)}</span>
+    <span class="iv-2c10da14">${esc(String(val))}</span>
   </div>`;
 }
 
 function _psItems(title,items,emptyText){
   const body=items.length
-    ?items.map(i=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--border);font-size:13px;">
+    ?items.map(i=>`<div class="iv-b7332898">
         <span>${esc(i.main)}</span><span style="color:${i.color||'var(--text-muted)'};font-weight:600;flex:0 0 auto;">${esc(i.meta||'')}</span>
       </div>`).join('')
-    :`<div style="font-size:12px;color:var(--text-dim);padding:4px 0;">${esc(emptyText)}</div>`;
-  return `<div style="margin-top:14px;">
-    <div style="font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--text-dim);margin-bottom:4px;">${esc(title)}</div>
+    :`<div class="iv-e3241c32">${esc(emptyText)}</div>`;
+  return `<div class="iv-d6f2af6e">
+    <div class="iv-b2f5c7eb">${esc(title)}</div>
     ${body}
   </div>`;
 }
@@ -79,9 +79,9 @@ function psBuildSummary(p,appts,logs){
   who.push(_psRow('ECOG',p.ecog||''));
   who.push(_psRow('Blood group',p.blood||''));
   const whoHtml=who.join('');
-  rows.push(`<div style="margin-top:14px;">
-    <div style="font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--text-dim);margin-bottom:4px;">Profile</div>
-    ${whoHtml||'<div style="font-size:12px;color:var(--text-dim);">No profile details recorded.</div>'}
+  rows.push(`<div class="iv-d6f2af6e">
+    <div class="iv-b2f5c7eb">Profile</div>
+    ${whoHtml||'<div class="iv-24cde714">No profile details recorded.</div>'}
   </div>`);
 
   // ── Allergies ──
@@ -107,7 +107,7 @@ function psBuildSummary(p,appts,logs){
   const hits=activeMeds.map(m=>String(m.name||'').toLowerCase()).filter(mn=>alLow.some(an=>an&&mn.includes(an)));
   let medHtml=_psItems('Active medicines',medItemsRaw,'No active medicines recorded.');
   if(hits.length){
-    medHtml+=`<div style="margin-top:8px;padding:8px 10px;border-radius:8px;background:rgba(220,38,38,.08);border:1px solid rgba(220,38,38,.25);color:var(--red);font-size:12px;font-weight:600;">⚠ Possible drug-allergy match: ${esc(hits.join(', '))}</div>`;
+    medHtml+=`<div class="iv-c4f982e5">⚠ Possible drug-allergy match: ${esc(hits.join(', '))}</div>`;
   }
   rows.push(medHtml);
 
@@ -239,16 +239,16 @@ async function showPatientSummary(mrn){
   overlay.setAttribute('aria-modal','true');
   overlay.setAttribute('aria-labelledby','pat-summary-title');
   overlay.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:10050;display:flex;align-items:center;justify-content:center;padding:16px;';
-  overlay.innerHTML=`<div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;max-width:560px;width:100%;max-height:88vh;overflow-y:auto;padding:20px;position:relative;box-shadow:0 20px 50px rgba(0,0,0,.45);">
-    <button data-action="elRemove:pat-summary-modal" aria-label="Close summary" style="position:absolute;top:12px;right:12px;background:none;border:none;color:var(--text-dim);font-size:18px;cursor:pointer;">✕</button>
-    <div style="font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--blue);margin-bottom:4px;">🧠 Patient summary · local</div>
-    <div id="pat-summary-title" style="font-size:19px;font-weight:800;padding-right:28px;">${esc(p.name||wanted)}</div>
-    <div style="font-size:12px;color:var(--text-muted);font-family:var(--mono);margin-top:2px;">MRN ${esc(p.mrn||wanted)}</div>
+  overlay.innerHTML=`<div class="iv-866bbd9e">
+    <button data-action="elRemove:pat-summary-modal" aria-label="Close summary" class="iv-48e75afc">✕</button>
+    <div class="iv-35f64cc2">🧠 Patient summary · local</div>
+    <div id="pat-summary-title" class="iv-1334c2a4">${esc(p.name||wanted)}</div>
+    <div class="iv-dfe4a317">MRN ${esc(p.mrn||wanted)}</div>
     ${psBuildSummary(p,appts,logs)}
-    <div style="margin-top:14px;padding:8px 10px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);font-size:11px;color:var(--text-muted);">
+    <div class="iv-6c748b0c">
       This summary uses only the data saved in this record. It may be incomplete. It does not replace clinical judgment.
     </div>
-    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">
+    <div class="iv-034fa1a6">
       <button class="btn btn-ghost btn-sm" data-action="elRemove:pat-summary-modal">Close</button>
       <button class="btn btn-primary btn-sm" data-action="elRemove:pat-summary-modal;;openCalendarPatient:${escAttr(p.mrn||wanted)}">Open full record</button>
     </div>

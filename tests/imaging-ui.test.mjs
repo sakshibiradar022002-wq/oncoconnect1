@@ -30,6 +30,33 @@ test('DICOM studies open in the vendored Cornerstone3D viewer', () => {
   assert.ok(existsSync(join(APP, 'public', 'js', 'vendor', 'cornerstone', 'decodeImageFrameWorker.js')), 'decode worker is self-hosted (CSP worker-src: self)');
 });
 
+test('DICOM viewer has slice scrolling and a saved millimetre ruler', () => {
+  assert.match(gallery, /imgDcmStep/, 'slice stepping exists');
+  assert.match(gallery, /imgDcmToggleRuler/, 'ruler toggle exists');
+  assert.match(gallery, /vp\.canvasToWorld/, 'ruler measures between image points');
+  assert.match(gallery, /\/measurements`,/, 'ruler marks save to the scan');
+  assert.match(gallery, /imgDcmClearMeasurements/, 'saved marks can be cleared');
+  assert.match(html, /id="img-dcm-ruler-btn"/, 'ruler button exists');
+  assert.match(html, /id="img-dcm-slider"/, 'slice slider exists');
+  assert.match(html, /data-action="imgDcmClearMeasurements"/, 'clear-marks button exists');
+});
+
+test('DICOM viewer can compare two series side by side', () => {
+  assert.match(gallery, /imgDcmToggleCompare/, 'compare toggle exists');
+  assert.match(gallery, /imgDcmBindCompareGestures/, 'second pane has gestures');
+  assert.match(gallery, /imgDcmSyncCamera/, 'pan/zoom is linked between panes');
+  assert.match(gallery, /imgDcmStepCompareIndex/, 'slice scroll is linked between panes');
+  assert.match(html, /id="img-dcm-compare-btn"/, 'compare button exists');
+  assert.match(html, /id="img-dcm-compare-select"/, 'series picker exists');
+});
+
+test('imaging panel shows saved measurement history and raster zoom', () => {
+  assert.match(gallery, /function imgRenderTrend/, 'tumour size history is rendered');
+  assert.match(html, /id="img-trend"/, 'history container exists');
+  assert.match(gallery, /function imgRasterBind/, 'raster viewer has zoom/pan');
+  assert.match(gallery, /im\.width && im\.height/, 'cards show image dimensions');
+});
+
 test('gallery module uses the real imaging endpoints', () => {
   assert.match(gallery, /\/api\/images\?mrn=/, 'lists via the gallery endpoint');
   assert.match(gallery, /method: 'POST'[\s\S]{0,400}x-filename/, 'uploads raw bytes with x-filename');

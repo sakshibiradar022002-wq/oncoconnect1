@@ -10,9 +10,10 @@ curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' | sudo 
 sudo apt-get update -y -o Dir::Etc::sourceparts=- -o APT::Get::List-Cleanup=0
 sudo apt-get install -y caddy
 
-# Caddyfile: DuckDNS domain -> local app on 127.0.0.1:3000
-sudo tee /etc/caddy/Caddyfile > /dev/null <<'EOF'
-veltruvia.example.com {
+# Caddyfile: clinic domain -> local app on 127.0.0.1:3000
+DOMAIN="${DOMAIN:-veltruvia.example.com}"
+sudo tee /etc/caddy/Caddyfile > /dev/null <<EOF
+$DOMAIN {
     reverse_proxy 127.0.0.1:3000
 }
 EOF

@@ -19,25 +19,25 @@ function buildRecordTabs(p){
   c.innerHTML=`
   <!-- ══ TAB 1: IDENTITY ══ -->
   <div id="rt-identity" class="rtab active">
-    <div style="background:linear-gradient(135deg,#1e3a8a,#1d4ed8);border-radius:10px;padding:14px 18px;margin-bottom:18px;display:flex;gap:20px;flex-wrap:wrap;align-items:center;">
-      <div style="color:#fff;"><div style="font-size:11px;opacity:.85;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;">MRN</div><div style="font-weight:700;font-size:13px;font-family:var(--mono);">${p.mrn}</div></div>
-      <div style="width:1px;background:rgba(255,255,255,.2);align-self:stretch;"></div>
-      <div style="color:#fff;"><div style="font-size:11px;opacity:.85;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;">Age / Gender</div><div style="font-weight:700;font-size:13px;">${p.age||'—'} / ${p.gender||'—'}</div></div>
-      <div style="width:1px;background:rgba(255,255,255,.2);align-self:stretch;"></div>
-      <div style="color:#fff;"><div style="font-size:11px;opacity:.85;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;">Diagnosis</div><div style="font-weight:700;font-size:13px;">${esc(p.diag||'—')}</div></div>
-      <div style="width:1px;background:rgba(255,255,255,.2);align-self:stretch;"></div>
-      <div style="color:#fff;"><div style="font-size:11px;opacity:.85;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;">ECOG</div><div style="font-weight:700;font-size:13px;">${p.ecog||'—'}</div></div>
-      <div style="width:1px;background:rgba(255,255,255,.2);align-self:stretch;"></div>
-      <div style="color:#fff;"><div style="font-size:11px;opacity:.85;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;">Phase</div><div style="font-weight:700;font-size:13px;">${p.phase||'—'}</div></div>
-      <div style="width:1px;background:rgba(255,255,255,.2);align-self:stretch;"></div>
-      <div style="color:#fff;"><div style="font-size:11px;opacity:.85;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;">Disease Status</div><div style="font-weight:700;font-size:13px;">${p.diseaseStatus||'Stable'}</div></div>
+    <div class="iv-3542654d">
+      <div class="iv-729d2fa4"><div class="iv-1668ca12">MRN</div><div class="iv-4b5294e3">${p.mrn}</div></div>
+      <div class="iv-668077da"></div>
+      <div class="iv-729d2fa4"><div class="iv-1668ca12">Age / Gender</div><div class="iv-88697aec">${p.age||'—'} / ${p.gender||'—'}</div></div>
+      <div class="iv-668077da"></div>
+      <div class="iv-729d2fa4"><div class="iv-1668ca12">Diagnosis</div><div class="iv-88697aec">${esc(p.diag||'—')}</div></div>
+      <div class="iv-668077da"></div>
+      <div class="iv-729d2fa4"><div class="iv-1668ca12">ECOG</div><div class="iv-88697aec">${p.ecog||'—'}</div></div>
+      <div class="iv-668077da"></div>
+      <div class="iv-729d2fa4"><div class="iv-1668ca12">Phase</div><div class="iv-88697aec">${p.phase||'—'}</div></div>
+      <div class="iv-668077da"></div>
+      <div class="iv-729d2fa4"><div class="iv-1668ca12">Disease Status</div><div class="iv-88697aec">${p.diseaseStatus||'Stable'}</div></div>
     </div>
-    <div id="r-allergy-drug-warn" style="display:none;background:rgba(220,38,38,.07);border:1.5px solid rgba(220,38,38,.25);border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:12.5px;color:var(--red);"></div>
+    <div id="r-allergy-drug-warn" class="iv-bad19e53"></div>
     <div class="rt-section">
       <div class="rt-title">Core Identity</div>
       <div class="g3">
         <div class="fg"><label>Full Name *</label><input id="r-name" value="${esc(p.name)}"></div>
-        <div class="fg"><label>MRN</label><input id="r-mrn" value="${esc(p.mrn)}" readonly style="font-family:var(--mono);"></div>
+        <div class="fg"><label>MRN</label><input id="r-mrn" value="${esc(p.mrn)}" readonly class="iv-0f19432c"></div>
         <div class="fg"><label>Email</label><input id="r-email" value="${esc(p.email||'')}"></div>
         <div class="fg"><label>Date of Birth</label><input type="date" id="r-dob" value="${p.dob||''}" data-action-input="rCalcAge"></div>
         <div class="fg"><label>Age</label><input id="r-age" readonly value="${p.age||''}" placeholder="Auto"></div>
@@ -68,7 +68,7 @@ function buildRecordTabs(p){
     </div>
     <div class="rt-section">
       <div class="rt-title">Caregiver Access</div>
-      <div id="r-caregiver" style="font-size:12px;">Loading…</div>
+      <div id="r-caregiver" class="iv-6cb285c6">Loading…</div>
     </div>
     <div class="rt-section">
       <div class="rt-title">Insurance</div>
@@ -88,54 +88,54 @@ function buildRecordTabs(p){
         <div class="g3">
           <div class="fg"><label>Height (cm)</label><input id="r-h" type="number" min="80" max="250" value="${p.height||''}" placeholder="cm" data-action-input="rCalcBMI"></div>
           <div class="fg"><label>Weight (kg)</label><input id="r-w" type="number" min="20" max="300" value="${p.weight||''}" placeholder="kg" data-action-input="rCalcBMI"></div>
-          <div class="fg"><label>BMI (Auto)</label><input id="r-bmi" value="${p.bmi||''}" readonly style="font-family:var(--mono);"></div>
+          <div class="fg"><label>BMI (Auto)</label><input id="r-bmi" value="${p.bmi||''}" readonly class="iv-0f19432c"></div>
         </div>
-        <div id="r-bmi-cat" style="font-size:11px;margin-bottom:10px;padding:5px 10px;border-radius:5px;display:none;"></div>
+        <div id="r-bmi-cat" class="iv-9114ba37"></div>
         <div class="vitals-box">
-          <div class="vitals-box-label">Blood Pressure <span id="r-bp-badge" style="font-size:10px;padding:1px 6px;border-radius:3px;font-weight:700;margin-left:6px;"></span></div>
+          <div class="vitals-box-label">Blood Pressure <span id="r-bp-badge" class="iv-d57cb302"></span></div>
           <div class="g2">
-            <div class="fg" style="margin:0 0 8px;"><label>Systolic (mmHg)</label><input id="r-sys" type="number" min="70" max="260" value="${p.bp_sys||'120'}" data-action-input="rCalcBP"></div>
-            <div class="fg" style="margin:0 0 8px;"><label>Diastolic (mmHg)</label><input id="r-dia" type="number" min="40" max="150" value="${p.bp_dia||'80'}" data-action-input="rCalcBP"></div>
+            <div class="fg iv-df671843"><label>Systolic (mmHg)</label><input id="r-sys" type="number" min="70" max="260" value="${p.bp_sys||'120'}" data-action-input="rCalcBP"></div>
+            <div class="fg iv-df671843"><label>Diastolic (mmHg)</label><input id="r-dia" type="number" min="40" max="150" value="${p.bp_dia||'80'}" data-action-input="rCalcBP"></div>
           </div>
         </div>
-        <div class="vitals-box" style="margin-top:10px;">
+        <div class="vitals-box iv-d2c171b1">
           <div class="vitals-box-label">Heart / Pulse</div>
           <div class="g2">
-            <div class="fg" style="margin:0 0 8px;"><label>Heart Rate (bpm)</label><input id="r-hr" type="number" min="20" max="300" value="${p.hr||'72'}"></div>
-            <div class="fg" style="margin:0 0 8px;"><label>Rhythm</label><select id="r-rhythm">${['Regular','Irregular','A-Fib','Bradycardia','Tachycardia'].map(o=>`<option${(p.rhythm||'Regular')===o?' selected':''}>${o}</option>`).join('')}</select></div>
+            <div class="fg iv-df671843"><label>Heart Rate (bpm)</label><input id="r-hr" type="number" min="20" max="300" value="${p.hr||'72'}"></div>
+            <div class="fg iv-df671843"><label>Rhythm</label><select id="r-rhythm">${['Regular','Irregular','A-Fib','Bradycardia','Tachycardia'].map(o=>`<option${(p.rhythm||'Regular')===o?' selected':''}>${o}</option>`).join('')}</select></div>
           </div>
         </div>
-        <div class="vitals-box" style="margin-top:10px;">
+        <div class="vitals-box iv-d2c171b1">
           <div class="vitals-box-label">SpO₂ / Temperature / Respiratory Rate</div>
           <div class="g3">
-            <div class="fg" style="margin:0 0 8px;"><label>SpO₂ (%)</label><input id="r-spo2" type="number" min="50" max="100" value="${p.spo2||''}" data-action-input="rCalcSpO2"></div>
-            <div class="fg" style="margin:0 0 8px;"><label>Temperature (°C)</label><input id="r-temp" type="number" min="30" max="45" step="0.1" value="${p.temp||''}" data-action-input="rCalcTemp"></div>
-            <div class="fg" style="margin:0 0 8px;"><label>Resp Rate (/min)</label><input id="r-rr" type="number" min="5" max="60" value="${p.rr||''}"></div>
+            <div class="fg iv-df671843"><label>SpO₂ (%)</label><input id="r-spo2" type="number" min="50" max="100" value="${p.spo2||''}" data-action-input="rCalcSpO2"></div>
+            <div class="fg iv-df671843"><label>Temperature (°C)</label><input id="r-temp" type="number" min="30" max="45" step="0.1" value="${p.temp||''}" data-action-input="rCalcTemp"></div>
+            <div class="fg iv-df671843"><label>Resp Rate (/min)</label><input id="r-rr" type="number" min="5" max="60" value="${p.rr||''}"></div>
           </div>
-          <div id="r-spo2-alert" style="font-size:11px;display:none;padding:3px 8px;border-radius:4px;margin-top:4px;"></div>
-          <div id="r-temp-alert" style="font-size:11px;display:none;padding:3px 8px;border-radius:4px;margin-top:4px;"></div>
+          <div id="r-spo2-alert" class="iv-6a2ca988"></div>
+          <div id="r-temp-alert" class="iv-6a2ca988"></div>
         </div>
 
-        <div style="margin-top:12px;"><div class="rt-title">Performance Status</div>
+        <div class="iv-56f43562"><div class="rt-title">Performance Status</div>
           <div class="g2">
             <div class="fg"><label>ECOG Performance Status</label><select id="r-ecog">${['0 - Fully active','1 - Restricted in strenuous activity','2 - Ambulatory, >50% of waking','3 - Limited self-care, >50% in bed','4 - Completely disabled'].map(o=>`<option${(p.ecog||'0 - Fully active')===o?' selected':''}>${o}</option>`).join('')}</select></div>
             <div class="fg"><label>KPS (Karnofsky 0-100)</label><input id="r-kps" type="number" min="0" max="100" value="${p.kps||''}" placeholder="0-100"></div>
           </div>
         </div>
 
-        <div style="margin-top:12px;"><div class="rt-title">Neurological Examination</div>
+        <div class="iv-56f43562"><div class="rt-title">Neurological Examination</div>
           <div class="g3">
             <div class="fg"><label>GCS (E+V+M)</label>
-              <div style="display:flex;gap:6px;align-items:center;">
-                <input id="r-gcs" type="number" min="3" max="15" value="${p.gcs||''}" placeholder="Total" data-action-input="rCalcGCS" style="flex:1;">
-                <div style="font-size:11px;color:var(--text-muted);">E<input id="r-gcs-e" type="number" min="1" max="4" value="${p.gcsE||''}" style="width:36px;padding:4px;background:var(--surface2);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:11px;outline:none;"> V<input id="r-gcs-v" type="number" min="1" max="5" value="${p.gcsV||''}" style="width:36px;padding:4px;background:var(--surface2);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:11px;outline:none;"> M<input id="r-gcs-m" type="number" min="1" max="6" value="${p.gcsM||''}" style="width:36px;padding:4px;background:var(--surface2);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:11px;outline:none;"></div>
+              <div class="iv-25b52886">
+                <input id="r-gcs" type="number" min="3" max="15" value="${p.gcs||''}" placeholder="Total" data-action-input="rCalcGCS" class="iv-97445a8d">
+                <div class="iv-7491483f">E<input id="r-gcs-e" type="number" min="1" max="4" value="${p.gcsE||''}" class="iv-d99c44ad"> V<input id="r-gcs-v" type="number" min="1" max="5" value="${p.gcsV||''}" class="iv-d99c44ad"> M<input id="r-gcs-m" type="number" min="1" max="6" value="${p.gcsM||''}" class="iv-d99c44ad"></div>
               </div>
-              <div id="r-gcs-label" style="font-size:11px;color:var(--text-muted);margin-top:3px;">${p.gcs?(p.gcs>=13?'Mild (13-15)':p.gcs>=9?'Moderate (9-12)':'Severe (3-8)'):''}</div>
+              <div id="r-gcs-label" class="iv-5d9b4940">${p.gcs?(p.gcs>=13?'Mild (13-15)':p.gcs>=9?'Moderate (9-12)':'Severe (3-8)'):''}</div>
             </div>
             <div class="fg"><label>mRS</label><select id="r-mrs">${['0 – No symptoms','1 – Minor, no restriction','2 – Slight disability','3 – Moderate, needs help','4 – Moderately severe','5 – Severe, constant care','6 – Death'].map(o=>`<option${(p.mrs||'0 – No symptoms')===o?' selected':''}>${o}</option>`).join('')}</select></div>
             <div class="fg"><label>Barthel ADL (0-100)</label><input id="r-barthel" type="number" min="0" max="100" step="5" value="${p.barthel||''}" placeholder="100=Independent"></div>
           </div>
-          <div class="g3" style="margin-top:8px;">
+          <div class="g3 iv-8a77e5a3">
             <div class="fg"><label>Motor Right</label><select id="r-motor-r">${['Normal','Mild weakness (4/5)','Moderate (3/5)','Severe (2/5)','Trace (1/5)','Plegia (0/5)'].map(o=>`<option${(p.motorR||'Normal')===o?' selected':''}>${o}</option>`).join('')}</select></div>
             <div class="fg"><label>Motor Left</label><select id="r-motor-l">${['Normal','Mild weakness (4/5)','Moderate (3/5)','Severe (2/5)','Trace (1/5)','Plegia (0/5)'].map(o=>`<option${(p.motorL||'Normal')===o?' selected':''}>${o}</option>`).join('')}</select></div>
             <div class="fg"><label>Speech</label><select id="r-speech">${['Normal','Mild dysarthria','Severe dysarthria','Expressive aphasia','Receptive aphasia','Global aphasia'].map(o=>`<option${(p.speech||'Normal')===o?' selected':''}>${o}</option>`).join('')}</select></div>
@@ -145,41 +145,41 @@ function buildRecordTabs(p){
           </div>
         </div>
 
-        <div style="margin-top:12px;"><div class="rt-title">Renal Function &amp; Dosing</div>
+        <div class="iv-56f43562"><div class="rt-title">Renal Function &amp; Dosing</div>
           <div class="g3">
             <div class="fg"><label>Serum Creatinine (mg/dL)</label><input id="r-creat" type="number" step="0.01" value="${p.creat||''}" data-action-input="rCalcEGFR"></div>
-            <div class="fg"><label>eGFR (CKD-EPI 2021)</label><input id="r-egfr" readonly value="${p.egfr||''}" style="font-family:var(--mono);background:var(--surface2);"><div id="r-egfr-stage" style="font-size:10.5px;color:var(--text-muted);margin-top:3px;"></div></div>
-            <div class="fg"><label>BSA Mosteller (m²)</label><input id="r-bsa" readonly value="${p.bsa||''}" style="font-family:var(--mono);background:var(--surface2);"></div>
+            <div class="fg"><label>eGFR (CKD-EPI 2021)</label><input id="r-egfr" readonly value="${p.egfr||''}" class="iv-6dfbe77e"><div id="r-egfr-stage" class="iv-c0ce76ab"></div></div>
+            <div class="fg"><label>BSA Mosteller (m²)</label><input id="r-bsa" readonly value="${p.bsa||''}" class="iv-6dfbe77e"></div>
           </div>
         </div>
       </div>
 
       <!-- RIGHT COLUMN -->
-      <div style="display:flex;flex-direction:column;gap:14px;">
+      <div class="iv-c7da9158">
         <!-- ALLERGIES -->
         <div class="info-card">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-            <div class="info-card-title" style="margin:0;border:none;padding:0;">⚠️ Allergies</div>
-            <span id="r-allergy-count-badge" style="background:rgba(220,38,38,.1);color:var(--red);font-size:11px;font-weight:700;padding:3px 9px;border-radius:12px;display:none;">0</span>
+          <div class="iv-7f5b67ce">
+            <div class="info-card-title iv-bf7f60a9">⚠️ Allergies</div>
+            <span id="r-allergy-count-badge" class="iv-e1f4098f">0</span>
           </div>
-          <div style="display:flex;gap:6px;margin-bottom:10px;">
-            <input id="r-allergy-inp" placeholder="Allergen name…" autocomplete="off" style="flex:1;padding:8px 11px;background:var(--surface2);border:1.5px solid var(--border2);border-radius:9px;color:var(--text);font-size:13px;outline:none;" data-action-enter="prevent;;rAddAllergy">
-            <select id="r-allergy-sev" style="padding:8px 6px;background:var(--surface2);border:1.5px solid var(--border2);border-radius:9px;color:var(--text);font-size:12px;outline:none;">
+          <div class="iv-612952c6">
+            <input id="r-allergy-inp" placeholder="Allergen name…" autocomplete="off" data-action-enter="prevent;;rAddAllergy" class="iv-0409a108">
+            <select id="r-allergy-sev" class="iv-c94361b9">
               <option>Mild</option><option>Moderate</option><option>Severe</option><option>Life-threatening</option>
             </select>
-            <button data-action="rAddAllergy" style="width:34px;height:34px;border-radius:9px;border:none;background:var(--blue);color:#fff;font-size:18px;font-weight:700;cursor:pointer;">+</button>
+            <button data-action="rAddAllergy" class="iv-e10f01f6">+</button>
           </div>
-          <div id="r-allergy-tags" style="display:flex;flex-wrap:wrap;gap:6px;min-height:28px;"></div>
+          <div id="r-allergy-tags" class="iv-5ccd2f35"></div>
         </div>
 
         <!-- COMORBIDITIES -->
         <div class="info-card">
           <div class="info-card-title">🩺 Comorbidities</div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+          <div class="iv-489324a1">
             ${['Hypertension','Diabetes T2','CKD','Epilepsy/Seizures','DVT/PE','Cardiac Disease','Liver Disease','Thyroid Disorder','Depression/Anxiety','Other Malignancy'].map(c=>{
               const checked=(p.comorbidities||[]).includes(c);
               return `<label style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:${checked?'var(--blue-pale)':'var(--surface2)'};border:1.5px solid ${checked?'var(--blue)':'var(--border)'};border-radius:9px;cursor:pointer;font-size:12px;font-weight:${checked?'700':'500'};color:${checked?'var(--blue)':'var(--text)'};" data-action="labelclick">
-                <input type="checkbox" class="comor-cb" value="${c}" ${checked?'checked':''} style="display:none;">${c}
+                <input type="checkbox" class="comor-cb iv-6b99de8b" value="${c}" ${checked?'checked':''}>${c}
               </label>`;
             }).join('')}
           </div>
@@ -188,7 +188,7 @@ function buildRecordTabs(p){
         <!-- CLINICAL NOTES -->
         <div class="info-card">
           <div class="info-card-title">📝 Clinical Notes</div>
-          <textarea id="r-clin-notes" rows="4" placeholder="Assessment, plan, observations…" style="width:100%;padding:9px 11px;background:var(--surface2);border:1.5px solid var(--border2);border-radius:9px;color:var(--text);font-family:inherit;font-size:13px;outline:none;resize:vertical;line-height:1.6;">${esc(p.clinNotes||'')}</textarea>
+          <textarea id="r-clin-notes" rows="4" placeholder="Assessment, plan, observations…" class="iv-0e4fca9f">${esc(p.clinNotes||'')}</textarea>
         </div>
 
       </div>
@@ -198,7 +198,7 @@ function buildRecordTabs(p){
   <!-- ══ TAB 3: DIAGNOSIS ══ -->
   <div id="rt-diagnosis" class="rtab">
     <div class="rt-title">Disease Status</div>
-    <div style="display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap;">
+    <div class="iv-72118ffd">
       ${[['Active','#1a56db'],['Stable','#0891b2'],['Remission','#059669'],['Progression','#dc2626'],['Relapse','#d97706'],['Deceased','#6e7681']].map(([s,col])=>{
         const active=(p.diseaseStatus||'Stable')===s;
         return `<button data-action="setDS:@this,${s}" data-ds="${s}" class="ds-btn${active?' active':''}" style="${active?'background:'+col+';border-color:'+col+';':''}">${s}</button>`;
@@ -210,8 +210,8 @@ function buildRecordTabs(p){
     <div class="info-card">
       <div class="fg"><label>Diagnosis Name</label><input id="r-diag" value="${esc(p.diag||'')}"></div>
       <div class="g2">
-        <div class="fg" style="margin:0;"><label>ICD-10/11 Code</label><div style="display:flex;gap:6px;"><input id="r-icd" value="${esc(p.icd10||'')}" style="flex:1;font-family:var(--mono);"><button class="btn btn-ghost btn-sm" data-action="openICDLookup">Browse</button></div></div>
-        <div class="fg" style="margin:0;"><label>WHO CNS Grade (2021)</label><select id="r-who">${['Not Graded','WHO Grade I','WHO Grade II','WHO Grade III','WHO Grade IV'].map(o=>`<option${(p.whoGrade||'Not Graded')===o?' selected':''}>${o}</option>`).join('')}</select></div>
+        <div class="fg iv-11696618"><label>ICD-10/11 Code</label><div class="iv-49cd0921"><input id="r-icd" value="${esc(p.icd10||'')}" class="iv-7f8cc3d9"><button class="btn btn-ghost btn-sm" data-action="openICDLookup">Browse</button></div></div>
+        <div class="fg iv-11696618"><label>WHO CNS Grade (2021)</label><select id="r-who">${['Not Graded','WHO Grade I','WHO Grade II','WHO Grade III','WHO Grade IV'].map(o=>`<option${(p.whoGrade||'Not Graded')===o?' selected':''}>${o}</option>`).join('')}</select></div>
       </div>
     </div>
 
@@ -220,29 +220,29 @@ function buildRecordTabs(p){
         <div class="info-card-title">Classification</div>
         <div class="fg"><label>Primary Site</label><select id="r-site">${['','Frontal lobe','Temporal lobe','Parietal lobe','Occipital lobe','Cerebellum','Brainstem','Ventricular','Suprasellar','Spinal','Other'].map(o=>`<option value="${o}"${(p.primarySite||'')===o?' selected':''}>${o||'— Select —'}</option>`).join('')}</select></div>
         <div class="g2">
-          <div class="fg" style="margin:0;"><label>Laterality</label><select id="r-lat">${['','Left','Right','Bilateral','Midline','N/A'].map(o=>`<option value="${o}"${(p.laterality||'')===o?' selected':''}>${o||'— Select —'}</option>`).join('')}</select></div>
-          <div class="fg" style="margin:0;"><label>Histology</label><input id="r-hist" value="${esc(p.histology||'')}"></div>
-          <div class="fg" style="margin:0;"><label>Histologic Variant</label><input id="r-histvariant" value="${esc(p.histVariant||'')}"></div>
-          <div class="fg" style="margin:0;"><label>Date Diagnosed</label><input type="date" id="r-ddiag" value="${p.dateDiag||''}"></div>
+          <div class="fg iv-11696618"><label>Laterality</label><select id="r-lat">${['','Left','Right','Bilateral','Midline','N/A'].map(o=>`<option value="${o}"${(p.laterality||'')===o?' selected':''}>${o||'— Select —'}</option>`).join('')}</select></div>
+          <div class="fg iv-11696618"><label>Histology</label><input id="r-hist" value="${esc(p.histology||'')}"></div>
+          <div class="fg iv-11696618"><label>Histologic Variant</label><input id="r-histvariant" value="${esc(p.histVariant||'')}"></div>
+          <div class="fg iv-11696618"><label>Date Diagnosed</label><input type="date" id="r-ddiag" value="${p.dateDiag||''}"></div>
         </div>
       </div>
-      <div style="display:flex;flex-direction:column;gap:14px;">
+      <div class="iv-c7da9158">
         <div class="info-card">
           <div class="info-card-title">TNM Staging</div>
-          <div style="display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;font-size:12px;">
-            <span style="color:var(--text-muted);">T</span><select id="r-tnmt" style="padding:5px 8px;background:var(--surface2);border:1px solid var(--border);border-radius:5px;color:var(--text);font-size:12px;">${['TX','T0','T1','T2','T3','T4'].map(o=>`<option${(p.tnmT||'TX')===o?' selected':''}>${o}</option>`).join('')}</select>
-            <span style="color:var(--text-muted);">N</span><select id="r-tnmn" style="padding:5px 8px;background:var(--surface2);border:1px solid var(--border);border-radius:5px;color:var(--text);font-size:12px;">${['NX','N0','N1','N2','N3'].map(o=>`<option${(p.tnmN||'NX')===o?' selected':''}>${o}</option>`).join('')}</select>
-            <span style="color:var(--text-muted);">M</span><select id="r-tnmm" style="padding:5px 8px;background:var(--surface2);border:1px solid var(--border);border-radius:5px;color:var(--text);font-size:12px;">${['MX','M0','M1'].map(o=>`<option${(p.tnmM||'MX')===o?' selected':''}>${o}</option>`).join('')}</select>
-            <span style="color:var(--blue);font-weight:600;">Stage</span><input id="r-tnms" value="${p.tnmStage||''}" style="padding:5px 8px;background:transparent;border:none;border-bottom:2px solid var(--border);color:var(--blue);font-weight:600;font-size:12px;outline:none;">
+          <div class="iv-76b8260b">
+            <span class="iv-5872de20">T</span><select id="r-tnmt" class="iv-235aad76">${['TX','T0','T1','T2','T3','T4'].map(o=>`<option${(p.tnmT||'TX')===o?' selected':''}>${o}</option>`).join('')}</select>
+            <span class="iv-5872de20">N</span><select id="r-tnmn" class="iv-235aad76">${['NX','N0','N1','N2','N3'].map(o=>`<option${(p.tnmN||'NX')===o?' selected':''}>${o}</option>`).join('')}</select>
+            <span class="iv-5872de20">M</span><select id="r-tnmm" class="iv-235aad76">${['MX','M0','M1'].map(o=>`<option${(p.tnmM||'MX')===o?' selected':''}>${o}</option>`).join('')}</select>
+            <span class="iv-ac92c729">Stage</span><input id="r-tnms" value="${p.tnmStage||''}" class="iv-a137a1f1">
           </div>
         </div>
         <div class="info-card">
           <div class="info-card-title">RECIST 1.1</div>
           <div class="g2">
-            <div class="fg" style="margin:0 0 8px;"><label>Criteria</label><select id="r-recist">${['NE – Not Evaluable','CR – Complete Response','PR – Partial Response','SD – Stable Disease','PD – Progressive Disease'].map(o=>`<option${(p.recist||'NE – Not Evaluable')===o?' selected':''}>${o}</option>`).join('')}</select></div>
-            <div class="fg" style="margin:0 0 8px;"><label>Last Assessment</label><input type="date" id="r-lass" value="${p.lastAssess||''}"></div>
-            <div class="fg" style="margin:0;"><label>Target Lesions (mm)</label><input type="number" id="r-target" value="${p.targetLesions||'0'}" min="0"></div>
-            <div class="fg" style="margin:0;"><label>New Lesions</label><select id="r-newlesions">${['None','Present'].map(o=>`<option${(p.newLesions||'None')===o?' selected':''}>${o}</option>`).join('')}</select></div>
+            <div class="fg iv-df671843"><label>Criteria</label><select id="r-recist">${['NE – Not Evaluable','CR – Complete Response','PR – Partial Response','SD – Stable Disease','PD – Progressive Disease'].map(o=>`<option${(p.recist||'NE – Not Evaluable')===o?' selected':''}>${o}</option>`).join('')}</select></div>
+            <div class="fg iv-df671843"><label>Last Assessment</label><input type="date" id="r-lass" value="${p.lastAssess||''}"></div>
+            <div class="fg iv-11696618"><label>Target Lesions (mm)</label><input type="number" id="r-target" value="${p.targetLesions||'0'}" min="0"></div>
+            <div class="fg iv-11696618"><label>New Lesions</label><select id="r-newlesions">${['None','Present'].map(o=>`<option${(p.newLesions||'None')===o?' selected':''}>${o}</option>`).join('')}</select></div>
           </div>
         </div>
       </div>
@@ -250,15 +250,15 @@ function buildRecordTabs(p){
 
     <div id="r-dss-alerts"></div>
     <div class="info-card" id="r-dss-card">
-      <div class="info-card-title">Decision Support <span style="font-size:10px;font-weight:400;color:var(--text-dim);text-transform:none;letter-spacing:0;">computed from the fields above — suggested, not signed</span></div>
-      <div id="r-dss" style="font-size:12px;"></div>
+      <div class="info-card-title">Decision Support <span class="iv-ddee256c">computed from the fields above — suggested, not signed</span></div>
+      <div id="r-dss" class="iv-6cb285c6"></div>
     </div>
   </div>
 
   <!-- ══ TAB 4: MOLECULAR ══ -->
   <div id="rt-molecular" class="rtab">
     <div class="rt-title">Core WHO CNS 2021 Panel</div>
-    <div class="g4" style="margin-bottom:20px;">
+    <div class="g4 iv-49f14f8f">
       <div class="fg"><label>IDH1</label><select id="r-idh1">${['Pending','Mutant R132H','Mutant (Other)','Wild-type','N/A'].map(o=>`<option${(p.idh1||'Pending')===o?' selected':''}>${o}</option>`).join('')}</select></div>
       <div class="fg"><label>MGMT Methylation</label><select id="r-mgmt">${['Pending','Methylated','Unmethylated','Indeterminate','N/A'].map(o=>`<option${(p.mgmt||'Pending')===o?' selected':''}>${o}</option>`).join('')}</select></div>
       <div class="fg"><label>1p/19q Co-deletion</label><select id="r-cod">${['Pending','Co-deleted','Intact','N/A'].map(o=>`<option${(p.codeletion||'Pending')===o?' selected':''}>${o}</option>`).join('')}</select></div>
@@ -279,49 +279,49 @@ function buildRecordTabs(p){
       <div class="fg"><label>NF1 Status</label><select id="r-nf1">${['Pending','Mutant','Wild-type','N/A'].map(o=>`<option${(p.nf1||'Pending')===o?' selected':''}>${o}</option>`).join('')}</select></div>
       <div class="fg"><label>FGFR1</label><select id="r-fgfr1">${['Pending','Mutant (p.K656E)','Tandem duplication','Wild-type','N/A'].map(o=>`<option${(p.fgfr1||'Pending')===o?' selected':''}>${o}</option>`).join('')}</select></div>
     </div>
-    <div class="rt-title" style="margin-top:18px;">Immunotherapy &amp; Tumour Mutational Markers</div>
+    <div class="rt-title iv-86de7ac6">Immunotherapy &amp; Tumour Mutational Markers</div>
     <div class="g4">
       <div class="fg"><label>NTRK Fusion</label><select id="r-ntrk">${['Pending','NTRK1','NTRK2','NTRK3','Not fused','N/A'].map(o=>`<option${(p.ntrk||'Pending')===o?' selected':''}>${o}</option>`).join('')}</select></div>
-      <div class="fg"><label>TMB (mut/Mb)</label><input id="r-tmb" type="number" min="0" max="500" step="0.1" value="${p.tmb||''}"><div style="font-size:10.5px;color:var(--text-muted);margin-top:3px;">${p.tmb>=10?'High (≥10)':p.tmb>0?'Low (<10)':''}</div></div>
+      <div class="fg"><label>TMB (mut/Mb)</label><input id="r-tmb" type="number" min="0" max="500" step="0.1" value="${p.tmb||''}"><div class="iv-c0ce76ab">${p.tmb>=10?'High (≥10)':p.tmb>0?'Low (<10)':''}</div></div>
       <div class="fg"><label>MSI Status</label><select id="r-msi">${['Pending','MSS','MSI-L','MSI-H','N/A'].map(o=>`<option${(p.msi||'Pending')===o?' selected':''}>${o}</option>`).join('')}</select></div>
-      <div class="fg"><label>PD-L1 Expression (%)</label><input id="r-pdl1" type="number" min="0" max="100" value="${p.pdl1||''}"><div style="font-size:10.5px;color:var(--text-muted);margin-top:3px;">${p.pdl1>=50?'High ≥50%':p.pdl1>=1?'Low 1-49%':p.pdl1==0?'Negative':''}</div></div>
+      <div class="fg"><label>PD-L1 Expression (%)</label><input id="r-pdl1" type="number" min="0" max="100" value="${p.pdl1||''}"><div class="iv-c0ce76ab">${p.pdl1>=50?'High ≥50%':p.pdl1>=1?'Low 1-49%':p.pdl1==0?'Negative':''}</div></div>
     </div>
   </div>
 
   <!-- ══ TAB 5: LABS ══ -->
   <div id="rt-labs" class="rtab">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
-      <div class="rt-title" style="margin:0;padding:0;border:none;">Laboratory Results</div>
-      <div style="display:flex;gap:6px;">
-        <button class="btn btn-ghost btn-sm" data-labtrend-btn style="display:none;" data-action="showLabTrend:@v:selectedMRN">📈 Lab trend</button>
+    <div class="iv-8f42c5fc">
+      <div class="rt-title iv-6153157a">Laboratory Results</div>
+      <div class="iv-49cd0921">
+        <button class="btn btn-ghost btn-sm iv-6b99de8b" data-labtrend-btn data-action="showLabTrend:@v:selectedMRN">📈 Lab trend</button>
         <button class="btn btn-primary btn-sm" data-action="showLabForm">+ Add Result</button>
       </div>
     </div>
-    <div id="r-lab-form" style="display:none;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:14px;">
-      <div style="display:grid;grid-template-columns:1fr 1.6fr 1fr 1fr 1fr;gap:8px;margin-bottom:10px;">
-        <div class="fg" style="margin:0;"><label>Date</label><input type="date" id="r-lab-date"></div>
-        <div class="fg" style="margin:0;"><label>Test</label><div style="position:relative;"><input id="r-lab-test" placeholder="Search test…" autocomplete="off" data-action-input="filterLabTests:@value" data-action-focus="showLabTestDropdown" data-action-blur="blurhide:lab-test-dropdown"><div id="lab-test-dropdown" style="display:none;position:absolute;top:100%;left:0;right:0;background:var(--surface);border:1.5px solid var(--blue-light);border-radius:0 0 8px 8px;max-height:200px;overflow-y:auto;z-index:999;box-shadow:0 8px 24px rgba(0,0,0,.3);"></div></div></div>
-        <div class="fg" style="margin:0;"><label>Value</label><input id="r-lab-val"></div>
-        <div class="fg" style="margin:0;"><label>Ref Range</label><input id="r-lab-ref"></div>
-        <div class="fg" style="margin:0;"><label>Status</label><select id="r-lab-status"><option>Normal</option><option>High</option><option>Low</option><option>Critical</option><option>Pending</option></select></div>
+    <div id="r-lab-form" class="iv-216e2fb3">
+      <div class="iv-9a770e7e">
+        <div class="fg iv-11696618"><label>Date</label><input type="date" id="r-lab-date"></div>
+        <div class="fg iv-11696618"><label>Test</label><div class="iv-d461c96d"><input id="r-lab-test" placeholder="Search test…" autocomplete="off" data-action-input="filterLabTests:@value" data-action-focus="showLabTestDropdown" data-action-blur="blurhide:lab-test-dropdown"><div id="lab-test-dropdown" class="iv-83dff4d2"></div></div></div>
+        <div class="fg iv-11696618"><label>Value</label><input id="r-lab-val"></div>
+        <div class="fg iv-11696618"><label>Ref Range</label><input id="r-lab-ref"></div>
+        <div class="fg iv-11696618"><label>Status</label><select id="r-lab-status"><option>Normal</option><option>High</option><option>Low</option><option>Critical</option><option>Pending</option></select></div>
       </div>
-      <div style="display:flex;gap:6px;"><button class="btn btn-ghost btn-sm" data-action="hideLabForm">Cancel</button><button class="btn btn-primary btn-sm" data-action="saveLabResult">Save</button></div>
+      <div class="iv-49cd0921"><button class="btn btn-ghost btn-sm" data-action="hideLabForm">Cancel</button><button class="btn btn-primary btn-sm" data-action="saveLabResult">Save</button></div>
     </div>
-    <div id="r-labs-empty" style="text-align:center;padding:32px;color:var(--text-dim);font-size:12.5px;border:1px dashed var(--border);border-radius:8px;display:none;">No lab results. Click "+ Add Result" to start.</div>
+    <div id="r-labs-empty" class="iv-29498d48">No lab results. Click "+ Add Result" to start.</div>
     <table class="lab-table" id="r-labs-table"><thead><tr><th>Date</th><th>Test</th><th>Value</th><th>Ref Range</th><th>Status</th><th></th></tr></thead><tbody id="r-labs-body"></tbody></table>
     <!-- Lab Requests: ask a lab for a report by a date; delivered reports land in the table above -->
-    <div style="margin-top:20px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-        <div class="rt-title" style="margin:0;padding:0;border:none;">Lab Requests</div>
+    <div class="iv-a26bda7d">
+      <div class="iv-ea49063c">
+        <div class="rt-title iv-6153157a">Lab Requests</div>
         <button class="btn btn-primary btn-sm" data-action="showLabReqForm">+ Request Report</button>
       </div>
-      <div id="r-lab-req-form" style="display:none;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:12px;">
-        <div style="display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;margin-bottom:10px;">
-          <div class="fg" style="margin:0;"><label>Test / Panel needed</label><input id="r-lreq-test" placeholder="e.g. CBC + LFT"></div>
-          <div class="fg" style="margin:0;"><label>Select Lab</label><select id="r-lreq-lab"><option value="">— Select —</option></select></div>
-          <div class="fg" style="margin:0;"><label>Report needed by</label><input type="date" id="r-lreq-due"></div>
+      <div id="r-lab-req-form" class="iv-e0c3b64a">
+        <div class="iv-45d2709e">
+          <div class="fg iv-11696618"><label>Test / Panel needed</label><input id="r-lreq-test" placeholder="e.g. CBC + LFT"></div>
+          <div class="fg iv-11696618"><label>Select Lab</label><select id="r-lreq-lab"><option value="">— Select —</option></select></div>
+          <div class="fg iv-11696618"><label>Report needed by</label><input type="date" id="r-lreq-due"></div>
         </div>
-        <div style="display:flex;gap:6px;"><button class="btn btn-ghost btn-sm" data-action="hideLabReqForm">Cancel</button><button class="btn btn-primary btn-sm" data-action="sendLabReqFromRecord">Send to Lab</button></div>
+        <div class="iv-49cd0921"><button class="btn btn-ghost btn-sm" data-action="hideLabReqForm">Cancel</button><button class="btn btn-primary btn-sm" data-action="sendLabReqFromRecord">Send to Lab</button></div>
       </div>
       <div id="r-lab-reqs"></div>
     </div>
@@ -330,74 +330,74 @@ function buildRecordTabs(p){
   <!-- ══ TAB 6: PRESCRIPTIONS (Merged E-Prescribing & Medication Management) ══ -->
   <div id="rt-prescriptions" class="rtab">
     <!-- Page Header -->
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+    <div class="iv-99f74a69">
       <div>
-        <div style="font-size:1.25rem;font-weight:800;color:var(--text);letter-spacing:-.5px;">💊 Prescriptions</div>
-        <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">E-prescribing & medication management · <a href="#" data-action="printDaySheet:@v:selectedMRN" style="color:var(--blue);font-size:12px;">🖨 Day sheet</a></div>
+        <div class="iv-cc3b86e6">💊 Prescriptions</div>
+        <div class="iv-1f394abe">E-prescribing & medication management · <a href="#" data-action="printDaySheet:@v:selectedMRN" class="iv-4c50f6c1">🖨 Day sheet</a></div>
       </div>
-      <div style="display:flex;gap:6px;">
+      <div class="iv-49cd0921">
         <button class="btn btn-ghost btn-sm" data-action="rRxLoadServerPrescriptions;;rRxLoadAllergySummary">🔄 Refresh</button>
       </div>
     </div>
 
     <!-- Prescription tabs: list ⇄ add -->
-    <div style="display:flex;gap:8px;margin-bottom:16px;">
-      <button class="btn btn-sm" id="r-rx-tab-list" data-action="rRxTab:list" style="background:var(--blue);color:#fff;">📋 Prescriptions</button>
+    <div class="iv-6c07a8ab">
+      <button class="btn btn-sm iv-968306de" id="r-rx-tab-list" data-action="rRxTab:list">📋 Prescriptions</button>
       <button class="btn btn-ghost btn-sm" id="r-rx-tab-add" data-action="rRxTab:add">➕ Add Prescription</button>
     </div>
 
     <!-- Drug Interaction Banner -->
-    <div id="r-drug-interaction-banner" style="display:none;background:rgba(220,38,38,.06);border:1.5px solid rgba(220,38,38,.2);border-radius:8px;padding:11px 14px;margin-bottom:14px;font-size:12.5px;color:var(--red);line-height:1.7;"></div>
+    <div id="r-drug-interaction-banner" class="iv-08fe089c"></div>
 
     <!-- CDS Allergy Summary -->
-    <div id="r-rx-allergy-summary" style="display:none;background:rgba(239,68,68,.05);border:1px solid rgba(239,68,68,.15);border-radius:10px;padding:12px 16px;margin-bottom:14px;">
-      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
-        <span style="font-size:16px;">⚠️</span>
-        <span style="font-weight:700;font-size:13px;color:var(--red);">Known Patient Allergies</span>
+    <div id="r-rx-allergy-summary" class="iv-10817420">
+      <div class="iv-089c1738">
+        <span class="iv-1444c6ea">⚠️</span>
+        <span class="iv-720fb54e">Known Patient Allergies</span>
       </div>
-      <div id="r-rx-allergy-tags" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
-      <div style="font-size:11px;color:var(--text-muted);margin-top:6px;">Auto-check runs before every new prescription.</div>
+      <div id="r-rx-allergy-tags" class="iv-8baf0a16"></div>
+      <div class="iv-98148eca">Auto-check runs before every new prescription.</div>
     </div>
 
     <!-- Create Prescription Form -->
-    <div id="r-rx-create-form" style="display:none;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:18px;">
-      <div style="font-weight:700;font-size:13px;margin-bottom:12px;">✍️ New Prescription</div>
+    <div id="r-rx-create-form" class="iv-c2e9496f">
+      <div class="iv-23e49fbf">✍️ New Prescription</div>
       <div class="g2">
-        <div class="fg" style="margin:0 0 10px;"><label>Medicine (brand) *</label><input id="r-med-name" placeholder="e.g. DUVANTA 20" data-action-input="rRxLiveAllergyCheck:@value"></div>
-        <div class="fg" style="margin:0 0 10px;"><label>Generic Name</label><input id="r-rx-generic" placeholder="Optional generic name"></div>
-        <div class="fg" style="margin:0 0 10px;"><label>Composition</label><input id="r-med-comp" placeholder="e.g. Duloxetine 20 mg"></div>
-        <div class="fg" style="margin:0 0 10px;"><label>Dosage *</label><input id="r-med-dose" placeholder="e.g. 150 mg/m²"></div>
-        <div class="fg" style="margin:0 0 10px;"><label>Frequency *</label><select id="r-med-freq"><option>QD</option><option>BID</option><option>TID</option><option>QID</option><option>PRN</option><option>Monthly</option><option>Cycle Day 1-5</option></select></div>
-        <div class="fg" style="margin:0 0 10px;"><label>When to take (0-0-1 = morning-afternoon-night)</label>
-          <div style="display:flex;gap:6px;align-items:center;">
-            <input id="r-med-m" type="number" min="0" max="4" placeholder="0" style="width:52px;text-align:center" title="Morning">
-            <span style="color:var(--text-dim);">-</span>
-            <input id="r-med-a" type="number" min="0" max="4" placeholder="0" style="width:52px;text-align:center" title="Afternoon">
-            <span style="color:var(--text-dim);">-</span>
-            <input id="r-med-n" type="number" min="0" max="4" placeholder="0" style="width:52px;text-align:center" title="Night">
-            <span style="font-size:10px;color:var(--text-muted);">M - A - N</span>
+        <div class="fg iv-759e41d8"><label>Medicine (brand) *</label><input id="r-med-name" placeholder="e.g. DUVANTA 20" data-action-input="rRxLiveAllergyCheck:@value"></div>
+        <div class="fg iv-759e41d8"><label>Generic Name</label><input id="r-rx-generic" placeholder="Optional generic name"></div>
+        <div class="fg iv-759e41d8"><label>Composition</label><input id="r-med-comp" placeholder="e.g. Duloxetine 20 mg"></div>
+        <div class="fg iv-759e41d8"><label>Dosage *</label><input id="r-med-dose" placeholder="e.g. 150 mg/m²"></div>
+        <div class="fg iv-759e41d8"><label>Frequency *</label><select id="r-med-freq"><option>QD</option><option>BID</option><option>TID</option><option>QID</option><option>PRN</option><option>Monthly</option><option>Cycle Day 1-5</option></select></div>
+        <div class="fg iv-759e41d8"><label>When to take (0-0-1 = morning-afternoon-night)</label>
+          <div class="iv-25b52886">
+            <input id="r-med-m" type="number" min="0" max="4" placeholder="0" title="Morning" class="iv-5a1178fb">
+            <span class="iv-73e7884c">-</span>
+            <input id="r-med-a" type="number" min="0" max="4" placeholder="0" title="Afternoon" class="iv-5a1178fb">
+            <span class="iv-73e7884c">-</span>
+            <input id="r-med-n" type="number" min="0" max="4" placeholder="0" title="Night" class="iv-5a1178fb">
+            <span class="iv-808b6c5f">M - A - N</span>
           </div>
         </div>
-        <div class="fg" style="margin:0 0 10px;"><label>Take it</label><select id="r-med-when"><option value="">—</option><option>Before food</option><option>After food</option><option>Empty stomach</option><option>With milk</option><option>At bedtime</option></select></div>
-        <div class="fg" style="margin:0 0 10px;"><label>Route</label><select id="r-med-route"><option value="oral">Oral</option><option value="iv">IV</option><option value="im">IM</option><option value="subcutaneous">Subcutaneous</option><option value="intrathecal">Intrathecal</option><option value="topical">Topical</option></select></div>
-        <div class="fg" style="margin:0 0 10px;"><label>Duration</label><input id="r-med-dur" placeholder="e.g. 30 days"></div>
-        <div class="fg" style="margin:0 0 10px;"><label>Indication</label><input id="r-med-indication" placeholder="e.g. Anti-epileptic"></div>
-        <div class="fg" style="margin:0 0 10px;"><label>Quantity</label><input id="r-med-qty" type="number" placeholder="# pills"></div>
+        <div class="fg iv-759e41d8"><label>Take it</label><select id="r-med-when"><option value="">—</option><option>Before food</option><option>After food</option><option>Empty stomach</option><option>With milk</option><option>At bedtime</option></select></div>
+        <div class="fg iv-759e41d8"><label>Route</label><select id="r-med-route"><option value="oral">Oral</option><option value="iv">IV</option><option value="im">IM</option><option value="subcutaneous">Subcutaneous</option><option value="intrathecal">Intrathecal</option><option value="topical">Topical</option></select></div>
+        <div class="fg iv-759e41d8"><label>Duration</label><input id="r-med-dur" placeholder="e.g. 30 days"></div>
+        <div class="fg iv-759e41d8"><label>Indication</label><input id="r-med-indication" placeholder="e.g. Anti-epileptic"></div>
+        <div class="fg iv-759e41d8"><label>Quantity</label><input id="r-med-qty" type="number" placeholder="# pills"></div>
       </div>
       <div class="g2">
-        <div class="fg" style="margin:0 0 10px;"><label>Pharmacy</label><input id="r-med-pharmacy" placeholder="Pharmacy name/address"></div>
-        <div class="fg" style="margin:0 0 10px;"><label>Refills</label><input id="r-med-refills" type="number" value="0" min="0" max="12"></div>
+        <div class="fg iv-759e41d8"><label>Pharmacy</label><input id="r-med-pharmacy" placeholder="Pharmacy name/address"></div>
+        <div class="fg iv-759e41d8"><label>Refills</label><input id="r-med-refills" type="number" value="0" min="0" max="12"></div>
       </div>
-      <div class="fg" style="margin:0 0 10px;"><label>Special Instructions</label><textarea id="r-med-instructions" rows="2" placeholder="e.g. Take with food, avoid sunlight"></textarea></div>
+      <div class="fg iv-759e41d8"><label>Special Instructions</label><textarea id="r-med-instructions" rows="2" placeholder="e.g. Take with food, avoid sunlight"></textarea></div>
       <!-- Live CDS allergy check -->
-      <div id="r-med-allergy-check" style="display:none;padding:8px 12px;background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.15);border-radius:8px;margin-bottom:10px;font-size:12px;color:var(--red);"></div>
+      <div id="r-med-allergy-check" class="iv-61a6f299"></div>
       <!-- CDS interaction check -->
-      <div id="r-med-interaction-check" style="display:none;padding:8px 12px;background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.15);border-radius:8px;margin-bottom:10px;font-size:12px;color:var(--orange);"></div>
-      <div style="display:flex;gap:6px;align-items:center;">
+      <div id="r-med-interaction-check" class="iv-c017fb54"></div>
+      <div class="iv-25b52886">
         <button class="btn btn-ghost btn-sm" data-action="hide:r-rx-create-form;;hide:r-med-allergy-check;;hide:r-med-interaction-check">Cancel</button>
         <button class="btn btn-primary btn-sm" data-action="rRxPrescribeWithCDS">💊 Prescribe with CDS Check</button>
-        <div style="margin-left:auto;">
-          <button class="btn btn-ghost btn-sm" data-action="showRTabQ:rt-clinical-support,6" style="font-size:11px;">⚕️ Full Clinical Support</button>
+        <div class="iv-6d000617">
+          <button class="btn btn-ghost btn-sm iv-11a50812" data-action="showRTabQ:rt-clinical-support,6">⚕️ Full Clinical Support</button>
         </div>
       </div>
     </div>
@@ -405,9 +405,9 @@ function buildRecordTabs(p){
     <!-- Lists (shown on the Prescriptions tab) -->
     <div id="r-rx-lists">
     <!-- Active E-Prescriptions (Server) -->
-    <div class="g2" style="margin-bottom:18px;">
+    <div class="g2 iv-905d8b3d">
       <div class="info-card">
-        <div class="info-card-title" style="display:flex;align-items:center;justify-content:space-between;">📋 Active E-Prescriptions <button class="btn btn-ghost btn-sm" data-action="rRxLoadServerPrescriptions" style="padding:3px 8px;font-size:10px;">Refresh</button></div>
+        <div class="info-card-title iv-69be3752">📋 Active E-Prescriptions <button class="btn btn-ghost btn-sm iv-5a868022" data-action="rRxLoadServerPrescriptions">Refresh</button></div>
         <div id="r-rx-server-list"><div class="empty-card">No prescriptions yet.</div></div>
       </div>
       <div class="info-card">
@@ -419,42 +419,42 @@ function buildRecordTabs(p){
     <!-- Quick Drug Reference -->
     <div class="info-card">
       <div class="info-card-title">📖 Quick Drug Reference</div>
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">
-        <div style="cursor:pointer;font-size:11px;padding:8px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;text-align:center;transition:all .2s;" data-action="rCdsShowDrugInfo:temozolomide" data-hover="border:var(--blue)::var(--border)"><strong>TMZ</strong><br><span style="font-size:9px;color:var(--text-dim)">Temozolomide</span></div>
-        <div style="cursor:pointer;font-size:11px;padding:8px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;text-align:center;transition:all .2s;" data-action="rCdsShowDrugInfo:bevacizumab" data-hover="border:var(--blue)::var(--border)"><strong>Bevacizumab</strong><br><span style="font-size:9px;color:var(--text-dim)">Avastin</span></div>
-        <div style="cursor:pointer;font-size:11px;padding:8px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;text-align:center;transition:all .2s;" data-action="rCdsShowDrugInfo:carboplatin" data-hover="border:var(--blue)::var(--border)"><strong>Carboplatin</strong><br><span style="font-size:9px;color:var(--text-dim)">Platinum</span></div>
-        <div style="cursor:pointer;font-size:11px;padding:8px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;text-align:center;transition:all .2s;" data-action="rCdsShowDrugInfo:levetiracetam" data-hover="border:var(--blue)::var(--border)"><strong>Levetiracetam</strong><br><span style="font-size:9px;color:var(--text-dim)">Keppra</span></div>
-        <div style="cursor:pointer;font-size:11px;padding:8px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;text-align:center;transition:all .2s;" data-action="rCdsShowDrugInfo:dexamethasone" data-hover="border:var(--blue)::var(--border)"><strong>Dexa</strong><br><span style="font-size:9px;color:var(--text-dim)">Decadron</span></div>
-        <div style="cursor:pointer;font-size:11px;padding:8px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;text-align:center;transition:all .2s;" data-action="rCdsShowDrugInfo:lomustine" data-hover="border:var(--blue)::var(--border)"><strong>Lomustine</strong><br><span style="font-size:9px;color:var(--text-dim)">CCNU</span></div>
-        <div style="cursor:pointer;font-size:11px;padding:8px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;text-align:center;transition:all .2s;" data-action="rCdsShowDrugInfo:procarbazine" data-hover="border:var(--blue)::var(--border)"><strong>Procarbazine</strong><br><span style="font-size:9px;color:var(--text-dim)">Matulane</span></div>
-        <div style="cursor:pointer;font-size:11px;padding:8px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;text-align:center;transition:all .2s;" data-action="rCdsShowDrugInfo:valproic-acid" data-hover="border:var(--blue)::var(--border)"><strong>Valproic Acid</strong><br><span style="font-size:9px;color:var(--text-dim)">Depakote</span></div>
+      <div class="iv-3e38b570">
+        <div data-action="rCdsShowDrugInfo:temozolomide" data-hover="border:var(--blue)::var(--border)" class="iv-cea7dd14"><strong>TMZ</strong><br><span class="iv-d44e6a75">Temozolomide</span></div>
+        <div data-action="rCdsShowDrugInfo:bevacizumab" data-hover="border:var(--blue)::var(--border)" class="iv-cea7dd14"><strong>Bevacizumab</strong><br><span class="iv-d44e6a75">Avastin</span></div>
+        <div data-action="rCdsShowDrugInfo:carboplatin" data-hover="border:var(--blue)::var(--border)" class="iv-cea7dd14"><strong>Carboplatin</strong><br><span class="iv-d44e6a75">Platinum</span></div>
+        <div data-action="rCdsShowDrugInfo:levetiracetam" data-hover="border:var(--blue)::var(--border)" class="iv-cea7dd14"><strong>Levetiracetam</strong><br><span class="iv-d44e6a75">Keppra</span></div>
+        <div data-action="rCdsShowDrugInfo:dexamethasone" data-hover="border:var(--blue)::var(--border)" class="iv-cea7dd14"><strong>Dexa</strong><br><span class="iv-d44e6a75">Decadron</span></div>
+        <div data-action="rCdsShowDrugInfo:lomustine" data-hover="border:var(--blue)::var(--border)" class="iv-cea7dd14"><strong>Lomustine</strong><br><span class="iv-d44e6a75">CCNU</span></div>
+        <div data-action="rCdsShowDrugInfo:procarbazine" data-hover="border:var(--blue)::var(--border)" class="iv-cea7dd14"><strong>Procarbazine</strong><br><span class="iv-d44e6a75">Matulane</span></div>
+        <div data-action="rCdsShowDrugInfo:valproic-acid" data-hover="border:var(--blue)::var(--border)" class="iv-cea7dd14"><strong>Valproic Acid</strong><br><span class="iv-d44e6a75">Depakote</span></div>
       </div>
-      <div id="r-cds-drug-info" style="margin-top:12px;"></div>
+      <div id="r-cds-drug-info" class="iv-56f43562"></div>
     </div>
     </div><!-- /r-rx-lists -->
   </div>
 
   <!-- ══ TAB 6B: CLINICAL SUPPORT (per-patient) ══ -->
   <div id="rt-clinical-support" class="rtab">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-      <div class="rt-title" style="margin:0;padding:0;border:none;">⚕️ Clinical Decision Support</div>
+    <div class="iv-73f30006">
+      <div class="rt-title iv-6153157a">⚕️ Clinical Decision Support</div>
     </div>
 
     <!-- Allergy Management -->
-    <div class="g2" style="margin-bottom:20px;">
+    <div class="g2 iv-49f14f8f">
       <div class="info-card">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-          <div class="info-card-title" style="margin:0;border:none;padding:0;">⚠️ Patient Allergies</div>
-          <span id="r-cds-allergy-count" style="background:rgba(239,68,68,.1);color:var(--red);font-size:10px;font-weight:700;padding:3px 9px;border-radius:12px;display:none;">0</span>
+        <div class="iv-7f5b67ce">
+          <div class="info-card-title iv-bf7f60a9">⚠️ Patient Allergies</div>
+          <span id="r-cds-allergy-count" class="iv-80813656">0</span>
         </div>
-        <div id="r-cds-allergy-list" style="margin-bottom:12px;"></div>
-        <div style="border-top:1px solid var(--border);padding-top:12px;">
-          <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--text-dim);margin-bottom:8px;">Add Server Allergy</div>
+        <div id="r-cds-allergy-list" class="iv-da12f285"></div>
+        <div class="iv-2fc33f2a">
+          <div class="iv-c9e230b3">Add Server Allergy</div>
           <div class="g2">
-            <div class="fg" style="margin:0;"><label>Drug Name</label><input id="r-cds-allergy-drug" placeholder="e.g. penicillin"></div>
-            <div class="fg" style="margin:0;"><label>Reaction</label><input id="r-cds-allergy-rxn" placeholder="e.g. rash, anaphylaxis"></div>
+            <div class="fg iv-11696618"><label>Drug Name</label><input id="r-cds-allergy-drug" placeholder="e.g. penicillin"></div>
+            <div class="fg iv-11696618"><label>Reaction</label><input id="r-cds-allergy-rxn" placeholder="e.g. rash, anaphylaxis"></div>
           </div>
-          <div class="fg" style="margin-top:8px;"><label>Severity</label><select id="r-cds-allergy-sev"><option value="mild">Mild</option><option value="moderate" selected>Moderate</option><option value="severe">Severe</option><option value="anaphylaxis">Anaphylaxis</option></select></div>
+          <div class="fg iv-8a77e5a3"><label>Severity</label><select id="r-cds-allergy-sev"><option value="mild">Mild</option><option value="moderate" selected>Moderate</option><option value="severe">Severe</option><option value="anaphylaxis">Anaphylaxis</option></select></div>
           <button class="btn btn-primary btn-sm" data-action="rCdsAddAllergy">+ Add Allergy</button>
         </div>
       </div>
@@ -462,44 +462,44 @@ function buildRecordTabs(p){
       <!-- Drug Interaction Checker -->
       <div class="info-card">
         <div class="info-card-title">🔍 Drug Interaction Check</div>
-        <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">Checks interactions between medications. Pre-filled with patient's active meds.</div>
+        <div class="iv-430b60a3">Checks interactions between medications. Pre-filled with patient's active meds.</div>
         <div class="fg"><label>Medications (comma-separated, min 2)</label><textarea id="r-cds-meds" rows="2" placeholder="e.g. temozolomide, valproic acid, dexamethasone"></textarea></div>
-        <div style="display:flex;gap:6px;">
+        <div class="iv-49cd0921">
           <button class="btn btn-primary btn-sm" data-action="rCdsCheckInteractions">🔍 Check Interactions</button>
           <button class="btn btn-ghost btn-sm" data-action="rCdsPrefillMeds">Auto-fill from active meds</button>
         </div>
-        <div id="r-cds-interaction-results" style="margin-top:14px;"></div>
+        <div id="r-cds-interaction-results" class="iv-d6f2af6e"></div>
       </div>
     </div>
 
     <!-- Dosage Check + Quick Prescribe -->
-    <div class="g2" style="margin-bottom:20px;">
+    <div class="g2 iv-49f14f8f">
       <div class="info-card">
         <div class="info-card-title">💊 Dosage Validation</div>
-        <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">Validate dose against neuro-oncology reference ranges.</div>
+        <div class="iv-430b60a3">Validate dose against neuro-oncology reference ranges.</div>
         <div class="g2">
-          <div class="fg" style="margin:0 0 8px;"><label>Medication</label><input id="r-cds-dose-med" placeholder="e.g. temozolomide"></div>
-          <div class="fg" style="margin:0 0 8px;"><label>Dosage</label><input id="r-cds-dose-val" placeholder="e.g. 150 mg"></div>
+          <div class="fg iv-df671843"><label>Medication</label><input id="r-cds-dose-med" placeholder="e.g. temozolomide"></div>
+          <div class="fg iv-df671843"><label>Dosage</label><input id="r-cds-dose-val" placeholder="e.g. 150 mg"></div>
         </div>
         <div class="fg"><label>Frequency</label><input id="r-cds-dose-freq" placeholder="e.g. QD x 5 days"></div>
         <button class="btn btn-primary btn-sm" data-action="rCdsCheckDosage">✅ Validate Dosage</button>
-        <div id="r-cds-dose-results" style="margin-top:12px;"></div>
+        <div id="r-cds-dose-results" class="iv-56f43562"></div>
       </div>
 
       <div class="info-card">
         <div class="info-card-title">🚀 Clinical Prescribe</div>
-        <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">Create a prescription with automatic allergy + interaction checks.</div>
+        <div class="iv-430b60a3">Create a prescription with automatic allergy + interaction checks.</div>
         <div class="fg"><label>Medication *</label><input id="r-cds-rx-med" placeholder="e.g. Temozolomide"></div>
         <div class="g2">
-          <div class="fg" style="margin:0 0 8px;"><label>Dosage *</label><input id="r-cds-rx-dose" placeholder="e.g. 150 mg/m²"></div>
-          <div class="fg" style="margin:0 0 8px;"><label>Frequency *</label><select id="r-cds-rx-freq"><option>QD</option><option>BID</option><option>TID</option><option>QID</option><option>PRN</option><option>Monthly</option><option>Cycle Day 1-5</option></select></div>
+          <div class="fg iv-df671843"><label>Dosage *</label><input id="r-cds-rx-dose" placeholder="e.g. 150 mg/m²"></div>
+          <div class="fg iv-df671843"><label>Frequency *</label><select id="r-cds-rx-freq"><option>QD</option><option>BID</option><option>TID</option><option>QID</option><option>PRN</option><option>Monthly</option><option>Cycle Day 1-5</option></select></div>
         </div>
         <div class="g2">
-          <div class="fg" style="margin:0 0 8px;"><label>Route</label><select id="r-cds-rx-route"><option value="oral">Oral</option><option value="iv">IV</option><option value="im">IM</option><option value="subcutaneous">Subcutaneous</option><option value="intrathecal">Intrathecal</option><option value="topical">Topical</option></select></div>
-          <div class="fg" style="margin:0 0 8px;"><label>Duration</label><input id="r-cds-rx-dur" placeholder="e.g. 30 days"></div>
+          <div class="fg iv-df671843"><label>Route</label><select id="r-cds-rx-route"><option value="oral">Oral</option><option value="iv">IV</option><option value="im">IM</option><option value="subcutaneous">Subcutaneous</option><option value="intrathecal">Intrathecal</option><option value="topical">Topical</option></select></div>
+          <div class="fg iv-df671843"><label>Duration</label><input id="r-cds-rx-dur" placeholder="e.g. 30 days"></div>
         </div>
         <div class="fg"><label>Special Instructions</label><textarea id="r-cds-rx-instr" rows="2" placeholder="e.g. Take on empty stomach"></textarea></div>
-        <div id="r-cds-rx-warnings" style="display:none;margin-bottom:12px;"></div>
+        <div id="r-cds-rx-warnings" class="iv-ea0cc7e3"></div>
         <button class="btn btn-primary btn-full" data-action="rCdsQuickPrescribe">⚕️ Prescribe with CDS Check</button>
       </div>
     </div>
@@ -507,17 +507,17 @@ function buildRecordTabs(p){
     <!-- Drug Info Reference -->
     <div class="info-card">
       <div class="info-card-title">📖 Quick Drug Reference</div>
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;">
-        <div style="cursor:pointer;font-size:11px;padding:10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;transition:all .2s;" data-action="rCdsShowDrugInfo:temozolomide" data-hover="border:var(--blue)::var(--border)"><strong>Temozolomide</strong><br><span style="font-size:10px;color:var(--text-dim)">TMZ · Temodar</span></div>
-        <div style="cursor:pointer;font-size:11px;padding:10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;transition:all .2s;" data-action="rCdsShowDrugInfo:bevacizumab" data-hover="border:var(--blue)::var(--border)"><strong>Bevacizumab</strong><br><span style="font-size:10px;color:var(--text-dim)">Anti-VEGF · Avastin</span></div>
-        <div style="cursor:pointer;font-size:11px;padding:10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;transition:all .2s;" data-action="rCdsShowDrugInfo:carboplatin" data-hover="border:var(--blue)::var(--border)"><strong>Carboplatin</strong><br><span style="font-size:10px;color:var(--text-dim)">Platinum agent</span></div>
-        <div style="cursor:pointer;font-size:11px;padding:10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;transition:all .2s;" data-action="rCdsShowDrugInfo:lomustine" data-hover="border:var(--blue)::var(--border)"><strong>Lomustine</strong><br><span style="font-size:10px;color:var(--text-dim)">CCNU · Nitrosourea</span></div>
-        <div style="cursor:pointer;font-size:11px;padding:10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;transition:all .2s;" data-action="rCdsShowDrugInfo:procarbazine" data-hover="border:var(--blue)::var(--border)"><strong>Procarbazine</strong><br><span style="font-size:10px;color:var(--text-dim)">MAO inhibitor</span></div>
-        <div style="cursor:pointer;font-size:11px;padding:10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;transition:all .2s;" data-action="rCdsShowDrugInfo:levetiracetam" data-hover="border:var(--blue)::var(--border)"><strong>Levetiracetam</strong><br><span style="font-size:10px;color:var(--text-dim)">Antiepileptic · Keppra</span></div>
-        <div style="cursor:pointer;font-size:11px;padding:10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;transition:all .2s;" data-action="rCdsShowDrugInfo:dexamethasone" data-hover="border:var(--blue)::var(--border)"><strong>Dexamethasone</strong><br><span style="font-size:10px;color:var(--text-dim)">Steroid · Decadron</span></div>
-        <div style="cursor:pointer;font-size:11px;padding:10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;transition:all .2s;" data-action="rCdsShowDrugInfo:valproic-acid" data-hover="border:var(--blue)::var(--border)"><strong>Valproic Acid</strong><br><span style="font-size:10px;color:var(--text-dim)">Antiepileptic · Depakote</span></div>
+      <div class="iv-026026f7">
+        <div data-action="rCdsShowDrugInfo:temozolomide" data-hover="border:var(--blue)::var(--border)" class="iv-bc5573b8"><strong>Temozolomide</strong><br><span class="iv-78d033dd">TMZ · Temodar</span></div>
+        <div data-action="rCdsShowDrugInfo:bevacizumab" data-hover="border:var(--blue)::var(--border)" class="iv-bc5573b8"><strong>Bevacizumab</strong><br><span class="iv-78d033dd">Anti-VEGF · Avastin</span></div>
+        <div data-action="rCdsShowDrugInfo:carboplatin" data-hover="border:var(--blue)::var(--border)" class="iv-bc5573b8"><strong>Carboplatin</strong><br><span class="iv-78d033dd">Platinum agent</span></div>
+        <div data-action="rCdsShowDrugInfo:lomustine" data-hover="border:var(--blue)::var(--border)" class="iv-bc5573b8"><strong>Lomustine</strong><br><span class="iv-78d033dd">CCNU · Nitrosourea</span></div>
+        <div data-action="rCdsShowDrugInfo:procarbazine" data-hover="border:var(--blue)::var(--border)" class="iv-bc5573b8"><strong>Procarbazine</strong><br><span class="iv-78d033dd">MAO inhibitor</span></div>
+        <div data-action="rCdsShowDrugInfo:levetiracetam" data-hover="border:var(--blue)::var(--border)" class="iv-bc5573b8"><strong>Levetiracetam</strong><br><span class="iv-78d033dd">Antiepileptic · Keppra</span></div>
+        <div data-action="rCdsShowDrugInfo:dexamethasone" data-hover="border:var(--blue)::var(--border)" class="iv-bc5573b8"><strong>Dexamethasone</strong><br><span class="iv-78d033dd">Steroid · Decadron</span></div>
+        <div data-action="rCdsShowDrugInfo:valproic-acid" data-hover="border:var(--blue)::var(--border)" class="iv-bc5573b8"><strong>Valproic Acid</strong><br><span class="iv-78d033dd">Antiepileptic · Depakote</span></div>
       </div>
-      <div id="r-cds-drug-info" style="margin-top:14px;"></div>
+      <div id="r-cds-drug-info" class="iv-d6f2af6e"></div>
     </div>
   </div>
 
@@ -537,14 +537,14 @@ function buildRecordTabs(p){
       <div class="fg"><label>Regimen Status</label><select id="r-tx-regimen-status">${['Planned','Ongoing','Completed','Stopped – Toxicity','Stopped – Progression'].map(o=>`<option${(p.txRegimenStatus||'Planned')===o?' selected':''}>${o}</option>`).join('')}</select></div>
     </div>
 
-    <div class="g2" style="margin-top:12px;">
+    <div class="g2 iv-56f43562">
       <div>
         <div class="rt-title">Cycle Tracker</div>
         <div class="g2">
           <div class="fg"><label>Current Cycle</label><input id="r-tx-cycle-current" type="number" min="0" value="${p.txCycleCurrent||''}"></div>
           <div class="fg"><label>Total Cycles</label><input id="r-tx-cycle-total" type="number" min="0" value="${p.txCycleTotal||''}"></div>
         </div>
-        <div style="height:8px;background:var(--surface2);border-radius:4px;overflow:hidden;margin-top:6px;"><div style="height:100%;background:linear-gradient(90deg,var(--blue),var(--green));border-radius:4px;width:${p.txCycleCurrent&&p.txCycleTotal?Math.round(p.txCycleCurrent/p.txCycleTotal*100):0}%;"></div></div>
+        <div class="iv-15e90203"><div style="height:100%;background:linear-gradient(90deg,var(--blue),var(--green));border-radius:4px;width:${p.txCycleCurrent&&p.txCycleTotal?Math.round(p.txCycleCurrent/p.txCycleTotal*100):0}%;"></div></div>
       </div>
       <div>
         <div class="rt-title">CTCAE Toxicity</div>
@@ -554,75 +554,75 @@ function buildRecordTabs(p){
     </div>
 
     <!-- EQD2/BED Calculator -->
-    <div class="info-card" style="margin-top:16px;">
-      <div class="info-card-title">🧮 EQD₂ / BED Calculator <span style="float:right;font-weight:400;text-transform:none;letter-spacing:0;">α/β: <input id="r-eqd2-ab" type="number" value="${p.txAlphaBeta||2}" min="1" max="20" step="0.5" style="width:50px;padding:2px 5px;background:var(--surface2);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:11px;text-align:center;" data-action-input="calcEQD2"></span></div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
-        <div style="text-align:center;"><div style="font-size:10px;color:var(--text-dim);">BED</div><div style="font-weight:800;font-size:20px;font-family:var(--mono);" id="r-bed-val">—</div></div>
-        <div style="text-align:center;"><div style="font-size:10px;color:var(--text-dim);">EQD₂</div><div style="font-weight:800;font-size:20px;color:var(--blue);font-family:var(--mono);" id="r-eqd2-val">—</div></div>
-        <div style="text-align:center;"><div style="font-size:10px;color:var(--text-dim);">Dose/Fx</div><div style="font-weight:800;font-size:20px;font-family:var(--mono);" id="r-dpf-display">—</div></div>
+    <div class="info-card iv-1b0f4999">
+      <div class="info-card-title">🧮 EQD₂ / BED Calculator <span class="iv-5c392272">α/β: <input id="r-eqd2-ab" type="number" value="${p.txAlphaBeta||2}" min="1" max="20" step="0.5" data-action-input="calcEQD2" class="iv-f8b5754c"></span></div>
+      <div class="iv-028065eb">
+        <div class="iv-91a87015"><div class="iv-78d033dd">BED</div><div id="r-bed-val" class="iv-84023ce6">—</div></div>
+        <div class="iv-91a87015"><div class="iv-78d033dd">EQD₂</div><div id="r-eqd2-val" class="iv-ee0c3f27">—</div></div>
+        <div class="iv-91a87015"><div class="iv-78d033dd">Dose/Fx</div><div id="r-dpf-display" class="iv-84023ce6">—</div></div>
       </div>
     </div>
 
-    <div style="margin-top:16px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <div class="rt-title" style="margin:0;padding:0;border:none;">Treatment Log</div>
+    <div class="iv-1b0f4999">
+      <div class="iv-ba5de791">
+        <div class="rt-title iv-6153157a">Treatment Log</div>
         <button class="btn btn-ghost btn-sm" data-action="showTxEntryForm">+ Add Entry</button>
       </div>
-      <div id="r-tx-entry-form" style="display:none;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:12px;">
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-bottom:8px;">
-          <div class="fg" style="margin:0;"><label>Date</label><input type="date" id="txe-date"></div>
-          <div class="fg" style="margin:0;"><label>Type</label><select id="txe-type"><option>Cycle Start</option><option>Cycle Complete</option><option>Dose Modification</option><option>Toxicity Event</option><option>Protocol Change</option></select></div>
-          <div class="fg" style="margin:0;"><label>Drug</label><input id="txe-drug"></div>
-          <div class="fg" style="margin:0;"><label>Notes</label><input id="txe-notes"></div>
+      <div id="r-tx-entry-form" class="iv-2ca3e7d6">
+        <div class="iv-0c90ab4d">
+          <div class="fg iv-11696618"><label>Date</label><input type="date" id="txe-date"></div>
+          <div class="fg iv-11696618"><label>Type</label><select id="txe-type"><option>Cycle Start</option><option>Cycle Complete</option><option>Dose Modification</option><option>Toxicity Event</option><option>Protocol Change</option></select></div>
+          <div class="fg iv-11696618"><label>Drug</label><input id="txe-drug"></div>
+          <div class="fg iv-11696618"><label>Notes</label><input id="txe-notes"></div>
         </div>
-        <div style="display:flex;gap:6px;"><button class="btn btn-ghost btn-sm" data-action="hideTxEntryForm">Cancel</button><button class="btn btn-primary btn-sm" data-action="saveTxEntry">Save</button></div>
+        <div class="iv-49cd0921"><button class="btn btn-ghost btn-sm" data-action="hideTxEntryForm">Cancel</button><button class="btn btn-primary btn-sm" data-action="saveTxEntry">Save</button></div>
       </div>
       <table class="lab-table" id="r-tx-entries-table"><thead><tr><th>Date</th><th>Type</th><th>Drug</th><th>Notes</th><th></th></tr></thead><tbody id="r-tx-entries-body"></tbody></table>
-      <button class="btn btn-ghost btn-sm" data-action="showTxEntryForm" style="margin-top:8px;">+ Add Entry</button>
+      <button class="btn btn-ghost btn-sm iv-8a77e5a3" data-action="showTxEntryForm">+ Add Entry</button>
     </div>
   </div>
 
   <!-- ══ TAB 8: APPOINTMENTS ══ -->
   <div id="rt-appointments" class="rtab">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-      <div class="rt-title" style="margin:0;padding:0;border:none;">Appointments</div>
-      <div style="display:flex;gap:6px;">
+    <div class="iv-73f30006">
+      <div class="rt-title iv-6153157a">Appointments</div>
+      <div class="iv-49cd0921">
         <button class="btn btn-ghost btn-sm" data-summary-btn ${typeof psEnabled==='function'&&!psEnabled()?'style="display:none;"':''} data-action="showPatientSummary:@v:selectedMRN">🧠 Summary</button>
         <button class="btn btn-primary btn-sm" data-action="openAddApptForm">+ Schedule</button>
       </div>
     </div>
-    <div id="r-add-appt-form" style="display:none;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:14px;">
+    <div id="r-add-appt-form" class="iv-8ba1a8d4">
       <div class="g3">
-        <div class="fg" style="margin:0 0 8px;"><label>Date</label><input type="date" id="r-appt-date"></div>
-        <div class="fg" style="margin:0 0 8px;"><label>Time</label><input type="time" id="r-appt-time"></div>
-        <div class="fg" style="margin:0 0 8px;"><label>Type</label><select id="r-appt-type"><option>Follow-up</option><option>MRI Review</option><option>Lab Review</option><option>Treatment Planning</option><option>Emergency</option><option>Teleconsult</option></select></div>
+        <div class="fg iv-df671843"><label>Date</label><input type="date" id="r-appt-date"></div>
+        <div class="fg iv-df671843"><label>Time</label><input type="time" id="r-appt-time"></div>
+        <div class="fg iv-df671843"><label>Type</label><select id="r-appt-type"><option>Follow-up</option><option>MRI Review</option><option>Lab Review</option><option>Treatment Planning</option><option>Emergency</option><option>Teleconsult</option></select></div>
       </div>
-      <div class="fg" style="margin:0 0 8px;"><label>Notes</label><input id="r-appt-notes"></div>
-      <div style="display:flex;gap:6px;"><button class="btn btn-ghost btn-sm" data-action="cancelApptForm">Cancel</button><button class="btn btn-primary btn-sm" data-action="saveAppt">Save</button></div>
+      <div class="fg iv-df671843"><label>Notes</label><input id="r-appt-notes"></div>
+      <div class="iv-49cd0921"><button class="btn btn-ghost btn-sm" data-action="cancelApptForm">Cancel</button><button class="btn btn-primary btn-sm" data-action="saveAppt">Save</button></div>
     </div>
     <div id="r-appt-list"></div>
-    <div id="r-reminder-status" style="margin-top:16px;"></div>
+    <div id="r-reminder-status" class="iv-1b0f4999"></div>
   </div>
 
   <!-- ══ TAB 9: MDT NOTES ══ -->
   <div id="rt-mdt" class="rtab">
-    <div id="r-tb" style="margin-bottom:18px;"></div>
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
-      <div class="rt-title" style="margin:0;padding:0;border:none;">Tumor Board / MDT Notes</div>
+    <div id="r-tb" class="iv-905d8b3d"></div>
+    <div class="iv-8f42c5fc">
+      <div class="rt-title iv-6153157a">Tumor Board / MDT Notes</div>
       <button class="btn btn-primary btn-sm" data-action="showFormDate:r-mdt-form,mdt-date">+ Add Meeting</button>
     </div>
-    <div id="r-mdt-form" style="display:none;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:14px;">
+    <div id="r-mdt-form" class="iv-216e2fb3">
       <div class="g2">
-        <div class="fg" style="margin:0 0 10px;"><label>Meeting Date</label><input type="date" id="mdt-date"></div>
-        <div class="fg" style="margin:0 0 10px;"><label>Meeting Type</label><select id="mdt-type">${['Tumor Board','MDT Meeting','Case Conference','Second Opinion','Ethics Committee','Other'].map(o=>`<option>${o}</option>`).join('')}</select></div>
-        <div class="fg" style="margin:0 0 10px;"><label>Venue</label><input id="mdt-venue" placeholder="e.g. AKUH MDT Room"></div>
-        <div class="fg" style="margin:0 0 10px;"><label>Chair</label><input id="mdt-chair" placeholder="e.g. Dr. Ahmed"></div>
+        <div class="fg iv-759e41d8"><label>Meeting Date</label><input type="date" id="mdt-date"></div>
+        <div class="fg iv-759e41d8"><label>Meeting Type</label><select id="mdt-type">${['Tumor Board','MDT Meeting','Case Conference','Second Opinion','Ethics Committee','Other'].map(o=>`<option>${o}</option>`).join('')}</select></div>
+        <div class="fg iv-759e41d8"><label>Venue</label><input id="mdt-venue" placeholder="e.g. AKUH MDT Room"></div>
+        <div class="fg iv-759e41d8"><label>Chair</label><input id="mdt-chair" placeholder="e.g. Dr. Ahmed"></div>
       </div>
-      <div class="fg" style="margin-bottom:10px;"><label>Attending Specialists</label><input id="mdt-attendees" placeholder="e.g. Neurosurgery, Rad Onc, Pathology"></div>
-      <div class="fg" style="margin-bottom:10px;"><label>Case Summary</label><textarea id="mdt-presentation" rows="2" placeholder="Brief case summary"></textarea></div>
-      <div class="fg" style="margin-bottom:10px;"><label>Recommendation</label><textarea id="mdt-recommendation" rows="3" placeholder="MDT recommendation"></textarea></div>
-      <div class="fg" style="margin-bottom:10px;"><label>Action Items</label><textarea id="mdt-actions" rows="2" placeholder="1. Repeat MRI&#10;2. Refer palliative care"></textarea></div>
-      <div style="display:flex;gap:8px;"><button class="btn btn-ghost btn-sm" data-action="hide:r-mdt-form">Cancel</button><button class="btn btn-primary" data-action="saveMDTNote">Save</button></div>
+      <div class="fg iv-761d3add"><label>Attending Specialists</label><input id="mdt-attendees" placeholder="e.g. Neurosurgery, Rad Onc, Pathology"></div>
+      <div class="fg iv-761d3add"><label>Case Summary</label><textarea id="mdt-presentation" rows="2" placeholder="Brief case summary"></textarea></div>
+      <div class="fg iv-761d3add"><label>Recommendation</label><textarea id="mdt-recommendation" rows="3" placeholder="MDT recommendation"></textarea></div>
+      <div class="fg iv-761d3add"><label>Action Items</label><textarea id="mdt-actions" rows="2" placeholder="1. Repeat MRI&#10;2. Refer palliative care"></textarea></div>
+      <div class="iv-a76d597a"><button class="btn btn-ghost btn-sm" data-action="hide:r-mdt-form">Cancel</button><button class="btn btn-primary" data-action="saveMDTNote">Save</button></div>
     </div>
     <div id="r-mdt-list"></div>
   </div>
@@ -630,42 +630,42 @@ function buildRecordTabs(p){
   <!-- ══ TAB 10: IMAGING ══ -->
   <div id="rt-imaging" class="rtab">
     <!-- Scan gallery for this patient (images + reports merged) -->
-    <div class="card" style="margin-bottom:16px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-        <div class="card-title" style="margin:0;">🧠 Scans (images)</div>
+    <div class="card iv-87c136df">
+      <div class="iv-7f5b67ce">
+        <div class="card-title iv-11696618">🧠 Scans (images)</div>
         <button class="btn btn-ghost btn-sm" data-action="rImgLoadGallery">↻ Refresh</button>
       </div>
-      <div class="fg"><label for="r-img-file">Image file</label>
-        <input id="r-img-file" type="file" accept=".png,.jpg,.jpeg,.gif,.webp,.bmp,.dcm" style="width:100%;padding:8px;background:var(--surface2);border:1.5px solid var(--border);border-radius:10px;color:var(--text);font-size:12px;">
+      <div class="fg"><label for="r-img-file">Image or DICOM study (pick many .dcm slices at once)</label>
+        <input id="r-img-file" type="file" multiple accept=".png,.jpg,.jpeg,.gif,.webp,.bmp,.dcm" class="iv-63413a3f">
       </div>
       <div class="fg"><label for="r-img-note">Note (optional)</label>
         <input id="r-img-note" placeholder="e.g. Baseline MRI, cycle 1" maxlength="300">
       </div>
-      <div id="r-img-msg" style="font-size:12px;margin-bottom:10px;"></div>
+      <div id="r-img-msg" class="iv-195de0c4"></div>
       <button class="btn btn-primary btn-sm" data-action="rImgUpload">⬆ Upload scan</button>
-      <div id="r-img-gallery" style="margin-top:12px;"><div class="empty-card">Loading scans…</div></div>
+      <div id="r-img-gallery" class="iv-56f43562"><div class="empty-card">Loading scans…</div></div>
     </div>
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
-      <div class="rt-title" style="margin:0;padding:0;border:none;">Imaging Reports</div>
+    <div class="iv-8f42c5fc">
+      <div class="rt-title iv-6153157a">Imaging Reports</div>
       <button class="btn btn-primary btn-sm" data-action="showFormDate:r-imaging-form,img-date">+ Add Report</button>
     </div>
-    <div id="r-imaging-form" style="display:none;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:14px;">
+    <div id="r-imaging-form" class="iv-216e2fb3">
       <div class="g3">
-        <div class="fg" style="margin:0 0 10px;"><label>Study Date</label><input type="date" id="img-date"></div>
-        <div class="fg" style="margin:0 0 10px;"><label>Modality</label><select id="img-modality">${['MRI Brain with contrast','MRI Brain w/o contrast','MRI Spine','CT Head','CT Chest/Abdomen/Pelvis','PET-CT','MR Spectroscopy','fMRI','DTI','Other'].map(o=>`<option>${o}</option>`).join('')}</select></div>
-        <div class="fg" style="margin:0 0 10px;"><label>Facility</label><input id="img-facility" placeholder="e.g. AKUH Radiology"></div>
+        <div class="fg iv-759e41d8"><label>Study Date</label><input type="date" id="img-date"></div>
+        <div class="fg iv-759e41d8"><label>Modality</label><select id="img-modality">${['MRI Brain with contrast','MRI Brain w/o contrast','MRI Spine','CT Head','CT Chest/Abdomen/Pelvis','PET-CT','MR Spectroscopy','fMRI','DTI','Other'].map(o=>`<option>${o}</option>`).join('')}</select></div>
+        <div class="fg iv-759e41d8"><label>Facility</label><input id="img-facility" placeholder="e.g. AKUH Radiology"></div>
       </div>
       <div class="g2">
-        <div class="fg" style="margin:0 0 10px;"><label>T1+Gd Findings</label><textarea id="img-t1" rows="2" placeholder="Enhancement characteristics"></textarea></div>
-        <div class="fg" style="margin:0 0 10px;"><label>T2/FLAIR Findings</label><textarea id="img-t2" rows="2" placeholder="FLAIR signal, oedema"></textarea></div>
+        <div class="fg iv-759e41d8"><label>T1+Gd Findings</label><textarea id="img-t1" rows="2" placeholder="Enhancement characteristics"></textarea></div>
+        <div class="fg iv-759e41d8"><label>T2/FLAIR Findings</label><textarea id="img-t2" rows="2" placeholder="FLAIR signal, oedema"></textarea></div>
       </div>
       <div class="g3">
-        <div class="fg" style="margin:0 0 10px;"><label>DWI/ADC</label><input id="img-dwi"></div>
-        <div class="fg" style="margin:0 0 10px;"><label>Mass Effect</label><input id="img-mass" placeholder="e.g. 5mm shift"></div>
-        <div class="fg" style="margin:0 0 10px;"><label>Compared to Previous</label><select id="img-compare">${['First study','Stable','Decreased enhancement','Increased enhancement','New lesion','Post-op change','Pseudo-progression likely','Radiation necrosis likely'].map(o=>`<option>${o}</option>`).join('')}</select></div>
+        <div class="fg iv-759e41d8"><label>DWI/ADC</label><input id="img-dwi"></div>
+        <div class="fg iv-759e41d8"><label>Mass Effect</label><input id="img-mass" placeholder="e.g. 5mm shift"></div>
+        <div class="fg iv-759e41d8"><label>Compared to Previous</label><select id="img-compare">${['First study','Stable','Decreased enhancement','Increased enhancement','New lesion','Post-op change','Pseudo-progression likely','Radiation necrosis likely'].map(o=>`<option>${o}</option>`).join('')}</select></div>
       </div>
-      <div class="fg" style="margin-bottom:10px;"><label>Radiological Impression</label><textarea id="img-impression" rows="2" placeholder="Overall impression"></textarea></div>
-      <div style="display:flex;gap:8px;"><button class="btn btn-ghost btn-sm" data-action="hide:r-imaging-form">Cancel</button><button class="btn btn-primary" data-action="saveImagingReport">Save Report</button></div>
+      <div class="fg iv-761d3add"><label>Radiological Impression</label><textarea id="img-impression" rows="2" placeholder="Overall impression"></textarea></div>
+      <div class="iv-a76d597a"><button class="btn btn-ghost btn-sm" data-action="hide:r-imaging-form">Cancel</button><button class="btn btn-primary" data-action="saveImagingReport">Save Report</button></div>
     </div>
     <div id="r-imaging-list"></div>
   </div>
@@ -673,22 +673,22 @@ function buildRecordTabs(p){
   <!-- ══ TAB 10b: TRENDS (v2.1) ══ -->
   <div id="rt-trends" class="rtab">
     <div class="rt-title">Vitals &amp; Lab Trends</div>
-    <div id="r-trends-body" style="color:var(--text-muted);font-size:13px;">Loading trends…</div>
+    <div id="r-trends-body" class="iv-aad8e636">Loading trends…</div>
   </div>
 
   <!-- ══ TAB 11: HEALTH LOGS ══ -->
   <div id="rt-logs" class="rtab">
-    <div id="r-timeline" style="margin-bottom:18px;"></div>
+    <div id="r-timeline" class="iv-905d8b3d"></div>
     <div class="rt-title">Patient Health Logs</div>
-    <div id="r-logs-trends" style="display:none;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:14px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);">Symptom Trends</div>
-        <div style="display:flex;gap:4px;">${[7,14,30,90].map(d=>`<button data-action="renderLogsTrend:${p.mrn},${d}" style="padding:3px 9px;font-size:11px;font-family:inherit;font-weight:600;border-radius:6px;cursor:pointer;border:1px solid var(--border2);background:${d===7?'var(--blue)':'var(--surface2)'};color:${d===7?'#fff':'var(--text-muted)'};">${d}d</button>`).join('')}</div>
+    <div id="r-logs-trends" class="iv-2f35db36">
+      <div class="iv-7f5b67ce">
+        <div class="iv-9320baeb">Symptom Trends</div>
+        <div class="iv-74cac98b">${[7,14,30,90].map(d=>`<button data-action="renderLogsTrend:${p.mrn},${d}" style="padding:3px 9px;font-size:11px;font-family:inherit;font-weight:600;border-radius:6px;cursor:pointer;border:1px solid var(--border2);background:${d===7?'var(--blue)':'var(--surface2)'};color:${d===7?'#fff':'var(--text-muted)'};">${d}d</button>`).join('')}</div>
       </div>
-      <div style="display:flex;gap:14px;margin-top:8px;flex-wrap:wrap;font-size:12px;">
-        <span style="color:var(--text-muted);">Avg mood: <strong id="r-avg-mood" style="color:var(--text);">—</strong></span>
-        <span style="color:var(--text-muted);">Avg cognition: <strong id="r-avg-cog" style="color:var(--text);">—</strong></span>
-        <span style="color:var(--text-muted);">Logs: <strong id="r-log-count" style="color:var(--text);">—</strong></span>
+      <div class="iv-9290126b">
+        <span class="iv-5872de20">Avg mood: <strong id="r-avg-mood" class="iv-f045bbed">—</strong></span>
+        <span class="iv-5872de20">Avg cognition: <strong id="r-avg-cog" class="iv-f045bbed">—</strong></span>
+        <span class="iv-5872de20">Logs: <strong id="r-log-count" class="iv-f045bbed">—</strong></span>
       </div>
     </div>
     <div id="r-logs-list"></div>
@@ -696,35 +696,35 @@ function buildRecordTabs(p){
 
   <!-- ══ CLINICAL NOTES ══ -->
   <div id="rt-notes" class="rtab">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-      <div class="rt-title" style="margin:0;padding:0;border:none;">📝 Clinical Notes</div>
-      <div style="display:flex;gap:6px;">
-        <select id="r-note-type" style="padding:7px 10px;border:1px solid var(--border);border-radius:8px;font-family:inherit;font-size:12px;background:var(--surface);color:var(--text);"><option value="progress">Progress Note</option><option value="soap">SOAP Note</option><option value="procedure">Procedure Note</option><option value="discharge">Discharge Summary</option><option value="consult">Consultation</option></select>
+    <div class="iv-73f30006">
+      <div class="rt-title iv-6153157a">📝 Clinical Notes</div>
+      <div class="iv-49cd0921">
+        <select id="r-note-type" class="iv-bd63c55c"><option value="progress">Progress Note</option><option value="soap">SOAP Note</option><option value="procedure">Procedure Note</option><option value="discharge">Discharge Summary</option><option value="consult">Consultation</option></select>
         <button class="btn btn-primary btn-sm" data-action="rNotesCreate">+ New Note</button>
       </div>
     </div>
-    <div id="r-notes-editor" style="display:none;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:16px;">
-      <div class="g2" style="margin-bottom:10px;"><div class="fg" style="margin:0;"><label>Subjective (S)</label><textarea id="r-note-s" rows="3" placeholder="Patient complaints, history..."></textarea></div><div class="fg" style="margin:0;"><label>Objective (O)</label><textarea id="r-note-o" rows="3" placeholder="Vitals, examination findings..."></textarea></div></div>
-      <div class="g2" style="margin-bottom:10px;"><div class="fg" style="margin:0;"><label>Assessment (A)</label><textarea id="r-note-a" rows="3" placeholder="Diagnosis, impression..."></textarea></div><div class="fg" style="margin:0;"><label>Plan (P)</label><textarea id="r-note-p" rows="3" placeholder="Treatment plan, follow-up..."></textarea></div></div>
-      <div id="r-note-free-wrap" style="display:none;margin-bottom:10px;"><div class="fg"><label>Notes</label><textarea id="r-note-free" rows="4" placeholder="Free text notes..."></textarea></div></div>
-      <div style="display:flex;gap:6px;"><button class="btn btn-ghost btn-sm" data-action="hide:r-notes-editor">Cancel</button><button class="btn btn-primary btn-sm" data-action="rNotesSave">💾 Save Note</button><button class="btn btn-ghost btn-sm" data-action="rNotesSign">✍️ Sign</button></div>
+    <div id="r-notes-editor" class="iv-92fbbbcd">
+      <div class="g2 iv-761d3add"><div class="fg iv-11696618"><label>Subjective (S)</label><textarea id="r-note-s" rows="3" placeholder="Patient complaints, history..."></textarea></div><div class="fg iv-11696618"><label>Objective (O)</label><textarea id="r-note-o" rows="3" placeholder="Vitals, examination findings..."></textarea></div></div>
+      <div class="g2 iv-761d3add"><div class="fg iv-11696618"><label>Assessment (A)</label><textarea id="r-note-a" rows="3" placeholder="Diagnosis, impression..."></textarea></div><div class="fg iv-11696618"><label>Plan (P)</label><textarea id="r-note-p" rows="3" placeholder="Treatment plan, follow-up..."></textarea></div></div>
+      <div id="r-note-free-wrap" class="iv-ea6f9370"><div class="fg"><label>Notes</label><textarea id="r-note-free" rows="4" placeholder="Free text notes..."></textarea></div></div>
+      <div class="iv-49cd0921"><button class="btn btn-ghost btn-sm" data-action="hide:r-notes-editor">Cancel</button><button class="btn btn-primary btn-sm" data-action="rNotesSave">💾 Save Note</button><button class="btn btn-ghost btn-sm" data-action="rNotesSign">✍️ Sign</button></div>
     </div>
     <div id="r-notes-list"></div>
   </div>
 
   <!-- ══ CHEMOTHERAPY CYCLES ══ -->
   <div id="rt-chemo" class="rtab">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-      <div class="rt-title" style="margin:0;padding:0;border:none;">🧪 Chemotherapy Cycles</div>
+    <div class="iv-73f30006">
+      <div class="rt-title iv-6153157a">🧪 Chemotherapy Cycles</div>
       <button class="btn btn-primary btn-sm" data-action="rChemoShowForm">+ New Protocol</button>
     </div>
-    <div id="r-chemo-form" style="display:none;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:16px;">
-      <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;"><span style="font-size:18px;">💊</span><span style="font-weight:700;font-size:13px;">Start New Protocol</span></div>
-      <div class="g2"><div class="fg" style="margin:0 0 10px;"><label>Protocol *</label><select id="r-chemo-protocol" data-action-change="rChemoLoadProtocol"><option value="">Select protocol...</option></select></div><div class="fg" style="margin:0 0 10px;"><label>Start Date *</label><input type="date" id="r-chemo-start"></div></div>
-      <div class="g2"><div class="fg" style="margin:0 0 10px;"><label>Total Cycles</label><input type="number" id="r-chemo-total" value="6" min="1"></div><div class="fg" style="margin:0 0 10px;"><label>Cycle Length (days)</label><input type="number" id="r-chemo-length" value="28" min="1"></div></div>
-      <div class="fg" style="margin:0 0 10px;"><label>Regimen Details</label><textarea id="r-chemo-regimen" rows="3" placeholder="Detailed regimen..."></textarea></div>
-      <div class="fg" style="margin:0 0 10px;"><label>Notes</label><textarea id="r-chemo-notes" rows="2" placeholder="Additional notes..."></textarea></div>
-      <div style="display:flex;gap:6px;"><button class="btn btn-ghost btn-sm" data-action="hide:r-chemo-form">Cancel</button><button class="btn btn-primary btn-sm" data-action="rChemoSave">🚀 Start Protocol</button></div>
+    <div id="r-chemo-form" class="iv-92fbbbcd">
+      <div class="iv-33e132f2"><span class="iv-4ff818ff">💊</span><span class="iv-88697aec">Start New Protocol</span></div>
+      <div class="g2"><div class="fg iv-759e41d8"><label>Protocol *</label><select id="r-chemo-protocol" data-action-change="rChemoLoadProtocol"><option value="">Select protocol...</option></select></div><div class="fg iv-759e41d8"><label>Start Date *</label><input type="date" id="r-chemo-start"></div></div>
+      <div class="g2"><div class="fg iv-759e41d8"><label>Total Cycles</label><input type="number" id="r-chemo-total" value="6" min="1"></div><div class="fg iv-759e41d8"><label>Cycle Length (days)</label><input type="number" id="r-chemo-length" value="28" min="1"></div></div>
+      <div class="fg iv-759e41d8"><label>Regimen Details</label><textarea id="r-chemo-regimen" rows="3" placeholder="Detailed regimen..."></textarea></div>
+      <div class="fg iv-759e41d8"><label>Notes</label><textarea id="r-chemo-notes" rows="2" placeholder="Additional notes..."></textarea></div>
+      <div class="iv-49cd0921"><button class="btn btn-ghost btn-sm" data-action="hide:r-chemo-form">Cancel</button><button class="btn btn-primary btn-sm" data-action="rChemoSave">🚀 Start Protocol</button></div>
     </div>
     <div id="r-cosign-pending"></div>
     <div id="r-chemo-list"></div>
@@ -732,79 +732,79 @@ function buildRecordTabs(p){
 
   <!-- ══ REFERRALS ══ -->
   <div id="rt-referrals" class="rtab">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-      <div class="rt-title" style="margin:0;padding:0;border:none;">🔀 Referrals</div>
+    <div class="iv-73f30006">
+      <div class="rt-title iv-6153157a">🔀 Referrals</div>
       <button class="btn btn-primary btn-sm" data-action="rRefShowForm">+ New Referral</button>
     </div>
-    <div id="r-ref-form" style="display:none;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:16px;">
-      <div class="g2"><div class="fg" style="margin:0 0 10px;"><label>To Specialty *</label><select id="r-ref-specialty"><option>Neurosurgery</option><option>Radiation Oncology</option><option>Medical Oncology</option><option>Neurology</option><option>Palliative Care</option><option>Pathology</option><option>Rehabilitation</option><option>Psychology</option><option>Nutrition</option><option>Other</option></select></div><div class="fg" style="margin:0 0 10px;"><label>Provider</label><input id="r-ref-provider" placeholder="Specific doctor name"></div></div>
-      <div class="fg" style="margin:0 0 10px;"><label>Reason *</label><textarea id="r-ref-reason" rows="2" placeholder="Reason for referral..."></textarea></div>
-      <div class="fg" style="margin:0 0 10px;"><label>Clinical Summary</label><textarea id="r-ref-summary" rows="3" placeholder="Relevant clinical history..."></textarea></div>
-      <div style="display:flex;gap:6px;align-items:center;"><div class="fg" style="margin:0;"><label>Urgency</label><select id="r-ref-urgency"><option value="routine">Routine</option><option value="expedited">Expedited</option><option value="urgent">Urgent</option></select></div><div style="flex:1;"></div><button class="btn btn-ghost btn-sm" data-action="hide:r-ref-form">Cancel</button><button class="btn btn-primary btn-sm" data-action="rRefSave">📤 Send Referral</button></div>
+    <div id="r-ref-form" class="iv-92fbbbcd">
+      <div class="g2"><div class="fg iv-759e41d8"><label>To Specialty *</label><select id="r-ref-specialty"><option>Neurosurgery</option><option>Radiation Oncology</option><option>Medical Oncology</option><option>Neurology</option><option>Palliative Care</option><option>Pathology</option><option>Rehabilitation</option><option>Psychology</option><option>Nutrition</option><option>Other</option></select></div><div class="fg iv-759e41d8"><label>Provider</label><input id="r-ref-provider" placeholder="Specific doctor name"></div></div>
+      <div class="fg iv-759e41d8"><label>Reason *</label><textarea id="r-ref-reason" rows="2" placeholder="Reason for referral..."></textarea></div>
+      <div class="fg iv-759e41d8"><label>Clinical Summary</label><textarea id="r-ref-summary" rows="3" placeholder="Relevant clinical history..."></textarea></div>
+      <div class="iv-25b52886"><div class="fg iv-11696618"><label>Urgency</label><select id="r-ref-urgency"><option value="routine">Routine</option><option value="expedited">Expedited</option><option value="urgent">Urgent</option></select></div><div class="iv-97445a8d"></div><button class="btn btn-ghost btn-sm" data-action="hide:r-ref-form">Cancel</button><button class="btn btn-primary btn-sm" data-action="rRefSave">📤 Send Referral</button></div>
     </div>
     <div id="r-ref-list"></div>
   </div>
 
   <!-- ══ DOCUMENTS ══ -->
   <div id="rt-docs" class="rtab">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-      <div class="rt-title" style="margin:0;padding:0;border:none;">📎 Documents</div>
-      <div style="display:flex;gap:6px;">
-        <select id="r-doc-type" style="padding:7px 10px;border:1px solid var(--border);border-radius:8px;font-family:inherit;font-size:12px;background:var(--surface);color:var(--text);"><option value="consent">Consent Form</option><option value="pathology">Pathology Report</option><option value="imaging_report">Imaging Report</option><option value="referral_letter">Referral Letter</option><option value="other">Other</option></select>
-        <label class="btn btn-primary btn-sm" style="cursor:pointer;">📎 Upload <input type="file" id="r-doc-file" style="display:none;" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" data-action-change="rDocsUpload"></label>
+    <div class="iv-73f30006">
+      <div class="rt-title iv-6153157a">📎 Documents</div>
+      <div class="iv-49cd0921">
+        <select id="r-doc-type" class="iv-bd63c55c"><option value="consent">Consent Form</option><option value="pathology">Pathology Report</option><option value="imaging_report">Imaging Report</option><option value="referral_letter">Referral Letter</option><option value="other">Other</option></select>
+        <label class="btn btn-primary btn-sm iv-3b6a3a65">📎 Upload <input type="file" id="r-doc-file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" data-action-change="rDocsUpload" class="iv-6b99de8b"></label>
       </div>
     </div>
     <div id="r-docs-list"></div>
 
-    <div class="rt-title" style="margin-top:18px;">🖼 Attachments (X-rays, lab PDFs, photos)</div>
-    <div style="display:flex;gap:6px;margin-bottom:10px;">
-      <label class="btn btn-primary btn-sm" style="cursor:pointer;">📤 Upload Attachment <input type="file" id="r-att-file" style="display:none;" accept=".pdf,.jpg,.jpeg,.png,.gif,.webp,.txt,.csv" data-action-change="rAttUpload"></label>
+    <div class="rt-title iv-86de7ac6">🖼 Attachments (X-rays, lab PDFs, photos)</div>
+    <div class="iv-612952c6">
+      <label class="btn btn-primary btn-sm iv-3b6a3a65">📤 Upload Attachment <input type="file" id="r-att-file" accept=".pdf,.jpg,.jpeg,.png,.gif,.webp,.txt,.csv" data-action-change="rAttUpload" class="iv-6b99de8b"></label>
     </div>
-    <div id="r-att-list" style="display:flex;gap:10px;flex-wrap:wrap;"></div>
+    <div id="r-att-list" class="iv-6002dd78"></div>
   </div>
 
   <!-- ══ PATIENT OUTCOMES ══ -->
   <div id="rt-outcomes" class="rtab">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-      <div class="rt-title" style="margin:0;padding:0;border:none;">📈 Patient Outcomes</div>
+    <div class="iv-73f30006">
+      <div class="rt-title iv-6153157a">📈 Patient Outcomes</div>
       <button class="btn btn-primary btn-sm" data-action="rOutShowForm">+ Record Outcome</button>
     </div>
-    <div id="r-out-form" style="display:none;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:16px;">
-      <div class="g2"><div class="fg" style="margin:0 0 10px;"><label>Outcome Type *</label><select id="r-out-type"><option value="response">Treatment Response</option><option value="survival">Survival Status</option><option value="qol">Quality of Life</option><option value="toxicity">Toxicity Assessment</option><option value="milestone">Clinical Milestone</option></select></div><div class="fg" style="margin:0 0 10px;"><label>Date *</label><input type="date" id="r-out-date"></div></div>
-      <div class="fg" style="margin:0 0 10px;"><label>Value *</label><textarea id="r-out-value" rows="3" placeholder="e.g. CR, PR, SD, PD / ECOG 1 / Grade 2 neuropathy..."></textarea></div>
-      <div class="fg" style="margin:0 0 10px;"><label>Notes</label><textarea id="r-out-notes" rows="2" placeholder="Additional context..."></textarea></div>
-      <div style="display:flex;gap:6px;"><button class="btn btn-ghost btn-sm" data-action="hide:r-out-form">Cancel</button><button class="btn btn-primary btn-sm" data-action="rOutSave">💾 Record</button></div>
+    <div id="r-out-form" class="iv-92fbbbcd">
+      <div class="g2"><div class="fg iv-759e41d8"><label>Outcome Type *</label><select id="r-out-type"><option value="response">Treatment Response</option><option value="survival">Survival Status</option><option value="qol">Quality of Life</option><option value="toxicity">Toxicity Assessment</option><option value="milestone">Clinical Milestone</option></select></div><div class="fg iv-759e41d8"><label>Date *</label><input type="date" id="r-out-date"></div></div>
+      <div class="fg iv-759e41d8"><label>Value *</label><textarea id="r-out-value" rows="3" placeholder="e.g. CR, PR, SD, PD / ECOG 1 / Grade 2 neuropathy..."></textarea></div>
+      <div class="fg iv-759e41d8"><label>Notes</label><textarea id="r-out-notes" rows="2" placeholder="Additional context..."></textarea></div>
+      <div class="iv-49cd0921"><button class="btn btn-ghost btn-sm" data-action="hide:r-out-form">Cancel</button><button class="btn btn-primary btn-sm" data-action="rOutSave">💾 Record</button></div>
     </div>
     <div id="r-out-list"></div>
   </div>
 
   <!-- ══ NCCN GUIDELINES & BIOMARKERS ══ -->
   <div id="rt-nccn" class="rtab">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-      <div class="rt-title" style="margin:0;padding:0;border:none;">📋 NCCN Guidelines & 🧬 Biomarkers</div>
+    <div class="iv-73f30006">
+      <div class="rt-title iv-6153157a">📋 NCCN Guidelines & 🧬 Biomarkers</div>
     </div>
-    <div class="g2" style="margin-bottom:16px;">
+    <div class="g2 iv-87c136df">
       <div class="card">
-        <div class="card-title" style="margin-bottom:12px;">🧬 Patient Biomarkers</div>
+        <div class="card-title iv-da12f285">🧬 Patient Biomarkers</div>
         <div id="nccn-bio-list"><div class="empty-card">No biomarker results yet.</div></div>
-        <div style="border-top:1px solid var(--border);padding-top:12px;margin-top:12px;">
-          <div class="card-title" style="font-size:12px;margin-bottom:8px;">Add Biomarker</div>
-          <div class="g2"><div class="fg" style="margin:0;"><label>Biomarker</label><select id="nccn-bio-name"><option>MGMT</option><option>EGFR</option><option>BRAF</option><option>IDH1</option><option>IDH2</option><option>1p19q</option><option>TERT</option><option>ATRX</option><option>PTEN</option><option>Ki-67</option><option>H3K27M</option></select></div><div class="fg" style="margin:0;"><label>Result</label><select id="nccn-bio-result"><option>Methylated</option><option>Unmethylated</option><option>Mutant</option><option>Wild Type</option><option>Amplified</option><option>Deleted</option><option>Loss</option><option>High</option><option>Normal</option><option>Positive</option><option>Negative</option></select></div></div>
-          <div class="g2"><div class="fg" style="margin:0;"><label>Method</label><select id="nccn-bio-method"><option>IHC</option><option>FISH</option><option>NGS</option><option>PCR</option><option>Methylation Array</option><option>WGS</option></select></div><div class="fg" style="margin:0;"><label>Report Date</label><input type="date" id="nccn-bio-date"></div></div>
-          <button class="btn btn-primary btn-sm" style="margin-top:8px;" data-action="addBiomarker">+ Add Biomarker</button>
+        <div class="iv-7570e60d">
+          <div class="card-title iv-8d2c7096">Add Biomarker</div>
+          <div class="g2"><div class="fg iv-11696618"><label>Biomarker</label><select id="nccn-bio-name"><option>MGMT</option><option>EGFR</option><option>BRAF</option><option>IDH1</option><option>IDH2</option><option>1p19q</option><option>TERT</option><option>ATRX</option><option>PTEN</option><option>Ki-67</option><option>H3K27M</option></select></div><div class="fg iv-11696618"><label>Result</label><select id="nccn-bio-result"><option>Methylated</option><option>Unmethylated</option><option>Mutant</option><option>Wild Type</option><option>Amplified</option><option>Deleted</option><option>Loss</option><option>High</option><option>Normal</option><option>Positive</option><option>Negative</option></select></div></div>
+          <div class="g2"><div class="fg iv-11696618"><label>Method</label><select id="nccn-bio-method"><option>IHC</option><option>FISH</option><option>NGS</option><option>PCR</option><option>Methylation Array</option><option>WGS</option></select></div><div class="fg iv-11696618"><label>Report Date</label><input type="date" id="nccn-bio-date"></div></div>
+          <button class="btn btn-primary btn-sm iv-8a77e5a3" data-action="addBiomarker">+ Add Biomarker</button>
         </div>
       </div>
       <div class="card">
-        <div class="card-title" style="margin-bottom:12px;">📋 Recommended Protocols</div>
+        <div class="card-title iv-da12f285">📋 Recommended Protocols</div>
         <div id="nccn-recommendations"><div class="empty-card">Add biomarkers to get NCCN-based recommendations.</div></div>
       </div>
     </div>
-    <div class="card" style="margin-bottom:16px;">
-      <div class="card-title" style="margin-bottom:12px;">💊 Cumulative Dose Tracker</div>
+    <div class="card iv-87c136df">
+      <div class="card-title iv-da12f285">💊 Cumulative Dose Tracker</div>
       <div id="cum-dose-list"><div class="empty-card">No cumulative doses tracked yet.</div></div>
     </div>
     <div class="card">
-      <div class="card-title" style="margin-bottom:12px;">📖 NCCN Protocol Library</div>
+      <div class="card-title iv-da12f285">📖 NCCN Protocol Library</div>
       <div class="fg"><label>Filter by cancer type</label><input id="nccn-filter" placeholder="e.g. glioblastoma, meningioma" data-action-input="filterNCCN"></div>
       <div id="nccn-protocol-list"></div>
     </div>
@@ -812,39 +812,39 @@ function buildRecordTabs(p){
 
   <!-- ══ BILLING (per-patient) ══ -->
   <div id="rt-billing" class="rtab">
-    <div id="r-billing-ops" style="margin-bottom:14px;"></div>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-      <div class="rt-title" style="margin:0;padding:0;border:none;">💰 Billing &amp; Insurance</div>
-      <div style="display:flex;gap:6px;"><button class="btn btn-ghost btn-sm" data-action="printLatestInvoice:@v:selectedMRN">🖨 Print latest</button><button class="btn btn-primary btn-sm" data-action="createPatientInvoice">+ New Invoice</button></div>
+    <div id="r-billing-ops" class="iv-2b583d73"></div>
+    <div class="iv-73f30006">
+      <div class="rt-title iv-6153157a">💰 Billing &amp; Insurance</div>
+      <div class="iv-49cd0921"><button class="btn btn-ghost btn-sm" data-action="printLatestInvoice:@v:selectedMRN">🖨 Print latest</button><button class="btn btn-primary btn-sm" data-action="createPatientInvoice">+ New Invoice</button></div>
     </div>
-    <div style="display:flex;gap:4px;background:var(--surface2);padding:3px;border-radius:8px;margin-bottom:16px;width:fit-content;">
+    <div class="iv-386a68b4">
       <button class="btn btn-ghost btn-sm active" data-action="switchPatientBillingTab:invoices,@this">📄 Invoices</button>
       <button class="btn btn-ghost btn-sm" data-action="switchPatientBillingTab:claims,@this">📤 Claims</button>
       <button class="btn btn-ghost btn-sm" data-action="switchPatientBillingTab:payments,@this">💳 Payments</button>
       <button class="btn btn-ghost btn-sm" data-action="switchPatientBillingTab:insurance,@this">🏥 Insurance</button>
     </div>
     <div id="pbv-invoices" class="pt-billing-tab"><div id="pt-billing-invoices"><div class="empty-card">No invoices for this patient.</div></div></div>
-    <div id="pbv-claims" class="pt-billing-tab" style="display:none;"><div id="pt-billing-claims"><div class="empty-card">No claims for this patient.</div></div></div>
-    <div id="pbv-payments" class="pt-billing-tab" style="display:none;"><div id="pt-billing-payments"><div class="empty-card">No payments recorded.</div></div></div>
-    <div id="pbv-insurance" class="pt-billing-tab" style="display:none;">
+    <div id="pbv-claims" class="pt-billing-tab iv-6b99de8b"><div id="pt-billing-claims"><div class="empty-card">No claims for this patient.</div></div></div>
+    <div id="pbv-payments" class="pt-billing-tab iv-6b99de8b"><div id="pt-billing-payments"><div class="empty-card">No payments recorded.</div></div></div>
+    <div id="pbv-insurance" class="pt-billing-tab iv-6b99de8b">
       <div id="pt-billing-insurance"><div class="empty-card">No insurance on file.</div></div>
-      <div style="margin-top:16px;border-top:1px solid var(--border);padding-top:16px;">
-        <div class="card-title" style="font-size:12px;margin-bottom:8px;">Add Insurance</div>
-        <div class="g2"><div class="fg" style="margin:0;"><label>Payer Name</label><input id="ins-payer" placeholder="e.g. Blue Cross"></div><div class="fg" style="margin:0;"><label>Plan Type</label><select id="ins-plan"><option>HMO</option><option>PPO</option><option>EPO</option><option>Medicare</option><option>Medicaid</option><option>Tricare</option><option>Other</option></select></div></div>
-        <div class="g2"><div class="fg" style="margin:0;"><label>Member ID</label><input id="ins-member" placeholder="Member ID"></div><div class="fg" style="margin:0;"><label>Group Number</label><input id="ins-group" placeholder="Group #"></div></div>
-        <div class="g2"><div class="fg" style="margin:0;"><label>Copay ($)</label><input type="number" id="ins-copay" placeholder="0"></div><div class="fg" style="margin:0;"><label>Deductible ($)</label><input type="number" id="ins-deductible" placeholder="0"></div></div>
-        <label style="display:flex;align-items:center;gap:6px;font-size:12px;margin-top:8px;"><input type="checkbox" id="ins-primary" checked> Primary insurance</label>
-        <button class="btn btn-primary btn-sm" style="margin-top:12px;" data-action="addPatientInsurance">+ Add Insurance</button>
+      <div class="iv-9e4d959c">
+        <div class="card-title iv-8d2c7096">Add Insurance</div>
+        <div class="g2"><div class="fg iv-11696618"><label>Payer Name</label><input id="ins-payer" placeholder="e.g. Blue Cross"></div><div class="fg iv-11696618"><label>Plan Type</label><select id="ins-plan"><option>HMO</option><option>PPO</option><option>EPO</option><option>Medicare</option><option>Medicaid</option><option>Tricare</option><option>Other</option></select></div></div>
+        <div class="g2"><div class="fg iv-11696618"><label>Member ID</label><input id="ins-member" placeholder="Member ID"></div><div class="fg iv-11696618"><label>Group Number</label><input id="ins-group" placeholder="Group #"></div></div>
+        <div class="g2"><div class="fg iv-11696618"><label>Copay ($)</label><input type="number" id="ins-copay" placeholder="0"></div><div class="fg iv-11696618"><label>Deductible ($)</label><input type="number" id="ins-deductible" placeholder="0"></div></div>
+        <label class="iv-5a4da34e"><input type="checkbox" id="ins-primary" checked> Primary insurance</label>
+        <button class="btn btn-primary btn-sm iv-56f43562" data-action="addPatientInsurance">+ Add Insurance</button>
       </div>
     </div>
   </div>
 
   <!-- ══ TAB 12: EXPORT ══ -->
   <div id="rt-export" class="rtab">
-    <div style="max-width:560px;">
-      <div class="rt-title" style="border:none;padding:0 0 6px;">Generate Clinical Report</div>
-      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:14px;">
-        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);margin-bottom:10px;">Sections</div>
+    <div class="iv-765d57b5">
+      <div class="rt-title iv-cf8466da">Generate Clinical Report</div>
+      <div class="iv-badffefe">
+        <div class="iv-d6031a77">Sections</div>
         <div class="g2">
           <label class="export-option"><input type="checkbox" id="exp-demo" checked> 🪪 Identity</label>
           <label class="export-option"><input type="checkbox" id="exp-metrics" checked> 📊 Metrics</label>
@@ -860,20 +860,20 @@ function buildRecordTabs(p){
           <label class="export-option"><input type="checkbox" id="exp-clinnotes" checked> 📝 Clinical Notes</label>
         </div>
       </div>
-      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:14px;">
-        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);margin-bottom:10px;">Date Range</div>
+      <div class="iv-badffefe">
+        <div class="iv-d6031a77">Date Range</div>
         <div class="g2">
-          <div class="fg" style="margin:0;"><label>From</label><input type="date" id="exp-date-from"></div>
-          <div class="fg" style="margin:0;"><label>To</label><input type="date" id="exp-date-to" value="${new Date().toISOString().slice(0,10)}"></div>
+          <div class="fg iv-11696618"><label>From</label><input type="date" id="exp-date-from"></div>
+          <div class="fg iv-11696618"><label>To</label><input type="date" id="exp-date-to" value="${new Date().toISOString().slice(0,10)}"></div>
         </div>
       </div>
-      <div style="display:flex;gap:8px;">
-        <button class="btn btn-ghost" style="flex:1;" data-action="generatePDFDownload">🖨 Print / Preview</button>
-        <button class="btn btn-primary" style="flex:2;" data-action="generatePDFDownload">⬇ Download as PDF</button>
+      <div class="iv-a76d597a">
+        <button class="btn btn-ghost iv-97445a8d" data-action="generatePDFDownload">🖨 Print / Preview</button>
+        <button class="btn btn-primary iv-4b3de78f" data-action="generatePDFDownload">⬇ Download as PDF</button>
       </div>
-      <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:12px 14px;margin-top:12px;">
-        <div style="font-size:10px;font-weight:700;color:#1e40af;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">💡 How to Save as PDF</div>
-        <div style="font-size:11px;color:#1e40af;line-height:1.6;">
+      <div class="iv-0bdeb087">
+        <div class="iv-5b9b3a9c">💡 How to Save as PDF</div>
+        <div class="iv-c8759e64">
           Click "Download as PDF" above → In the print dialog, select <b>"Save as PDF"</b> as the destination.<br>
           • <b>Chrome:</b> Destination → Save as PDF → Save<br>
           • <b>Firefox:</b> Print → PDF → Save<br>
@@ -886,26 +886,26 @@ function buildRecordTabs(p){
 
   <!-- ══ TAB 13: CREDENTIALS ══ -->
   <div id="rt-creds" class="rtab">
-    <div class="g2" style="max-width:700px;">
+    <div class="g2 iv-bcaa1805">
       <div>
-        <div class="cred-box" style="margin-bottom:16px;">
+        <div class="cred-box iv-87c136df">
           <div class="cred-label">🔑 Patient Login Credentials</div>
           <div class="cred-row"><span class="cred-key">MRN</span><span class="cred-val">${p.mrn}</span></div>
           <div class="cred-row"><span class="cred-key">Password</span><span class="cred-val">${String(p.pass||'').startsWith('pbkdf2')?'•••••••• (encrypted)':esc(p.pass||'—')}</span></div>
-          <div style="font-size:11px;color:var(--text-muted);margin-top:10px;">Share with patient for VELTRUVIA Patient App.</div>
+          <div class="iv-9b6267e0">Share with patient for VELTRUVIA Patient App.</div>
         </div>
         <div class="info-card">
           <div class="info-card-title">Reset Password</div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-primary btn-sm" data-action="generateNewPassword:${p.mrn}">Auto-Generate &amp; Reset</button><button class="btn btn-ghost btn-sm" data-action="requestPasswordChange:${p.mrn}">🔑 Request OTP Change</button></div>
-          <div id="cred-reset-msg" style="font-size:12px;margin-top:8px;display:none;"></div>
-          <div id="cred-otp-msg" style="font-size:12px;margin-top:8px;display:none;"></div>
-          <div id="cred-pending-reqs" style="margin-top:12px;display:none;"></div>
+          <div class="iv-3de8f987"><button class="btn btn-primary btn-sm" data-action="generateNewPassword:${p.mrn}">Auto-Generate &amp; Reset</button><button class="btn btn-ghost btn-sm" data-action="requestPasswordChange:${p.mrn}">🔑 Request OTP Change</button></div>
+          <div id="cred-reset-msg" class="iv-274b3c36"></div>
+          <div id="cred-otp-msg" class="iv-274b3c36"></div>
+          <div id="cred-pending-reqs" class="iv-9d656d90"></div>
         </div>
       </div>
       <div>
-        <div style="background:rgba(220,38,38,.05);border:1.5px solid rgba(220,38,38,.15);border-radius:10px;padding:14px;">
-          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--red);margin-bottom:10px;">⚠ Danger Zone</div>
-          <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:10px;">Permanently delete this patient record.</div>
+        <div class="iv-02b7a2e5">
+          <div class="iv-66bdbd2c">⚠ Danger Zone</div>
+          <div class="iv-e28532ff">Permanently delete this patient record.</div>
           <button class="btn btn-danger btn-full" data-action="deletePatient">🗑 Remove Patient</button>
         </div>
       </div>
@@ -943,7 +943,7 @@ function setDS(btn,status){document.getElementById('r-ds').value=status;document
 function showLabForm(){document.getElementById('r-lab-form').style.display='block';}
 function hideLabForm(){document.getElementById('r-lab-form').style.display='none';}
 function saveLabResult(){const entry={date:v('r-lab-date'),name:v('r-lab-test'),value:v('r-lab-val'),ref:v('r-lab-ref'),status:v('r-lab-status'),notes:''};if(!entry.name){AppDialog.alert('Enter a test name.');return;}rLabs.push(entry);hideLabForm();renderLabsTable();}
-function renderLabsTable(){const body=document.getElementById('r-labs-body');const empty=document.getElementById('r-labs-empty');if(!rLabs.length){body.innerHTML='';empty.style.display='block';return;}empty.style.display='none';body.innerHTML=rLabs.map((l,i)=>{const sc={Normal:'var(--green)',High:'var(--orange)',Low:'var(--blue)',Critical:'var(--red)',Pending:'var(--text-dim)'}[l.status]||'var(--text-muted)';return `<tr><td style="font-family:var(--mono);font-size:11px;">${l.date||'—'}</td><td>${esc(l.name)}</td><td style="color:${sc};font-weight:600;">${esc(l.value)}</td><td style="font-size:11px;color:var(--text-dim);">${esc(l.ref)}</td><td><span class="badge" style="background:${sc}22;color:${sc};">${l.status}</span></td><td><button data-action="rLabs.splice:@t:${i},1" style="background:none;border:none;color:var(--red);cursor:pointer;">✕</button></td></tr>`;}).join('');}
+function renderLabsTable(){const body=document.getElementById('r-labs-body');const empty=document.getElementById('r-labs-empty');if(!rLabs.length){body.innerHTML='';empty.style.display='block';return;}empty.style.display='none';body.innerHTML=rLabs.map((l,i)=>{const sc={Normal:'var(--green)',High:'var(--orange)',Low:'var(--blue)',Critical:'var(--red)',Pending:'var(--text-dim)'}[l.status]||'var(--text-muted)';return `<tr><td class="iv-bb20f098">${l.date||'—'}</td><td>${esc(l.name)}</td><td style="color:${sc};font-weight:600;">${esc(l.value)}</td><td class="iv-aad60bd8">${esc(l.ref)}</td><td><span class="badge" style="background:${sc}22;color:${sc};">${l.status}</span></td><td><button data-action="rLabs.splice:@t:${i},1" class="iv-0cf8c645">✕</button></td></tr>`;}).join('');}
 // Pull lab-portal submissions for this patient off the server and surface them
 // in the Labs table. Status stays neutral ('Result') — the lab reports values,
 // the doctor decides the clinical interpretation. De-duped by submittedAt.
@@ -962,7 +962,7 @@ async function importLabSubs(mrn){
     if(added)renderLabsTable();
   }catch(e){/* offline or no subs — table stays as-is */}
 }
-async function filterLabTests(q){const dd=document.getElementById('lab-test-dropdown');if(!dd)return;const matches=q?LAB_TESTS.filter(t=>t.name.toLowerCase().includes(q.toLowerCase())||t.group.toLowerCase().includes(q.toLowerCase())):LAB_TESTS.slice(0,20);const grouped={};matches.forEach(t=>{if(!grouped[t.group])grouped[t.group]=[];grouped[t.group].push(t.name);});dd.innerHTML=Object.entries(grouped).map(([g,tests])=>{let h='<div style="padding:4px 10px;font-size:10px;font-weight:700;color:var(--text-dim);text-transform:uppercase;">'+g+'</div>';tests.forEach(t=>{h+='<div style="padding:6px 10px;font-size:12px;cursor:pointer;color:var(--text);" data-action-mousedown="selectval:r-lab-test">'+t+'</div>';});return h;}).join('');dd.style.display=matches.length?'block':'none';}
+async function filterLabTests(q){const dd=document.getElementById('lab-test-dropdown');if(!dd)return;const matches=q?LAB_TESTS.filter(t=>t.name.toLowerCase().includes(q.toLowerCase())||t.group.toLowerCase().includes(q.toLowerCase())):LAB_TESTS.slice(0,20);const grouped={};matches.forEach(t=>{if(!grouped[t.group])grouped[t.group]=[];grouped[t.group].push(t.name);});dd.innerHTML=Object.entries(grouped).map(([g,tests])=>{let h='<div class="iv-2aa1c0b4">'+g+'</div>';tests.forEach(t=>{h+='<div data-action-mousedown="selectval:r-lab-test" class="iv-674f0489">'+t+'</div>';});return h;}).join('');dd.style.display=matches.length?'block':'none';}
 function showLabTestDropdown(){filterLabTests(document.getElementById('r-lab-test')?.value||'');}
 function hideLabTestDropdown(){const dd=document.getElementById('lab-test-dropdown');if(dd)dd.style.display='none';}
 
@@ -1000,7 +1000,7 @@ function renderLabReqs(mrn){
   const tokens=(LS.get('pat_tokens_'+(currentDoc?.docId||''))||[]).filter(t=>t.mrn===mrn&&t.status!=='Cancelled').sort((a,b)=>new Date(b.dueDate)-new Date(a.dueDate));
   const subs=((LS.get('lab_subs_'+(currentDoc?.docId||'')))||[]).filter(s=>s&&s.mrn===mrn);
   const answered=new Set(subs.map(s=>s.taskId).filter(Boolean));
-  if(!tokens.length&&!subs.length){el.innerHTML='<div class="empty-card" style="margin:0">No lab requests for this patient yet. Click "+ Request Report" to ask a lab.</div>';return;}
+  if(!tokens.length&&!subs.length){el.innerHTML='<div class="empty-card iv-11696618">No lab requests for this patient yet. Click "+ Request Report" to ask a lab.</div>';return;}
   el.innerHTML=tokens.map(t=>{
     const done=answered.has(t.taskId)||t.used;
     const diff=Math.ceil((new Date(t.dueDate)-new Date())/(1000*60*60*24));
@@ -1011,19 +1011,19 @@ function renderLabReqs(mrn){
     else{dueTxt='📅 Needed by '+t.dueDate+' ('+diff+'d)';}
     const prioCol={STAT:'var(--red)',Urgent:'var(--orange)',Routine:'var(--green)'}[t.priority]||'var(--text-dim)';
     return `<div style="background:var(--surface);border:1px solid var(--border);border-left:3px solid ${done?'var(--ok-text)':col};border-radius:8px;padding:10px 12px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
-      <div style="min-width:0;">
-        <div style="font-weight:600;font-size:12.5px;">${esc(t.desc)}</div>
-        <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">🔬 ${esc(t.labName||'—')} · ${dueTxt}</div>
+      <div class="iv-3922d326">
+        <div class="iv-c4274263">${esc(t.desc)}</div>
+        <div class="iv-cdf4b444">🔬 ${esc(t.labName||'—')} · ${dueTxt}</div>
       </div>
       <span class="badge" style="background:${prioCol}22;color:${prioCol};flex-shrink:0;">${done?'Received':t.priority}</span>
     </div>`;
   }).join('')+
-  subs.filter(s=>!s.taskId).slice(-8).reverse().map(s=>`<div style="background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--ok-text);border-radius:8px;padding:10px 12px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
-    <div style="min-width:0;">
-      <div style="font-weight:600;font-size:12.5px;">${esc(s.test||'Lab result')}</div>
-      <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">🔬 ${esc(s.labName||'—')} · ${esc(s.date||'')} · unlinked upload</div>
+  subs.filter(s=>!s.taskId).slice(-8).reverse().map(s=>`<div class="iv-7ae2313f">
+    <div class="iv-3922d326">
+      <div class="iv-c4274263">${esc(s.test||'Lab result')}</div>
+      <div class="iv-cdf4b444">🔬 ${esc(s.labName||'—')} · ${esc(s.date||'')} · unlinked upload</div>
     </div>
-    <span class="badge" style="background:var(--ok-text)22;color:var(--ok-text);flex-shrink:0;">Received</span>
+    <span class="badge iv-76774d4a">Received</span>
   </div>`).join('');
 }
 
@@ -1167,7 +1167,7 @@ async function rRxLoadAllergySummary(){
     const sevColors={mild:'var(--green)',moderate:'var(--orange)',severe:'var(--red)',anaphylaxis:'#dc2626'};
     tags.innerHTML=r.allergies.map(a=>{
       const c=sevColors[a.severity]||'var(--red)';
-      return `<span style="display:inline-flex;align-items:center;gap:4px;background:${c}11;border:1px solid ${c}44;color:${c};padding:3px 10px;border-radius:10px;font-size:11px;font-weight:600;">⚠ ${a.drug_name} <span style="font-size:9px;text-transform:uppercase;opacity:.8;">${a.severity}</span></span>`;
+      return `<span style="display:inline-flex;align-items:center;gap:4px;background:${c}11;border:1px solid ${c}44;color:${c};padding:3px 10px;border-radius:10px;font-size:11px;font-weight:600;">⚠ ${a.drug_name} <span class="iv-53770e96">${a.severity}</span></span>`;
     }).join('');
     wrap.style.display='block';
   }catch(e){wrap.style.display='none';}
@@ -1184,20 +1184,20 @@ async function rRxLoadServerPrescriptions(){
     window._serverPrescriptions=r.prescriptions; // cached for the paper-Rx print
     const statusColors={active:'var(--green)',completed:'var(--text-muted)',cancelled:'var(--red)',expired:'var(--orange)','pending-refill':'var(--orange)'};
     el.innerHTML=r.prescriptions.map(rx=>`
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:6px;">
-        <div style="flex:1;">
-          <div style="font-weight:700;font-size:13px;">💊 ${rx.medication}</div>
-          ${rx.composition?`<div style="font-size:11px;color:var(--text-dim);">${rx.composition}</div>`:''}
-          <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${rx.dosage} · ${rx.frequency} · ${rx.route||'oral'}${rx.duration?' · '+rx.duration:''}</div>
-          ${rx.timing?`<div style="font-size:11px;color:var(--blue);font-weight:600;margin-top:2px;">🕐 ${rx.timing}${rx.when_to_take?' · '+rx.when_to_take:''}</div>`:''}
-          ${rx.instructions?`<div style="font-size:11px;color:var(--text-dim);margin-top:2px;">📝 ${rx.instructions}</div>`:''}
-          ${rx.pharmacy?`<div style="font-size:11px;color:var(--text-dim);">🏪 ${rx.pharmacy}</div>`:''}
+      <div class="iv-fff3edee">
+        <div class="iv-97445a8d">
+          <div class="iv-88697aec">💊 ${rx.medication}</div>
+          ${rx.composition?`<div class="iv-aad60bd8">${rx.composition}</div>`:''}
+          <div class="iv-1f394abe">${rx.dosage} · ${rx.frequency} · ${rx.route||'oral'}${rx.duration?' · '+rx.duration:''}</div>
+          ${rx.timing?`<div class="iv-52aa78db">🕐 ${rx.timing}${rx.when_to_take?' · '+rx.when_to_take:''}</div>`:''}
+          ${rx.instructions?`<div class="iv-c73e3a80">📝 ${rx.instructions}</div>`:''}
+          ${rx.pharmacy?`<div class="iv-aad60bd8">🏪 ${rx.pharmacy}</div>`:''}
         </div>
-        <div style="display:flex;align-items:center;gap:8px;">
+        <div class="iv-015a5e7f">
           ${rx.status==='active'?`<button class="btn btn-ghost btn-sm" data-action="updateRxServer:${rx.id},completed">Complete</button><button class="btn btn-danger btn-sm" data-action="updateRxServer:${rx.id},cancelled">Cancel</button>`:''}
           ${rx.status==='pending-refill'?`<button class="btn btn-primary btn-sm" data-action="updateRxServer:${rx.id},active">Approve Refill</button>`:''}
           <span style="font-size:10px;font-weight:700;color:${statusColors[rx.status]};text-transform:uppercase;">${rx.status}</span>
-          <span style="font-size:10px;color:var(--text-dim);">${rx.created_at?.split('T')[0]||''}</span>
+          <span class="iv-78d033dd">${rx.created_at?.split('T')[0]||''}</span>
         </div>
       </div>
     `).join('');
@@ -1207,7 +1207,7 @@ async function updateRxServer(id,status){
   try{await api('/rx',{method:'PATCH',body:JSON.stringify({prescriptionId:id,status})});
   rRxLoadServerPrescriptions();}catch(e){AppDialog.alert(e.message)}
 }
-function renderMedList(){const el=document.getElementById('r-med-list');if(!rMeds.length){el.innerHTML='<div class="empty-card">No medications recorded.</div>';return;}const sorted=[...rMeds].sort((a,b)=>a.status==='Active'?-1:b.status==='Active'?1:0);el.innerHTML=sorted.map((m,i)=>{const idx=rMeds.indexOf(m);const sc={Active:'var(--green)','On Hold':'var(--orange)',Discontinued:'var(--red)'}[m.status]||'var(--text-dim)';return `<div class="med-item"><div><div style="font-weight:600;">💊 ${esc(m.name)}</div><div style="font-size:11px;color:var(--text-muted);margin-top:2px;">${esc(m.dose)} · ${m.route} · ${m.freq}</div></div><span class="badge" style="background:${sc}22;color:${sc};">${m.status}</span></div>`;}).join('');}
+function renderMedList(){const el=document.getElementById('r-med-list');if(!rMeds.length){el.innerHTML='<div class="empty-card">No medications recorded.</div>';return;}const sorted=[...rMeds].sort((a,b)=>a.status==='Active'?-1:b.status==='Active'?1:0);el.innerHTML=sorted.map((m,i)=>{const idx=rMeds.indexOf(m);const sc={Active:'var(--green)','On Hold':'var(--orange)',Discontinued:'var(--red)'}[m.status]||'var(--text-dim)';return `<div class="med-item"><div><div class="iv-eed0f8fb">💊 ${esc(m.name)}</div><div class="iv-cdf4b444">${esc(m.dose)} · ${m.route} · ${m.freq}</div></div><span class="badge" style="background:${sc}22;color:${sc};">${m.status}</span></div>`;}).join('');}
 
 // ── Drug Interactions (banner list) ──
 const DRUG_INTERACTION_PAIRS=[
@@ -1224,13 +1224,13 @@ const DRUG_INTERACTION_PAIRS=[
 {drugs:['bevacizumab','heparin'],warn:'CNS haemorrhage risk.'},{drugs:['irinotecan','phenytoin'],warn:'Reduces irinotecan efficacy.'},
 {drugs:['levetiracetam','methotrexate'],warn:'May reduce MTX clearance.'},{drugs:['dexamethasone','metformin'],warn:'Antagonises metformin.'}
 ];
-function renderDrugInteractionBanner(mrn){const el=document.getElementById('r-drug-interaction-banner');if(!el)return;const p=LS.get('pat_'+mrn);if(!p)return;const names=(p.meds||[]).filter(m=>m.status==='Active').map(m=>(m.name||'').toLowerCase());const hits=[];DRUG_INTERACTION_PAIRS.forEach(pair=>{const matched=pair.drugs.filter(d=>names.some(n=>n.includes(d)));if(matched.length>=2)hits.push({pair:matched.join(' + '),warn:pair.warn});});if(hits.length){el.style.display='block';el.innerHTML='<strong>⚠ Drug Interactions (illustrative only — not a clinical database):</strong><br>'+hits.map(h=>'<span style="display:block;margin-top:4px;">• <strong>'+esc(h.pair)+'</strong> — '+esc(h.warn)+'</span>').join('');}else{el.style.display='none';}}
+function renderDrugInteractionBanner(mrn){const el=document.getElementById('r-drug-interaction-banner');if(!el)return;const p=LS.get('pat_'+mrn);if(!p)return;const names=(p.meds||[]).filter(m=>m.status==='Active').map(m=>(m.name||'').toLowerCase());const hits=[];DRUG_INTERACTION_PAIRS.forEach(pair=>{const matched=pair.drugs.filter(d=>names.some(n=>n.includes(d)));if(matched.length>=2)hits.push({pair:matched.join(' + '),warn:pair.warn});});if(hits.length){el.style.display='block';el.innerHTML='<strong>⚠ Drug Interactions (illustrative only — not a clinical database):</strong><br>'+hits.map(h=>'<span class="iv-6f28f390">• <strong>'+esc(h.pair)+'</strong> — '+esc(h.warn)+'</span>').join('');}else{el.style.display='none';}}
 
 // ── Treatment Entries ──
 function showTxEntryForm(){document.getElementById('r-tx-entry-form').style.display='block';}
 function hideTxEntryForm(){document.getElementById('r-tx-entry-form').style.display='none';}
 function saveTxEntry(){const p=LS.get('pat_'+selectedMRN);if(!p)return;if(!p.txEntries)p.txEntries=[];p.txEntries.unshift({date:v('txe-date'),type:v('txe-type'),drug:v('txe-drug'),notes:v('txe-notes'),addedAt:Date.now()});LS.set('pat_'+selectedMRN,p);pushToServer({['pat_'+selectedMRN]:p});hideTxEntryForm();renderTxEntries(p.txEntries);flash('Entry saved');}
-function renderTxEntries(entries){const body=document.getElementById('r-tx-entries-body');if(!body)return;body.innerHTML=(entries||[]).map((e,i)=>`<tr><td style="font-family:var(--mono);font-size:11px;">${e.date||'—'}</td><td>${esc(e.type)}</td><td>${esc(e.drug)}</td><td>${esc(e.notes)}</td><td><button data-action="deleteTxEntry:${i}" style="background:none;border:none;color:var(--red);cursor:pointer;">✕</button></td></tr>`).join('');}
+function renderTxEntries(entries){const body=document.getElementById('r-tx-entries-body');if(!body)return;body.innerHTML=(entries||[]).map((e,i)=>`<tr><td class="iv-bb20f098">${e.date||'—'}</td><td>${esc(e.type)}</td><td>${esc(e.drug)}</td><td>${esc(e.notes)}</td><td><button data-action="deleteTxEntry:${i}" class="iv-0cf8c645">✕</button></td></tr>`).join('');}
 function deleteTxEntry(idx){const p=LS.get('pat_'+selectedMRN);if(!p)return;p.txEntries.splice(idx,1);LS.set('pat_'+selectedMRN,p);pushToServer({['pat_'+selectedMRN]:p});renderTxEntries(p.txEntries);}
 
 // ── Appointments ──
@@ -1239,16 +1239,16 @@ function cancelApptForm(){document.getElementById('r-add-appt-form').style.displ
 async function saveAppt(){const appt={date:v('r-appt-date'),time:v('r-appt-time'),type:v('r-appt-type'),notes:v('r-appt-notes'),status:'Scheduled',createdAt:Date.now()};if(!appt.date){AppDialog.alert('Select date.');return;}const key='appts_'+selectedMRN;const appts=LS.get(key)||[];appts.push(appt);LS.set(key,appts);pushToServer({[key]:appts});try{await api('/sync/save-appointment',{method:'POST',body:JSON.stringify({mrn:selectedMRN,appointment:appt})})}catch(e){console.warn('[appt] save to store failed:',e.message)}cancelApptForm();renderRecordAppts(selectedMRN);flash('Appointment saved');}
 async function updateApptStatus(mrn,idx,newStatus){let target=null;try{const r=await api("/sync/update-appointment",{method:"POST",body:JSON.stringify({mrn,index:idx,status:newStatus})});if(r&&r.ok){try{const g=await api("/sync/get-appointments/"+mrn);if(g&&g.ok&&g.appointments)target=g.appointments[idx]||null;}catch(e){}}}catch(e){console.warn("[appt] sync update failed:",e.message)}const appts=LS.get("appts_"+mrn)||[];const appt=target?appts.find(x=>target.bookingId?x.bookingId===target.bookingId:(x.date===target.date&&x.time===target.time&&x.type===target.type)):null;if(appt){appt.status=target.status;appt.respondedAt=Date.now();LS.set("appts_"+mrn,appts)}renderRecordAppts(mrn);flash("Appointment "+newStatus.toLowerCase());}
 async function rescheduleAppt(mrn,idx){let target=null;try{const g=await api("/sync/get-appointments/"+mrn);if(g&&g.ok&&g.appointments)target=g.appointments[idx]||null;}catch(e){}const appts=LS.get("appts_"+mrn)||[];let appt=target?appts.find(x=>target.bookingId?x.bookingId===target.bookingId:(x.date===target.date&&x.time===target.time&&x.type===target.type)):null;if(!appt)appt=appts.slice().sort((a,b)=>new Date(b.date)-new Date(a.date))[idx];if(!appt)return;const oldDate=appt.date;const newDate=await AppDialog.prompt("Enter new date (YYYY-MM-DD):",appt.date,{title:"Reschedule Appointment",required:true});if(!newDate)return;const newTime=await AppDialog.prompt("Enter new time (HH:MM) or leave blank:",appt.time||"");appt.date=newDate;appt.time=newTime||appt.time;appt.status="Scheduled";appt.rescheduledFrom=oldDate;appt.respondedAt=Date.now();LS.set("appts_"+mrn,appts);renderRecordAppts(mrn);flash("Appointment rescheduled to "+newDate);}
-async function renderRecordAppts(mrn){const el=document.getElementById('r-appt-list');if(!el)return;let appts=[];try{const r=await api('/sync/get-appointments/'+mrn);if(r&&r.ok&&r.appointments){appts=r.appointments;}}catch(e){}if(!appts.length)appts=LS.get('appts_'+mrn)||[];if(!appts.length){el.innerHTML='<div class="empty-card">No appointments scheduled.</div>';return;}el.innerHTML=appts.map((a,origIdx)=>({a,origIdx})).sort((x,y)=>new Date(y.a.date)-new Date(x.a.date)).map(({a,origIdx:i})=>{const sc={Confirmed:'var(--green)',Requested:'var(--orange)',Declined:'var(--red)',Scheduled:'var(--blue)'}[a.status]||'var(--text-dim)';const isRequested=a.status==='Requested';let actionBtns='';if(isRequested){actionBtns=`<div style="display:flex;gap:4px;margin-top:8px;"><button class="btn btn-sm" style="background:var(--green);color:#fff;padding:4px 10px;font-size:11px;border-radius:6px;border:none;cursor:pointer;" data-action="stop;;updateApptStatus:${mrn},${i},Confirmed">✓ Confirm</button><button class="btn btn-sm" style="background:var(--red);color:#fff;padding:4px 10px;font-size:11px;border-radius:6px;border:none;cursor:pointer;" data-action="stop;;updateApptStatus:${mrn},${i},Declined">✕ Decline</button><button class="btn btn-sm" style="background:var(--blue);color:#fff;padding:4px 10px;font-size:11px;border-radius:6px;border:none;cursor:pointer;" data-action="stop;;rescheduleAppt:${mrn},${i}">📅 Reschedule</button></div>`;}return `<div style="padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;margin-bottom:6px;"><div style="display:flex;align-items:center;justify-content:space-between;"><div><div style="font-weight:600;font-size:13px;">${a.date} ${a.time||''}</div><div style="font-size:12px;color:var(--text-muted);">${a.type}${a.notes?' · '+esc(a.notes):''}${a.rescheduledFrom?'<br><span style="color:var(--orange);font-size:11px;">📅 Rescheduled from '+a.rescheduledFrom+'</span>':''}</div></div><span class="badge" style="background:${sc}22;color:${sc};">${a.status}</span></div>${actionBtns}</div>`;}).join('');}
+async function renderRecordAppts(mrn){const el=document.getElementById('r-appt-list');if(!el)return;let appts=[];try{const r=await api('/sync/get-appointments/'+mrn);if(r&&r.ok&&r.appointments){appts=r.appointments;}}catch(e){}if(!appts.length)appts=LS.get('appts_'+mrn)||[];if(!appts.length){el.innerHTML='<div class="empty-card">No appointments scheduled.</div>';return;}el.innerHTML=appts.map((a,origIdx)=>({a,origIdx})).sort((x,y)=>new Date(y.a.date)-new Date(x.a.date)).map(({a,origIdx:i})=>{const sc={Confirmed:'var(--green)',Requested:'var(--orange)',Declined:'var(--red)',Scheduled:'var(--blue)'}[a.status]||'var(--text-dim)';const isRequested=a.status==='Requested';let actionBtns='';if(isRequested){actionBtns=`<div class="iv-56767a48"><button class="btn btn-sm iv-b16b3164" data-action="stop;;updateApptStatus:${mrn},${i},Confirmed">✓ Confirm</button><button class="btn btn-sm iv-8bf400b4" data-action="stop;;updateApptStatus:${mrn},${i},Declined">✕ Decline</button><button class="btn btn-sm iv-3b75ba1e" data-action="stop;;rescheduleAppt:${mrn},${i}">📅 Reschedule</button></div>`;}return `<div class="iv-37321352"><div class="iv-69be3752"><div><div class="iv-160b0675">${a.date} ${a.time||''}</div><div class="iv-865c33f0">${a.type}${a.notes?' · '+esc(a.notes):''}${a.rescheduledFrom?'<br><span class="iv-e760a309">📅 Rescheduled from '+a.rescheduledFrom+'</span>':''}</div></div><span class="badge" style="background:${sc}22;color:${sc};">${a.status}</span></div>${actionBtns}</div>`;}).join('');}
 
 // ── MDT Notes ──
 function saveMDTNote(){const note={date:v('mdt-date'),type:v('mdt-type'),venue:v('mdt-venue'),chair:v('mdt-chair'),attendees:v('mdt-attendees'),presentation:v('mdt-presentation'),recommendation:v('mdt-recommendation'),actions:v('mdt-actions'),addedAt:Date.now()};const p=LS.get('pat_'+selectedMRN);if(!p)return;if(!p.mdtNotes)p.mdtNotes=[];p.mdtNotes.unshift(note);LS.set('pat_'+selectedMRN,p);pushToServer({['pat_'+selectedMRN]:p});document.getElementById('r-mdt-form').style.display='none';renderMDTNotes(selectedMRN);flash('MDT note saved');}
-function renderMDTNotes(mrn){const p=LS.get('pat_'+mrn);const el=document.getElementById('r-mdt-list');if(!el||!p)return;const notes=p.mdtNotes||[];if(!notes.length){el.innerHTML='<div class="empty-card">No MDT notes yet.</div>';return;}el.innerHTML=notes.map((n,i)=>`<div class="info-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><span class="badge badge-blue">${esc(n.type)}</span><strong>${esc(n.date)}</strong><button data-action="deleteMDTNote:${i}" style="background:none;border:none;color:var(--red);cursor:pointer;">✕</button></div>${n.chair?`<div style="font-size:12px;color:var(--text-muted);">Chair: ${esc(n.chair)}</div>`:''}${n.recommendation?`<div style="margin-top:6px;"><div style="font-size:10px;font-weight:700;text-transform:uppercase;color:var(--text-muted);">Recommendation</div><div style="font-size:13px;margin-top:2px;">${esc(n.recommendation)}</div></div>`:''}${n.actions?`<div style="margin-top:4px;"><div style="font-size:10px;font-weight:700;text-transform:uppercase;color:var(--text-muted);">Actions</div><div style="font-size:12px;margin-top:2px;white-space:pre-line;">${esc(n.actions)}</div></div>`:''}</div>`).join('');}
+function renderMDTNotes(mrn){const p=LS.get('pat_'+mrn);const el=document.getElementById('r-mdt-list');if(!el||!p)return;const notes=p.mdtNotes||[];if(!notes.length){el.innerHTML='<div class="empty-card">No MDT notes yet.</div>';return;}el.innerHTML=notes.map((n,i)=>`<div class="info-card"><div class="iv-5c9f90eb"><span class="badge badge-blue">${esc(n.type)}</span><strong>${esc(n.date)}</strong><button data-action="deleteMDTNote:${i}" class="iv-0cf8c645">✕</button></div>${n.chair?`<div class="iv-865c33f0">Chair: ${esc(n.chair)}</div>`:''}${n.recommendation?`<div class="iv-fe7b4979"><div class="iv-e54040b4">Recommendation</div><div class="iv-21bf7af3">${esc(n.recommendation)}</div></div>`:''}${n.actions?`<div class="iv-96ad6099"><div class="iv-e54040b4">Actions</div><div class="iv-bb5246be">${esc(n.actions)}</div></div>`:''}</div>`).join('');}
 function deleteMDTNote(idx){const p=LS.get('pat_'+selectedMRN);if(!p)return;p.mdtNotes.splice(idx,1);LS.set('pat_'+selectedMRN,p);pushToServer({['pat_'+selectedMRN]:p});renderMDTNotes(selectedMRN);}
 
 // ── Imaging ──
 function saveImagingReport(){const report={date:v('img-date'),modality:v('img-modality'),facility:v('img-facility'),t1:v('img-t1'),t2:v('img-t2'),dwi:v('img-dwi'),mass:v('img-mass'),compare:v('img-compare'),impression:v('img-impression'),addedAt:Date.now()};const p=LS.get('pat_'+selectedMRN);if(!p)return;if(!p.imaging)p.imaging=[];p.imaging.unshift(report);LS.set('pat_'+selectedMRN,p);pushToServer({['pat_'+selectedMRN]:p});document.getElementById('r-imaging-form').style.display='none';renderImagingReports(selectedMRN);flash('Imaging report saved');}
-function renderImagingReports(mrn){const p=LS.get('pat_'+mrn);const el=document.getElementById('r-imaging-list');if(!el||!p)return;const reports=p.imaging||[];if(!reports.length){el.innerHTML='<div class="empty-card">No imaging reports.</div>';return;}el.innerHTML=reports.map((r,i)=>{const compColors={'Stable':'var(--green)','Decreased enhancement':'var(--green)','Increased enhancement':'var(--red)','New lesion':'var(--red)','Pseudo-progression likely':'var(--orange)','Radiation necrosis likely':'var(--orange)'};const compCol=compColors[r.compare]||'var(--text-muted)';return `<div class="info-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><strong>${esc(r.date)}</strong><span class="badge badge-blue">${esc(r.modality)}</span></div>${r.t1?`<div style="margin-bottom:4px;"><span style="font-size:10px;font-weight:700;color:var(--text-dim);">T1+Gd:</span> <span style="font-size:12px;">${esc(r.t1)}</span></div>`:''}${r.t2?`<div style="margin-bottom:4px;"><span style="font-size:10px;font-weight:700;color:var(--text-dim);">T2/FLAIR:</span> <span style="font-size:12px;">${esc(r.t2)}</span></div>`:''}${r.compare?`<div style="font-size:12px;margin-top:4px;"><span style="color:var(--text-dim);">Comparison:</span> <span style="color:${compCol};font-weight:600;">${esc(r.compare)}</span></div>`:''}${r.impression?`<div style="font-size:13px;font-weight:600;margin-top:6px;">${esc(r.impression)}</div>`:''}</div>`;}).join('');}
+function renderImagingReports(mrn){const p=LS.get('pat_'+mrn);const el=document.getElementById('r-imaging-list');if(!el||!p)return;const reports=p.imaging||[];if(!reports.length){el.innerHTML='<div class="empty-card">No imaging reports.</div>';return;}el.innerHTML=reports.map((r,i)=>{const compColors={'Stable':'var(--green)','Decreased enhancement':'var(--green)','Increased enhancement':'var(--red)','New lesion':'var(--red)','Pseudo-progression likely':'var(--orange)','Radiation necrosis likely':'var(--orange)'};const compCol=compColors[r.compare]||'var(--text-muted)';return `<div class="info-card"><div class="iv-5c9f90eb"><strong>${esc(r.date)}</strong><span class="badge badge-blue">${esc(r.modality)}</span></div>${r.t1?`<div class="iv-c81ce4b2"><span class="iv-a98c9c70">T1+Gd:</span> <span class="iv-6cb285c6">${esc(r.t1)}</span></div>`:''}${r.t2?`<div class="iv-c81ce4b2"><span class="iv-a98c9c70">T2/FLAIR:</span> <span class="iv-6cb285c6">${esc(r.t2)}</span></div>`:''}${r.compare?`<div class="iv-70179e30"><span class="iv-73e7884c">Comparison:</span> <span style="color:${compCol};font-weight:600;">${esc(r.compare)}</span></div>`:''}${r.impression?`<div class="iv-81a558ca">${esc(r.impression)}</div>`:''}</div>`;}).join('');}
 
 // ── Health Logs ──
 async function renderRecordLogs(mrn){const el=document.getElementById('r-logs-list');if(!el)return;
@@ -1258,7 +1258,7 @@ async function renderRecordLogs(mrn){const el=document.getElementById('r-logs-li
   const localKeys=LS.keys('log_'+mrn+'_');localKeys.forEach(k=>{const log=LS.get(k);if(log&&logEntries.every(l=>l.date!==log.date))logEntries.push(log);});
   logEntries.sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,30);
   if(!logEntries.length){el.innerHTML='<div class="empty-card">No health logs recorded by patient.</div>';return;}
-  el.innerHTML=logEntries.map(log=>{const syms=[{l:'🧠 Cognitive',s:log.cognitive},{l:'⚡ Seizure',s:log.seizure},{l:'👁️ Vision',s:log.vision},{l:'🤕 Headache',s:log.headache},{l:'😴 Fatigue',s:log.fatigue},{l:'🤢 Nausea',s:log.nausea},{l:'🍽️ Appetite',s:log.appetite},{l:'🌙 Sleep',s:log.sleep},{l:'😊 Mood',s:log.mood}];let vitalsH='';if(log.temp||log.bp||log.weight)vitalsH=`<div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--border);font-size:11px;">${log.temp?'🌡️ '+log.temp+'°C ':''}${log.bp?'💓 '+log.bp+' ':''}${log.weight?'⚖️ '+log.weight+'kg ':''}${log.meds?'💊 '+esc(log.meds):''}</div>`;let alertsH='';if((log.headache||0)>7)alertsH+='<div style="color:var(--red);font-weight:600;margin-top:4px;">⚠ High pain score (>7)</div>';if((log.cognitive||0)<4)alertsH+='<div style="color:var(--red);font-weight:600;">⚠ Low cognition (<4)</div>';return `<div style="padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-left:3px solid ${(log.headache||0)>7||((log.cognitive||0)<4)?'var(--red)':'var(--green)'};border-radius:8px;margin-bottom:8px;font-size:12px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><strong>${log.date}</strong><span style="font-size:10px;color:var(--text-dim);">${new Date(log.savedAt||log.date).toLocaleTimeString()}</span></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;">${syms.map(s=>{const v=s.s||0;const c=v<=3?'var(--green)':v<=6?'var(--orange)':'var(--red)';return `<div style="font-size:11px;"><span style="color:var(--text-dim);">${s.l}</span> <span style="color:${c};font-weight:600;">${v}/10</span></div>`;}).join('')}</div>${vitalsH}${alertsH}${log.notes?'<div style="margin-top:6px;color:var(--text-muted);font-size:11px;">'+esc(log.notes)+'</div>':''}</div>`;}).join('');}
+  el.innerHTML=logEntries.map(log=>{const syms=[{l:'🧠 Cognitive',s:log.cognitive},{l:'⚡ Seizure',s:log.seizure},{l:'👁️ Vision',s:log.vision},{l:'🤕 Headache',s:log.headache},{l:'😴 Fatigue',s:log.fatigue},{l:'🤢 Nausea',s:log.nausea},{l:'🍽️ Appetite',s:log.appetite},{l:'🌙 Sleep',s:log.sleep},{l:'😊 Mood',s:log.mood}];let vitalsH='';if(log.temp||log.bp||log.weight)vitalsH=`<div class="iv-7d65781b">${log.temp?'🌡️ '+log.temp+'°C ':''}${log.bp?'💓 '+log.bp+' ':''}${log.weight?'⚖️ '+log.weight+'kg ':''}${log.meds?'💊 '+esc(log.meds):''}</div>`;let alertsH='';if((log.headache||0)>7)alertsH+='<div class="iv-62299443">⚠ High pain score (>7)</div>';if((log.cognitive||0)<4)alertsH+='<div class="iv-2cf51c55">⚠ Low cognition (<4)</div>';return `<div style="padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-left:3px solid ${(log.headache||0)>7||((log.cognitive||0)<4)?'var(--red)':'var(--green)'};border-radius:8px;margin-bottom:8px;font-size:12px;"><div class="iv-02617c92"><strong>${log.date}</strong><span class="iv-78d033dd">${new Date(log.savedAt||log.date).toLocaleTimeString()}</span></div><div class="iv-8d52858e">${syms.map(s=>{const v=s.s||0;const c=v<=3?'var(--green)':v<=6?'var(--orange)':'var(--red)';return `<div class="iv-11a50812"><span class="iv-73e7884c">${s.l}</span> <span style="color:${c};font-weight:600;">${v}/10</span></div>`;}).join('')}</div>${vitalsH}${alertsH}${log.notes?'<div class="iv-cb615c8a">'+esc(log.notes)+'</div>':''}</div>`;}).join('');}
 function renderLogsTrend(mrn,days){/* Placeholder for trend rendering */}
 function renderQuickSummary(){/* Quick summary already rendered in identity tab */}
 
@@ -1281,7 +1281,7 @@ let icdActiveFilter='all',icdSelectedCode=null;
 function openICDLookup(){icdSelectedCode=null;document.getElementById('icd-search').value='';document.getElementById('icd-selected-preview').style.display='none';icdActiveFilter='all';document.querySelectorAll('.icd-filter-btn').forEach(b=>b.classList.remove('active'));document.querySelector('.icd-filter-btn').classList.add('active');renderICDResults();openOverlay('icd-lookup-modal');}
 function setICDFilter(f,btn){icdActiveFilter=f;document.querySelectorAll('.icd-filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');filterICD();}
 function filterICD(){renderICDResults(document.getElementById('icd-search')?.value||'');}
-function renderICDResults(q=''){const container=document.getElementById('icd-results');let items=ICD_DB;if(icdActiveFilter!=='all')items=items.filter(i=>i.group===icdActiveFilter||i.version===icdActiveFilter);if(q)items=items.filter(i=>i.code.toLowerCase().includes(q.toLowerCase())||i.label.toLowerCase().includes(q.toLowerCase()));container.innerHTML=items.map(i=>`<div class="icd-row" data-action="selectICDVal:${i.code}"><span class="icd-code">${i.code}</span><span class="icd-label">${i.label}</span><span class="icd-badge icd-badge-${i.version==='icd10'?'10':'11'}">${i.version.toUpperCase()}</span></div>`).join('')||'<div style="text-align:center;padding:40px;color:var(--text-dim);">No codes found</div>';}
+function renderICDResults(q=''){const container=document.getElementById('icd-results');let items=ICD_DB;if(icdActiveFilter!=='all')items=items.filter(i=>i.group===icdActiveFilter||i.version===icdActiveFilter);if(q)items=items.filter(i=>i.code.toLowerCase().includes(q.toLowerCase())||i.label.toLowerCase().includes(q.toLowerCase()));container.innerHTML=items.map(i=>`<div class="icd-row" data-action="selectICDVal:${i.code}"><span class="icd-code">${i.code}</span><span class="icd-label">${i.label}</span><span class="icd-badge icd-badge-${i.version==='icd10'?'10':'11'}">${i.version.toUpperCase()}</span></div>`).join('')||'<div class="iv-211381af">No codes found</div>';}
 function selectICD(code,label){document.getElementById('r-icd').value=code;closeOverlay('icd-lookup-modal');}
 
 // ── Save Record ──
@@ -1320,19 +1320,19 @@ async function requestPasswordChange(mrn){
       const isRemote=r.delivery==='email'||r.delivery==='sms';
       const deliveryLabel=r.delivery==='email'?'📧 Email':r.delivery==='sms'?'📱 SMS':'🧑‍⚕️ In person';
       if(msg){msg.style.color='var(--green)';
-        let html='<div style="background:var(--green-pale);border:1px solid rgba(16,185,129,.2);border-radius:8px;padding:12px;margin-top:4px;">';
+        let html='<div class="iv-d30b9d7c">';
         if(isRemote){
-          html+='<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">'+
-            '<span style="font-size:20px;">'+(r.delivery==='email'?'📧':'📱')+'</span>'+
-            '<div><div style="font-weight:700;">OTP sent to patient via '+deliveryLabel+'</div>'+
-            '<div style="font-size:11px;color:var(--text-muted);">'+esc(r.deliveryTo||'')+'</div></div></div>';
+          html+='<div class="iv-866cd5be">'+
+            '<span class="iv-b9199e22">'+(r.delivery==='email'?'📧':'📱')+'</span>'+
+            '<div><div class="iv-e3ec02ac">OTP sent to patient via '+deliveryLabel+'</div>'+
+            '<div class="iv-7491483f">'+esc(r.deliveryTo||'')+'</div></div></div>';
         }else{
-          html+='<div style="font-weight:700;margin-bottom:6px;">🔑 Share OTP with patient in person:</div>'+
-            '<div style="background:var(--surface2);border-radius:6px;padding:8px;margin-bottom:8px;">'+
-            '<div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;">OTP Code</div>'+
-            '<div style="font-size:28px;font-weight:800;letter-spacing:6px;text-align:center;font-family:var(--mono);color:var(--green);">'+r.otp+'</div></div>';
+          html+='<div class="iv-d3e5189a">🔑 Share OTP with patient in person:</div>'+
+            '<div class="iv-b8bbaca2">'+
+            '<div class="iv-1ab2a78b">OTP Code</div>'+
+            '<div class="iv-c7481d86">'+r.otp+'</div></div>';
         }
-        html+='<div style="font-size:11px;color:var(--text-muted);">'+r.message+'</div></div>';
+        html+='<div class="iv-7491483f">'+r.message+'</div></div>';
         msg.innerHTML=html;}
       flash(isRemote?'OTP sent to patient — new password ready':'OTP + new password generated — share with patient');
       loadPendingPasswordRequests(mrn);
@@ -1356,13 +1356,13 @@ async function loadPendingPasswordRequests(mrn){
     const pending=(r.requests||[]).filter(rq=>rq.mrn===mrn&&rq.status==='pending');
     if(!pending.length){el.style.display='none';return;}
     el.style.display='block';
-    el.innerHTML='<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--orange);margin-bottom:6px;">⏳ Pending Requests</div>'+
+    el.innerHTML='<div class="iv-3e453330">⏳ Pending Requests</div>'+
       pending.map(rq=>{
         const mins=Math.max(0,Math.round((new Date(rq.expires_at)-new Date())/60000));
-        return '<div style="background:rgba(251,191,36,.06);border:1px solid rgba(251,191,36,.2);border-radius:8px;padding:10px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;">'+
-          '<div><div style="font-size:12px;font-weight:600;">Request pending</div>'+
-          '<div style="font-size:11px;color:var(--text-muted);">Expires in '+mins+' min</div></div>'+
-          '<button class="btn btn-ghost btn-sm" data-action="cancelPasswordChangeRequest:@js:rq.id,@js:mrn" style="color:var(--red);font-size:11px;">Cancel</button>'+
+        return '<div class="iv-e18dfdaa">'+
+          '<div><div class="iv-eb5cb583">Request pending</div>'+
+          '<div class="iv-7491483f">Expires in '+mins+' min</div></div>'+
+          '<button class="btn btn-ghost btn-sm iv-811aae30" data-action="cancelPasswordChangeRequest:@js:rq.id,@js:mrn">Cancel</button>'+
         '</div>';
       }).join('');
   }catch(e){el.style.display='none';}
@@ -1378,12 +1378,12 @@ function sendFHIRToServer(){AppDialog.alert('FHIR server POST — configure serv
 
 // ── Lab Management ──
 function openAddLabModal(){openOverlay('add-lab-modal');}
-async function createLab(){const name=v('lab-name').trim();if(!name){AppDialog.alert('Enter lab name.');return;}const username=genLabUser(name);const pass=genPass();const labId='LAB-'+Date.now().toString(36);const passHash=await makePasswordHash(pass);const docId=currentDoc.docId;const lab={labId,name,contact:v('lab-contact'),phone:v('lab-phone'),email:v('lab-email'),address:v('lab-address'),specialty:v('lab-specialty'),username,docId,password:passHash,created:Date.now()};LS.set('lab_'+docId+'_'+labId,lab);const labPushOk=await pushToServer({['lab_'+docId+'_'+labId]:lab});let storeOk=true;try{const sr=await api('/sync/save-lab',{method:'POST',body:JSON.stringify({labId,username,name,password:pass})});storeOk=!!(sr&&sr.ok);}catch(e){storeOk=false;}const display=document.getElementById('lab-creds-display');display.style.display='block';display.innerHTML=`<div style="text-align:center;"><div style="font-size:18px;margin-bottom:8px;">${(labPushOk&&storeOk)?'✅':'⚠️'}</div><div style="font-weight:800;font-size:16px;margin-bottom:4px;">Lab Created Successfully</div>${(labPushOk&&storeOk)?'':'<div style="font-size:11px;color:var(--orange);margin-bottom:8px;">'+(!storeOk?'Lab credentials could not be saved to the login store — the lab cannot log in yet. Check the connection and create the account again.':'Lab record is not on the server yet — the lab cannot log in until the connection returns.')+'</div>'}<div style="font-size:12px;color:var(--text-muted);margin-bottom:16px;">${esc(name)}</div><div style="background:var(--surface2);border-radius:8px;padding:14px;text-align:left;margin-bottom:12px;"><div style="font-size:11px;font-weight:700;color:var(--green);text-transform:uppercase;margin-bottom:8px;">🔑 Login Credentials</div><div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);"><span style="color:var(--text-muted);font-size:12px;">Username</span><span style="font-family:var(--mono);font-weight:600;font-size:12px;">${username}</span></div><div style="display:flex;justify-content:space-between;padding:6px 0;"><span style="color:var(--text-muted);font-size:12px;">Password</span><span style="font-family:var(--mono);font-weight:600;font-size:12px;">${pass}</span></div></div><div style=\"font-size:11px;color:var(--orange);margin-bottom:12px;\">⚠ Copy these credentials now — password cannot be viewed again.</div><button class=\"btn btn-primary\" id=\"lab-creds-copy-btn\" style=\"margin-bottom:8px;\">📋 Copy credentials</button><button class=\"btn btn-primary\" data-action=\"hide:lab-creds-display\">Done</button></div>`;closeOverlay('add-lab-modal');refreshLabList();setTimeout(()=>{const cb=document.getElementById('lab-creds-copy-btn');if(cb)cb.addEventListener('click',async()=>{const txt='VELTRUVIA Lab login\\nLab: '+name+'\\nUsername: '+username+'\\nPassword: '+pass;try{await navigator.clipboard.writeText(txt);cb.textContent='✅ Copied to clipboard';}catch(e){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');cb.textContent='✅ Copied to clipboard';}catch(e2){cb.textContent='Select and copy manually';}document.body.removeChild(ta);}});},50);}
-function refreshLabList(){const docId=currentDoc?.docId;if(!docId)return;const labs=LS.keys('lab_'+docId+'_').map(k=>LS.get(k)).filter(Boolean);const container=document.getElementById('labs-list-container');if(!labs.length){container.innerHTML='<div class="empty-card">No laboratories added.</div>';return;}container.innerHTML=labs.map(l=>`<div class="info-card"><div style="display:flex;justify-content:space-between;align-items:center;"><strong>${esc(l.name)}</strong><span style="font-size:11px;color:var(--text-dim);font-family:var(--mono);">${l.username}</span></div><div style="font-size:12px;color:var(--text-muted);margin-top:4px;">${esc(l.contact||'')} · ${esc(l.phone||'')} · ${esc(l.email||'')}</div></div>`).join('');}
+async function createLab(){const name=v('lab-name').trim();if(!name){AppDialog.alert('Enter lab name.');return;}const username=genLabUser(name);const pass=genPass();const labId='LAB-'+Date.now().toString(36);const passHash=await makePasswordHash(pass);const docId=currentDoc.docId;const lab={labId,name,contact:v('lab-contact'),phone:v('lab-phone'),email:v('lab-email'),address:v('lab-address'),specialty:v('lab-specialty'),username,docId,password:passHash,created:Date.now()};LS.set('lab_'+docId+'_'+labId,lab);const labPushOk=await pushToServer({['lab_'+docId+'_'+labId]:lab});let storeOk=true;try{const sr=await api('/sync/save-lab',{method:'POST',body:JSON.stringify({labId,username,name,password:pass})});storeOk=!!(sr&&sr.ok);}catch(e){storeOk=false;}const display=document.getElementById('lab-creds-display');display.style.display='block';display.innerHTML=`<div class="iv-91a87015"><div class="iv-4b668646">${(labPushOk&&storeOk)?'✅':'⚠️'}</div><div class="iv-d4933d3a">Lab Created Successfully</div>${(labPushOk&&storeOk)?'':'<div class="iv-a2fafca6">'+(!storeOk?'Lab credentials could not be saved to the login store — the lab cannot log in yet. Check the connection and create the account again.':'Lab record is not on the server yet — the lab cannot log in until the connection returns.')+'</div>'}<div class="iv-57a63a8c">${esc(name)}</div><div class="iv-a024d7b6"><div class="iv-fd290817">🔑 Login Credentials</div><div class="iv-b67298b2"><span class="iv-2bb5163f">Username</span><span class="iv-ad1caa75">${username}</span></div><div class="iv-6e26fd83"><span class="iv-2bb5163f">Password</span><span class="iv-ad1caa75">${pass}</span></div></div><div style=\"font-size:11px;color:var(--orange);margin-bottom:12px;\">⚠ Copy these credentials now — password cannot be viewed again.</div><button class=\"btn btn-primary\" id=\"lab-creds-copy-btn\" style=\"margin-bottom:8px;\">📋 Copy credentials</button><button class=\"btn btn-primary\" data-action=\"hide:lab-creds-display\">Done</button></div>`;closeOverlay('add-lab-modal');refreshLabList();setTimeout(()=>{const cb=document.getElementById('lab-creds-copy-btn');if(cb)cb.addEventListener('click',async()=>{const txt='VELTRUVIA Lab login\\nLab: '+name+'\\nUsername: '+username+'\\nPassword: '+pass;try{await navigator.clipboard.writeText(txt);cb.textContent='✅ Copied to clipboard';}catch(e){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');cb.textContent='✅ Copied to clipboard';}catch(e2){cb.textContent='Select and copy manually';}document.body.removeChild(ta);}});},50);}
+function refreshLabList(){const docId=currentDoc?.docId;if(!docId)return;const labs=LS.keys('lab_'+docId+'_').map(k=>LS.get(k)).filter(Boolean);const container=document.getElementById('labs-list-container');if(!labs.length){container.innerHTML='<div class="empty-card">No laboratories added.</div>';return;}container.innerHTML=labs.map(l=>`<div class="info-card"><div class="iv-13313b1a"><strong>${esc(l.name)}</strong><span class="iv-c276d650">${l.username}</span></div><div class="iv-bd72d77b">${esc(l.contact||'')} · ${esc(l.phone||'')} · ${esc(l.email||'')}</div></div>`).join('');}
 function switchLabMainTab(tab,btn){document.querySelectorAll('.lab-main-tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');['labs','pending','assign'].forEach(t=>{const el=document.getElementById('lv-'+t);if(el)el.style.display=t===tab?'block':'none';});}
 function updateAutoprioFromDate(d){if(!d)return;const diff=Math.ceil((new Date(d)-new Date())/(1000*60*60*24));const hint=document.getElementById('pqr-due-hint');if(diff<=0){hint.textContent='⚠ Overdue → STAT';hint.style.color='var(--red)';document.querySelector('input[value="STAT"]').checked=true;}else if(diff<=3){hint.textContent='⚠ Due in '+diff+' day(s) → Urgent';hint.style.color='var(--orange)';document.querySelector('input[value="Urgent"]').checked=true;}else{hint.textContent='📅 Due in '+diff+' days → Routine';hint.style.color='var(--green)';document.querySelector('input[value="Routine"]').checked=true;}}
 async function sendLabTask(){const sendBtn=document.querySelector('[data-action="sendLabTask"]');const run=async()=>{const patient=v('pqr-patient'),labId=v('pqr-lab'),desc=v('pqr-desc'),dueDate=v('pqr-due-date');const priority=document.querySelector('input[name="pqr-prio"]:checked')?.value||'Routine';if(!patient||!labId||!dueDate){AppDialog.alert('Fill all required fields.');return;}const p=LS.get('pat_'+patient);const labs=LS.keys('lab_'+currentDoc.docId+'_').map(k=>LS.get(k)).filter(Boolean);const lab=labs.find(l=>l.labId===labId);const tokens=LS.get('pat_tokens_'+currentDoc.docId)||[];tokens.push({taskId:'TK-'+Date.now().toString(36),mrn:patient,patName:p?.name||'',labId,labName:lab?.name||'',desc,priority,dueDate,docId:currentDoc.docId,docName:currentDoc.name,createdAt:Date.now(),status:'Pending Upload',used:false});LS.set('pat_tokens_'+currentDoc.docId,tokens);const ok=await pushToServer({['pat_tokens_'+currentDoc.docId]:tokens});flash(ok?'Task sent to lab ✓':'⚠️ Task saved locally — the lab will receive it when the server connection returns');renderLabTaskQueue();};if(window.Busy)Busy.btn(sendBtn,run);else run();}
-function renderLabTaskQueue(){const tokens=(LS.get('pat_tokens_'+currentDoc.docId)||[]).filter(t=>!t.used&&t.status!=='Cancelled');const el=document.getElementById('lab-task-queue');if(!el)return;if(!tokens.length){el.innerHTML='<div class="empty-card">No active tasks.</div>';return;}tokens.sort((a,b)=>new Date(a.dueDate)-new Date(b.dueDate));el.innerHTML=tokens.map(t=>{const now=new Date();const due=new Date(t.dueDate);const diff=Math.ceil((due-now)/(1000*60*60*24));let urgency='',borderCol='';if(diff<0){urgency='🔴 Overdue!';borderCol='var(--red)';}else if(diff===0){urgency='🔴 Due today';borderCol='var(--red)';}else if(diff===1){urgency='⚠ Due tomorrow';borderCol='var(--orange)';}else if(diff<=3){urgency='⚠ Due in '+diff+' days';borderCol='var(--orange)';}else{urgency='📅 Due '+t.dueDate;borderCol='';}const prioCol={STAT:'var(--red)',Urgent:'var(--orange)',Routine:'var(--green)'}[t.priority]||'var(--text-dim)';return `<div style="background:var(--surface);border:1px solid var(--border);border-top:3px solid ${prioCol};border-radius:8px;padding:12px;margin-bottom:8px;"><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:6px;"><span style="color:${borderCol};font-weight:600;">${urgency}</span><span class="badge" style="background:${prioCol}22;color:${prioCol};">${t.priority}</span></div><div style="font-weight:600;font-size:13px;margin-bottom:4px;">${esc(t.desc)}</div><div style="font-size:11px;color:var(--text-muted);">Patient: ${esc(t.patName)} · Lab: ${esc(t.labName)}</div></div>`;}).join('');}
+function renderLabTaskQueue(){const tokens=(LS.get('pat_tokens_'+currentDoc.docId)||[]).filter(t=>!t.used&&t.status!=='Cancelled');const el=document.getElementById('lab-task-queue');if(!el)return;if(!tokens.length){el.innerHTML='<div class="empty-card">No active tasks.</div>';return;}tokens.sort((a,b)=>new Date(a.dueDate)-new Date(b.dueDate));el.innerHTML=tokens.map(t=>{const now=new Date();const due=new Date(t.dueDate);const diff=Math.ceil((due-now)/(1000*60*60*24));let urgency='',borderCol='';if(diff<0){urgency='🔴 Overdue!';borderCol='var(--red)';}else if(diff===0){urgency='🔴 Due today';borderCol='var(--red)';}else if(diff===1){urgency='⚠ Due tomorrow';borderCol='var(--orange)';}else if(diff<=3){urgency='⚠ Due in '+diff+' days';borderCol='var(--orange)';}else{urgency='📅 Due '+t.dueDate;borderCol='';}const prioCol={STAT:'var(--red)',Urgent:'var(--orange)',Routine:'var(--green)'}[t.priority]||'var(--text-dim)';return `<div style="background:var(--surface);border:1px solid var(--border);border-top:3px solid ${prioCol};border-radius:8px;padding:12px;margin-bottom:8px;"><div class="iv-b17039df"><span style="color:${borderCol};font-weight:600;">${urgency}</span><span class="badge" style="background:${prioCol}22;color:${prioCol};">${t.priority}</span></div><div class="iv-de9eb4b1">${esc(t.desc)}</div><div class="iv-7491483f">Patient: ${esc(t.patName)} · Lab: ${esc(t.labName)}</div></div>`;}).join('');}
 
 // ── Data & Backup ──
 async function exportAllData(){const data=await SecureStore.exportAll();const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='VELTRUVIA_Backup_'+new Date().toISOString().slice(0,10)+'.json';a.click();flash('Backup downloaded');}
@@ -1398,41 +1398,41 @@ async function checkBroadcastEmailStatus(){
   try{
     const r=await api('/email/status?verify=1');
     if(r.configured&&r.ok){
-      el.innerHTML=`<div style="display:flex;align-items:center;gap:10px;"><span style="font-size:20px;">✅</span><div><div style="font-weight:700;font-size:13px;color:var(--green);">Server email is live (${r.provider})</div><div style="font-size:11px;color:var(--text-muted);">You can send free emails — Resend free tier: 100/day, 3,000/month</div></div></div>`;
+      el.innerHTML=`<div class="iv-b87ca324"><span class="iv-b9199e22">✅</span><div><div class="iv-2d137fc8">Server email is live (${r.provider})</div><div class="iv-7491483f">You can send free emails — Resend free tier: 100/day, 3,000/month</div></div></div>`;
     }else{
-      el.innerHTML=`<div style="display:flex;align-items:center;gap:10px;"><span style="font-size:20px;">⚠️</span><div><div style="font-weight:700;font-size:13px;color:var(--orange);">Email not fully configured</div><div style="font-size:11px;color:var(--text-muted);">${r.error||'Set RESEND_API_KEY or GMAIL_USER + GMAIL_APP_PASSWORD on your server.'}</div></div></div>`;
+      el.innerHTML=`<div class="iv-b87ca324"><span class="iv-b9199e22">⚠️</span><div><div class="iv-76d8a805">Email not fully configured</div><div class="iv-7491483f">${r.error||'Set RESEND_API_KEY or GMAIL_USER + GMAIL_APP_PASSWORD on your server.'}</div></div></div>`;
     }
   }catch(e){
-    el.innerHTML=`<div style="display:flex;align-items:center;gap:10px;"><span style="font-size:20px;">❌</span><div><div style="font-weight:700;font-size:13px;color:var(--red);">Cannot check email status</div><div style="font-size:11px;color:var(--text-muted);">${e.message}</div></div></div>`;
+    el.innerHTML=`<div class="iv-b87ca324"><span class="iv-b9199e22">❌</span><div><div class="iv-720fb54e">Cannot check email status</div><div class="iv-7491483f">${e.message}</div></div></div>`;
   }
 }
 async function loadBroadcastContacts(){
   const filter=document.getElementById('bc-to').value;
   const listEl=document.getElementById('bc-contacts-list');
   const countEl=document.getElementById('bc-contacts-count');
-  listEl.innerHTML='<div style="font-size:12px;color:var(--text-dim);padding:8px;">Loading contacts...</div>';
+  listEl.innerHTML='<div class="iv-3d044166">Loading contacts...</div>';
   countEl.textContent='';
   try{
     const r=await api('/email/contacts?filter='+filter);
     if(!r.contacts||r.contacts.length===0){
-      listEl.innerHTML='<div style="font-size:12px;color:var(--text-dim);padding:8px;">No contacts with email addresses found.</div>';
+      listEl.innerHTML='<div class="iv-3d044166">No contacts with email addresses found.</div>';
       return;
     }
     const doctors=r.contacts.filter(c=>c.type==='doctor');
     const patients=r.contacts.filter(c=>c.type==='patient');
     let html='';
     if(doctors.length){
-      html+=`<div style="font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text-dim);padding:6px 0;">👨‍⚕️ Doctors (${doctors.length})</div>`;
-      html+=doctors.map(c=>`<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--border);font-size:12px;"><span style="background:var(--blue-pale);color:var(--blue);padding:2px 8px;border-radius:6px;font-size:10px;font-weight:600;">DOC</span><span style="font-weight:500;">${esc(c.name)}</span><span style="color:var(--text-dim);margin-left:auto;font-family:var(--mono);font-size:11px;">${esc(c.email)}</span></div>`).join('');
+      html+=`<div class="iv-92d93d68">👨‍⚕️ Doctors (${doctors.length})</div>`;
+      html+=doctors.map(c=>`<div class="iv-b5fb023e"><span class="iv-47d1ede4">DOC</span><span class="iv-02a2d333">${esc(c.name)}</span><span class="iv-20e571db">${esc(c.email)}</span></div>`).join('');
     }
     if(patients.length){
-      html+=`<div style="font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text-dim);padding:6px 0;margin-top:6px;">🤒 Patients (${patients.length})</div>`;
-      html+=patients.map(c=>`<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--border);font-size:12px;"><span style="background:rgba(6,182,212,.07);color:var(--cyan);padding:2px 8px;border-radius:6px;font-size:10px;font-weight:600;">PAT</span><span style="font-weight:500;">${esc(c.name)}</span><span style="color:var(--text-dim);font-size:11px;">${esc(c.mrn||'')}</span><span style="color:var(--text-dim);margin-left:auto;font-family:var(--mono);font-size:11px;">${esc(c.email)}</span></div>`).join('');
+      html+=`<div class="iv-b1d7a99c">🤒 Patients (${patients.length})</div>`;
+      html+=patients.map(c=>`<div class="iv-b5fb023e"><span class="iv-790b818d">PAT</span><span class="iv-02a2d333">${esc(c.name)}</span><span class="iv-f5fefab0">${esc(c.mrn||'')}</span><span class="iv-20e571db">${esc(c.email)}</span></div>`).join('');
     }
     listEl.innerHTML=html;
     countEl.textContent=`Total: ${r.count} recipient(s) with email addresses`;
   }catch(e){
-    listEl.innerHTML=`<div style="font-size:12px;color:var(--red);padding:8px;">Error: ${esc(e.message)}</div>`;
+    listEl.innerHTML=`<div class="iv-6d7ec3ce">Error: ${esc(e.message)}</div>`;
   }
 }
 async function sendBroadcastEmail(){
@@ -1449,15 +1449,15 @@ async function sendBroadcastEmail(){
   try{
     const r=await api('/email/broadcast',{method:'POST',body:JSON.stringify({to,subject,text:body})});
     msgEl.className='msg ok';msgEl.textContent=r.message;msgEl.style.display='block';
-    let resultHtml=`<div class="card"><div class="card-title" style="margin-bottom:12px;">📊 Send Results</div>`;
-    resultHtml+=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px;">`;
-    resultHtml+=`<div style="text-align:center;padding:14px;background:var(--blue-pale);border-radius:10px;"><div style="font-size:24px;font-weight:800;color:var(--blue);">${r.sent||0}</div><div style="font-size:11px;color:var(--text-muted);">Sent</div></div>`;
-    resultHtml+=`<div style="text-align:center;padding:14px;background:rgba(220,38,38,.05);border-radius:10px;"><div style="font-size:24px;font-weight:800;color:var(--red);">${r.failed||0}</div><div style="font-size:11px;color:var(--text-muted);">Failed</div></div>`;
-    resultHtml+=`<div style="text-align:center;padding:14px;background:rgba(16,185,129,.05);border-radius:10px;"><div style="font-size:24px;font-weight:800;color:var(--green);">${r.total||0}</div><div style="font-size:11px;color:var(--text-muted);">Total</div></div>`;
+    let resultHtml=`<div class="card"><div class="card-title iv-da12f285">📊 Send Results</div>`;
+    resultHtml+=`<div class="iv-fc63ae72">`;
+    resultHtml+=`<div class="iv-4e5f69f6"><div class="iv-d00e8ca3">${r.sent||0}</div><div class="iv-7491483f">Sent</div></div>`;
+    resultHtml+=`<div class="iv-5e027f15"><div class="iv-8967fe5e">${r.failed||0}</div><div class="iv-7491483f">Failed</div></div>`;
+    resultHtml+=`<div class="iv-fbca0971"><div class="iv-f9f0b028">${r.total||0}</div><div class="iv-7491483f">Total</div></div>`;
     resultHtml+=`</div>`;
     if(r.errors&&r.errors.length){
-      resultHtml+=`<div style="font-size:12px;color:var(--text-muted);margin-top:8px;">Failed recipients:</div>`;
-      r.errors.forEach(e=>{resultHtml+=`<div style="font-size:11px;color:var(--red);padding:3px 0;">${esc(e.email)}: ${esc(e.error)}</div>`;});
+      resultHtml+=`<div class="iv-2c62d20d">Failed recipients:</div>`;
+      r.errors.forEach(e=>{resultHtml+=`<div class="iv-0fa1d200">${esc(e.email)}: ${esc(e.error)}</div>`;});
     }
     resultHtml+=`</div>`;
     resultEl.innerHTML=resultHtml;
@@ -1472,7 +1472,7 @@ function previewBroadcast(){
   if(!body){AppDialog.alert('Write a message first.');return;}
   const preview=body.replace(/\{name\}/gi,'John Doe');
   const win=window.open('','_blank','width=600,height=500');
-  win.document.write(`<html><head><title>Email Preview</title><style>body{font-family:system-ui,sans-serif;max-width:520px;margin:40px auto;padding:24px;}</style></head><body><h2 style="color:#2C5EAD;">VELTRUVIA</h2><p>Hello John Doe,</p><div style="white-space:pre-wrap;line-height:1.6;">${preview}</div><hr style="border:none;border-top:1px solid #e2e8f0;margin:20px 0;"><p style="color:#94a3b8;font-size:11px;">This message was sent via VELTRUVIA Neuro-Oncology EMR.</p></body></html>`);
+  win.document.write(`<html><head><title>Email Preview</title><style>body{font-family:system-ui,sans-serif;max-width:520px;margin:40px auto;padding:24px;}</style></head><body><h2 class="iv-1c295027">VELTRUVIA</h2><p>Hello John Doe,</p><div class="iv-ce6cbd5b">${preview}</div><hr class="iv-1a09903d"><p class="iv-9815e6df">This message was sent via VELTRUVIA Neuro-Oncology EMR.</p></body></html>`);
 }
 function refreshStorageInfo(){let total=0;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('cc_'))total+=localStorage.getItem(k).length;}const pct=Math.min(100,Math.round(total/5242880*100));document.getElementById('storage-pct').textContent=pct+'%';document.getElementById('storage-bar').style.width=pct+'%';if(pct>80)document.getElementById('storage-bar').style.background='var(--orange)';}
 async function openPatientSearch(){
@@ -1491,9 +1491,9 @@ function renderPaletteResults(){
     .slice(0,12);
   if(!pats.length){box.innerHTML='<div class="empty-card">No matching patients. Type a name or MRN.</div>';return}
   box.innerHTML=pats.map(p=>`
-    <div class="patient-row" role="option" tabindex="0" style="padding:12px 16px" data-mrn="${escAttr(p.mrn)}">
+    <div class="patient-row iv-fdf20b9a" role="option" tabindex="0" data-mrn="${escAttr(p.mrn)}">
       <div class="avatar" aria-hidden="true">${esc((p.name||'?').charAt(0).toUpperCase())}</div>
-      <div style="flex:1"><div class="pat-name">${esc(p.name||'Unnamed')}</div><div class="pat-mrn">${esc(p.mrn||'')}</div></div>
+      <div class="iv-97445a8d"><div class="pat-name">${esc(p.name||'Unnamed')}</div><div class="pat-mrn">${esc(p.mrn||'')}</div></div>
       ${p.diag?`<span class="badge badge-blue">${esc(p.diag)}</span>`:''}
     </div>`).join('');
   box.querySelectorAll('.patient-row').forEach(row=>{
@@ -1534,7 +1534,7 @@ function _sparkSVG(vals,w,h,color){
   const line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
   const last=pts[pts.length-1];
   const first=pts[0];
-  return `<svg width="${w}" height="${h}" style="display:block;overflow:visible"><path d="${line}" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${last[0]}" cy="${last[1]}" r="2.6" fill="${color}"/><circle cx="${first[0]}" cy="${first[1]}" r="2" fill="${color}" opacity=".45"/></svg>`;
+  return `<svg width="${w}" height="${h}" class="iv-16956e84"><path d="${line}" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${last[0]}" cy="${last[1]}" r="2.6" fill="${color}"/><circle cx="${first[0]}" cy="${first[1]}" r="2" fill="${color}" opacity=".45"/></svg>`;
 }
 function renderTrends(mrn){
   const P=(_trendsData&&_trendsData.v&&_trendsData.v.points)||[];
@@ -1553,24 +1553,24 @@ function renderTrends(mrn){
     const latest=vals[vals.length-1],prev=vals[vals.length-2];
     const arrow=latest>prev?'▲':latest<prev?'▼':'—';
     const ac=latest>prev?'var(--red)':latest<prev?'var(--green)':'var(--text-dim)';
-    return `<div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px;min-width:170px;">
-      <div style="font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:var(--text-dim);">${s.label}</div>
-      <div style="display:flex;align-items:baseline;gap:6px;margin:2px 0 6px;"><strong style="font-size:20px;font-family:var(--mono);">${latest!=null?latest:'—'}</strong><span style="font-size:11px;color:var(--text-dim);">${s.unit}</span><span style="font-size:12px;color:${ac};">${arrow}</span></div>
+    return `<div class="iv-1a86190b">
+      <div class="iv-93d2cd8b">${s.label}</div>
+      <div class="iv-4192e72c"><strong class="iv-80b2b8b5">${latest!=null?latest:'—'}</strong><span class="iv-aad60bd8">${s.unit}</span><span style="font-size:12px;color:${ac};">${arrow}</span></div>
       ${_sparkSVG(vals,150,34,s.color)}
-      <div style="font-size:10px;color:var(--text-dim);margin-top:4px;">${vals.length} reading${vals.length===1?'':'s'} · last: ${P.filter(p=>p[s.key]!=null).slice(-1)[0]?.date||''}</div>
+      <div class="iv-2917b4fb">${vals.length} reading${vals.length===1?'':'s'} · last: ${P.filter(p=>p[s.key]!=null).slice(-1)[0]?.date||''}</div>
     </div>`;}).join('');
   const labKeys=Object.keys(S).slice(0,8);
   const lCards=labKeys.map(k=>{
     const pts=(S[k]||[]).slice(-30);
     const vals=pts.map(p=>p.value);
-    return `<div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px;min-width:170px;">
-      <div style="font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:var(--text-dim);">🧪 ${esc(k)}</div>
-      <div style="display:flex;align-items:baseline;gap:6px;margin:2px 0 6px;"><strong style="font-size:18px;font-family:var(--mono);">${vals[vals.length-1]??'—'}</strong></div>
+    return `<div class="iv-1a86190b">
+      <div class="iv-93d2cd8b">🧪 ${esc(k)}</div>
+      <div class="iv-4192e72c"><strong class="iv-25fa8d5c">${vals[vals.length-1]??'—'}</strong></div>
       ${_sparkSVG(vals,150,34,'#2dd4bf')}
-      <div style="font-size:10px;color:var(--text-dim);margin-top:4px;">${pts.length} result${pts.length===1?'':'s'}</div>
+      <div class="iv-2917b4fb">${pts.length} result${pts.length===1?'':'s'}</div>
     </div>`;}).join('');
   if(!vCards.replace(/[\s\n]/g,'')&&!lCards)return '<div class="empty-card">No trend data yet — vitals come from daily logs, labs from results.</div>';
-  const sec=(t,h)=>h?`<div style="margin-bottom:16px;"><div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);margin-bottom:8px;">${t}</div><div style="display:flex;gap:10px;flex-wrap:wrap;">${h}</div></div>`:'';
+  const sec=(t,h)=>h?`<div class="iv-87c136df"><div class="iv-460c1dda">${t}</div><div class="iv-6002dd78">${h}</div></div>`:'';
   return sec('Vitals',vCards)+sec('Lab results',lCards);
 }
 
@@ -1602,11 +1602,11 @@ function printPrescription(rxId){
       <table>
     <thead><tr><th>Medication</th><th>Dose</th><th>Route</th><th>Frequency</th><th>Duration</th></tr></thead>
     <tbody>${meds.map(m=>`<tr><td><strong>${esc(m.name||'')}</strong></td><td>${esc(m.dose||'')}</td><td>${esc(m.route||'oral')}</td><td>${esc(m.frequency||m.schedule||'')}</td><td>${esc(m.duration||'')}</td></tr>`).join('')}</tbody></table>`,
-    `<div class="hdr"><div><div class="brand">VELTRUVIA</div><div class="muted">Clinic Management System</div></div><div style="text-align:right;font-size:12px;"><strong>Rx #${esc(String(rxId).slice(0,10))}</strong><br>Date: ${new Date().toLocaleDateString()}</div></div>
+    `<div class="hdr"><div><div class="brand">VELTRUVIA</div><div class="muted">Clinic Management System</div></div><div class="iv-c1e1fa4a"><strong>Rx #${esc(String(rxId).slice(0,10))}</strong><br>Date: ${new Date().toLocaleDateString()}</div></div>
      <h1>Prescription</h1>
-     <p style="font-size:14px;"><strong>Patient:</strong> ${esc(r.patientName||'')} (MRN ${esc(r.patientMrn||'')}) &nbsp;·&nbsp; <strong>Prescriber:</strong> ${esc(r.doctorName||r.prescriber||'')}</p>
+     <p class="iv-433de30b"><strong>Patient:</strong> ${esc(r.patientName||'')} (MRN ${esc(r.patientMrn||'')}) &nbsp;·&nbsp; <strong>Prescriber:</strong> ${esc(r.doctorName||r.prescriber||'')}</p>
      <h2>Medications</h2>
-     ${meds.length?'':'<p style="color:#900">No medication rows in this record.</p>'}
+     ${meds.length?'':'<p class="iv-b45c53c4">No medication rows in this record.</p>'}
      ${r.notes?`<h2>Notes</h2><p>${esc(r.notes)}</p>`:''}
      <div class="sig"><div>Prescriber signature</div><div>Date</div></div>`);
   }).catch(()=>AppDialog.alert('Could not load prescription.'));
@@ -1627,21 +1627,21 @@ function printInvoice(invId){
       .inv-row{display:flex;justify-content:space-between;padding:4px 0;font-size:13px;}
       .inv-tot{font-weight:700;border-top:1.5px solid #222;padding-top:6px;margin-top:6px;font-size:14px;}
     `,
-    `<div class="hdr"><div><div class="brand">VELTRUVIA CLINIC</div><div class="muted">Neuro-Oncology EMR · Billing Department</div></div><div style="text-align:right;font-size:12px;"><strong>INVOICE</strong><br>${esc(inv.invoice_number||String(invId).slice(0,10))}<br>Date: ${(inv.created_at||new Date().toISOString()).slice(0,10)}<br>${inv.due_date?'Due: '+esc(inv.due_date):''}</div></div>
+    `<div class="hdr"><div><div class="brand">VELTRUVIA CLINIC</div><div class="muted">Neuro-Oncology EMR · Billing Department</div></div><div class="iv-c1e1fa4a"><strong>INVOICE</strong><br>${esc(inv.invoice_number||String(invId).slice(0,10))}<br>Date: ${(inv.created_at||new Date().toISOString()).slice(0,10)}<br>${inv.due_date?'Due: '+esc(inv.due_date):''}</div></div>
      <div class="inv-box">
        <div class="inv-row"><span><strong>Patient MRN:</strong> ${esc(inv.patient_mrn||'—')}</span><span><strong>Status:</strong> ${esc((inv.status||'draft').toUpperCase())}</span></div>
        ${inv.notes?`<div class="inv-row"><span><strong>Notes:</strong> ${esc(inv.notes)}</span></div>`:''}
      </div>
      <h2>Line Items</h2>
-     <table><thead><tr><th>Description</th><th>Code</th><th style="text-align:center">Qty</th><th style="text-align:right">Unit Price</th><th style="text-align:right">Total</th></tr></thead>
+     <table><thead><tr><th>Description</th><th>Code</th><th class="iv-91a87015">Qty</th><th class="iv-54c2afb7">Unit Price</th><th class="iv-54c2afb7">Total</th></tr></thead>
      <tbody>${lines.map(l=>`<tr>
        <td>${esc(l.description||'Item')}</td>
-       <td style="font-family:monospace;font-size:11px;">${esc(l.cpt_code||l.icd10_code||l.hcpcs_code||'—')}</td>
-       <td style="text-align:center">${esc(String(l.quantity||1))}</td>
-       <td style="text-align:right">$${fmt(l.unit_price)}</td>
-       <td style="text-align:right">$${fmt(l.total)}</td>
+       <td class="iv-1852e8f8">${esc(l.cpt_code||l.icd10_code||l.hcpcs_code||'—')}</td>
+       <td class="iv-91a87015">${esc(String(l.quantity||1))}</td>
+       <td class="iv-54c2afb7">$${fmt(l.unit_price)}</td>
+       <td class="iv-54c2afb7">$${fmt(l.total)}</td>
      </tr>`).join('')||'<tr><td colspan="5">No line items stored.</td></tr>'}</tbody></table>
-     <div style="max-width:320px;margin-left:auto;margin-top:8px;">
+     <div class="iv-e2256a6c">
        <div class="inv-row"><span>Subtotal</span><span>$${fmt(subtotal)}</span></div>
        ${tax?`<div class="inv-row"><span>Tax</span><span>$${fmt(tax)}</span></div>`:''}
        ${discount?`<div class="inv-row"><span>Discount</span><span>-$${fmt(discount)}</span></div>`:''}
@@ -1650,7 +1650,7 @@ function printInvoice(invId){
        <div class="inv-row inv-tot"><span>Balance due</span><span>$${fmt(balance)}</span></div>
      </div>
      <div class="sig"><div>Authorized signature</div><div>Date</div></div>
-     <p class="muted" style="margin-top:16px;font-size:10px;">Thank you for your payment. Please remit within 30 days.</p>`);
+     <p class="muted iv-c6258f97">Thank you for your payment. Please remit within 30 days.</p>`);
   }).catch(()=>AppDialog.alert('Could not load invoice.'));
 }
 function printDaySheet(mrn){
@@ -1660,12 +1660,12 @@ function printDaySheet(mrn){
   const meds=(LS.get('meds_'+mrn)||[]).slice(0,10);
   const appts=(LS.get('appts_'+mrn)||[]).slice(-5);
   _printDoc('Day sheet '+mrn,'',
-  `<div class="hdr"><div><div class="brand">VELTRUVIA</div><div class="muted">Day Sheet — ${new Date().toLocaleDateString()}</div></div><div style="text-align:right;font-size:12px;">MRN: <strong>${esc(mrn)}</strong></div></div>
+  `<div class="hdr"><div><div class="brand">VELTRUVIA</div><div class="muted">Day Sheet — ${new Date().toLocaleDateString()}</div></div><div class="iv-c1e1fa4a">MRN: <strong>${esc(mrn)}</strong></div></div>
    <h1>Day Sheet</h1><p><strong>Patient:</strong> ${esc(name)}<br><strong>Diagnosis:</strong> ${esc(dx)}</p>
    <h2>Recent vitals</h2><table><thead><tr><th>Date</th><th>BP</th><th>Pulse</th><th>SpO₂</th><th>Temp</th><th>Weight</th></tr></thead>
    <tbody>${P.slice(-8).reverse().map(p=>`<tr><td>${esc(p.date||'')}</td><td>${p.bp?esc(p.bp):'—'}</td><td>${p.pulse??'—'}</td><td>${p.spo2??'—'}</td><td>${p.temp??'—'}</td><td>${p.weight??'—'}</td></tr>`).join('')||'<tr><td colspan="6">No vitals recorded.</td></tr>'}</tbody></table>
-   ${meds.length?`<h2>Active medications</h2><ul style="font-size:13px;">${meds.map(m=>`<li>${esc(m.name||'')} ${esc(m.dose||'')}</li>`).join('')}</ul>`:''}
-   ${appts.length?`<h2>Appointments</h2><ul style="font-size:13px;">${appts.map(a=>`<li>${esc(a.date)} ${esc(a.time||'')} — ${esc(a.type||'')}</li>`).join('')}</ul>`:''}
+   ${meds.length?`<h2>Active medications</h2><ul class="iv-5e0faad2">${meds.map(m=>`<li>${esc(m.name||'')} ${esc(m.dose||'')}</li>`).join('')}</ul>`:''}
+   ${appts.length?`<h2>Appointments</h2><ul class="iv-5e0faad2">${appts.map(a=>`<li>${esc(a.date)} ${esc(a.time||'')} — ${esc(a.type||'')}</li>`).join('')}</ul>`:''}
    <div class="sig"><div>Clinician signature</div><div>Date</div></div>`);
 }
 
@@ -1717,21 +1717,21 @@ async function rAttLoad(){
   try{
     const r=await api('/x/attachments/'+selectedMRN);
     const list=(r&&r.attachments)||[];
-    if(!list.length){el.innerHTML='<div class="empty-card" style="width:100%">No attachments yet. Upload X-rays, lab PDFs or photos.</div>';return;}
+    if(!list.length){el.innerHTML='<div class="empty-card iv-0466783d">No attachments yet. Upload X-rays, lab PDFs or photos.</div>';return;}
     el.innerHTML=list.map(a=>{
       const ext=(a.ext||'').toLowerCase();
       const icon={'.pdf':'📕','.png':'🖼','.jpg':'🖼','.jpeg':'🖼','.gif':'🖼','.webp':'🖼','.bmp':'🖼','.txt':'📄','.csv':'📄','.json':'📄','.xml':'📄','.hl7':'📄'}[ext]||'📎';
       const previewable=['.png','.jpg','.jpeg','.gif','.webp','.bmp'].includes(ext);
       const thumb=previewable
-        ?`<img src="/api/x/attachments/${selectedMRN}/${a.id}" style="width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--border);cursor:pointer" data-action="rAttOpen:${a.id}">`
-        :`<div style="width:64px;height:64px;display:flex;align-items:center;justify-content:center;font-size:30px;background:var(--surface2);border-radius:8px;border:1px solid var(--border);cursor:pointer" data-action="rAttOpen:${a.id}">${icon}</div>`;
-      return `<div style="width:200px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px;">
-        <div style="display:flex;gap:10px;align-items:center;">${thumb}
-          <div style="min-width:0;flex:1;"><div style="font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${escAttr(a.filename)}">${esc(a.filename)}</div>
-          <div style="font-size:10px;color:var(--text-dim);margin-top:2px;">${Math.round((a.bytes||0)/1024)} KB · ${(a.uploadedAt||'').slice(0,10)}</div></div>
+        ?`<img src="/api/x/attachments/${selectedMRN}/${a.id}" data-action="rAttOpen:${a.id}" class="iv-cf7ae74d">`
+        :`<div data-action="rAttOpen:${a.id}" class="iv-0ca2e983">${icon}</div>`;
+      return `<div class="iv-09b1b627">
+        <div class="iv-5a5e368d">${thumb}
+          <div class="iv-19fb48c1"><div title="${escAttr(a.filename)}" class="iv-0d97b467">${esc(a.filename)}</div>
+          <div class="iv-7ca96e2d">${Math.round((a.bytes||0)/1024)} KB · ${(a.uploadedAt||'').slice(0,10)}</div></div>
         </div></div>`;
     }).join('');
-  }catch(e){el.innerHTML='<div class="empty-card" style="width:100%">Attachments unavailable offline.</div>';}
+  }catch(e){el.innerHTML='<div class="empty-card iv-0466783d">Attachments unavailable offline.</div>';}
 }
 function rAttOpen(id){
   window.open('/api/x/attachments/'+encodeURIComponent(selectedMRN)+'/'+id,'_blank');
@@ -1815,11 +1815,11 @@ function rDssMmse(){
 function rDssCompute(){
   const el=document.getElementById('r-dss');if(!el)return;
   const r=rDssRecist(),w=rDssWho(),m=rDssMmse();
-  const row=(k,val,col,sub)=>'<div style="display:grid;grid-template-columns:110px 1fr;gap:4px 12px;padding:7px 0;border-bottom:1px solid var(--border);"><div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.03em;">'+k+'</div><div><div style="font-weight:700;font-size:12.5px;color:'+col+';">'+esc(val)+'</div>'+(sub?'<div style="font-size:11px;color:var(--text-dim);margin-top:2px;line-height:1.4;">'+esc(sub)+'</div>':'')+'</div></div>';
+  const row=(k,val,col,sub)=>'<div class="iv-ed176295"><div class="iv-83c30439">'+k+'</div><div><div class="iv-5113cf3d">'+esc(val)+'</div>'+(sub?'<div class="iv-bdefcb89">'+esc(sub)+'</div>':'')+'</div></div>';
   let h='';
   h+=row('RECIST 1.1',r.label,r.colour,r.reason+(r.pctB!=null?' (baseline '+r.pctB+'%, nadir '+r.pctN+'%)':''));
-  if(r.mismatch)h+='<div style="margin:6px 0;padding:6px 10px;border-radius:6px;background:rgba(217,119,6,.12);color:var(--orange);font-size:11px;">⚠ The form says '+esc(r.mismatch)+' but the measurements compute to '+esc(r.code)+'.</div>';
-  if(r.needsBaseline)h+='<button class="btn btn-ghost btn-sm" style="margin-top:6px;" data-action="rDssSetBaseline">Set current as baseline</button>';
+  if(r.mismatch)h+='<div class="iv-19a3cfd3">⚠ The form says '+esc(r.mismatch)+' but the measurements compute to '+esc(r.code)+'.</div>';
+  if(r.needsBaseline)h+='<button class="btn btn-ghost btn-sm iv-fe7b4979" data-action="rDssSetBaseline">Set current as baseline</button>';
   h+=row('TNM',(w&&false)||'Not applicable','var(--text-muted)','AJCC TNM does not stage CNS tumours — use WHO grade plus the molecular diagnosis.');
   h+=row('WHO CNS 2021',w.dx||('Awaiting: '+w.missing.join(', ')),w.dx?(w.grade?'var(--green)':'var(--cyan)'):'var(--orange)',(w.grade?'Grade '+w.grade+'. ':'')+w.notes.join(' '));
   h+=row('MMSE trend',m.flag==='decline'?'Decline':m.flag==='improved'?'Improved':m.flag==='stable'?'Stable':'Not enough data',m.flag==='decline'?'var(--red)':m.flag==='improved'?'var(--green)':'var(--text-muted)',m.text);
@@ -1880,7 +1880,7 @@ async function rAlertLoad(mrn){
     if(!list.length){el.innerHTML='';return;}
     el.innerHTML=list.map(a=>{
       const col=a.severity==='critical'?'var(--red)':a.severity==='warning'?'var(--orange)':'var(--blue)';
-      return '<div style="display:flex;gap:10px;align-items:flex-start;padding:9px 12px;margin-bottom:6px;border-left:3px solid '+col+';background:'+col+'11;border-radius:8px;"><div style="flex:1;font-size:12px;color:var(--text);line-height:1.45;">'+esc(a.message)+'<div style="font-size:10.5px;color:var(--text-dim);margin-top:2px;">'+esc(a.created_at||'')+'</div></div><button class="btn btn-ghost btn-sm" style="font-size:11px;" data-action="rAlertAck:'+a.id+'">Acknowledge</button></div>';
+      return '<div class="iv-68b7a1a4"><div class="iv-efef693d">'+esc(a.message)+'<div class="iv-c9df0d4b">'+esc(a.created_at||'')+'</div></div><button class="btn btn-ghost btn-sm iv-11a50812" data-action="rAlertAck:'+a.id+'">Acknowledge</button></div>';
     }).join('');
   }catch(e){el.innerHTML='';}
 }
@@ -1894,13 +1894,13 @@ async function rAlertAck(id){
 // ═══════════════════════════════════════════════════════════════
 async function renderTumorBoard(){
   const el=document.getElementById('r-tb');if(!el)return;
-  el.innerHTML='<div style="font-size:11px;color:var(--text-muted);">Loading boards…</div>';
+  el.innerHTML='<div class="iv-7491483f">Loading boards…</div>';
   try{
     const r=await api('/tb/sessions?limit=8');
     const sessions=(r&&r.sessions)||[];
-    let h='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><div class="rt-title" style="margin:0;padding:0;border:none;">Scheduled Boards</div><button class="btn btn-primary btn-sm" data-action="tbNewSession">+ New Session</button></div>';
+    let h='<div class="iv-5c9f90eb"><div class="rt-title iv-6153157a">Scheduled Boards</div><button class="btn btn-primary btn-sm" data-action="tbNewSession">+ New Session</button></div>';
     if(!sessions.length){h+='<div class="empty-card">No tumor board sessions scheduled.</div>';}
-    h+=sessions.map(s=>'<div class="info-card" style="padding:10px 14px;margin-bottom:6px;"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;"><div><b>'+esc(s.title)+'</b><div style="font-size:11px;color:var(--text-dim);">'+esc(s.scheduledFor)+' · '+esc(s.location||'—')+' · '+Number(s.caseCount||0)+' case(s)'+(s.chair?' · '+esc(s.chair):'')+'</div></div><div style="display:flex;gap:6px;align-items:center;"><span class="badge" style="background:var(--surface2);color:var(--text-muted);">'+esc(s.status)+'</span>'+(s.status!=='closed'&&s.status!=='cancelled'?'<button class="btn btn-ghost btn-sm" data-action="tbAddCase:'+s.id+'">Add this patient</button>':'')+'<button class="btn btn-ghost btn-sm" data-action="tbOpen:'+s.id+'">Open</button></div></div><div id="tb-detail-'+s.id+'"></div></div>').join('');
+    h+=sessions.map(s=>'<div class="info-card iv-6cadac47"><div class="iv-768a9905"><div><b>'+esc(s.title)+'</b><div class="iv-aad60bd8">'+esc(s.scheduledFor)+' · '+esc(s.location||'—')+' · '+Number(s.caseCount||0)+' case(s)'+(s.chair?' · '+esc(s.chair):'')+'</div></div><div class="iv-25b52886"><span class="badge iv-d6f00561">'+esc(s.status)+'</span>'+(s.status!=='closed'&&s.status!=='cancelled'?'<button class="btn btn-ghost btn-sm" data-action="tbAddCase:'+s.id+'">Add this patient</button>':'')+'<button class="btn btn-ghost btn-sm" data-action="tbOpen:'+s.id+'">Open</button></div></div><div id="tb-detail-'+s.id+'"></div></div>').join('');
     el.innerHTML=h;
   }catch(e){el.innerHTML='<div class="empty-card">Could not load tumor boards: '+esc(e.message)+'</div>';}
 }
@@ -1917,16 +1917,16 @@ async function tbAddCase(id){
 }
 async function tbOpen(id){
   const box=document.getElementById('tb-detail-'+id);if(!box)return;
-  box.innerHTML='<div style="font-size:11px;color:var(--text-dim);">Loading cases…</div>';
+  box.innerHTML='<div class="iv-aad60bd8">Loading cases…</div>';
   try{
     const r=await api('/tb/sessions/'+id);
     const cases=(r&&r.cases)||[];
-    if(!cases.length){box.innerHTML='<div style="font-size:11px;color:var(--text-dim);margin-top:8px;">No cases on this session yet.</div>';return;}
-    box.innerHTML='<div style="margin-top:10px;border-top:1px solid var(--border);padding-top:8px;">'+cases.map(c=>{
+    if(!cases.length){box.innerHTML='<div class="iv-e7beaa55">No cases on this session yet.</div>';return;}
+    box.innerHTML='<div class="iv-3d00ed77">'+cases.map(c=>{
       const s=c.snapshot||{};
-      return '<div style="padding:8px 0;border-bottom:1px solid var(--border);"><div style="display:flex;justify-content:space-between;gap:8px;"><div style="font-size:12px;"><b>'+esc(s.name||c.mrn)+'</b> <span style="color:var(--text-dim);">MRN '+esc(c.mrn)+'</span><div style="font-size:11px;color:var(--text-dim);">'+esc(s.diag||'—')+(s.whoGrade?' · '+esc(s.whoGrade):'')+(s.recist?' · RECIST '+esc(s.recist):'')+'</div>'+(c.question?'<div style="font-size:11px;color:var(--orange);margin-top:2px;">Q: '+esc(c.question)+'</div>':'')+(c.decision?'<div style="font-size:11px;color:var(--green);margin-top:2px;">Decision: '+esc(c.decision)+'</div>':'')+'</div><div style="display:flex;gap:4px;align-items:flex-start;"><span class="badge" style="background:var(--surface2);color:var(--text-muted);">'+esc(c.status)+'</span>'+(c.status!=='decided'?'<button class="btn btn-primary btn-sm" data-action="tbDecide:'+c.id+'">Record decision</button>':'')+'</div></div></div>';
+      return '<div class="iv-43244ddc"><div class="iv-c7853059"><div class="iv-6cb285c6"><b>'+esc(s.name||c.mrn)+'</b> <span class="iv-73e7884c">MRN '+esc(c.mrn)+'</span><div class="iv-aad60bd8">'+esc(s.diag||'—')+(s.whoGrade?' · '+esc(s.whoGrade):'')+(s.recist?' · RECIST '+esc(s.recist):'')+'</div>'+(c.question?'<div class="iv-f82b50c9">Q: '+esc(c.question)+'</div>':'')+(c.decision?'<div class="iv-78216aa6">Decision: '+esc(c.decision)+'</div>':'')+'</div><div class="iv-813e5dc3"><span class="badge iv-d6f00561">'+esc(c.status)+'</span>'+(c.status!=='decided'?'<button class="btn btn-primary btn-sm" data-action="tbDecide:'+c.id+'">Record decision</button>':'')+'</div></div></div>';
     }).join('')+'</div>';
-  }catch(e){box.innerHTML='<div style="font-size:11px;color:var(--red);">'+esc(e.message)+'</div>';}
+  }catch(e){box.innerHTML='<div class="iv-c086e5f3">'+esc(e.message)+'</div>';}
 }
 async function tbDecide(caseId){
   const decision=await AppDialog.prompt('Board consensus decision','');
@@ -1943,9 +1943,9 @@ async function renderTimeline(){
     const r=await api('/care/timeline/'+encodeURIComponent(selectedMRN)+'?limit=60');
     const ev=(r&&r.events)||[];
     const col={clinical_audit:'var(--blue)',co_signature:'var(--orange)',alert:'var(--red)',chemo:'var(--green)',tumor_board:'var(--cyan)',caregiver:'var(--text-muted)'};
-    let h='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--text-muted);">Who did what, in order</div><span style="font-size:11px;color:var(--text-dim);">'+ev.length+' events</span></div>';
+    let h='<div class="iv-02617c92"><div class="iv-5159782d">Who did what, in order</div><span class="iv-aad60bd8">'+ev.length+' events</span></div>';
     if(!ev.length)h+='<div class="empty-card">No recorded events yet.</div>';
-    h+=ev.map(e=>'<div style="display:grid;grid-template-columns:132px 104px 1fr;gap:8px;padding:5px 0;border-bottom:1px solid var(--border);font-size:11.5px;align-items:start;"><span style="color:var(--text-dim);font-family:var(--mono);font-size:10.5px;">'+esc(String(e.at||'').replace('T',' ').slice(0,19))+'</span><span style="color:'+(col[e.source]||'var(--text-muted)')+';font-size:10.5px;">'+esc(e.source)+'</span><span><b>'+esc(e.action)+'</b>'+(e.detail?'<div style="color:var(--text-dim);font-size:10.5px;">'+esc(typeof e.detail==='string'?e.detail:JSON.stringify(e.detail)).slice(0,220)+'</div>':'')+'</span></div>').join('');
+    h+=ev.map(e=>'<div class="iv-e6984323"><span class="iv-7cc2cce2">'+esc(String(e.at||'').replace('T',' ').slice(0,19))+'</span><span class="iv-39eae815">'+esc(e.source)+'</span><span><b>'+esc(e.action)+'</b>'+(e.detail?'<div class="iv-3e7681ac">'+esc(typeof e.detail==='string'?e.detail:JSON.stringify(e.detail)).slice(0,220)+'</div>':'')+'</span></div>').join('');
     el.innerHTML=h;
   }catch(e){el.innerHTML='<div class="empty-card">Timeline unavailable: '+esc(e.message)+'</div>';}
 }
@@ -1958,11 +1958,11 @@ async function renderCaregiver(){
   try{
     const r=await api('/care/caregiver/'+encodeURIComponent(selectedMRN));
     const links=(r&&r.links)||[];
-    let h='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><span style="color:var(--text-muted);font-size:11.5px;">Scoped, revocable access to the care plan and results. Notes and imaging are never shared.</span><button class="btn btn-primary btn-sm" data-action="cgGrant">+ Grant access</button></div>';
-    if(!links.length)h+='<div style="font-size:11.5px;color:var(--text-dim);">No caregiver has been granted access.</div>';
-    h+=links.map(l=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);"><div><b>'+esc(l.name)+'</b>'+(l.relationship?' <span style="color:var(--text-dim);">('+esc(l.relationship)+')</span>':'')+'<div style="font-size:10.5px;color:var(--text-dim);">'+esc(l.scopes)+' · '+Number(l.accessCount||0)+' read(s)'+(l.lastAccessAt?' · last '+esc(String(l.lastAccessAt).slice(0,10)):'')+'</div></div><div style="display:flex;gap:6px;align-items:center;"><span class="badge" style="background:'+(l.status==='revoked'?'rgba(220,38,38,.12)':'rgba(5,150,105,.12)')+';color:'+(l.status==='revoked'?'var(--red)':'var(--green)')+';">'+esc(l.status)+'</span>'+(l.status==='active'?'<button class="btn btn-ghost btn-sm" data-action="cgRevoke:'+l.id+'">Revoke</button>':'')+'</div></div>').join('');
+    let h='<div class="iv-02617c92"><span class="iv-a7296f9d">Scoped, revocable access to the care plan and results. Notes and imaging are never shared.</span><button class="btn btn-primary btn-sm" data-action="cgGrant">+ Grant access</button></div>';
+    if(!links.length)h+='<div class="iv-038184cd">No caregiver has been granted access.</div>';
+    h+=links.map(l=>'<div class="iv-667e40cd"><div><b>'+esc(l.name)+'</b>'+(l.relationship?' <span class="iv-73e7884c">('+esc(l.relationship)+')</span>':'')+'<div class="iv-08ee97c2">'+esc(l.scopes)+' · '+Number(l.accessCount||0)+' read(s)'+(l.lastAccessAt?' · last '+esc(String(l.lastAccessAt).slice(0,10)):'')+'</div></div><div class="iv-25b52886"><span class="badge iv-f2da6712">'+esc(l.status)+'</span>'+(l.status==='active'?'<button class="btn btn-ghost btn-sm" data-action="cgRevoke:'+l.id+'">Revoke</button>':'')+'</div></div>').join('');
     el.innerHTML=h;
-  }catch(e){el.innerHTML='<div style="font-size:11.5px;color:var(--text-dim);">Caregiver access unavailable: '+esc(e.message)+'</div>';}
+  }catch(e){el.innerHTML='<div class="iv-038184cd">Caregiver access unavailable: '+esc(e.message)+'</div>';}
 }
 async function cgGrant(){
   const name=await AppDialog.prompt('Caregiver name','');
@@ -1986,7 +1986,7 @@ async function cgRevoke(id){
 // ═══════════════════════════════════════════════════════════════
 function renderBillingOps(){
   const el=document.getElementById('r-billing-ops');if(!el)return;
-  el.innerHTML='<div class="info-card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;"><div style="font-size:11.5px;color:var(--text-muted);">Export unpaid claims as an X12 837P file (005010X222A1). Claims without service lines are skipped and named.</div><button class="btn btn-primary btn-sm" data-action="export837p">Export 837P</button></div>';
+  el.innerHTML='<div class="info-card iv-260fb165"><div class="iv-93f7d3a8">Export unpaid claims as an X12 837P file (005010X222A1). Claims without service lines are skipped and named.</div><button class="btn btn-primary btn-sm" data-action="export837p">Export 837P</button></div>';
 }
 async function export837p(){
   try{

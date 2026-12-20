@@ -191,13 +191,13 @@ function _vxReportOverlay(title, docHtml, opts){
   ov.className = 'vx-report-overlay';
   ov.style.cssText = 'position:fixed;inset:0;z-index:10060;background:rgba(3,9,22,.74);display:flex;flex-direction:column;font-family:inherit;';
   ov.innerHTML =
-    '<div class="vx-rpt-bar" style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:#0d1526;border-bottom:1px solid #223052;flex:0 0 auto;">' +
-      '<strong style="color:#e8eefc;font-size:14px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + _e(title) + '</strong>' +
-      '<button data-r="print" style="padding:8px 14px;border-radius:9px;border:1px solid rgba(74,144,226,.45);background:rgba(74,144,226,.14);color:#9cc3f5;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;">🖨 Print / Save PDF</button>' +
-      '<button data-r="close" style="padding:8px 14px;border-radius:9px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#cdd7ea;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;">✕ Close</button>' +
+    '<div class="vx-rpt-bar iv-83a6299a">' +
+      '<strong class="iv-cc861916">' + _e(title) + '</strong>' +
+      '<button data-r="print" class="iv-ea3aaaed">🖨 Print / Save PDF</button>' +
+      '<button data-r="close" class="iv-8eabb0cc">✕ Close</button>' +
     '</div>' +
-    '<div style="flex:1;overflow:hidden;display:flex;">' +
-      '<iframe class="vx-rpt-frame" style="flex:1;border:0;background:#dfe4ec;" title="' + _e(title) + '"></iframe>' +
+    '<div class="iv-45ded2f9">' +
+      '<iframe class="vx-rpt-frame iv-bbe61f11" title="' + _e(title) + '"></iframe>' +
     '</div>';
   document.body.appendChild(ov);
   const frame = ov.querySelector('iframe');

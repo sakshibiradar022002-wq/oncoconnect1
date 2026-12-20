@@ -3,7 +3,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { db, writeAudit } from '../db/index.js';
-import { authenticate } from '../middleware/auth.js';
+import { authenticate, isAdmin } from '../middleware/auth.js';
 import { validate, asyncHandler } from '../middleware/validate.js';
 import { readFeatureFlags, setFeatureFlag, describeFeatureFlags } from '../feature-flags.js';
 
@@ -11,7 +11,7 @@ export const featureFlagsRouter = Router();
 featureFlagsRouter.use(authenticate);
 
 async function requireAdmin(req, res, next) {
-  if (req.auth.role === 'admin') return next();
+  if (isAdmin(req)) return next();
   const first = await db.prepare('SELECT id FROM users ORDER BY created_at ASC LIMIT 1').get();
   if (first && first.id === req.auth.subjectId) return next();
   res.status(403).json({ error: 'Admin access required' });

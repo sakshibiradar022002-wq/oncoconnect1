@@ -88,15 +88,15 @@ async function showSymptomAlerts(){
   const rows=laScan(patients,7);
 
   const body=rows.length
-    ?rows.map(r=>`<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:12.5px;">
-        <div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;">
+    ?rows.map(r=>`<div class="iv-f8b61977">
+        <div class="iv-efb30804">
           <b>${esc(r.name)}</b>
           <button class="btn btn-ghost btn-sm" data-action="elRemove:symptom-alert-modal;;openCalendarPatient:${escAttr(r.mrn)}">Open record</button>
         </div>
-        <div style="color:var(--text-dim);font-size:11px;font-family:var(--mono);">MRN ${esc(r.mrn)} · log ${esc(r.date)}</div>
-        ${r.alerts.map(a=>`<div style="color:${/Seizure|Fever|Low cognition/.test(a)?'var(--red)':'var(--orange)'};font-weight:600;margin-top:2px;">⚠ ${esc(a)}</div>`).join('')}
+        <div class="iv-1e1035d2">MRN ${esc(r.mrn)} · log ${esc(r.date)}</div>
+        ${r.alerts.map(a=>`<div class="${/Seizure|Fever|Low cognition/.test(a)?'iv-8473ff1c':'iv-d069a030'}">⚠ ${esc(a)}</div>`).join('')}
       </div>`).join('')
-    :'<div style="color:var(--text-dim);font-size:12px;padding:8px 0;">No flagged symptom logs in the last 7 days.</div>';
+    :'<div class="iv-ee390447">No flagged symptom logs in the last 7 days.</div>';
 
   const old=document.getElementById('symptom-alert-modal');
   if(old)old.remove();
@@ -106,16 +106,16 @@ async function showSymptomAlerts(){
   overlay.setAttribute('aria-modal','true');
   overlay.setAttribute('aria-labelledby','symptom-alert-title');
   overlay.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:10050;display:flex;align-items:center;justify-content:center;padding:16px;';
-  overlay.innerHTML=`<div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;max-width:600px;width:100%;max-height:88vh;overflow-y:auto;padding:20px;position:relative;box-shadow:0 20px 50px rgba(0,0,0,.45);">
-    <button data-action="elRemove:symptom-alert-modal" aria-label="Close symptom alerts" style="position:absolute;top:12px;right:12px;background:none;border:none;color:var(--text-dim);font-size:18px;cursor:pointer;">✕</button>
-    <div style="font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--blue);margin-bottom:4px;">🧠 Symptom-log alert · local</div>
-    <div id="symptom-alert-title" style="font-size:19px;font-weight:800;padding-right:28px;">Symptom log check</div>
-    <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${patients.length} patient(s) checked · last 7 days</div>
-    <div style="margin-top:10px;">${body}</div>
-    <div style="margin-top:14px;padding:8px 10px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);font-size:11px;color:var(--text-muted);">
+  overlay.innerHTML=`<div class="iv-0ee47d6c">
+    <button data-action="elRemove:symptom-alert-modal" aria-label="Close symptom alerts" class="iv-48e75afc">✕</button>
+    <div class="iv-35f64cc2">🧠 Symptom-log alert · local</div>
+    <div id="symptom-alert-title" class="iv-1334c2a4">Symptom log check</div>
+    <div class="iv-1f394abe">${patients.length} patient(s) checked · last 7 days</div>
+    <div class="iv-d2c171b1">${body}</div>
+    <div class="iv-6c748b0c">
       This is a rule-based check of the symptom logs saved in this app. It is not a diagnosis. Review the patient and contact them as needed.
     </div>
-    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">
+    <div class="iv-034fa1a6">
       <button class="btn btn-ghost btn-sm" data-action="elRemove:symptom-alert-modal">Close</button>
     </div>
   </div>`;

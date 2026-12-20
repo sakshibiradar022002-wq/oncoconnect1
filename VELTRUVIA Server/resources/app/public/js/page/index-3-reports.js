@@ -329,7 +329,7 @@ function printPatientSummary(){
     <!-- HEADER -->
     <div class="hdr">
       <div class="hdr-left">
-        <div style="display:flex;align-items:center;gap:10px;">
+        <div class="iv-b87ca324">
           <div class="logo-svg">${_SVG_LOGO}</div>
           <div>
             <h1>VELTRUVIA Doc</h1>
@@ -339,8 +339,8 @@ function printPatientSummary(){
         </div>
       </div>
       <div class="hdr-right">
-        <div style="display:flex;align-items:center;gap:10px;justify-content:flex-end;">
-          <div style="text-align:right;">
+        <div class="iv-f10ab6f2">
+          <div class="iv-54c2afb7">
             <div class="inst">${esc(docInst)}</div>
             <div class="inst">${esc(docSpec)} Department</div>
             <div class="report-id">${reportId}</div>
@@ -363,7 +363,7 @@ function printPatientSummary(){
     <!-- PATIENT IDENTITY BANNER -->
     <div class="pat-banner">
       <div class="field"><span class="lbl">Patient Name</span><span class="val big">${esc(p.name)}</span></div>
-      <div class="field"><span class="lbl">MRN</span><span class="val" style="font-family:monospace;">${p.mrn}</span></div>
+      <div class="field"><span class="lbl">MRN</span><span class="val iv-72126da2">${p.mrn}</span></div>
       <div class="field"><span class="lbl">DOB</span><span class="val">${p.dob||'—'}</span></div>
       <div class="field"><span class="lbl">Age</span><span class="val">${p.age||'—'} yrs</span></div>
       <div class="field"><span class="lbl">Gender</span><span class="val">${p.gender||'—'}</span></div>
@@ -378,8 +378,8 @@ function printPatientSummary(){
         <th>Patient</th><th>MRN</th><th>DOB</th><th>Age</th><th>Gender</th><th>Blood</th><th>Phase</th><th>Status</th>
       </tr></thead>
       <tbody><tr>
-        <td style="font-weight:700;">${esc(p.name)}</td>
-        <td style="font-family:monospace;font-weight:600;">${p.mrn}</td>
+        <td class="iv-e3ec02ac">${esc(p.name)}</td>
+        <td class="iv-cbcb074f">${p.mrn}</td>
         <td>${p.dob||'—'}</td>
         <td>${p.age||'—'}</td>
         <td>${p.gender||'—'}</td>
@@ -390,14 +390,14 @@ function printPatientSummary(){
     </table>
     
     <!-- ALLERGIES -->
-    ${al.length?`<div class="allergy-box"><div style="font-size:9px;font-weight:800;color:#dc2626;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">⚠ ALLERGIES</div>${al.map(a=>{const n=typeof a==='string'?a:a.name;const s=typeof a==='string'?'':a.severity||'Unknown';return `<span class="tag tag-red">${esc(n)} — ${s}</span>`}).join(' ')}</div>`:''}
+    ${al.length?`<div class="allergy-box"><div class="iv-c062004b">⚠ ALLERGIES</div>${al.map(a=>{const n=typeof a==='string'?a:a.name;const s=typeof a==='string'?'':a.severity||'Unknown';return `<span class="tag tag-red">${esc(n)} — ${s}</span>`}).join(' ')}</div>`:''}
     
     <!-- COMORBIDITIES -->
-    ${comor.length?`<div style="background:#fffbeb;border:1px solid #fed7aa;border-left:4px solid #d97706;border-radius:4px;padding:7px 10px;margin-bottom:10px;"><div style="font-size:9px;font-weight:800;color:#d97706;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">⚕ COMORBIDITIES</div>${comor.map(c=>`<span class="tag tag-orange">${esc(c)}</span>`).join(' ')}</div>`:''}
+    ${comor.length?`<div class="iv-db8a7035"><div class="iv-10bf9d1d">⚕ COMORBIDITIES</div>${comor.map(c=>`<span class="tag tag-orange">${esc(c)}</span>`).join(' ')}</div>`:''}
     
     <!-- ADDITIONAL DEMOGRAPHICS -->
-    ${(p.occupation||p.ethnicity||p.religion||p.insurance)?`<div style="margin-bottom:10px;">
-      <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#6b7280;margin-bottom:4px;">Additional Demographics</div>
+    ${(p.occupation||p.ethnicity||p.religion||p.insurance)?`<div class="iv-761d3add">
+      <div class="iv-14711641">Additional Demographics</div>
       <div class="g3">
         ${p.occupation?`<div class="field-row"><span class="field-key">Occupation</span><span class="field-val">${esc(p.occupation)}</span></div>`:''}
         ${p.ethnicity?`<div class="field-row"><span class="field-key">Ethnicity</span><span class="field-val">${esc(p.ethnicity)}</span></div>`:''}
@@ -416,8 +416,8 @@ function printPatientSummary(){
       <div class="sec-title"><span class="icon">🔬</span> Diagnosis</div>
       <div class="g2">
         <div>
-          <div class="field-row"><span class="field-key">Primary Diagnosis</span><span class="field-val" style="font-weight:700;">${esc(p.diag||'—')}</span></div>
-          <div class="field-row"><span class="field-key">ICD-10 Code</span><span class="field-val" style="font-family:monospace;font-weight:600;">${p.icd10||'—'}</span></div>
+          <div class="field-row"><span class="field-key">Primary Diagnosis</span><span class="field-val iv-e3ec02ac">${esc(p.diag||'—')}</span></div>
+          <div class="field-row"><span class="field-key">ICD-10 Code</span><span class="field-val iv-cbcb074f">${p.icd10||'—'}</span></div>
           <div class="field-row"><span class="field-key">WHO Grade</span><span class="field-val">${p.whoGrade||'—'}</span></div>
           <div class="field-row"><span class="field-key">Primary Site</span><span class="field-val">${p.primarySite||'—'}</span></div>
           <div class="field-row"><span class="field-key">Laterality</span><span class="field-val">${p.laterality||'—'}</span></div>
@@ -444,20 +444,20 @@ function printPatientSummary(){
       <table class="matrix-table">
         <thead><tr><th>Marker</th><th>Result</th><th>Significance</th></tr></thead>
         <tbody>
-          ${p.idh1?`<tr><td style="font-weight:600;">IDH1</td><td><span class="tag ${p.idh1.includes('Mutant')?'tag-purple':p.idh1.includes('Wild')?'tag-green':'tag-gray'}">${esc(p.idh1)}</span></td><td style="font-size:9px;color:#6b7280;">${p.idh1.includes('Mutant')?'Favourable prognosis':'Standard'}</td></tr>`:''}
-          ${p.mgmt?`<tr><td style="font-weight:600;">MGMT</td><td><span class="tag ${p.mgmt==='Methylated'?'tag-green':'tag-gray'}">${esc(p.mgmt)}</span></td><td style="font-size:9px;color:#6b7280;">${p.mgmt==='Methylated'?'TMZ responsive':'Variable response'}</td></tr>`:''}
-          ${p.codeletion?`<tr><td style="font-weight:600;">1p/19q</td><td><span class="tag tag-blue">${esc(p.codeletion)}</span></td><td style="font-size:9px;color:#6b7280;">${p.codeletion.includes('Co-deleted')?'Oligodendroglioma marker':'No co-deletion'}</td></tr>`:''}
-          ${p.tert?`<tr><td style="font-weight:600;">TERT</td><td><span class="tag tag-blue">${esc(p.tert)}</span></td><td style="font-size:9px;color:#6b7280;">Telomerase activity</td></tr>`:''}
-          ${p.atrx?`<tr><td style="font-weight:600;">ATRX</td><td><span class="tag tag-blue">${esc(p.atrx)}</span></td><td style="font-size:9px;color:#6b7280;">ALT pathway</td></tr>`:''}
-          ${p.egfrmol?`<tr><td style="font-weight:600;">EGFR</td><td><span class="tag tag-blue">${esc(p.egfrmol)}</span></td><td style="font-size:9px;color:#6b7280;">Targetable mutation</td></tr>`:''}
-          ${p.braf?`<tr><td style="font-weight:600;">BRAF V600E</td><td><span class="tag tag-blue">${esc(p.braf)}</span></td><td style="font-size:9px;color:#6b7280;">Targetable mutation</td></tr>`:''}
-          ${p.p53?`<tr><td style="font-weight:600;">p53</td><td><span class="tag tag-blue">${esc(p.p53)}</span></td><td style="font-size:9px;color:#6b7280;">Tumour suppressor</td></tr>`:''}
-          ${p.pten?`<tr><td style="font-weight:600;">PTEN</td><td><span class="tag tag-blue">${esc(p.pten)}</span></td><td style="font-size:9px;color:#6b7280;">PI3K pathway</td></tr>`:''}
-          ${p.h3k27m?`<tr><td style="font-weight:600;">H3K27M</td><td><span class="tag tag-blue">${esc(p.h3k27m)}</span></td><td style="font-size:9px;color:#6b7280;">Diffuse midline glioma</td></tr>`:''}
-          ${p.ki67?`<tr><td style="font-weight:600;">Ki-67</td><td style="font-family:monospace;font-weight:700;">${esc(p.ki67)}%</td><td style="font-size:9px;color:#6b7280;">Proliferation index</td></tr>`:''}
-          ${p.pdl1?`<tr><td style="font-weight:600;">PD-L1</td><td style="font-family:monospace;font-weight:700;">${esc(p.pdl1)}%</td><td style="font-size:9px;color:#6b7280;">Immunotherapy predictor</td></tr>`:''}
-          ${p.tmb?`<tr><td style="font-weight:600;">TMB</td><td style="font-family:monospace;font-weight:700;">${esc(p.tmb)}</td><td style="font-size:9px;color:#6b7280;">Mutational burden</td></tr>`:''}
-          ${p.msi?`<tr><td style="font-weight:600;">MSI</td><td><span class="tag tag-blue">${esc(p.msi)}</span></td><td style="font-size:9px;color:#6b7280;">Microsatellite stability</td></tr>`:''}
+          ${p.idh1?`<tr><td class="iv-eed0f8fb">IDH1</td><td><span class="tag ${p.idh1.includes('Mutant')?'tag-purple':p.idh1.includes('Wild')?'tag-green':'tag-gray'}">${esc(p.idh1)}</span></td><td class="iv-ea6ef1de">${p.idh1.includes('Mutant')?'Favourable prognosis':'Standard'}</td></tr>`:''}
+          ${p.mgmt?`<tr><td class="iv-eed0f8fb">MGMT</td><td><span class="tag ${p.mgmt==='Methylated'?'tag-green':'tag-gray'}">${esc(p.mgmt)}</span></td><td class="iv-ea6ef1de">${p.mgmt==='Methylated'?'TMZ responsive':'Variable response'}</td></tr>`:''}
+          ${p.codeletion?`<tr><td class="iv-eed0f8fb">1p/19q</td><td><span class="tag tag-blue">${esc(p.codeletion)}</span></td><td class="iv-ea6ef1de">${p.codeletion.includes('Co-deleted')?'Oligodendroglioma marker':'No co-deletion'}</td></tr>`:''}
+          ${p.tert?`<tr><td class="iv-eed0f8fb">TERT</td><td><span class="tag tag-blue">${esc(p.tert)}</span></td><td class="iv-ea6ef1de">Telomerase activity</td></tr>`:''}
+          ${p.atrx?`<tr><td class="iv-eed0f8fb">ATRX</td><td><span class="tag tag-blue">${esc(p.atrx)}</span></td><td class="iv-ea6ef1de">ALT pathway</td></tr>`:''}
+          ${p.egfrmol?`<tr><td class="iv-eed0f8fb">EGFR</td><td><span class="tag tag-blue">${esc(p.egfrmol)}</span></td><td class="iv-ea6ef1de">Targetable mutation</td></tr>`:''}
+          ${p.braf?`<tr><td class="iv-eed0f8fb">BRAF V600E</td><td><span class="tag tag-blue">${esc(p.braf)}</span></td><td class="iv-ea6ef1de">Targetable mutation</td></tr>`:''}
+          ${p.p53?`<tr><td class="iv-eed0f8fb">p53</td><td><span class="tag tag-blue">${esc(p.p53)}</span></td><td class="iv-ea6ef1de">Tumour suppressor</td></tr>`:''}
+          ${p.pten?`<tr><td class="iv-eed0f8fb">PTEN</td><td><span class="tag tag-blue">${esc(p.pten)}</span></td><td class="iv-ea6ef1de">PI3K pathway</td></tr>`:''}
+          ${p.h3k27m?`<tr><td class="iv-eed0f8fb">H3K27M</td><td><span class="tag tag-blue">${esc(p.h3k27m)}</span></td><td class="iv-ea6ef1de">Diffuse midline glioma</td></tr>`:''}
+          ${p.ki67?`<tr><td class="iv-eed0f8fb">Ki-67</td><td class="iv-27525f2f">${esc(p.ki67)}%</td><td class="iv-ea6ef1de">Proliferation index</td></tr>`:''}
+          ${p.pdl1?`<tr><td class="iv-eed0f8fb">PD-L1</td><td class="iv-27525f2f">${esc(p.pdl1)}%</td><td class="iv-ea6ef1de">Immunotherapy predictor</td></tr>`:''}
+          ${p.tmb?`<tr><td class="iv-eed0f8fb">TMB</td><td class="iv-27525f2f">${esc(p.tmb)}</td><td class="iv-ea6ef1de">Mutational burden</td></tr>`:''}
+          ${p.msi?`<tr><td class="iv-eed0f8fb">MSI</td><td><span class="tag tag-blue">${esc(p.msi)}</span></td><td class="iv-ea6ef1de">Microsatellite stability</td></tr>`:''}
         </tbody>
       </table>
     </div>`:''}
@@ -470,27 +470,27 @@ function printPatientSummary(){
     <div class="sec">
       <div class="sec-title"><span class="icon">📊</span> Vital Signs & Performance Metrics</div>
       <div class="g3">
-        <div class="field-row"><span class="field-key">Blood Pressure</span><span class="field-val" style="font-weight:700;">${p.bp_sys||'120'}/${p.bp_dia||'80'} mmHg</span></div>
+        <div class="field-row"><span class="field-key">Blood Pressure</span><span class="field-val iv-e3ec02ac">${p.bp_sys||'120'}/${p.bp_dia||'80'} mmHg</span></div>
         <div class="field-row"><span class="field-key">Heart Rate</span><span class="field-val">${p.hr||'72'} bpm (${p.rhythm||'Regular'})</span></div>
         <div class="field-row"><span class="field-key">SpO₂</span><span class="field-val">${p.spo2?`${p.spo2}%`:'—'}</span></div>
         <div class="field-row"><span class="field-key">Temperature</span><span class="field-val">${p.temp?`${p.temp}°C`:'—'}</span></div>
         <div class="field-row"><span class="field-key">Respiratory Rate</span><span class="field-val">${p.rr?`${p.rr}/min`:'—'}</span></div>
         <div class="field-row"><span class="field-key">Weight</span><span class="field-val">${p.weight?`${p.weight} kg`:'—'}</span></div>
         <div class="field-row"><span class="field-key">Height</span><span class="field-val">${p.height?`${p.height} cm`:'—'}</span></div>
-        <div class="field-row"><span class="field-key">BMI</span><span class="field-val" style="font-weight:700;">${p.bmi||'—'}</span></div>
+        <div class="field-row"><span class="field-key">BMI</span><span class="field-val iv-e3ec02ac">${p.bmi||'—'}</span></div>
         <div class="field-row"><span class="field-key">BSA</span><span class="field-val">${p.bsa?`${p.bsa} m²`:'—'}</span></div>
         <div class="field-row"><span class="field-key">eGFR</span><span class="field-val">${p.egfr?`${p.egfr} mL/min`:'—'}</span></div>
         <div class="field-row"><span class="field-key">Creatinine</span><span class="field-val">${p.creat?`${p.creat} mg/dL`:'—'}</span></div>
       </div>
-      <div class="g3" style="margin-top:8px;border-top:1px solid #f1f5f9;padding-top:8px;">
-        <div class="field-row"><span class="field-key">ECOG PS</span><span class="field-val" style="font-weight:700;">${p.ecog||'—'}</span></div>
+      <div class="g3 iv-06a3e0a6">
+        <div class="field-row"><span class="field-key">ECOG PS</span><span class="field-val iv-e3ec02ac">${p.ecog||'—'}</span></div>
         <div class="field-row"><span class="field-key">KPS</span><span class="field-val">${p.kps?`${p.kps} / 100`:'—'}</span></div>
         <div class="field-row"><span class="field-key">GCS</span><span class="field-val">${p.gcs||'—'}</span></div>
         <div class="field-row"><span class="field-key">mRS</span><span class="field-val">${p.mrs||'—'}</span></div>
         <div class="field-row"><span class="field-key">Barthel Index</span><span class="field-val">${p.barthel||'—'}</span></div>
         <div class="field-row"><span class="field-key">MMSE</span><span class="field-val">${p.mmse||'—'}</span></div>
       </div>
-      ${(p.motorR||p.motorL||p.speech||p.visual||p.cranial)?`<div class="g2" style="margin-top:8px;border-top:1px solid #f1f5f9;padding-top:8px;">
+      ${(p.motorR||p.motorL||p.speech||p.visual||p.cranial)?`<div class="g2 iv-06a3e0a6">
         ${p.motorR?`<div class="field-row"><span class="field-key">Motor (R)</span><span class="field-val">${esc(p.motorR)}</span></div>`:''}
         ${p.motorL?`<div class="field-row"><span class="field-key">Motor (L)</span><span class="field-val">${esc(p.motorL)}</span></div>`:''}
         ${p.speech?`<div class="field-row"><span class="field-key">Speech</span><span class="field-val">${esc(p.speech)}</span></div>`:''}
@@ -503,7 +503,7 @@ function printPatientSummary(){
     ${labs.length?`<div class="sec">
       <div class="sec-title"><span class="icon">🧪</span> Laboratory Results</div>
       <table><thead><tr><th>Date</th><th>Test</th><th>Value</th><th>Ref Range</th><th>Status</th></tr></thead><tbody>
-      ${labs.map(l=>{const sc=l.status==='Critical'?'tag-red':l.status==='High'?'tag-orange':l.status==='Low'?'tag-blue':l.status==='Normal'?'tag-green':'';return `<tr><td style="white-space:nowrap;">${l.date||'—'}</td><td style="font-weight:600;">${esc(l.test||l.name||'—')}</td><td style="font-family:monospace;font-weight:700;">${esc(l.value)} ${l.status==='High'?'↑':l.status==='Low'?'↓':''}</td><td style="font-size:9px;">${esc(l.refRange||l.ref||'—')}</td><td><span class="tag ${sc}">${l.status||'—'}</span></td></tr>`}).join('')}
+      ${labs.map(l=>{const sc=l.status==='Critical'?'tag-red':l.status==='High'?'tag-orange':l.status==='Low'?'tag-blue':l.status==='Normal'?'tag-green':'';return `<tr><td class="iv-86abdab9">${l.date||'—'}</td><td class="iv-eed0f8fb">${esc(l.test||l.name||'—')}</td><td class="iv-27525f2f">${esc(l.value)} ${l.status==='High'?'↑':l.status==='Low'?'↓':''}</td><td class="iv-fb2957a3">${esc(l.refRange||l.ref||'—')}</td><td><span class="tag ${sc}">${l.status||'—'}</span></td></tr>`}).join('')}
       </tbody></table>
     </div>`:''}
     `:''}
@@ -512,9 +512,9 @@ function printPatientSummary(){
     <div class="sec">
       <div class="sec-title"><span class="icon">💊</span> Prescriptions</div>
       ${am.length?`<table><thead><tr><th>Drug</th><th>Dose</th><th>Route</th><th>Frequency</th><th>Indication</th><th>Status</th></tr></thead><tbody>
-      ${am.map(m=>`<tr><td style="font-weight:700;">${esc(m.name)}</td><td style="font-family:monospace;">${esc(m.dose)}</td><td>${m.route||'PO'}</td><td>${m.freq||'OD'}</td><td style="font-size:9px;">${esc(m.indication||'—')}</td><td><span class="tag tag-green">${m.status}</span></td></tr>`).join('')}
-      </tbody></table>`:'<div style="padding:8px;color:#6b7280;font-style:italic;font-size:10px;">No active prescriptions.</div>'}
-      ${allMeds.filter(m=>m.status!=='Active').length?`<div style="margin-top:6px;font-size:9px;color:#94a3b8;">${allMeds.filter(m=>m.status==='On Hold').length} on hold · ${allMeds.filter(m=>m.status==='Discontinued').length} discontinued</div>`:''}
+      ${am.map(m=>`<tr><td class="iv-e3ec02ac">${esc(m.name)}</td><td class="iv-72126da2">${esc(m.dose)}</td><td>${m.route||'PO'}</td><td>${m.freq||'OD'}</td><td class="iv-fb2957a3">${esc(m.indication||'—')}</td><td><span class="tag tag-green">${m.status}</span></td></tr>`).join('')}
+      </tbody></table>`:'<div class="iv-61463b03">No active prescriptions.</div>'}
+      ${allMeds.filter(m=>m.status!=='Active').length?`<div class="iv-ccedc541">${allMeds.filter(m=>m.status==='On Hold').length} on hold · ${allMeds.filter(m=>m.status==='Discontinued').length} discontinued</div>`:''}
     </div>`:''}
     
     ${showTx?`
@@ -522,9 +522,9 @@ function printPatientSummary(){
       <div class="sec-title"><span class="icon">⚡</span> Treatment Plan</div>
       <div class="g2">
         <div>
-          <div class="field-row"><span class="field-key">Technique</span><span class="field-val" style="font-weight:700;">${p.txTechnique}</span></div>
+          <div class="field-row"><span class="field-key">Technique</span><span class="field-val iv-e3ec02ac">${p.txTechnique}</span></div>
           <div class="field-row"><span class="field-key">Device</span><span class="field-val">${p.txDevice||'—'}</span></div>
-          <div class="field-row"><span class="field-key">Dose</span><span class="field-val" style="font-weight:700;">${p.txDose||'—'} Gy / ${p.txFractions||'—'} fx</span></div>
+          <div class="field-row"><span class="field-key">Dose</span><span class="field-val iv-e3ec02ac">${p.txDose||'—'} Gy / ${p.txFractions||'—'} fx</span></div>
           <div class="field-row"><span class="field-key">Dose/Fx</span><span class="field-val">${p.txDose&&p.txFractions?(p.txDose/p.txFractions).toFixed(1):'—'} Gy</span></div>
         </div>
         <div>
@@ -535,13 +535,13 @@ function printPatientSummary(){
           <div class="field-row"><span class="field-key">Regimen Status</span><span class="field-val"><span class="tag ${p.txRegimenStatus==='Completed'?'tag-green':p.txRegimenStatus==='Ongoing'?'tag-blue':'tag-orange'}">${p.txRegimenStatus||'Planned'}</span></span></div>
         </div>
       </div>
-      ${p.txCycleCurrent&&p.txCycleTotal?`<div style="margin-top:8px;background:#f1f5f9;border-radius:4px;padding:8px 12px;"><div style="font-size:8px;color:#6b7280;margin-bottom:4px;">CYCLE PROGRESS</div><div style="font-size:14px;font-weight:800;color:#1a56db;">Cycle ${p.txCycleCurrent} of ${p.txCycleTotal} <span style="font-size:11px;">(${Math.round(p.txCycleCurrent/p.txCycleTotal*100)}%)</span></div></div>`:''}
+      ${p.txCycleCurrent&&p.txCycleTotal?`<div class="iv-5a85e0ba"><div class="iv-4f87891d">CYCLE PROGRESS</div><div class="iv-33c84139">Cycle ${p.txCycleCurrent} of ${p.txCycleTotal} <span class="iv-11a50812">(${Math.round(p.txCycleCurrent/p.txCycleTotal*100)}%)</span></div></div>`:''}
     </div>`:''}
     
     ${txEntries.length?`<div class="sec">
       <div class="sec-title"><span class="icon">📋</span> Treatment Log</div>
       <table><thead><tr><th>Date</th><th>Type</th><th>Drug / Intervention</th><th>Notes</th></tr></thead><tbody>
-      ${txEntries.map(e=>`<tr><td style="white-space:nowrap;">${e.date||'—'}</td><td><span class="tag tag-blue">${esc(e.type)}</span></td><td style="font-weight:600;">${esc(e.drug)}</td><td style="font-size:9px;">${esc(e.notes||'—')}</td></tr>`).join('')}
+      ${txEntries.map(e=>`<tr><td class="iv-86abdab9">${e.date||'—'}</td><td><span class="tag tag-blue">${esc(e.type)}</span></td><td class="iv-eed0f8fb">${esc(e.drug)}</td><td class="iv-fb2957a3">${esc(e.notes||'—')}</td></tr>`).join('')}
       </tbody></table>
     </div>`:''}
     `:''}
@@ -553,7 +553,7 @@ function printPatientSummary(){
     ${appts.length?`<div class="sec">
       <div class="sec-title"><span class="icon">🗓</span> Appointments</div>
       <table><thead><tr><th>Date</th><th>Time</th><th>Type</th><th>Notes</th><th>Status</th></tr></thead><tbody>
-      ${appts.sort((a,b)=>new Date(a.date)-new Date(b.date)).map(a=>{const sc=a.status==='Confirmed'?'tag-green':a.status==='Requested'?'tag-orange':a.status==='Declined'?'tag-red':'tag-blue';return `<tr><td style="font-weight:600;">${a.date||'—'}</td><td>${a.time||'—'}</td><td>${esc(a.type||'—')}</td><td style="font-size:9px;">${esc(a.notes||'—')}</td><td><span class="tag ${sc}">${a.status}</span></td></tr>`}).join('')}
+      ${appts.sort((a,b)=>new Date(a.date)-new Date(b.date)).map(a=>{const sc=a.status==='Confirmed'?'tag-green':a.status==='Requested'?'tag-orange':a.status==='Declined'?'tag-red':'tag-blue';return `<tr><td class="iv-eed0f8fb">${a.date||'—'}</td><td>${a.time||'—'}</td><td>${esc(a.type||'—')}</td><td class="iv-fb2957a3">${esc(a.notes||'—')}</td><td><span class="tag ${sc}">${a.status}</span></td></tr>`}).join('')}
       </tbody></table>
     </div>`:''}
     `:''}
@@ -561,15 +561,15 @@ function printPatientSummary(){
     ${showMDT?`
     ${mdt.length?`<div class="sec">
       <div class="sec-title"><span class="icon">📋</span> Tumor Board / MDT Notes</div>
-      ${mdt.map(n=>`<div style="border:1px solid #e2e8f0;border-radius:5px;padding:10px 12px;margin-bottom:8px;background:#fafcff;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      ${mdt.map(n=>`<div class="iv-566aac1c">
+        <div class="iv-02617c92">
           <span class="tag tag-blue">${esc(n.type||'MDT')}</span>
-          <span style="font-size:10px;color:#6b7280;">${esc(n.date)}${n.venue?' · '+esc(n.venue):''}</span>
+          <span class="iv-67539b68">${esc(n.date)}${n.venue?' · '+esc(n.venue):''}</span>
         </div>
-        ${n.chair?`<div style="font-size:9px;color:#6b7280;">Chair: ${esc(n.chair)}${n.attendees?' · Attendees: '+esc(n.attendees):''}</div>`:''}
-        ${n.presentation?`<div style="margin-top:4px;font-size:10px;"><b>Presentation:</b> ${esc(n.presentation)}</div>`:''}
-        ${n.recommendation?`<div style="margin-top:4px;font-size:10px;"><b>Recommendation:</b> ${esc(n.recommendation)}</div>`:''}
-        ${n.actions?`<div style="margin-top:3px;font-size:9.5px;color:#6b7280;"><b>Actions:</b> ${esc(n.actions)}</div>`:''}
+        ${n.chair?`<div class="iv-ea6ef1de">Chair: ${esc(n.chair)}${n.attendees?' · Attendees: '+esc(n.attendees):''}</div>`:''}
+        ${n.presentation?`<div class="iv-d7495eed"><b>Presentation:</b> ${esc(n.presentation)}</div>`:''}
+        ${n.recommendation?`<div class="iv-d7495eed"><b>Recommendation:</b> ${esc(n.recommendation)}</div>`:''}
+        ${n.actions?`<div class="iv-d980067e"><b>Actions:</b> ${esc(n.actions)}</div>`:''}
       </div>`).join('')}
     </div>`:''}
     `:''}
@@ -578,15 +578,15 @@ function printPatientSummary(){
     ${img.length?`<div class="sec">
       <div class="sec-title"><span class="icon">🖼</span> Imaging Timeline</div>
       <!-- Timeline Summary Bar -->
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
-        <span style="font-size:8px;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:3px;padding:2px 6px;color:#6b7280;">${img.length} scan${img.length!==1?'s':''}</span>
+      <div class="iv-9b96ce56">
+        <span class="iv-0b8189d3">${img.length} scan${img.length!==1?'s':''}</span>
         ${img.filter(r=>r.compare).map(r=>{const cs={'Stable':'tag-green','Decreased enhancement':'tag-green','Increased enhancement':'tag-red','New lesion':'tag-red','Pseudo-progression likely':'tag-orange','Radiation necrosis likely':'tag-orange'};return `<span class="tag ${cs[r.compare]||'tag-gray'}">${r.date}: ${r.compare}</span>`;}).join('')}
       </div>
       <!-- Visual Timeline -->
       <div class="timeline-wrap">
         <div class="timeline-line"></div>
         ${img.sort((a,b)=>new Date(a.date)-new Date(b.date)).map(r=>{const compColors={'Stable':'stable','Decreased enhancement':'remission','Increased enhancement':'progression','New lesion':'new-lesion','Pseudo-progression likely':'pseudo','Radiation necrosis likely':'pseudo'};const tc=compColors[r.compare]||'';const compTagColors={'Stable':'tag-green','Decreased enhancement':'tag-green','Increased enhancement':'tag-red','New lesion':'tag-red','Pseudo-progression likely':'tag-orange','Radiation necrosis likely':'tag-orange'};return `<div class="timeline-item ${tc}">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div class="iv-13313b1a">
             <span class="timeline-date">${esc(r.date)}</span>
             <span class="tag tag-purple">${esc(r.modality)}</span>
           </div>
@@ -597,8 +597,8 @@ function printPatientSummary(){
             ${r.dwi?`<div><b>DWI:</b> ${esc(r.dwi)}</div>`:''}
             ${r.mass?`<div><b>Mass Effect:</b> ${esc(r.mass)}</div>`:''}
           </div>
-          ${r.compare?`<div style="margin-top:4px;"><b>Comparison:</b> <span class="tag ${compTagColors[r.compare]||'tag-gray'}">${esc(r.compare)}</span></div>`:''}
-          ${r.impression?`<div style="margin-top:3px;font-weight:700;font-size:10.5px;color:#1a1a1a;">${esc(r.impression)}</div>`:''}
+          ${r.compare?`<div class="iv-96ad6099"><b>Comparison:</b> <span class="tag ${compTagColors[r.compare]||'tag-gray'}">${esc(r.compare)}</span></div>`:''}
+          ${r.impression?`<div class="iv-51449f8d">${esc(r.impression)}</div>`:''}
         </div>`}).join('')}
       </div>
     </div>`:''}
@@ -609,12 +609,12 @@ function printPatientSummary(){
       <div class="sec-title"><span class="icon">📋</span> Recent Health Logs</div>
       <table><thead><tr><th>Date</th><th>Cognitive</th><th>Headache</th><th>Fatigue</th><th>Mood</th><th>Vitals</th></tr></thead><tbody>
       ${logs.map(log=>`<tr>
-        <td style="font-weight:600;">${log.date||'—'}</td>
+        <td class="iv-eed0f8fb">${log.date||'—'}</td>
         <td>${log.cognitive||'—'}/10</td>
         <td style="${(log.headache||0)>7?'color:#dc2626;font-weight:700;':''}">${log.headache||'—'}/10</td>
         <td>${log.fatigue||'—'}/10</td>
         <td>${log.mood||'—'}/10</td>
-        <td style="font-size:9px;">${log.temp?log.temp+'°C ':''}${log.bp||''}${log.weight?' '+log.weight+'kg':''}</td>
+        <td class="iv-fb2957a3">${log.temp?log.temp+'°C ':''}${log.bp||''}${log.weight?' '+log.weight+'kg':''}</td>
       </tr>`).join('')}
       </tbody></table>
     </div>`:''}
@@ -623,25 +623,25 @@ function printPatientSummary(){
     ${showNotes?`
     ${p.clinNotes?`<div class="sec">
       <div class="sec-title"><span class="icon">📝</span> Clinical Notes</div>
-      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:4px;padding:10px 12px;font-size:10.5px;line-height:1.7;white-space:pre-wrap;">${esc(p.clinNotes)}</div>
+      <div class="iv-6149cae3">${esc(p.clinNotes)}</div>
     </div>`:''}
     `:''}
     
     <!-- SIGNATURES -->
-    <div style="margin-top:20px;">
-      <div style="display:flex;gap:40px;">
-        <div style="flex:1;">
-          <div style="border-top:1px solid #1a1a1a;margin-top:40px;padding-top:6px;text-align:center;">
-            <div style="font-size:10px;font-weight:600;color:#1a1a1a;">Dr. ${esc(docName)}</div>
-            <div style="font-size:8px;color:#6b7280;">${esc(docSpec)} · ${esc(docInst)}</div>
-            <div style="font-size:8px;color:#94a3b8;margin-top:2px;">Signature & Stamp</div>
+    <div class="iv-a26bda7d">
+      <div class="iv-5175bd5b">
+        <div class="iv-97445a8d">
+          <div class="iv-03653b2f">
+            <div class="iv-20108f5c">Dr. ${esc(docName)}</div>
+            <div class="iv-53b2c910">${esc(docSpec)} · ${esc(docInst)}</div>
+            <div class="iv-5b0f2d2f">Signature & Stamp</div>
           </div>
         </div>
-        <div style="flex:1;">
-          <div style="border-top:1px solid #1a1a1a;margin-top:40px;padding-top:6px;text-align:center;">
-            <div style="font-size:10px;font-weight:600;color:#1a1a1a;">Consultant Physician</div>
-            <div style="font-size:8px;color:#6b7280;">Reg. No: _______________</div>
-            <div style="font-size:8px;color:#94a3b8;margin-top:2px;">Signature & Stamp</div>
+        <div class="iv-97445a8d">
+          <div class="iv-03653b2f">
+            <div class="iv-20108f5c">Consultant Physician</div>
+            <div class="iv-53b2c910">Reg. No: _______________</div>
+            <div class="iv-5b0f2d2f">Signature & Stamp</div>
           </div>
         </div>
       </div>
@@ -689,7 +689,7 @@ function downloadPrescription(){
     
     <div class="hdr">
       <div class="hdr-left">
-        <div style="display:flex;align-items:center;gap:10px;">
+        <div class="iv-b87ca324">
           <div class="logo-svg">${_SVG_LOGO}</div>
           <div>
             <h1>℞ Prescription Order</h1>
@@ -699,8 +699,8 @@ function downloadPrescription(){
         </div>
       </div>
       <div class="hdr-right">
-        <div style="display:flex;align-items:center;gap:10px;justify-content:flex-end;">
-          <div style="text-align:right;">
+        <div class="iv-f10ab6f2">
+          <div class="iv-54c2afb7">
             <div class="inst">${esc(docInst)}</div>
             <div class="report-id">${rxId}</div>
           </div>
@@ -718,7 +718,7 @@ function downloadPrescription(){
     
     <div class="pat-banner">
       <div class="field"><span class="lbl">Patient Name</span><span class="val big">${esc(p.name)}</span></div>
-      <div class="field"><span class="lbl">MRN</span><span class="val" style="font-family:monospace;">${p.mrn}</span></div>
+      <div class="field"><span class="lbl">MRN</span><span class="val iv-72126da2">${p.mrn}</span></div>
       <div class="field"><span class="lbl">DOB</span><span class="val">${p.dob||'—'}</span></div>
       <div class="field"><span class="lbl">Age</span><span class="val">${p.age||'—'} yrs</span></div>
       <div class="field"><span class="lbl">Gender</span><span class="val">${p.gender||'—'}</span></div>
@@ -732,17 +732,17 @@ function downloadPrescription(){
     <table class="matrix-table">
       <thead><tr><th>Patient</th><th>MRN</th><th>Age</th><th>Weight</th><th>BSA</th><th>eGFR</th><th>Diagnosis</th></tr></thead>
       <tbody><tr>
-        <td style="font-weight:700;">${esc(p.name)}</td>
-        <td style="font-family:monospace;">${p.mrn}</td>
+        <td class="iv-e3ec02ac">${esc(p.name)}</td>
+        <td class="iv-72126da2">${p.mrn}</td>
         <td>${p.age||'—'}</td>
         <td>${p.weight?`${p.weight} kg`:'—'}</td>
         <td>${p.bsa?`${p.bsa} m²`:'—'}</td>
         <td>${p.egfr||'—'}</td>
-        <td style="font-size:9px;">${esc(p.diag||'—')}</td>
+        <td class="iv-fb2957a3">${esc(p.diag||'—')}</td>
       </tr></tbody>
     </table>
     
-    ${al.length?`<div class="allergy-box"><div style="font-size:9px;font-weight:800;color:#dc2626;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">⚠ ALLERGIES — Verify before prescribing</div>${al.map(a=>{const n=typeof a==='string'?a:a.name;const s=typeof a==='string'?'':a.severity||'';return `<span class="tag tag-red">${esc(n)}${s?' — '+s:''}</span>`}).join(' ')}</div>`:''}
+    ${al.length?`<div class="allergy-box"><div class="iv-c062004b">⚠ ALLERGIES — Verify before prescribing</div>${al.map(a=>{const n=typeof a==='string'?a:a.name;const s=typeof a==='string'?'':a.severity||'';return `<span class="tag tag-red">${esc(n)}${s?' — '+s:''}</span>`}).join(' ')}</div>`:''}
     
     <div class="sec">
       <div class="sec-title"><span class="icon">💊</span> Prescribed Medications</div>
@@ -751,43 +751,43 @@ function downloadPrescription(){
         // when_to_take); fall back to the local med list.
         const srv=(window._serverPrescriptions||[]).filter(x=>x.status==='active');
         const rows=(srv.length?srv:am.map(m=>({medication:m.name,dosage:m.dose,frequency:m.freq,route:m.route,duration:'30 days',timing:m.timing,when_to_take:m.whenToTake,composition:m.composition})));
-        if(!rows.length)return '<div class="empty-card" style="border:1px dashed #d8e0ec;padding:14px;text-align:center;color:#6b7280;">No active medications.</div>';
+        if(!rows.length)return '<div class="empty-card iv-0e037ba8">No active medications.</div>';
         const patt=r=>{const t=String(r.timing||'').match(/^(\d)-(\d)-(\d)$/);if(!t)return null;const w=[];if(+t[1])w.push(t[1]+' in the morning');if(+t[2])w.push(t[2]+' in the afternoon');if(+t[3])w.push(t[3]+' at night');return w.join(' · ');};
         return `<table class="rx-table">
-          <thead><tr><th style="width:45%">Medicine</th><th style="width:18%">Dosage</th><th>Timing · Frequency · Duration</th></tr></thead>
+          <thead><tr><th class="iv-a9c5e7e4">Medicine</th><th class="iv-55b2e172">Dosage</th><th>Timing · Frequency · Duration</th></tr></thead>
           <tbody>${rows.map((r,i)=>{
             const p=patt(r);
             const dose=(r.timing&&p)?`<span class="rx-dose">${esc(r.timing)}</span><span class="rx-line">${esc(p)}</span>`:esc(r.dosage||r.dose||'—');
             const comp=r.composition||r.generic_name||r.genericName||'';
             const when=[r.when_to_take||r.whenToTake||r.frequency||''].filter(Boolean).join(' · ');
             const dur=[r.duration||''].filter(Boolean).join(' · ');
-            return `<tr><td><span class="rx-name">${i+1}. ${esc(r.medication||r.name)}</span>${comp?`<span class="rx-comp">${esc(comp)}</span>`:''}</td><td style="white-space:nowrap">${dose}</td><td><span class="rx-when">${esc(when||'—')}</span>${dur?`<span class="rx-line">${esc(dur)}</span>`:''}</td></tr>`;
+            return `<tr><td><span class="rx-name">${i+1}. ${esc(r.medication||r.name)}</span>${comp?`<span class="rx-comp">${esc(comp)}</span>`:''}</td><td class="iv-86abdab9">${dose}</td><td><span class="rx-when">${esc(when||'—')}</span>${dur?`<span class="rx-line">${esc(dur)}</span>`:''}</td></tr>`;
           }).join('')}</tbody>
         </table>
-        <div style="font-size:8.5px;color:#6b7280;margin-top:4px;">Dosage numbers are doses per day in the Morning - Afternoon - Night pattern (0-0-1 = one dose at night).</div>`;
+        <div class="iv-c952f513">Dosage numbers are doses per day in the Morning - Afternoon - Night pattern (0-0-1 = one dose at night).</div>`;
       })()}
     </div>
     
-    <div style="margin-top:16px;padding:12px;border:1px solid #e2e8f0;border-radius:4px;background:#fafcff;">
-      <div style="font-size:9px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">Clinical Notes / Instructions</div>
-      <div style="min-height:60px;border-bottom:1px solid #e2e8f0;"></div>
-      <div style="min-height:30px;border-bottom:1px solid #e2e8f0;"></div>
+    <div class="iv-0ad30d1f">
+      <div class="iv-79e2e0c3">Clinical Notes / Instructions</div>
+      <div class="iv-036b9553"></div>
+      <div class="iv-6e4a4cce"></div>
     </div>
     
-    <div style="margin-top:20px;">
-      <div style="display:flex;gap:40px;">
-        <div style="flex:1;">
-          <div style="border-top:1px solid #1a1a1a;margin-top:30px;padding-top:6px;text-align:center;">
-            <div style="font-size:10px;font-weight:600;color:#1a1a1a;">Dr. ${esc(docName)}</div>
-            <div style="font-size:8px;color:#6b7280;">${esc(docSpec)} · ${esc(docInst)}</div>
-            <div style="font-size:8px;color:#94a3b8;margin-top:2px;">Signature & Stamp</div>
+    <div class="iv-a26bda7d">
+      <div class="iv-5175bd5b">
+        <div class="iv-97445a8d">
+          <div class="iv-d019d029">
+            <div class="iv-20108f5c">Dr. ${esc(docName)}</div>
+            <div class="iv-53b2c910">${esc(docSpec)} · ${esc(docInst)}</div>
+            <div class="iv-5b0f2d2f">Signature & Stamp</div>
           </div>
         </div>
-        <div style="flex:1;">
-          <div style="border-top:1px solid #1a1a1a;margin-top:30px;padding-top:6px;text-align:center;">
-            <div style="font-size:10px;font-weight:600;color:#1a1a1a;">Dispensing Pharmacist</div>
-            <div style="font-size:8px;color:#6b7280;">License No: _______________</div>
-            <div style="font-size:8px;color:#94a3b8;margin-top:2px;">Signature & Stamp</div>
+        <div class="iv-97445a8d">
+          <div class="iv-d019d029">
+            <div class="iv-20108f5c">Dispensing Pharmacist</div>
+            <div class="iv-53b2c910">License No: _______________</div>
+            <div class="iv-5b0f2d2f">Signature & Stamp</div>
           </div>
         </div>
       </div>
@@ -860,11 +860,11 @@ function calcDrugDose(){
     {name:'Dexamethasone',doseW:0.1,unit:'mg/kg/day',route:'PO',notes:'Anti-edema, taper over 10d'},
   ];
   let html=`<div class="info-card"><div class="info-card-title">🧮 Drug Dosage Calculator</div>
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;font-size:12px;">
-      <div><span style="color:var(--text-muted);">Weight</span><br><b>${weight} kg</b></div>
-      <div><span style="color:var(--text-muted);">BSA</span><br><b>${bsa.toFixed(2)} m²</b></div>
-      <div><span style="color:var(--text-muted);">eGFR</span><br><b>${egfr.toFixed(0)} mL/min</b></div>
-      <div><span style="color:var(--text-muted);">Renal Adj</span><br><b>${(renalAdj*100).toFixed(0)}%</b></div>
+    <div class="iv-3f38acb3">
+      <div><span class="iv-5872de20">Weight</span><br><b>${weight} kg</b></div>
+      <div><span class="iv-5872de20">BSA</span><br><b>${bsa.toFixed(2)} m²</b></div>
+      <div><span class="iv-5872de20">eGFR</span><br><b>${egfr.toFixed(0)} mL/min</b></div>
+      <div><span class="iv-5872de20">Renal Adj</span><br><b>${(renalAdj*100).toFixed(0)}%</b></div>
     </div>
     <table class="lab-table"><thead><tr><th>Drug</th><th>Std Dose</th><th>Calc Dose</th><th>Route</th><th>Renal Adj</th><th>Notes</th></tr></thead><tbody>`;
   commonDoses.forEach(d=>{
@@ -877,7 +877,7 @@ function calcDrugDose(){
       const gfr=Math.max(egfr,0);
       calcDose=(5*(gfr+25)).toFixed(0)+' mg';
     }
-    html+=`<tr><td style="font-weight:600;">${d.name}</td><td>${d.doseBSA?d.doseBSA+' '+d.unit:d.unit}</td><td style="color:var(--blue);font-weight:700;font-family:var(--mono);">${calcDose}</td><td>${d.route}</td><td>${(renalAdj*100).toFixed(0)}%</td><td style="font-size:11px;color:var(--text-muted);">${d.notes}</td></tr>`;
+    html+=`<tr><td class="iv-eed0f8fb">${d.name}</td><td>${d.doseBSA?d.doseBSA+' '+d.unit:d.unit}</td><td class="iv-fc9bfe30">${calcDose}</td><td>${d.route}</td><td>${(renalAdj*100).toFixed(0)}%</td><td class="iv-7491483f">${d.notes}</td></tr>`;
   });
   html+='</tbody></table></div>';
   document.getElementById('ai-results').outerHTML=html;
@@ -913,14 +913,14 @@ function renderRECTimeline(){
   if(!entries.length&&p.recist==='NE – Not Evaluable'){
     html+='<div class="empty-card">No response data yet. Add treatment log entries to track response over time.</div>';
   }else{
-    html+='<div style="position:relative;padding-left:20px;">';
+    html+='<div class="iv-644b8fc1">';
     const allPoints=[{date:p.dateDiag||'',label:'Diagnosed',color:'var(--text-dim)'}];
     entries.forEach(e=>{allPoints.push({date:e.date,label:e.type+(e.drug?' — '+e.drug:'')+(e.notes?' ('+e.notes+')':''),color:recistColors[p.recist]||'var(--text-dim)'});});
     allPoints.forEach((pt,i)=>{
       html+=`<div style="position:relative;padding:8px 0 8px 16px;border-left:2px solid ${pt.color};margin-left:0;">
         <div style="position:absolute;left:-5px;top:10px;width:8px;height:8px;border-radius:50%;background:${pt.color};"></div>
-        <div style="font-size:11px;color:var(--text-dim);">${pt.date||'—'}</div>
-        <div style="font-size:12px;font-weight:600;">${pt.label}</div>
+        <div class="iv-aad60bd8">${pt.date||'—'}</div>
+        <div class="iv-eb5cb583">${pt.label}</div>
       </div>`;
     });
     html+='</div>';
@@ -947,10 +947,10 @@ function renderAdherenceCard(mrn){
   const a=calcAdherence(mrn);if(!a)return '';
   const col=a.adherencePct>=80?'var(--green)':a.adherencePct>=50?'var(--orange)':'var(--red)';
   return `<div class="info-card"><div class="info-card-title">📊 Adherence (30 days)</div>
-    <div style="display:flex;gap:16px;align-items:center;">
+    <div class="iv-b2eeea37">
       <div style="font-size:28px;font-weight:800;color:${col};">${a.adherencePct}%</div>
-      <div style="flex:1;"><div class="meter"><div class="meter-fill" style="width:${a.adherencePct}%;background:${col};"></div></div>
-        <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">${a.logsLogged}/30 days logged · ${a.meds} active meds</div></div>
+      <div class="iv-97445a8d"><div class="meter"><div class="meter-fill" style="width:${a.adherencePct}%;background:${col};"></div></div>
+        <div class="iv-627512f7">${a.logsLogged}/30 days logged · ${a.meds} active meds</div></div>
     </div></div>`;
 }
 
@@ -965,19 +965,19 @@ async function loadReminderStatus(){
       return;
     }
     let html=`<div class="info-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <div class="info-card-title" style="margin:0;border:none;padding:0;">🔔 Email Reminders</div>
+      <div class="iv-ba5de791">
+        <div class="info-card-title iv-bf7f60a9">🔔 Email Reminders</div>
         <span style="font-size:10px;color:${r.emailConfigured?'var(--green)':'var(--orange)'};">${r.emailConfigured?'📧 Email active':'⚠ Email not configured'}</span>
       </div>`;
     r.reminders.forEach(rem=>{
       const col=rem.hoursUntil<=1?'var(--red)':rem.hoursUntil<=24?'var(--orange)':'var(--blue)';
       const sent=rem.remindersSent||[];
-      html+=`<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:12px;">
-        <div style="flex:1;"><div style="font-weight:600;">${esc(rem.type||'Follow-up')}</div><div style="font-size:11px;color:var(--text-muted);">${rem.date} ${rem.time||''} · in ${rem.hoursUntil}h</div></div>
-        <div style="display:flex;gap:4px;">
-          ${sent.includes('7d')?'<span style="background:rgba(124,58,237,.1);color:var(--purple);padding:2px 6px;border-radius:4px;font-size:10px;font-weight:600;">7d ✓</span>':''}
-          ${sent.includes('24h')?'<span style="background:rgba(37,99,235,.1);color:var(--blue);padding:2px 6px;border-radius:4px;font-size:10px;font-weight:600;">24h ✓</span>':''}
-          ${sent.includes('1h')?'<span style="background:rgba(220,38,38,.1);color:var(--red);padding:2px 6px;border-radius:4px;font-size:10px;font-weight:600;">1h ✓</span>':''}
+      html+=`<div class="iv-5298ffdb">
+        <div class="iv-97445a8d"><div class="iv-eed0f8fb">${esc(rem.type||'Follow-up')}</div><div class="iv-7491483f">${rem.date} ${rem.time||''} · in ${rem.hoursUntil}h</div></div>
+        <div class="iv-74cac98b">
+          ${sent.includes('7d')?'<span class="iv-de2c54ec">7d ✓</span>':''}
+          ${sent.includes('24h')?'<span class="iv-6a957ba2">24h ✓</span>':''}
+          ${sent.includes('1h')?'<span class="iv-6a002b8e">1h ✓</span>':''}
         </div>
       </div>`;
     });
@@ -1014,7 +1014,7 @@ function renderApptCalendar(){
   const dateFrom=fmtFull(monday);
   const dateTo=fmtFull(sunday);
   // Show loading
-  el.innerHTML='<div style="text-align:center;padding:30px;color:var(--text-muted);"><div style="font-size:20px;margin-bottom:8px;">⏳</div>Loading appointments...</div>';
+  el.innerHTML='<div class="iv-61de945c"><div class="iv-a2e0f19d">⏳</div>Loading appointments...</div>';
   // Fetch from server API
   api('/schedule/appointments?from='+dateFrom+'&to='+dateTo).then(r=>{
     const appts=r.ok?(r.appointments||[]):[];
@@ -1070,7 +1070,7 @@ function renderWeeklyView(el,appts,monday,sunday){
   const today=new Date().toISOString().slice(0,10);
   const patLookup={};getMyPatients().forEach(p=>{patLookup[p.mrn]=p;});
   // Build day columns
-  let html='<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:8px;">';
+  let html='<div class="iv-1c55214b">';
   for(let i=0;i<7;i++){
     const d=new Date(monday);d.setDate(monday.getDate()+i);
     const dateStr=d.toISOString().slice(0,10);
@@ -1081,9 +1081,9 @@ function renderWeeklyView(el,appts,monday,sunday){
         <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:${isToday?'var(--blue)':'var(--text-muted)'};">${DAY_SHORT[i]}</div>
         <div style="font-size:16px;font-weight:800;color:${isToday?'var(--blue)':'var(--text)'};">${d.getDate()}</div>
       </div>
-      <div tabindex="0" role="region" aria-label="${DAY_FULL[i]} appointments" style="padding:6px;max-height:300px;overflow-y:auto;">`;
+      <div tabindex="0" role="region" aria-label="${DAY_FULL[i]} appointments" class="iv-25822009">`;
     if(!dayAppts.length){
-      html+=`<div style="text-align:center;padding:16px 4px;font-size:10px;color:var(--text-dim);">No appointments</div>`;
+      html+=`<div class="iv-3939d5f7">No appointments</div>`;
     } else {
       dayAppts.forEach(a=>{
         const time=a.start_time||a.time||'';
@@ -1093,14 +1093,14 @@ function renderWeeklyView(el,appts,monday,sunday){
         const name=a.patient_name||a.patName||patLookup[mrn]?.name||a.patient_mrn||'Unknown';
         const type=a.type||'Follow-up';
         html+=`<div data-action="openCalendarPatient:${escAttr(mrn)}" title="Open patient profile" role="button" tabindex="0" style="cursor:pointer;padding:6px 8px;margin-bottom:4px;border-radius:8px;border-left:3px solid ${statusCol};background:var(--surface2);font-size:11px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span style="font-weight:700;">${time}</span>
+          <div class="iv-13313b1a">
+            <span class="iv-e3ec02ac">${time}</span>
             <span style="font-size:9px;padding:1px 6px;border-radius:3px;background:${statusCol}22;color:${statusCol};font-weight:700;">${status}</span>
           </div>
-          <div style="font-weight:600;margin-top:2px;">${name}</div>
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
-            <span style="color:var(--text-dim);font-size:10px;">${type}</span>
-            ${mrn&&psEnabled()?`<button data-summary-btn data-action="stop;;showPatientSummary:${escAttr(mrn)}" title="Show patient summary" style="background:transparent;border:1px solid var(--border);color:var(--text-muted);border-radius:5px;padding:1px 5px;font-size:9px;cursor:pointer;font-family:inherit;">🧠 Summary</button>`:''}
+          <div class="iv-739de422">${name}</div>
+          <div class="iv-f480a3dd">
+            <span class="iv-dd0bdc4d">${type}</span>
+            ${mrn&&psEnabled()?`<button data-summary-btn data-action="stop;;showPatientSummary:${escAttr(mrn)}" title="Show patient summary" class="iv-26bf38db">🧠 Summary</button>`:''}
           </div>
         </div>`;
       });
@@ -1109,11 +1109,11 @@ function renderWeeklyView(el,appts,monday,sunday){
   }
   html+='</div>';
   // Summary below calendar
-  html+=`<div style="margin-top:14px;padding:12px 16px;background:var(--surface);border:1px solid var(--border);border-radius:10px;display:flex;gap:20px;font-size:12px;">
-    <div><span style="font-weight:700;">${appts.length}</span> <span style="color:var(--text-muted);">appointments this week</span></div>
-    <div><span style="font-weight:700;color:var(--green);">${appts.filter(a=>['confirmed','Confirmed','Scheduled'].includes(a.status)).length}</span> <span style="color:var(--text-muted);">confirmed</span></div>
-    <div><span style="font-weight:700;color:var(--orange);">${appts.filter(a=>['pending','Requested'].includes(a.status)).length}</span> <span style="color:var(--text-muted);">pending</span></div>
-    <div><span style="font-weight:700;color:var(--red);">${appts.filter(a=>['cancelled','no-show'].includes(a.status)).length}</span> <span style="color:var(--text-muted);">cancelled/no-show</span></div>
+  html+=`<div class="iv-b2997490">
+    <div><span class="iv-e3ec02ac">${appts.length}</span> <span class="iv-5872de20">appointments this week</span></div>
+    <div><span class="iv-fc064084">${appts.filter(a=>['confirmed','Confirmed','Scheduled'].includes(a.status)).length}</span> <span class="iv-5872de20">confirmed</span></div>
+    <div><span class="iv-f133f58b">${appts.filter(a=>['pending','Requested'].includes(a.status)).length}</span> <span class="iv-5872de20">pending</span></div>
+    <div><span class="iv-e671c5b9">${appts.filter(a=>['cancelled','no-show'].includes(a.status)).length}</span> <span class="iv-5872de20">cancelled/no-show</span></div>
   </div>`;
   el.innerHTML=html;
 }
@@ -1128,13 +1128,13 @@ let _totpSecret=null;
 async function show2FASetup(){
   const d=document.createElement('div');
 d.id='twofa-modal';d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:10000;display:flex;align-items:center;justify-content:center;';
-d.innerHTML=`<div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;max-width:400px;width:90%;position:relative;">
-  <button data-action="elRemove:twofa-modal" style="position:absolute;top:12px;right:12px;background:none;border:none;color:var(--text-dim);font-size:18px;cursor:pointer;">✕</button>
-  <h2 style="font-size:16px;margin-bottom:12px;">🔐 Two-Factor Authentication</h2>
+d.innerHTML=`<div class="iv-a3c5e10b">
+  <button data-action="elRemove:twofa-modal" class="iv-48e75afc">✕</button>
+  <h2 class="iv-8f3cd7a7">🔐 Two-Factor Authentication</h2>
   <div id="twofa-content">
-    <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">Confirm your account password to start setting up an authenticator app.</div>
-    <div class="pw-wrap"><input id="twofa-pass" type="password" autocomplete="current-password" placeholder="Account password" style="width:100%;padding:10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:14px;"></div>
-    <button data-action="start2FA" style="margin-top:12px;width:100%;padding:10px 16px;background:var(--blue);color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;">Continue</button>
+    <div class="iv-430b60a3">Confirm your account password to start setting up an authenticator app.</div>
+    <div class="pw-wrap"><input id="twofa-pass" type="password" autocomplete="current-password" placeholder="Account password" class="iv-114b0af3"></div>
+    <button data-action="start2FA" class="iv-b541a841">Continue</button>
   </div>
 </div>`;
 d.onclick=e=>{if(e.target===d)d.remove()};document.body.appendChild(d);
@@ -1156,14 +1156,14 @@ async function start2FA(){
     if(r.ok&&r.secret){
       _totpSecret=r.secret;
       document.getElementById('twofa-content').innerHTML=`
-        <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">Scan this QR code with your authenticator app (Google Authenticator, Authy, etc.)</div>
-        <div style="text-align:center;margin:12px 0;"><div style="background:#fff;display:inline-block;padding:12px;border-radius:8px;" id="twofa-qr-slot"></div></div>
-        <div style="font-size:11px;color:var(--text-dim);margin:8px 0;">Or enter this key manually:</div>
-        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px;font-family:var(--mono);font-size:14px;text-align:center;letter-spacing:2px;margin-bottom:12px;">${r.secret}</div>
-        <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">Enter the 6-digit code from your app to confirm:</div>
-        <div style="display:flex;gap:8px;">
-          <input id="twofa-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" style="flex:1;padding:10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:16px;font-family:var(--mono);text-align:center;letter-spacing:4px;">
-          <button data-action="enable2FA" style="padding:10px 16px;background:var(--green);color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;">Enable</button>
+        <div class="iv-b8b1bc57">Scan this QR code with your authenticator app (Google Authenticator, Authy, etc.)</div>
+        <div class="iv-4b9300e4"><div id="twofa-qr-slot" class="iv-3a82e4fe"></div></div>
+        <div class="iv-309da2fe">Or enter this key manually:</div>
+        <div class="iv-169a15f3">${r.secret}</div>
+        <div class="iv-054de498">Enter the 6-digit code from your app to confirm:</div>
+        <div class="iv-a76d597a">
+          <input id="twofa-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" class="iv-bcd4ee9d">
+          <button data-action="enable2FA" class="iv-dd024c23">Enable</button>
         </div>`;
     // 2FA QR rendered locally — the otpauth URL embeds the TOTP secret;
     // sending it to a public QR service would leak the second factor.
@@ -1172,9 +1172,9 @@ async function start2FA(){
     }
   }catch(e){
     if(e.message?.includes('already enabled')){
-      document.getElementById('twofa-content').innerHTML=`<div style="text-align:center;"><div style="font-size:24px;margin-bottom:8px;">✅</div><div style="font-weight:600;">2FA is already enabled</div><div style="font-size:12px;color:var(--text-muted);margin-top:4px;">To disable, use the button below.</div><div style="display:flex;gap:8px;margin-top:16px;justify-content:center;"><input id="twofa-disable-code" maxlength="6" placeholder="Code" style="width:120px;padding:10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:14px;font-family:var(--mono);text-align:center;"><button data-action="disable2FA" style="padding:10px 16px;background:rgba(220,38,38,.1);color:var(--red);border:none;border-radius:8px;font-weight:700;cursor:pointer;">Disable 2FA</button></div></div>`;
+      document.getElementById('twofa-content').innerHTML=`<div class="iv-91a87015"><div class="iv-9e5c33b2">✅</div><div class="iv-eed0f8fb">2FA is already enabled</div><div class="iv-bd72d77b">To disable, use the button below.</div><div class="iv-f595d77e"><input id="twofa-disable-code" maxlength="6" placeholder="Code" class="iv-fb7c6bc4"><button data-action="disable2FA" class="iv-451a23a6">Disable 2FA</button></div></div>`;
     } else {
-      document.getElementById('twofa-content').innerHTML=`<div style="text-align:center;color:var(--red);font-size:13px;">${e.message}</div>`;
+      document.getElementById('twofa-content').innerHTML=`<div class="iv-20dbf0a0">${e.message}</div>`;
     }
   }
 }
@@ -1183,7 +1183,7 @@ async function enable2FA(){
   if(!code||code.length!==6){AppDialog.alert('Enter the 6-digit code.');return;}
   try{
     await api('/auth/totp/enable',{method:'POST',body:JSON.stringify({code})});
-    document.getElementById('twofa-content').innerHTML=`<div style="text-align:center;"><div style="font-size:32px;margin-bottom:8px;">🎉</div><div style="font-weight:700;font-size:16px;">2FA Enabled!</div><div style="font-size:12px;color:var(--text-muted);margin-top:8px;">You will now need your authenticator app code when signing in.</div><button data-action="elRemove:twofa-modal" style="margin-top:16px;padding:10px 24px;background:var(--green);color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;">Done</button></div>`;
+    document.getElementById('twofa-content').innerHTML=`<div class="iv-91a87015"><div class="iv-0c31f0fa">🎉</div><div class="iv-08bdae6f">2FA Enabled!</div><div class="iv-2c62d20d">You will now need your authenticator app code when signing in.</div><button data-action="elRemove:twofa-modal" class="iv-02880734">Done</button></div>`;
   }catch(e){AppDialog.alert(e.message);}
 }
 async function disable2FA(){
@@ -1191,7 +1191,7 @@ async function disable2FA(){
   if(!code||code.length!==6){AppDialog.alert('Enter your current 6-digit code.');return;}
   try{
     await api('/auth/totp/disable',{method:'POST',body:JSON.stringify({code})});
-    document.getElementById('twofa-content').innerHTML=`<div style="text-align:center;"><div style="font-size:24px;margin-bottom:8px;">🔓</div><div style="font-weight:600;">2FA has been disabled</div><button data-action="elRemove:twofa-modal" style="margin-top:16px;padding:10px 24px;background:var(--blue);color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;">Done</button></div>`;
+    document.getElementById('twofa-content').innerHTML=`<div class="iv-91a87015"><div class="iv-9e5c33b2">🔓</div><div class="iv-eed0f8fb">2FA has been disabled</div><button data-action="elRemove:twofa-modal" class="iv-a59cd20f">Done</button></div>`;
   }catch(e){AppDialog.alert(e.message);}
 }
 
@@ -1214,17 +1214,17 @@ async function checkInteractions(){
     const el=document.getElementById('cds-interaction-results');
     // The rule set is static and dated; print that under every result set so
     // "no interactions" is read as "none in this table", not "none exist".
-    const rulesFoot=r.rules?`<div style="margin-top:8px;font-size:11px;color:var(--text-dim)">Rules: ${r.rules.count??'?'} curated pairs · static, not a live feed · as of ${r.rules.asOf||'unknown'}</div>`:'';
-    if(!r.ok||!r.interactions||!r.interactions.length){el.innerHTML='<div style="padding:12px;background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.2);border-radius:10px;color:var(--green);font-size:13px">✅ No known interactions found between these medications.</div>'+rulesFoot;return}
+    const rulesFoot=r.rules?`<div class="iv-d3f99df3">Rules: ${r.rules.count??'?'} curated pairs · static, not a live feed · as of ${r.rules.asOf||'unknown'}</div>`:'';
+    if(!r.ok||!r.interactions||!r.interactions.length){el.innerHTML='<div class="iv-10831d88">✅ No known interactions found between these medications.</div>'+rulesFoot;return}
     const sevColors={severe:'var(--red)',moderate:'var(--orange)',mild:'var(--text-muted)'};
     el.innerHTML=r.interactions.map(i=>`
       <div style="padding:12px;background:rgba(${i.severity==='severe'?'239,68,68':i.severity==='moderate'?'245,158,11':'100,116,139'},.06);border:1px solid rgba(${i.severity==='severe'?'239,68,68':i.severity==='moderate'?'245,158,11':'100,116,139'},.2);border-radius:10px;margin-bottom:8px">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-          <span style="font-weight:700;font-size:13px">${i.drug_a} ↔ ${i.drug_b}</span>
+        <div class="iv-02617c92">
+          <span class="iv-88697aec">${i.drug_a} ↔ ${i.drug_b}</span>
           <span style="font-size:10px;font-weight:700;color:${sevColors[i.severity]};text-transform:uppercase">${i.severity}</span>
         </div>
-        <div style="font-size:12px;color:var(--text-muted);margin-bottom:4px">${i.description}</div>
-        ${i.recommendation?`<div style="font-size:11px;color:var(--blue);font-weight:600">💡 ${i.recommendation}</div>`:''}
+        <div class="iv-bf992ad0">${i.description}</div>
+        ${i.recommendation?`<div class="iv-00cf9c0f">💡 ${i.recommendation}</div>`:''}
       </div>
     `).join('')+rulesFoot;
   }catch(e){AppDialog.alert('Error: '+e.message)}
@@ -1236,17 +1236,17 @@ async function loadPatientAllergies(){
   if(!mrn){el.innerHTML='';return}
   try{
     const r=await api('/cds/allergies/'+mrn);
-    if(!r.ok||!r.allergies||!r.allergies.length){el.innerHTML='<div style="font-size:12px;color:var(--text-dim);margin-top:8px">No known allergies.</div>';return}
+    if(!r.ok||!r.allergies||!r.allergies.length){el.innerHTML='<div class="iv-47d24a67">No known allergies.</div>';return}
     const sevColors={mild:'var(--green)',moderate:'var(--orange)',severe:'var(--red)',anaphylaxis:'#dc2626'};
-    el.innerHTML='<div style="font-size:10px;font-weight:700;color:var(--text-dim);text-transform:uppercase;margin-top:8px;margin-bottom:4px">Known Allergies</div>'+r.allergies.map(a=>`
-      <div style="display:flex;align-items:center;gap:8px;padding:6px 10px;background:rgba(239,68,68,.04);border:1px solid rgba(239,68,68,.12);border-radius:8px;margin-bottom:4px;font-size:12px">
-        <span style="font-weight:700;color:var(--red)">⚠ ${a.drug_name}</span>
-        ${a.reaction?`<span style="color:var(--text-muted)">— ${a.reaction}</span>`:''}
+    el.innerHTML='<div class="iv-db7808fe">Known Allergies</div>'+r.allergies.map(a=>`
+      <div class="iv-8025a737">
+        <span class="iv-e671c5b9">⚠ ${a.drug_name}</span>
+        ${a.reaction?`<span class="iv-5872de20">— ${a.reaction}</span>`:''}
         <span style="margin-left:auto;font-size:10px;font-weight:700;color:${sevColors[a.severity]};text-transform:uppercase">${a.severity}</span>
-        <button data-action="removeAllergy:${a.id}" style="background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:12px">✕</button>
+        <button data-action="removeAllergy:${a.id}" class="iv-2eb817bb">✕</button>
       </div>
     `).join('');
-  }catch(e){el.innerHTML='<div style="font-size:11px;color:var(--red)">Error loading allergies</div>'}
+  }catch(e){el.innerHTML='<div class="iv-c086e5f3">Error loading allergies</div>'}
 }
 
 async function addAllergy(){
@@ -1264,16 +1264,16 @@ async function showDrugInfo(name){
   try{
     const r=await api('/cds/drug-info/'+name);
     const el=document.getElementById('cds-drug-info');
-    if(!r.ok){el.innerHTML='<div style="font-size:12px;color:var(--text-dim)">Drug not found in database.</div>';return}
+    if(!r.ok){el.innerHTML='<div class="iv-24cde714">Drug not found in database.</div>';return}
     const info=r.info||{};
-    el.innerHTML=`<div class="card" style="margin-top:0;border-left:3px solid var(--blue)">
-      <div style="font-weight:800;font-size:16px;margin-bottom:4px">${name}${info.brand?' <span style="color:var(--text-muted);font-weight:400;font-size:13px">('+info.brand+')</span>':''}</div>
-      ${info.unit?`<div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">Dose unit: <strong>${info.unit}</strong></div>`:''}
-      ${info.frequency?`<div style="font-size:12px;margin-bottom:4px"><span style="color:var(--text-dim)">Frequency:</span> ${info.frequency}</div>`:''}
-      ${info.commonDoses?`<div style="font-size:12px;margin-bottom:4px"><span style="color:var(--text-dim)">Common doses:</span> ${info.commonDoses.join(', ')} ${info.unit||''}</div>`:''}
-      ${info.notes?`<div style="font-size:12px;color:var(--text-muted);margin-top:8px;padding:8px 12px;background:var(--surface2);border-radius:8px">📋 ${info.notes}</div>`:''}
-      ${info.blackBox?`<div style="font-size:12px;color:var(--red);margin-top:8px;padding:8px 12px;background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.15);border-radius:8px;font-weight:600">⚠️ BLACK BOX: ${info.blackBox}</div>`:''}
-      ${info.interactions&&info.interactions.length?`<div style="margin-top:8px"><div style="font-size:10px;font-weight:700;color:var(--text-dim);text-transform:uppercase;margin-bottom:4px">Known Interactions</div>${info.interactions.map(i=>`<div style="font-size:11px;color:var(--orange);padding:2px 0">• ${i}</div>`).join('')}</div>`:''}
+    el.innerHTML=`<div class="card iv-ad1ef62d">
+      <div class="iv-d4933d3a">${name}${info.brand?' <span class="iv-4fb1c5fb">('+info.brand+')</span>':''}</div>
+      ${info.unit?`<div class="iv-430b60a3">Dose unit: <strong>${info.unit}</strong></div>`:''}
+      ${info.frequency?`<div class="iv-86c64b5c"><span class="iv-73e7884c">Frequency:</span> ${info.frequency}</div>`:''}
+      ${info.commonDoses?`<div class="iv-86c64b5c"><span class="iv-73e7884c">Common doses:</span> ${info.commonDoses.join(', ')} ${info.unit||''}</div>`:''}
+      ${info.notes?`<div class="iv-df52cf0e">📋 ${info.notes}</div>`:''}
+      ${info.blackBox?`<div class="iv-ced1a0f0">⚠️ BLACK BOX: ${info.blackBox}</div>`:''}
+      ${info.interactions&&info.interactions.length?`<div class="iv-8a77e5a3"><div class="iv-c1248636">Known Interactions</div>${info.interactions.map(i=>`<div class="iv-81a579e8">• ${i}</div>`).join('')}</div>`:''}
     </div>`;
   }catch(e){}
 }
@@ -1296,12 +1296,12 @@ async function loadDoctorRxs(mrn){
     if(!r.ok||!r.prescriptions||!r.prescriptions.length){el.innerHTML='<div class="empty-card">No prescriptions for this patient.</div>';return}
     const statusColors={active:'var(--green)',completed:'var(--text-muted)',cancelled:'var(--red)',expired:'var(--orange)','pending-refill':'var(--orange)'};
     el.innerHTML=r.prescriptions.map(rx=>`
-      <div style="padding:12px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;background:var(--surface)">
-        <div style="display:flex;justify-content:space-between;align-items:start">
-          <div><div style="font-weight:700">${rx.medication}</div><div style="font-size:12px;color:var(--text-muted)">${rx.dosage} · ${rx.frequency} · ${rx.route||'oral'}</div></div>
+      <div class="iv-cb13c5bb">
+        <div class="iv-0d971c0c">
+          <div><div class="iv-e3ec02ac">${rx.medication}</div><div class="iv-865c33f0">${rx.dosage} · ${rx.frequency} · ${rx.route||'oral'}</div></div>
           <span style="font-size:10px;font-weight:700;color:${statusColors[rx.status]};text-transform:uppercase">${rx.status}</span>
         </div>
-        <div style="display:flex;gap:6px;margin-top:8px">
+        <div class="iv-1a6be0e9">
           ${rx.status==='active'?`<button class="btn btn-ghost btn-sm" data-action="updateRx:${rx.id},completed">Complete</button>`:''}
           ${rx.status==='active'?`<button class="btn btn-danger btn-sm" data-action="updateRx:${rx.id},cancelled">Cancel</button>`:''}
           ${rx.status==='pending-refill'?`<button class="btn btn-primary btn-sm" data-action="updateRx:${rx.id},active">Approve Refill</button>`:''}
@@ -1331,7 +1331,7 @@ async function createPrescription(){
       if(r.warnings&&r.warnings.length){
         const el=document.getElementById('rx-safety-warnings');
         el.style.display='block';
-        el.innerHTML='<div style="background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.2);border-radius:10px;padding:12px"><div style="font-weight:700;font-size:12px;color:var(--orange);margin-bottom:6px">⚠️ Safety Warnings</div>'+r.warnings.map(w=>`<div style="font-size:11px;color:var(--text-muted);margin-bottom:2px">• ${w.message}</div>`).join('')+'</div>';
+        el.innerHTML='<div class="iv-98ee5a8d"><div class="iv-c4a37d8b">⚠️ Safety Warnings</div>'+r.warnings.map(w=>`<div class="iv-373e2a63">• ${w.message}</div>`).join('')+'</div>';
       }
       AppDialog.alert('✅ Prescription created');
       document.getElementById('rx-med').value='';document.getElementById('rx-dose').value='';document.getElementById('rx-instructions').value='';
@@ -1362,18 +1362,18 @@ async function rCdsLoadAllergies(mrn){
   if(!el)return;
   try{
     const r=await api('/cds/allergies/'+mrn);
-    if(!r.ok||!r.allergies||!r.allergies.length){el.innerHTML='<div style="font-size:12px;color:var(--text-dim);padding:8px 0;">No known allergies recorded on server.</div>';if(badge)badge.style.display='none';return;}
+    if(!r.ok||!r.allergies||!r.allergies.length){el.innerHTML='<div class="iv-18ff872c">No known allergies recorded on server.</div>';if(badge)badge.style.display='none';return;}
     const sevColors={mild:'var(--green)',moderate:'var(--orange)',severe:'var(--red)',anaphylaxis:'#dc2626'};
     el.innerHTML=r.allergies.map(a=>`
-      <div style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:rgba(239,68,68,.04);border:1px solid rgba(239,68,68,.12);border-radius:8px;margin-bottom:5px;font-size:12px;">
-        <span style="font-weight:700;color:var(--red)">⚠ ${a.drug_name}</span>
-        ${a.reaction?`<span style="color:var(--text-muted)">— ${a.reaction}</span>`:''}
+      <div class="iv-8953f3cf">
+        <span class="iv-e671c5b9">⚠ ${a.drug_name}</span>
+        ${a.reaction?`<span class="iv-5872de20">— ${a.reaction}</span>`:''}
         <span style="margin-left:auto;font-size:10px;font-weight:700;color:${sevColors[a.severity]};text-transform:uppercase">${a.severity}</span>
-        <button data-action="rCdsRemoveAllergy:${a.id}" style="background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:12px;" title="Remove">✕</button>
+        <button data-action="rCdsRemoveAllergy:${a.id}" title="Remove" class="iv-2eb817bb">✕</button>
       </div>
     `).join('');
     if(badge){badge.textContent=r.allergies.length;badge.style.display='inline';}
-  }catch(e){el.innerHTML='<div style="font-size:11px;color:var(--red)">Error loading allergies</div>'}
+  }catch(e){el.innerHTML='<div class="iv-c086e5f3">Error loading allergies</div>'}
 }
 
 async function rCdsAddAllergy(){
@@ -1420,26 +1420,26 @@ async function rCdsCheckInteractions(){
   const meds=medsStr.split(',').map(m=>m.trim()).filter(Boolean);
   if(meds.length<2){AppDialog.alert('Enter at least 2 medications');return}
   const el=document.getElementById('r-cds-interaction-results');
-  el.innerHTML='<div style="font-size:12px;color:var(--text-muted);padding:8px;">Checking...</div>';
+  el.innerHTML='<div class="iv-be788b98">Checking...</div>';
   try{
     const r=await api('/cds/interactions',{method:'POST',body:JSON.stringify({medications:meds})});
     if(!r.ok||!r.interactions||!r.interactions.length){
-      el.innerHTML='<div style="padding:12px;background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.2);border-radius:10px;color:var(--green);font-size:13px">✅ No known interactions found between these medications.</div>';
+      el.innerHTML='<div class="iv-10831d88">✅ No known interactions found between these medications.</div>';
       return;
     }
     const sevColors={severe:'var(--red)',moderate:'var(--orange)',mild:'var(--text-muted)'};
     el.innerHTML=r.interactions.map(i=>`
       <div style="padding:12px;background:rgba(${i.severity==='severe'?'239,68,68':i.severity==='moderate'?'245,158,11':'100,116,139'},.06);border:1px solid rgba(${i.severity==='severe'?'239,68,68':i.severity==='moderate'?'245,158,11':'100,116,139'},.2);border-radius:10px;margin-bottom:8px">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-          <span style="font-weight:700;font-size:13px">${i.drug_a} ↔ ${i.drug_b}</span>
+        <div class="iv-02617c92">
+          <span class="iv-88697aec">${i.drug_a} ↔ ${i.drug_b}</span>
           <span style="font-size:10px;font-weight:700;color:${sevColors[i.severity]};text-transform:uppercase">${i.severity}</span>
         </div>
-        <div style="font-size:12px;color:var(--text-muted);margin-bottom:4px">${i.description}</div>
-        ${i.recommendation?`<div style="font-size:11px;color:var(--blue);font-weight:600">💡 ${i.recommendation}</div>`:''}
-        ${i._existingMed?`<div style="font-size:10px;color:var(--orange);margin-top:4px;">⚠ Conflicts with existing active medication: <strong>${i._existingMed}</strong></div>`:''}
+        <div class="iv-bf992ad0">${i.description}</div>
+        ${i.recommendation?`<div class="iv-00cf9c0f">💡 ${i.recommendation}</div>`:''}
+        ${i._existingMed?`<div class="iv-815af7f6">⚠ Conflicts with existing active medication: <strong>${i._existingMed}</strong></div>`:''}
       </div>
     `).join('');
-  }catch(e){el.innerHTML='<div style="font-size:12px;color:var(--red)">Error: '+e.message+'</div>'}
+  }catch(e){el.innerHTML='<div class="iv-adbd53f5">Error: '+e.message+'</div>'}
 }
 
 // ── Dosage validation ──
@@ -1449,30 +1449,30 @@ async function rCdsCheckDosage(){
   const freq=document.getElementById('r-cds-dose-freq').value;
   if(!med||!dose||!freq){AppDialog.alert('Enter medication, dosage, and frequency');return}
   const el=document.getElementById('r-cds-dose-results');
-  el.innerHTML='<div style="font-size:12px;color:var(--text-muted);padding:8px;">Validating...</div>';
+  el.innerHTML='<div class="iv-be788b98">Validating...</div>';
   try{
     const r=await api('/cds/dosage-check',{method:'POST',body:JSON.stringify({medication:med,dosage:dose,frequency:freq})});
-    if(!r.ok){el.innerHTML='<div style="font-size:12px;color:var(--red)">Validation error</div>';return}
+    if(!r.ok){el.innerHTML='<div class="iv-adbd53f5">Validation error</div>';return}
     if(r.checked===false){
       // The dangerous case: the engine had no reference for this drug. Saying
       // nothing (or worse, green) reads as "checked, fine" at the bedside.
       const cov=r.coverage||{};
-      el.innerHTML=`<div role="alert" style="padding:12px;background:rgba(245,158,11,.12);border:2px solid var(--orange);border-radius:10px;font-size:13px;color:var(--text)">
-        <div style="font-weight:800;color:var(--orange);text-transform:uppercase;font-size:12px;letter-spacing:.05em">⚠ Not checked — no dose check was performed</div>
-        <div style="margin-top:6px"><strong>${med}</strong> is not in the dosage reference table (${cov.drugs||0} drugs total: ${cov.staticDrugs||cov.drugs||0} built-in, ${cov.reviewedDrugs||0} pharmacist-reviewed; as of ${cov.reviewedAsOf||cov.rulesAsOf||'unknown'}). This is NOT a pass. Verify the dose against your protocol before prescribing.</div>
+      el.innerHTML=`<div role="alert" class="iv-0eaa3ff4">
+        <div class="iv-17586797">⚠ Not checked — no dose check was performed</div>
+        <div class="iv-fe7b4979"><strong>${med}</strong> is not in the dosage reference table (${cov.drugs||0} drugs total: ${cov.staticDrugs||cov.drugs||0} built-in, ${cov.reviewedDrugs||0} pharmacist-reviewed; as of ${cov.reviewedAsOf||cov.rulesAsOf||'unknown'}). This is NOT a pass. Verify the dose against your protocol before prescribing.</div>
       </div>`;
       return;
     }
     if(!r.alerts||!r.alerts.length){
-      el.innerHTML='<div style="padding:12px;background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.2);border-radius:10px;color:var(--green);font-size:13px">✅ Dosage appears within standard range.</div>';
+      el.innerHTML='<div class="iv-10831d88">✅ Dosage appears within standard range.</div>';
       if(r.reference){
         const ref=r.reference;
-        el.innerHTML+=`<div style="margin-top:10px;padding:10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;font-size:12px;">
-          <div style="font-weight:700;margin-bottom:4px;">📋 Reference: ${med}${ref.brand?' ('+ref.brand+')':''}</div>
+        el.innerHTML+=`<div class="iv-9771663a">
+          <div class="iv-a848666e">📋 Reference: ${med}${ref.brand?' ('+ref.brand+')':''}</div>
           ${ref.commonDoses?`<div>Common doses: <strong>${ref.commonDoses.join(', ')}</strong> ${ref.unit||''}</div>`:''}
           ${ref.frequency?`<div>Frequency: ${ref.frequency}</div>`:''}
-          ${ref.notes?`<div style="margin-top:6px;color:var(--text-muted);font-style:italic;">${ref.notes}</div>`:''}
-          ${ref.blackBox?`<div style="margin-top:6px;color:var(--red);font-weight:700;">⚠️ BLACK BOX: ${ref.blackBox}</div>`:''}
+          ${ref.notes?`<div class="iv-73acb6fd">${ref.notes}</div>`:''}
+          ${ref.blackBox?`<div class="iv-da26dad1">⚠️ BLACK BOX: ${ref.blackBox}</div>`:''}
         </div>`;
       }
       return;
@@ -1481,10 +1481,10 @@ async function rCdsCheckDosage(){
     el.innerHTML=r.alerts.map(a=>`
       <div style="padding:10px;background:rgba(${a.severity==='severe'?'239,68,68':'245,158,11'},.06);border:1px solid rgba(${a.severity==='severe'?'239,68,68':'245,158,11'},.2);border-radius:8px;margin-bottom:6px;font-size:12px;">
         <span style="font-weight:700;color:${sevColors[a.severity]};text-transform:uppercase;font-size:10px;">${a.severity}</span>
-        <div style="margin-top:4px;color:var(--text);">${a.message}</div>
+        <div class="iv-b1500409">${a.message}</div>
       </div>
     `).join('');
-  }catch(e){el.innerHTML='<div style="font-size:12px;color:var(--red)">Error: '+e.message+'</div>'}
+  }catch(e){el.innerHTML='<div class="iv-adbd53f5">Error: '+e.message+'</div>'}
 }
 
 // ── Quick prescribe with CDS checks ──
@@ -1507,9 +1507,9 @@ async function rCdsQuickPrescribe(){
     if(r.ok){
       if(r.warnings&&r.warnings.length){
         warnEl.style.display='block';
-        warnEl.innerHTML=`<div style="background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.2);border-radius:10px;padding:12px;margin-bottom:8px;">
-          <div style="font-weight:700;font-size:12px;color:var(--orange);margin-bottom:6px">⚠️ CDS Safety Warnings (${r.warnings.length})</div>
-          ${r.warnings.map(w=>`<div style="font-size:11px;color:var(--text-muted);margin-bottom:3px;">${w.type==='allergy'?'🔴':'🟡'} ${w.message}${w.recommendation?' — 💡 '+w.recommendation:''}</div>`).join('')}
+        warnEl.innerHTML=`<div class="iv-ba262d91">
+          <div class="iv-c4a37d8b">⚠️ CDS Safety Warnings (${r.warnings.length})</div>
+          ${r.warnings.map(w=>`<div class="iv-29f54ead">${w.type==='allergy'?'🔴':'🟡'} ${w.message}${w.recommendation?' — 💡 '+w.recommendation:''}</div>`).join('')}
         </div>`;
       }
       // Clear form
@@ -1529,17 +1529,17 @@ async function rCdsShowDrugInfo(name){
   try{
     const r=await api('/cds/drug-info/'+name);
     const el=document.getElementById('r-cds-drug-info');
-    if(!r.ok){el.innerHTML='<div style="font-size:12px;color:var(--text-dim)">Drug not found in database.</div>';return}
+    if(!r.ok){el.innerHTML='<div class="iv-24cde714">Drug not found in database.</div>';return}
     const info=r.info||{};
-    el.innerHTML=`<div style="padding:16px;background:var(--surface2);border:1px solid var(--border);border-left:3px solid var(--blue);border-radius:10px;margin-top:0;">
-      <div style="font-weight:800;font-size:15px;margin-bottom:4px">${name}${info.brand?' <span style="color:var(--text-muted);font-weight:400;font-size:12px">('+info.brand+')</span>':''}</div>
-      ${info.unit?`<div style="font-size:12px;color:var(--text-muted);margin-bottom:8px">Dose unit: <strong>${info.unit}</strong></div>`:''}
-      ${info.frequency?`<div style="font-size:12px;margin-bottom:3px;"><span style="color:var(--text-dim)">Frequency:</span> ${info.frequency}</div>`:''}
-      ${info.commonDoses?`<div style="font-size:12px;margin-bottom:3px;"><span style="color:var(--text-dim)">Common doses:</span> ${info.commonDoses.join(', ')} ${info.unit||''}</div>`:''}
-      ${info.notes?`<div style="font-size:12px;color:var(--text-muted);margin-top:8px;padding:8px 12px;background:var(--surface);border-radius:8px;">📋 ${info.notes}</div>`:''}
-      ${info.blackBox?`<div style="font-size:12px;color:var(--red);margin-top:8px;padding:8px 12px;background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.15);border-radius:8px;font-weight:600;">⚠️ BLACK BOX: ${info.blackBox}</div>`:''}
-      ${info.interactions&&info.interactions.length?`<div style="margin-top:8px;"><div style="font-size:10px;font-weight:700;color:var(--text-dim);text-transform:uppercase;margin-bottom:4px;">Known Interactions</div>${info.interactions.map(i=>`<div style="font-size:11px;color:var(--orange);padding:2px 0;">• ${i}</div>`).join('')}</div>`:''}
-      ${r.interactions&&r.interactions.length?`<div style="margin-top:8px;"><div style="font-size:10px;font-weight:700;color:var(--text-dim);text-transform:uppercase;margin-bottom:4px;">DB Interactions</div>${r.interactions.map(i=>`<div style="font-size:11px;color:${i.severity==='severe'?'var(--red)':'var(--orange)'};padding:2px 0;">• ${i.drug_a} ↔ ${i.drug_b} (${i.severity})</div>`).join('')}</div>`:''}
+    el.innerHTML=`<div class="iv-899f94a2">
+      <div class="iv-9341dd11">${name}${info.brand?' <span class="iv-f30e7a7c">('+info.brand+')</span>':''}</div>
+      ${info.unit?`<div class="iv-054de498">Dose unit: <strong>${info.unit}</strong></div>`:''}
+      ${info.frequency?`<div class="iv-4050882e"><span class="iv-73e7884c">Frequency:</span> ${info.frequency}</div>`:''}
+      ${info.commonDoses?`<div class="iv-4050882e"><span class="iv-73e7884c">Common doses:</span> ${info.commonDoses.join(', ')} ${info.unit||''}</div>`:''}
+      ${info.notes?`<div class="iv-eac0a985">📋 ${info.notes}</div>`:''}
+      ${info.blackBox?`<div class="iv-ced1a0f0">⚠️ BLACK BOX: ${info.blackBox}</div>`:''}
+      ${info.interactions&&info.interactions.length?`<div class="iv-8a77e5a3"><div class="iv-c1248636">Known Interactions</div>${info.interactions.map(i=>`<div class="iv-81a579e8">• ${i}</div>`).join('')}</div>`:''}
+      ${r.interactions&&r.interactions.length?`<div class="iv-8a77e5a3"><div class="iv-c1248636">DB Interactions</div>${r.interactions.map(i=>`<div style="font-size:11px;color:${i.severity==='severe'?'var(--red)':'var(--orange)'};padding:2px 0;">• ${i.drug_a} ↔ ${i.drug_b} (${i.severity})</div>`).join('')}</div>`:''}
     </div>`;
   }catch(e){}
 }
@@ -1579,15 +1579,15 @@ function auditEntryHTML(e){
   const col=catColors[e.category]||'var(--text-muted)';
   const detail=e.detail?((typeof e.detail==='object')?Object.entries(e.detail).map(([k,v])=>k+': '+v).join(', '):e.detail):'';
   const ts=e.created_at?new Date(e.created_at).toLocaleString():'';
-  return `<div style="display:flex;gap:12px;padding:10px 14px;border-bottom:1px solid var(--border);font-size:12px;">
-    <span style="font-size:16px;flex-shrink:0;">${icon}</span>
-    <div style="flex:1;">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
+  return `<div class="iv-b9ad3b9b">
+    <span class="iv-c1827f21">${icon}</span>
+    <div class="iv-97445a8d">
+      <div class="iv-13313b1a">
         <span style="font-weight:600;color:${col};">${e.action}</span>
-        <span style="font-size:10px;color:var(--text-dim);">${ts}</span>
+        <span class="iv-78d033dd">${ts}</span>
       </div>
-      ${detail?`<div style="font-size:11px;color:var(--text-muted);margin-top:2px;">${esc(detail)}</div>`:''}
-      ${e.patient_mrn?`<div style="font-size:10px;color:var(--text-dim);margin-top:1px;">Patient: ${e.patient_mrn}</div>`:''}
+      ${detail?`<div class="iv-cdf4b444">${esc(detail)}</div>`:''}
+      ${e.patient_mrn?`<div class="iv-50c1ace8">Patient: ${e.patient_mrn}</div>`:''}
     </div>
   </div>`;
 }
@@ -1633,19 +1633,19 @@ async function rNotesLoad(){
     const r=await api('/features/notes/'+selectedMRN);
     if(!r.ok||!r.notes||!r.notes.length){el.innerHTML='<div class="empty-card">No clinical notes yet.</div>';return;}
     el.innerHTML=r.notes.map(n=>`<div style="padding:14px;background:var(--surface);border:1px solid var(--border);border-left:3px solid ${n.signed?'var(--green)':'var(--orange)'};border-radius:10px;margin-bottom:10px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <span style="font-weight:700;font-size:13px;">${n.note_type.toUpperCase()}${n.template_name?' · '+n.template_name:''}</span>
-        <div style="display:flex;align-items:center;gap:6px;">
-          ${n.signed?'<span style="font-size:10px;font-weight:700;color:var(--green);">✅ SIGNED</span>':'<span style="font-size:10px;font-weight:700;color:var(--orange);">DRAFT</span>'}
-          <span style="font-size:10px;color:var(--text-dim);">${n.created_at?.split('T')[0]||''}</span>
-          <button class="btn btn-ghost btn-sm" data-action="rNotesEditJson:${JSON.stringify(n).replace(/'/g,"\\'")}" style="padding:3px 8px;font-size:10px;">Edit</button>
+      <div class="iv-5c9f90eb">
+        <span class="iv-88697aec">${n.note_type.toUpperCase()}${n.template_name?' · '+n.template_name:''}</span>
+        <div class="iv-b88d1817">
+          ${n.signed?'<span class="iv-03a5eb34">✅ SIGNED</span>':'<span class="iv-b64f4779">DRAFT</span>'}
+          <span class="iv-78d033dd">${n.created_at?.split('T')[0]||''}</span>
+          <button class="btn btn-ghost btn-sm iv-5a868022" data-action="rNotesEditJson:${JSON.stringify(n).replace(/'/g,"\\'")}">Edit</button>
         </div>
       </div>
-      ${n.subjective?`<div style="margin-bottom:6px;"><span style="font-size:10px;font-weight:700;color:var(--text-dim);text-transform:uppercase;">Subjective:</span><div style="font-size:12px;color:var(--text);margin-top:2px;white-space:pre-wrap;">${esc(n.subjective)}</div></div>`:''}
-      ${n.objective?`<div style="margin-bottom:6px;"><span style="font-size:10px;font-weight:700;color:var(--text-dim);text-transform:uppercase;">Objective:</span><div style="font-size:12px;color:var(--text);margin-top:2px;white-space:pre-wrap;">${esc(n.objective)}</div></div>`:''}
-      ${n.assessment?`<div style="margin-bottom:6px;"><span style="font-size:10px;font-weight:700;color:var(--text-dim);text-transform:uppercase;">Assessment:</span><div style="font-size:12px;color:var(--text);margin-top:2px;white-space:pre-wrap;">${esc(n.assessment)}</div></div>`:''}
-      ${n.plan?`<div style="margin-bottom:6px;"><span style="font-size:10px;font-weight:700;color:var(--text-dim);text-transform:uppercase;">Plan:</span><div style="font-size:12px;color:var(--text);margin-top:2px;white-space:pre-wrap;">${esc(n.plan)}</div></div>`:''}
-      ${n.free_text?`<div style="margin-bottom:6px;"><span style="font-size:10px;font-weight:700;color:var(--text-dim);text-transform:uppercase;">Notes:</span><div style="font-size:12px;color:var(--text);margin-top:2px;white-space:pre-wrap;">${esc(n.free_text)}</div></div>`:''}
+      ${n.subjective?`<div class="iv-4e420aff"><span class="iv-85b16175">Subjective:</span><div class="iv-6e38f7b3">${esc(n.subjective)}</div></div>`:''}
+      ${n.objective?`<div class="iv-4e420aff"><span class="iv-85b16175">Objective:</span><div class="iv-6e38f7b3">${esc(n.objective)}</div></div>`:''}
+      ${n.assessment?`<div class="iv-4e420aff"><span class="iv-85b16175">Assessment:</span><div class="iv-6e38f7b3">${esc(n.assessment)}</div></div>`:''}
+      ${n.plan?`<div class="iv-4e420aff"><span class="iv-85b16175">Plan:</span><div class="iv-6e38f7b3">${esc(n.plan)}</div></div>`:''}
+      ${n.free_text?`<div class="iv-4e420aff"><span class="iv-85b16175">Notes:</span><div class="iv-6e38f7b3">${esc(n.free_text)}</div></div>`:''}
     </div>`).join('');
   }catch(e){el.innerHTML='<div class="empty-card">Error loading notes</div>'}
 }
@@ -1682,19 +1682,19 @@ async function rChemoLoad(){
     const r=await api('/features/chemo/'+selectedMRN);
     if(!r.ok||!r.cycles||!r.cycles.length){el.innerHTML='<div class="empty-card">No chemotherapy protocols started.</div>';return;}
     el.innerHTML=r.cycles.map(c=>{const pct=Math.round((c.current_cycle/c.total_cycles)*100);const statusCol={active:'var(--green)',completed:'var(--text-muted)',paused:'var(--orange)',discontinued:'var(--red)'}[c.status]||'var(--text-dim)';return `<div class="info-card" style="border-left:3px solid ${statusCol};">
-      <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:8px;">
-        <div><div style="font-weight:700;font-size:14px;">${c.protocol_name}</div><div style="font-size:12px;color:var(--text-muted);">Started: ${c.start_date}</div></div>
+      <div class="iv-b442e3b7">
+        <div><div class="iv-4aaa2433">${c.protocol_name}</div><div class="iv-865c33f0">Started: ${c.start_date}</div></div>
         <span class="badge" style="background:${statusCol}22;color:${statusCol};">${c.status}</span>
       </div>
-      <div style="margin:10px 0;"><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px;"><span>Cycle ${c.current_cycle} of ${c.total_cycles}</span><span>${pct}%</span></div><div style="height:8px;background:var(--surface2);border-radius:4px;overflow:hidden;"><div style="height:100%;background:linear-gradient(90deg,var(--blue),var(--green));border-radius:4px;width:${pct}%;transition:width .5s;"></div></div></div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:11px;color:var(--text-muted);">
+      <div class="iv-f4e719ae"><div class="iv-ed8112dc"><span>Cycle ${c.current_cycle} of ${c.total_cycles}</span><span>${pct}%</span></div><div class="iv-cf408ad9"><div style="height:100%;background:linear-gradient(90deg,var(--blue),var(--green));border-radius:4px;width:${pct}%;transition:width .5s;"></div></div></div>
+      <div class="iv-ecc5a632">
         <div>Next cycle: <strong>${c.next_cycle_date||'—'}</strong></div>
         <div>Cycle length: <strong>${c.cycle_length_days} days</strong></div>
         <div>Regimen: <strong>${(c.regimen||'').substring(0,50)}${(c.regimen||'').length>50?'...':''}</strong></div>
       </div>
-      <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;align-items:center;">
+      <div class="iv-f6aae1eb">
         ${c.status==='active'?`<button class="btn btn-ghost btn-sm" data-action="rChemoAdvance:${c.id},${c.current_cycle}">➡️ Advance Cycle</button><button class="btn btn-danger btn-sm" data-action="rChemoUpdateStatus:${c.id},paused">⏸ Pause</button>`:''}
-        <span id="cosign-badge-${c.id}" class="badge" style="background:var(--surface2);color:var(--text-muted);">Checking co-signature…</span>
+        <span id="cosign-badge-${c.id}" class="badge iv-d6f00561">Checking co-signature…</span>
         <button class="btn btn-ghost btn-sm" data-action="rCosignRequest:${c.id}">✍️ Request co-sign</button>
       </div>
     </div>`;}).join('');
@@ -1738,11 +1738,11 @@ async function rRefLoad(){
     const urgencyCol={urgent:'var(--red)',expedited:'var(--orange)',routine:'var(--blue)'};
     const statusCol={pending:'var(--orange)',accepted:'var(--green)',completed:'var(--text-muted)',declined:'var(--red)'};
     el.innerHTML=r.referrals.map(ref=>`<div style="padding:12px 16px;background:var(--surface);border:1px solid var(--border);border-left:3px solid ${urgencyCol[ref.urgency]||'var(--blue)'};border-radius:10px;margin-bottom:8px;">
-      <div style="display:flex;justify-content:space-between;align-items:start;">
-        <div><div style="font-weight:700;">→ ${ref.to_specialty}${ref.to_provider?' · '+ref.to_provider:''}</div><div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${ref.reason}</div></div>
-        <div style="text-align:right;"><span class="badge" style="background:${statusCol[ref.status]||'var(--text-dim)'}22;color:${statusCol[ref.status]||'var(--text-dim)'};">${ref.status}</span><div style="font-size:10px;color:var(--text-dim);margin-top:2px;">${ref.created_at?.split('T')[0]||''}</div></div>
+      <div class="iv-0d971c0c">
+        <div><div class="iv-e3ec02ac">→ ${ref.to_specialty}${ref.to_provider?' · '+ref.to_provider:''}</div><div class="iv-1f394abe">${ref.reason}</div></div>
+        <div class="iv-54c2afb7"><span class="badge" style="background:${statusCol[ref.status]||'var(--text-dim)'}22;color:${statusCol[ref.status]||'var(--text-dim)'};">${ref.status}</span><div class="iv-7ca96e2d">${ref.created_at?.split('T')[0]||''}</div></div>
       </div>
-      ${ref.status==='pending'?`<div style="display:flex;gap:6px;margin-top:8px;">
+      ${ref.status==='pending'?`<div class="iv-1a6be0e9">
         <button class="btn btn-ghost btn-sm" data-action="rRefUpdate:${ref.id},accepted">✓ Accept</button>
         <button class="btn btn-danger btn-sm" data-action="rRefUpdate:${ref.id},declined">✕ Decline</button>
         <button class="btn btn-ghost btn-sm" data-action="rRefUpdate:${ref.id},completed">✅ Complete</button>
@@ -1777,10 +1777,10 @@ async function rDocsLoad(){
     const r=await api('/features/documents/'+selectedMRN);
     if(!r.ok||!r.documents||!r.documents.length){el.innerHTML='<div class="empty-card">No documents uploaded.</div>';return;}
     const typeIcons={consent:'📄',pathology:'🔬',imaging_report:'🖼',referral_letter:'📬',other:'📎'};
-    el.innerHTML=r.documents.map(d=>`<div style="display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:6px;">
-      <span style="font-size:20px;">${typeIcons[d.doc_type]||'📎'}</span>
-      <div style="flex:1;"><div style="font-weight:600;font-size:13px;">${d.filename}</div><div style="font-size:11px;color:var(--text-muted);">${d.doc_type} · ${d.file_size?Math.round(d.file_size/1024)+'KB':''} · ${d.created_at?.split('T')[0]||''}</div></div>
-      <button class="btn btn-danger btn-sm" data-action="rDocsDelete:${d.id}" style="padding:4px 8px;">✕</button>
+    el.innerHTML=r.documents.map(d=>`<div class="iv-3e07b79e">
+      <span class="iv-b9199e22">${typeIcons[d.doc_type]||'📎'}</span>
+      <div class="iv-97445a8d"><div class="iv-160b0675">${d.filename}</div><div class="iv-7491483f">${d.doc_type} · ${d.file_size?Math.round(d.file_size/1024)+'KB':''} · ${d.created_at?.split('T')[0]||''}</div></div>
+      <button class="btn btn-danger btn-sm iv-f261655b" data-action="rDocsDelete:${d.id}">✕</button>
     </div>`).join('');
   }catch(e){el.innerHTML='<div class="empty-card">Error loading documents</div>'}
 }
@@ -1807,9 +1807,9 @@ async function rOutLoad(){
     const typeIcons={response:'📊',survival:'💓',qol:'😊',toxicity:'⚠️',milestone:'🎯'};
     const typeColors={response:'var(--blue)',survival:'var(--green)',qol:'var(--cyan)',toxicity:'var(--red)',milestone:'var(--orange)'};
     el.innerHTML=r.outcomes.map(o=>`<div style="padding:12px 16px;background:var(--surface);border:1px solid var(--border);border-left:3px solid ${typeColors[o.outcome_type]||'var(--blue)'};border-radius:10px;margin-bottom:8px;">
-      <div style="display:flex;justify-content:space-between;align-items:start;">
-        <div style="display:flex;gap:10px;align-items:start;"><span style="font-size:18px;">${typeIcons[o.outcome_type]||'📊'}</span><div><div style="font-weight:600;font-size:13px;">${o.outcome_type.toUpperCase()}</div><div style="font-size:13px;color:var(--text);margin-top:2px;">${esc(o.value)}</div>${o.notes?`<div style="font-size:11px;color:var(--text-muted);margin-top:2px;">${esc(o.notes)}</div>`:''}</div></div>
-        <div style="text-align:right;"><div style="font-size:11px;color:var(--text-dim);">${o.date}</div><button class="btn btn-danger btn-sm" data-action="rOutDelete:${o.id}" style="padding:2px 6px;font-size:10px;margin-top:4px;">✕</button></div>
+      <div class="iv-0d971c0c">
+        <div class="iv-657a0db8"><span class="iv-4ff818ff">${typeIcons[o.outcome_type]||'📊'}</span><div><div class="iv-160b0675">${o.outcome_type.toUpperCase()}</div><div class="iv-1b74e33a">${esc(o.value)}</div>${o.notes?`<div class="iv-cdf4b444">${esc(o.notes)}</div>`:''}</div></div>
+        <div class="iv-54c2afb7"><div class="iv-aad60bd8">${o.date}</div><button class="btn btn-danger btn-sm iv-a2aa6124" data-action="rOutDelete:${o.id}">✕</button></div>
       </div>
     </div>`).join('');
   }catch(e){el.innerHTML='<div class="empty-card">Error loading outcomes</div>'}
@@ -1826,10 +1826,10 @@ async function renderBillingDashboard(){
   try{
     const s=await api('/billing/stats');
     document.getElementById('billing-stats').innerHTML=`
-      <div class="billing-stat-card"><div class="label">Total Revenue</div><div class="value" style="color:var(--green)">$${(s.totalRevenue||0).toLocaleString()}</div><div class="sub">All time</div></div>
-      <div class="billing-stat-card"><div class="label">Outstanding</div><div class="value" style="color:var(--orange)">$${(s.totalOutstanding||0).toLocaleString()}</div><div class="sub">Unpaid balance</div></div>
+      <div class="billing-stat-card"><div class="label">Total Revenue</div><div class="value iv-7f24e27d">$${(s.totalRevenue||0).toLocaleString()}</div><div class="sub">All time</div></div>
+      <div class="billing-stat-card"><div class="label">Outstanding</div><div class="value iv-1e2faccf">$${(s.totalOutstanding||0).toLocaleString()}</div><div class="sub">Unpaid balance</div></div>
       <div class="billing-stat-card"><div class="label">Claims</div><div class="value">${s.totalClaims||0}</div><div class="sub">${s.pendingClaims||0} pending · ${s.deniedClaims||0} denied</div></div>
-      <div class="billing-stat-card"><div class="label">This Month</div><div class="value" style="color:var(--blue)">$${(s.revenueThisMonth||0).toLocaleString()}</div><div class="sub">${s.invoicesThisMonth||0} invoices</div></div>
+      <div class="billing-stat-card"><div class="label">This Month</div><div class="value iv-285582c7">$${(s.revenueThisMonth||0).toLocaleString()}</div><div class="sub">${s.invoicesThisMonth||0} invoices</div></div>
     `;
     loadBillingInvoices();
   }catch(e){console.error('billing stats',e);}
@@ -1839,15 +1839,15 @@ async function loadBillingInvoices(){
     const inv=await api('/billing/invoices');
     const el=document.getElementById('billing-invoices-list');
     if(!inv.length){el.innerHTML='<div class="empty-card">No invoices yet.</div>';return;}
-    el.innerHTML=`<div style="display:flex;flex-direction:column;gap:8px;">${inv.map(i=>`
-      <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;">
-        <div style="flex:1;min-width:0;">
-          <div style="font-weight:600;font-size:13px;">${esc(i.invoice_number)}</div>
-          <div style="font-size:11px;color:var(--text-dim);">MRN: ${esc(i.patient_mrn)} · ${i.due_date ? 'Due: '+i.due_date : ''}</div>
+    el.innerHTML=`<div class="iv-be265379">${inv.map(i=>`
+      <div class="iv-1fb654da">
+        <div class="iv-59eddc67">
+          <div class="iv-160b0675">${esc(i.invoice_number)}</div>
+          <div class="iv-aad60bd8">MRN: ${esc(i.patient_mrn)} · ${i.due_date ? 'Due: '+i.due_date : ''}</div>
         </div>
-        <div style="text-align:right;">
-          <div style="font-weight:700;font-size:14px;">$${(i.total||0).toFixed(2)}</div>
-          <div style="font-size:11px;color:var(--text-dim);">Balance: $${(i.balance_due||0).toFixed(2)}</div>
+        <div class="iv-54c2afb7">
+          <div class="iv-4aaa2433">$${(i.total||0).toFixed(2)}</div>
+          <div class="iv-aad60bd8">Balance: $${(i.balance_due||0).toFixed(2)}</div>
         </div>
         <span style="font-size:10px;padding:3px 8px;border-radius:6px;font-weight:600;background:${i.status==='paid'?'rgba(34,197,94,.15);color:var(--green)':i.status==='overdue'?'rgba(239,68,68,.15);color:var(--red)':'rgba(100,116,139,.15);color:var(--text-muted)'}">${i.status.toUpperCase()}</span>
       </div>
@@ -1867,13 +1867,13 @@ async function loadBillingClaims(){
     const cl=await api('/billing/claims');
     const el=document.getElementById('billing-claims-list');
     if(!cl.length){el.innerHTML='<div class="empty-card">No claims yet.</div>';return;}
-    el.innerHTML=`<div style="display:flex;flex-direction:column;gap:8px;">${cl.map(c=>`
-      <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;">
-        <div style="flex:1;min-width:0;">
-          <div style="font-weight:600;font-size:13px;">${esc(c.claim_number)}</div>
-          <div style="font-size:11px;color:var(--text-dim);">${esc(c.payer_name)} · ${esc(c.patient_mrn)}</div>
+    el.innerHTML=`<div class="iv-be265379">${cl.map(c=>`
+      <div class="iv-1fb654da">
+        <div class="iv-59eddc67">
+          <div class="iv-160b0675">${esc(c.claim_number)}</div>
+          <div class="iv-aad60bd8">${esc(c.payer_name)} · ${esc(c.patient_mrn)}</div>
         </div>
-        <div style="font-weight:700;font-size:14px;">$${(c.total_charged||0).toFixed(2)}</div>
+        <div class="iv-4aaa2433">$${(c.total_charged||0).toFixed(2)}</div>
         <span style="font-size:10px;padding:3px 8px;border-radius:6px;font-weight:600;background:${c.status==='approved'||c.status==='paid'?'rgba(34,197,94,.15);color:var(--green)':c.status==='denied'?'rgba(239,68,68,.15);color:var(--red)':'rgba(100,116,139,.15);color:var(--text-muted)'}">${c.status.toUpperCase()}</span>
       </div>
     `).join('')}</div>`;
@@ -1884,13 +1884,13 @@ async function loadBillingPayments(){
     const p=await api('/billing/payments');
     const el=document.getElementById('billing-payments-list');
     if(!p.length){el.innerHTML='<div class="empty-card">No payments.</div>';return;}
-    el.innerHTML=`<div style="display:flex;flex-direction:column;gap:8px;">${p.map(x=>`
-      <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;">
-        <div style="flex:1;min-width:0;">
-          <div style="font-weight:600;font-size:13px;">${esc(x.method||'Cash')} payment</div>
-          <div style="font-size:11px;color:var(--text-dim);">MRN: ${esc(x.patient_mrn)} · ${x.date||''}</div>
+    el.innerHTML=`<div class="iv-be265379">${p.map(x=>`
+      <div class="iv-1fb654da">
+        <div class="iv-59eddc67">
+          <div class="iv-160b0675">${esc(x.method||'Cash')} payment</div>
+          <div class="iv-aad60bd8">MRN: ${esc(x.patient_mrn)} · ${x.date||''}</div>
         </div>
-        <div style="font-weight:700;font-size:14px;color:var(--green);">+$${(x.amount||0).toFixed(2)}</div>
+        <div class="iv-553536d7">+$${(x.amount||0).toFixed(2)}</div>
       </div>
     `).join('')}</div>`;
   }catch(e){}
@@ -1900,8 +1900,8 @@ async function lookupICD10(){
   if(!q||q.length<2)return;
   try{
     const codes=await api('/billing/codes/icd10?q='+encodeURIComponent(q));
-    document.getElementById('icd10-results').innerHTML=codes.map(c=>`<div style="padding:8px 12px;border-bottom:1px solid var(--border);display:flex;gap:10px;cursor:pointer;" data-hover="bg:var(--blue-pale)::">
-      <span style="font-weight:700;color:var(--blue);font-family:var(--mono);min-width:60px;">${c.code}</span><span style="font-size:12px;color:var(--text-muted);">${c.desc}</span></div>`).join('')||'<div style="padding:12px;color:var(--text-dim);font-size:12px;">No results</div>';
+    document.getElementById('icd10-results').innerHTML=codes.map(c=>`<div data-hover="bg:var(--blue-pale)::" class="iv-fd909c54">
+      <span class="iv-a3df095e">${c.code}</span><span class="iv-865c33f0">${c.desc}</span></div>`).join('')||'<div class="iv-4e0ea9e6">No results</div>';
   }catch(e){}
 }
 async function lookupCPT(){
@@ -1909,8 +1909,8 @@ async function lookupCPT(){
   if(!q||q.length<2)return;
   try{
     const codes=await api('/billing/codes/cpt?q='+encodeURIComponent(q));
-    document.getElementById('cpt-results').innerHTML=codes.map(c=>`<div style="padding:8px 12px;border-bottom:1px solid var(--border);display:flex;gap:10px;cursor:pointer;" data-hover="bg:var(--blue-pale)::">
-      <span style="font-weight:700;color:var(--blue);font-family:var(--mono);min-width:70px;">${c.code}</span><div><span style="font-size:12px;color:var(--text-muted);">${c.desc}</span><span style="font-size:10px;color:var(--text-dim);margin-left:6px;">${c.category}</span></div></div>`).join('')||'<div style="padding:12px;color:var(--text-dim);font-size:12px;">No results</div>';
+    document.getElementById('cpt-results').innerHTML=codes.map(c=>`<div data-hover="bg:var(--blue-pale)::" class="iv-fd909c54">
+      <span class="iv-8590ad75">${c.code}</span><div><span class="iv-865c33f0">${c.desc}</span><span class="iv-a29c5088">${c.category}</span></div></div>`).join('')||'<div class="iv-4e0ea9e6">No results</div>';
   }catch(e){}
 }
 
@@ -1931,21 +1931,21 @@ function switchReportTab(tab,btn){
 async function renderReportsPanel(){
   try{
     const d=await api('/reports/panel-health');
-    let html=`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;">
-      <div class="billing-stat-card"><div class="label">Total Patients</div><div class="value" style="color:var(--blue)">${d.totalPatients||0}</div></div>
-      <div class="billing-stat-card"><div class="label">Active Treatments</div><div class="value" style="color:var(--cyan)">${d.activeTreatments||0}</div></div>
-      <div class="billing-stat-card"><div class="label">Labs (30d)</div><div class="value" style="color:var(--orange)">${d.recentLabResults||0}</div></div>
-      <div class="billing-stat-card"><div class="label">Active Chemo</div><div class="value" style="color:var(--green)">${d.chemoActive||0}</div></div>
+    let html=`<div class="iv-f76e9f9e">
+      <div class="billing-stat-card"><div class="label">Total Patients</div><div class="value iv-285582c7">${d.totalPatients||0}</div></div>
+      <div class="billing-stat-card"><div class="label">Active Treatments</div><div class="value iv-15434ade">${d.activeTreatments||0}</div></div>
+      <div class="billing-stat-card"><div class="label">Labs (30d)</div><div class="value iv-1e2faccf">${d.recentLabResults||0}</div></div>
+      <div class="billing-stat-card"><div class="label">Active Chemo</div><div class="value iv-7f24e27d">${d.chemoActive||0}</div></div>
     </div>`;
     if(d.byPhase&&d.byPhase.length){
-      html+=`<div class="report-chart" style="margin-bottom:16px;"><div style="font-weight:700;font-size:13px;margin-bottom:12px;">Patients by Phase</div>`;
+      html+=`<div class="report-chart iv-87c136df"><div class="iv-23e49fbf">Patients by Phase</div>`;
       const max=Math.max(...d.byPhase.map(x=>x.count));
-      html+=d.byPhase.map(x=>`<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
-        <div style="width:120px;font-size:11px;color:var(--text-muted);text-align:right;">${esc(x.phase)}</div>
-        <div style="flex:1;height:18px;background:var(--surface);border-radius:4px;overflow:hidden;">
+      html+=d.byPhase.map(x=>`<div class="iv-6ccf1365">
+        <div class="iv-593a6006">${esc(x.phase)}</div>
+        <div class="iv-e010faf8">
           <div style="height:100%;width:${(x.count/max*100)}%;background:linear-gradient(90deg,var(--blue),var(--blue2));border-radius:4px;"></div>
         </div>
-        <div style="width:30px;font-size:12px;font-weight:600;">${x.count}</div>
+        <div class="iv-9bd16141">${x.count}</div>
       </div>`).join('');
       html+=`</div>`;
     }
@@ -1956,11 +1956,11 @@ async function renderFinancialReport(){
   try{
     const d=await api('/reports/financial');
     document.getElementById('report-financial').innerHTML=`
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;">
-        <div class="billing-stat-card"><div class="label">Total Revenue</div><div class="value" style="color:var(--green)">$${(d.totalRevenue||0).toLocaleString()}</div></div>
-        <div class="billing-stat-card"><div class="label">This Month</div><div class="value" style="color:var(--blue)">$${(d.revenueThisMonth||0).toLocaleString()}</div></div>
-        <div class="billing-stat-card"><div class="label">Outstanding</div><div class="value" style="color:var(--orange)">$${(d.totalOutstanding||0).toLocaleString()}</div></div>
-        <div class="billing-stat-card"><div class="label">Claims</div><div class="value">${d.claimsSubmitted||0}</div><div class="sub" style="color:var(--green)">${d.claimsApproved||0} approved · <span style="color:var(--red)">${d.claimsDenied||0} denied</span></div></div>
+      <div class="iv-f76e9f9e">
+        <div class="billing-stat-card"><div class="label">Total Revenue</div><div class="value iv-7f24e27d">$${(d.totalRevenue||0).toLocaleString()}</div></div>
+        <div class="billing-stat-card"><div class="label">This Month</div><div class="value iv-285582c7">$${(d.revenueThisMonth||0).toLocaleString()}</div></div>
+        <div class="billing-stat-card"><div class="label">Outstanding</div><div class="value iv-1e2faccf">$${(d.totalOutstanding||0).toLocaleString()}</div></div>
+        <div class="billing-stat-card"><div class="label">Claims</div><div class="value">${d.claimsSubmitted||0}</div><div class="sub iv-7f24e27d">${d.claimsApproved||0} approved · <span class="iv-45e7ae4d">${d.claimsDenied||0} denied</span></div></div>
       </div>`;
   }catch(e){}
 }
@@ -1968,10 +1968,10 @@ async function renderOperationalReport(){
   try{
     const d=await api('/reports/operational');
     document.getElementById('report-operational').innerHTML=`
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;">
+      <div class="iv-f76e9f9e">
         <div class="billing-stat-card"><div class="label">Total Appointments</div><div class="value">${d.totalAppointments||0}</div><div class="sub">${d.completedAppts||0} completed</div></div>
-        <div class="billing-stat-card"><div class="label">Cancelled</div><div class="value" style="color:var(--orange)">${d.cancelledAppts||0}</div></div>
-        <div class="billing-stat-card"><div class="label">No-Shows</div><div class="value" style="color:var(--red)">${d.noShowAppts||0}</div></div>
+        <div class="billing-stat-card"><div class="label">Cancelled</div><div class="value iv-1e2faccf">${d.cancelledAppts||0}</div></div>
+        <div class="billing-stat-card"><div class="label">No-Shows</div><div class="value iv-45e7ae4d">${d.noShowAppts||0}</div></div>
         <div class="billing-stat-card"><div class="label">Referrals</div><div class="value">${d.totalReferrals||0}</div><div class="sub">${d.pendingReferrals||0} pending</div></div>
       </div>`;
   }catch(e){}
@@ -1979,20 +1979,20 @@ async function renderOperationalReport(){
 async function renderQualityReport(){
   try{
     const d=await api('/reports/quality');
-    let html=`<div style="margin-bottom:16px;padding:12px 16px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;gap:12px;">
-      <div style="font-size:13px;font-weight:600;">Overall Compliance:</div>
+    let html=`<div class="iv-99ad7d4d">
+      <div class="iv-eb673ec6">Overall Compliance:</div>
       <div style="font-size:20px;font-weight:800;color:${(d.complianceRate||0)>=70?'var(--green)':'var(--orange)'}">${d.complianceRate||0}%</div>
     </div>`;
     if(d.measures){
-      html+=d.measures.map(m=>`<div style="display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;margin-bottom:8px;">
+      html+=d.measures.map(m=>`<div class="iv-47ff80f9">
         <div style="width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;background:${m.value>=m.target?'rgba(34,197,94,.15)':'rgba(239,68,68,.15)'};">${m.value>=m.target?'✅':'⚠️'}</div>
-        <div style="flex:1;min-width:0;">
-          <div style="font-weight:600;font-size:13px;">${m.name}</div>
-          <div style="font-size:11px;color:var(--text-dim);">${m.description}</div>
+        <div class="iv-59eddc67">
+          <div class="iv-160b0675">${m.name}</div>
+          <div class="iv-aad60bd8">${m.description}</div>
         </div>
-        <div style="text-align:right;">
+        <div class="iv-54c2afb7">
           <div style="font-weight:700;font-size:14px;color:${m.value>=m.target?'var(--green)':'var(--red)'}">${m.value}%</div>
-          <div style="font-size:10px;color:var(--text-dim);">Target: ${m.target}%</div>
+          <div class="iv-78d033dd">Target: ${m.target}%</div>
         </div>
       </div>`).join('');
     }
@@ -2002,20 +2002,20 @@ async function renderQualityReport(){
 async function renderCancerRegistryReport(){
   try{
     const d=await api('/reports/cancer-registry');
-    let html=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;">
+    let html=`<div class="iv-4035501b">
       <div class="billing-stat-card"><div class="label">Total Patients</div><div class="value">${d.totalPatients||0}</div></div>
-      <div class="billing-stat-card"><div class="label">With Biomarkers</div><div class="value" style="color:var(--blue)">${d.withBiomarkers||0}</div><div class="sub">${d.biomarkerRate||0}% rate</div></div>
+      <div class="billing-stat-card"><div class="label">With Biomarkers</div><div class="value iv-285582c7">${d.withBiomarkers||0}</div><div class="sub">${d.biomarkerRate||0}% rate</div></div>
       <div class="billing-stat-card"><div class="label">Histologies</div><div class="value">${(d.byHistology||[]).length}</div></div>
     </div>`;
     if(d.byHistology&&d.byHistology.length){
-      html+=`<div class="report-chart"><div style="font-weight:700;font-size:13px;margin-bottom:12px;">Cases by Histology</div>`;
+      html+=`<div class="report-chart"><div class="iv-23e49fbf">Cases by Histology</div>`;
       const max=Math.max(...d.byHistology.map(x=>x.count));
-      html+=d.byHistology.map(x=>`<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
-        <div style="width:160px;font-size:11px;color:var(--text-muted);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(x.diagnosis||'Unknown')}</div>
-        <div style="flex:1;height:18px;background:var(--surface);border-radius:4px;overflow:hidden;">
+      html+=d.byHistology.map(x=>`<div class="iv-6ccf1365">
+        <div class="iv-2fe7dca1">${esc(x.diagnosis||'Unknown')}</div>
+        <div class="iv-e010faf8">
           <div style="height:100%;width:${(x.count/max*100)}%;background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:4px;"></div>
         </div>
-        <div style="width:30px;font-size:12px;font-weight:600;">${x.count}</div>
+        <div class="iv-9bd16141">${x.count}</div>
       </div>`).join('');
       html+=`</div>`;
     }
@@ -2029,39 +2029,39 @@ async function renderCancerRegistryReport(){
 async function renderSettingsPanel(){
   try{
     const roles=await api('/hipaa/roles');
-    document.getElementById('settings-roles-list').innerHTML=roles.map(r=>`<div style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:6px;">
+    document.getElementById('settings-roles-list').innerHTML=roles.map(r=>`<div class="iv-d8a39396">
       <div style="width:10px;height:10px;border-radius:50%;background:${r.is_system?'var(--blue)':'var(--green)'};"></div>
-      <div style="flex:1;min-width:0;">
-        <div style="font-weight:600;font-size:12px;">${esc(r.name)}</div>
-        <div style="font-size:10px;color:var(--text-dim);">${esc(r.description||'')} ${r.is_system?'(System)':''}</div>
+      <div class="iv-59eddc67">
+        <div class="iv-55babddb">${esc(r.name)}</div>
+        <div class="iv-78d033dd">${esc(r.description||'')} ${r.is_system?'(System)':''}</div>
       </div>
-      <div style="font-size:10px;color:var(--text-dim);font-family:var(--mono);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(r.permissions||'')}</div>
+      <div class="iv-b626d49d">${esc(r.permissions||'')}</div>
     </div>`).join('');
     const ret=await api('/hipaa/retention');
-    document.getElementById('settings-retention-list').innerHTML=ret.map(r=>`<div style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:6px;">
-      <div style="flex:1;min-width:0;">
-        <div style="font-weight:600;font-size:12px;">${esc(r.name)}</div>
-        <div style="font-size:10px;color:var(--text-dim);">${esc(r.data_type)} · Retain ${r.retain_years} years</div>
+    document.getElementById('settings-retention-list').innerHTML=ret.map(r=>`<div class="iv-d8a39396">
+      <div class="iv-59eddc67">
+        <div class="iv-55babddb">${esc(r.name)}</div>
+        <div class="iv-78d033dd">${esc(r.data_type)} · Retain ${r.retain_years} years</div>
       </div>
-      <label style="font-size:10px;display:flex;align-items:center;gap:4px;"><input type="checkbox" ${r.auto_archive?'checked':''}> Archive</label>
+      <label class="iv-a11d165c"><input type="checkbox" ${r.auto_archive?'checked':''}> Archive</label>
     </div>`).join('');
-    document.getElementById('settings-breakglass-log').innerHTML='<div style="font-size:12px;color:var(--text-dim);padding:8px 0;">No break-the-glass events recorded.</div>';
+    document.getElementById('settings-breakglass-log').innerHTML='<div class="iv-18ff872c">No break-the-glass events recorded.</div>';
     // Who can still reach PHI with a password alone. Admin-only endpoint, so a
     // doctor's 403 must not take the rest of the settings panel down with it.
     try{
       const cov=await api('/admin/2fa-coverage');
       const covEl=document.getElementById('settings-2fa-list');
       if(covEl){
-        const head=`<div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">${cov.enrolled} of ${cov.activePrivileged} active privileged accounts have an authenticator. ${cov.mandated?'<b style="color:var(--green);">Mandated on this deployment.</b>':'<b style="color:#f59e0b;">Optional on this deployment.</b>'}</div>`;
-        const rows=(cov.notEnrolled||[]).map(u=>`<div style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:6px;">
-          <div style="width:10px;height:10px;border-radius:50%;background:#f59e0b;"></div>
-          <div style="flex:1;min-width:0;">
-            <div style="font-weight:600;font-size:12px;">${esc(u.name||u.email)}</div>
-            <div style="font-size:10px;color:var(--text-dim);">${esc(u.email)} · ${esc(u.role)}${u.active?'':' · inactive'}</div>
+        const head=`<div class="iv-430b60a3">${cov.enrolled} of ${cov.activePrivileged} active privileged accounts have an authenticator. ${cov.mandated?'<b class="iv-7f24e27d">Mandated on this deployment.</b>':'<b class="iv-6a6a237e">Optional on this deployment.</b>'}</div>`;
+        const rows=(cov.notEnrolled||[]).map(u=>`<div class="iv-d8a39396">
+          <div class="iv-42eb7d98"></div>
+          <div class="iv-59eddc67">
+            <div class="iv-55babddb">${esc(u.name||u.email)}</div>
+            <div class="iv-78d033dd">${esc(u.email)} · ${esc(u.role)}${u.active?'':' · inactive'}</div>
           </div>
-          <span style="font-size:10px;padding:2px 6px;border-radius:4px;background:rgba(245,158,11,.12);color:#f59e0b;">No authenticator</span>
+          <span class="iv-ed2c8b64">No authenticator</span>
         </div>`).join('');
-        covEl.innerHTML=head+(rows||'<div style="font-size:12px;color:var(--text-dim);">Every active privileged account is enrolled.</div>');
+        covEl.innerHTML=head+(rows||'<div class="iv-24cde714">Every active privileged account is enrolled.</div>');
       }
     }catch(e){ /* not an admin — endpoint is 403 by design */ }
     rngRender();
@@ -2086,35 +2086,35 @@ async function loadNCCNTab(mrn){
     const el=document.getElementById('nccn-bio-list');
     if(!bios||!bios.length){el.innerHTML='<div class="empty-card">No biomarker results yet.</div>';}
     else{
-      el.innerHTML=bios.map(b=>`<div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--surface);border:1px solid var(--border);border-radius:8px;margin-bottom:6px;">
-        <span style="font-weight:700;color:var(--blue);font-size:12px;min-width:60px;">${esc(b.biomarker)}</span>
-        <span style="font-size:12px;color:var(--text);">${esc(b.result)}</span>
-        <span style="font-size:10px;color:var(--text-dim);margin-left:auto;">${esc(b.method||'')} · ${b.report_date?.slice(0,10)||''}</span>
+      el.innerHTML=bios.map(b=>`<div class="iv-0e2c3987">
+        <span class="iv-228b606b">${esc(b.biomarker)}</span>
+        <span class="iv-707c922f">${esc(b.result)}</span>
+        <span class="iv-43980703">${esc(b.method||'')} · ${b.report_date?.slice(0,10)||''}</span>
       </div>
-      ${b.clinical_significance?`<div style="font-size:11px;color:var(--text-muted);padding:4px 12px 8px;border-bottom:1px solid var(--border);margin-bottom:6px;">💡 ${esc(b.clinical_significance)}</div>`:''}`).join('');
+      ${b.clinical_significance?`<div class="iv-95ad7c54">💡 ${esc(b.clinical_significance)}</div>`:''}`).join('');
     }
     const recs=await api('/nccn/recommendations/'+mrn);
     const rel=document.getElementById('nccn-recommendations');
     if(!recs||!recs.length){rel.innerHTML='<div class="empty-card">No matching protocols found.</div>';}
     else{
-      rel.innerHTML=recs.map(r=>`<div style="padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:8px;">
-        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
-          <span style="font-weight:700;font-size:13px;color:var(--blue);">${esc(r.protocol_name)}</span>
-          <span style="font-size:10px;padding:2px 6px;border-radius:4px;background:rgba(37,99,235,.1);color:var(--blue);">Level ${esc(r.evidence_level||'')}</span>
-          <span style="font-size:10px;padding:2px 6px;border-radius:4px;background:rgba(100,116,139,.1);color:var(--text-muted);">Score: ${r.relevanceScore}</span>
+      rel.innerHTML=recs.map(r=>`<div class="iv-12b02200">
+        <div class="iv-089c1738">
+          <span class="iv-54ffdef8">${esc(r.protocol_name)}</span>
+          <span class="iv-20157be9">Level ${esc(r.evidence_level||'')}</span>
+          <span class="iv-b27c48af">Score: ${r.relevanceScore}</span>
         </div>
-        <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">${esc(r.cancer_type)}${r.histology?' · '+esc(r.histology):''}${r.stage?' · Stage '+esc(r.stage):''}</div>
-        <div style="font-size:12px;color:var(--text);line-height:1.5;">${esc(r.regimen)}</div>
+        <div class="iv-76016005">${esc(r.cancer_type)}${r.histology?' · '+esc(r.histology):''}${r.stage?' · Stage '+esc(r.stage):''}</div>
+        <div class="iv-b32193d3">${esc(r.regimen)}</div>
       </div>`).join('');
     }
     const doses=await api('/dosing/cumulative/'+mrn);
     const dl=document.getElementById('cum-dose-list');
     if(!doses||!doses.length){dl.innerHTML='<div class="empty-card">No cumulative doses tracked.</div>';}
     else{
-      dl.innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;margin-bottom:8px;font-size:10px;font-weight:700;color:var(--text-dim);text-transform:uppercase;"><span>Drug</span><span>Cumulative Dose</span><span>Unit</span><span>Status</span></div>`+doses.map(d=>`<div style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;padding:10px 12px;background:var(--surface);border:1px solid var(--border);border-radius:8px;margin-bottom:4px;align-items:center;">
-        <span style="font-weight:600;font-size:12px;">${esc(d.drug_name)}</span>
-        <span style="font-size:12px;">${d.cumulative_dose}</span>
-        <span style="font-size:11px;color:var(--text-dim);">${esc(d.dose_unit||'mg')}</span>
+      dl.innerHTML=`<div class="iv-71c02a71"><span>Drug</span><span>Cumulative Dose</span><span>Unit</span><span>Status</span></div>`+doses.map(d=>`<div class="iv-c779f419">
+        <span class="iv-55babddb">${esc(d.drug_name)}</span>
+        <span class="iv-6cb285c6">${d.cumulative_dose}</span>
+        <span class="iv-aad60bd8">${esc(d.dose_unit||'mg')}</span>
         <span style="font-size:10px;padding:2px 6px;border-radius:4px;background:${d.max_lifetime&&d.cumulative_dose>=d.max_lifetime*0.9?'rgba(239,68,68,.15);color:var(--red)':'rgba(34,197,94,.15);color:var(--green)'};">${d.max_lifetime?d.cumulative_dose+'/'+d.max_lifetime:'No limit set'}</span>
       </div>`).join('');
     }
@@ -2140,15 +2140,15 @@ async function filterNCCN(){
   const q=(document.getElementById('nccn-filter')?.value||'').toLowerCase();
   try{
     const gl=await api('/nccn/guidelines'+(q?'?cancerType='+encodeURIComponent(q):''));
-    document.getElementById('nccn-protocol-list').innerHTML=gl.map(g=>`<div style="padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:8px;">
-      <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
-        <span style="font-weight:700;font-size:13px;">${esc(g.protocol_name)}</span>
-        <span style="font-size:10px;padding:2px 6px;border-radius:4px;background:rgba(37,99,235,.1);color:var(--blue);">${esc(g.evidence_level||'')}</span>
-        <span style="font-size:10px;padding:2px 6px;border-radius:4px;background:rgba(100,116,139,.1);color:var(--text-muted);">${esc(g.category||'')}</span>
+    document.getElementById('nccn-protocol-list').innerHTML=gl.map(g=>`<div class="iv-12b02200">
+      <div class="iv-143e0300">
+        <span class="iv-88697aec">${esc(g.protocol_name)}</span>
+        <span class="iv-20157be9">${esc(g.evidence_level||'')}</span>
+        <span class="iv-b27c48af">${esc(g.category||'')}</span>
       </div>
-      <div style="font-size:12px;color:var(--text-muted);margin-bottom:4px;">${esc(g.cancer_type)}${g.histology?' · '+esc(g.histology):''}</div>
-      <div style="font-size:12px;color:var(--text);">${esc(g.regimen)}</div>
-    </div>`).join('')||'<div style="padding:12px;color:var(--text-dim);font-size:12px;">No protocols found</div>';
+      <div class="iv-bf992ad0">${esc(g.cancer_type)}${g.histology?' · '+esc(g.histology):''}</div>
+      <div class="iv-707c922f">${esc(g.regimen)}</div>
+    </div>`).join('')||'<div class="iv-4e0ea9e6">No protocols found</div>';
   }catch(e){}
 }
 
@@ -2166,40 +2166,40 @@ async function loadPatientBilling(mrn){
     const inv=await api('/billing/invoices?patientMrn='+mrn);
     const el=document.getElementById('pt-billing-invoices');
     if(!inv.length){el.innerHTML='<div class="empty-card">No invoices yet.</div>';return;}
-    el.innerHTML=`<div style="display:flex;flex-direction:column;gap:8px;">${inv.map(i=>`
-      <div style="display:flex;align-items:center;gap:8px;padding:12px 16px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;flex-wrap:wrap;">
-        <div style="flex:1;min-width:0;"><div style="font-weight:600;font-size:13px;">${esc(i.invoice_number)}</div><div style="font-size:11px;color:var(--text-dim);">${i.due_date?'Due: '+i.due_date:''} · Balance: $${(i.balance_due||0).toFixed(2)}</div></div>
-        <div style="font-weight:700;">$${(i.total||0).toFixed(2)}</div>
+    el.innerHTML=`<div class="iv-be265379">${inv.map(i=>`
+      <div class="iv-ad3e66ee">
+        <div class="iv-59eddc67"><div class="iv-160b0675">${esc(i.invoice_number)}</div><div class="iv-aad60bd8">${i.due_date?'Due: '+i.due_date:''} · Balance: $${(i.balance_due||0).toFixed(2)}</div></div>
+        <div class="iv-e3ec02ac">$${(i.total||0).toFixed(2)}</div>
         <span style="font-size:10px;padding:3px 8px;border-radius:6px;font-weight:600;background:${i.status==='paid'?'rgba(34,197,94,.15);color:var(--green)':'rgba(100,116,139,.15);color:var(--text-muted)'}">${i.status.toUpperCase()}</span>
         ${i.status!=='paid'&&i.status!=='cancelled'&&i.status!=='void'?`<button class="btn btn-primary btn-sm" data-action="recordInvoicePayment:${i.id},${i.balance_due||0}">Pay</button>`:''}
         <button class="btn btn-ghost btn-sm" data-action="printInvoice:${i.id}">🖨</button>
-        <button class="btn btn-ghost btn-sm" data-action="deletePatientInvoice:${i.id}" style="color:var(--red);">🗑</button>
+        <button class="btn btn-ghost btn-sm iv-45e7ae4d" data-action="deletePatientInvoice:${i.id}">🗑</button>
       </div>`).join('')}</div>`;
     const cl=await api('/billing/claims?patientMrn='+mrn);
     const cel=document.getElementById('pt-billing-claims');
     if(!cl.length){cel.innerHTML='<div class="empty-card">No claims.</div>';return;}
-    cel.innerHTML=`<div style="display:flex;flex-direction:column;gap:8px;">${cl.map(c=>`
-      <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;">
-        <div style="flex:1;"><div style="font-weight:600;font-size:13px;">${esc(c.claim_number)}</div><div style="font-size:11px;color:var(--text-dim);">${esc(c.payer_name)}</div></div>
-        <div style="font-weight:700;">$${(c.total_charged||0).toFixed(2)}</div>
+    cel.innerHTML=`<div class="iv-be265379">${cl.map(c=>`
+      <div class="iv-1fb654da">
+        <div class="iv-97445a8d"><div class="iv-160b0675">${esc(c.claim_number)}</div><div class="iv-aad60bd8">${esc(c.payer_name)}</div></div>
+        <div class="iv-e3ec02ac">$${(c.total_charged||0).toFixed(2)}</div>
         <span style="font-size:10px;padding:3px 8px;border-radius:6px;font-weight:600;background:${c.status==='paid'?'rgba(34,197,94,.15);color:var(--green)':'rgba(100,116,139,.15);color:var(--text-muted)'}">${c.status.toUpperCase()}</span>
       </div>`).join('')}</div>`;
     const pay=await api('/billing/payments?patientMrn='+mrn);
     const pel=document.getElementById('pt-billing-payments');
     if(!pay.length){pel.innerHTML='<div class="empty-card">No payments.</div>';return;}
-    pel.innerHTML=`<div style="display:flex;flex-direction:column;gap:8px;">${pay.map(x=>`
-      <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;">
-        <div style="flex:1;"><div style="font-weight:600;font-size:13px;">${esc(x.method||'Cash')}</div><div style="font-size:11px;color:var(--text-dim);">${x.date||''}</div></div>
-        <div style="font-weight:700;color:var(--green);">+$${(x.amount||0).toFixed(2)}</div>
+    pel.innerHTML=`<div class="iv-be265379">${pay.map(x=>`
+      <div class="iv-1fb654da">
+        <div class="iv-97445a8d"><div class="iv-160b0675">${esc(x.method||'Cash')}</div><div class="iv-aad60bd8">${x.date||''}</div></div>
+        <div class="iv-fc064084">+$${(x.amount||0).toFixed(2)}</div>
       </div>`).join('')}</div>`;
     const ins=await api('/billing/insurance/'+mrn);
     const iel=document.getElementById('pt-billing-insurance');
     if(!ins.length){iel.innerHTML='<div class="empty-card">No insurance on file.</div>';return;}
-    iel.innerHTML=`<div style="display:flex;flex-direction:column;gap:8px;">${ins.map(x=>`
-      <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;">
+    iel.innerHTML=`<div class="iv-be265379">${ins.map(x=>`
+      <div class="iv-1fb654da">
         <div style="width:10px;height:10px;border-radius:50%;background:${x.is_primary?'var(--blue)':'var(--text-dim)'};"></div>
-        <div style="flex:1;"><div style="font-weight:600;font-size:13px;">${esc(x.payer_name)}</div><div style="font-size:11px;color:var(--text-dim);">${esc(x.plan_type||'')} · ID: ${esc(x.member_id||'N/A')}</div></div>
-        ${x.copay!=null?`<div style="font-size:11px;color:var(--text-dim);">Copay: $${x.copay}</div>`:''}
+        <div class="iv-97445a8d"><div class="iv-160b0675">${esc(x.payer_name)}</div><div class="iv-aad60bd8">${esc(x.plan_type||'')} · ID: ${esc(x.member_id||'N/A')}</div></div>
+        ${x.copay!=null?`<div class="iv-aad60bd8">Copay: $${x.copay}</div>`:''}
       </div>`).join('')}</div>`;
   }catch(e){console.error('patient billing',e);}
 }
@@ -2283,11 +2283,11 @@ function searchPatientForVideo(query){
       // Merge, dedup by MRN
       const seen=new Set();const all=[];
       [...localPats,...patients].forEach(p=>{if(p.mrn&&!seen.has(p.mrn)){seen.add(p.mrn);all.push(p)}});
-      if(!all.length){resultsEl.innerHTML='<div style="padding:12px;text-align:center;font-size:12px;color:var(--text-dim);">No patients found</div>';resultsEl.style.display='block';return}
+      if(!all.length){resultsEl.innerHTML='<div class="iv-563f8595">No patients found</div>';resultsEl.style.display='block';return}
       resultsEl.innerHTML=all.slice(0,10).map(p=>
-        `<div data-action="selectVideoPatient:${p.mrn||''},${p.name||''}" style="padding:10px 14px;cursor:pointer;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;transition:background .15s;" data-hover="bg:var(--surface2)" data-hover="bgt:transparent">
-          <div><div style="font-weight:700;font-size:13px;">${p.name||'Unknown'}</div><div style="font-size:11px;color:var(--text-muted);">MRN: ${p.mrn}</div></div>
-          <div style="font-size:11px;color:var(--blue);">Select →</div>
+        `<div data-action="selectVideoPatient:${p.mrn||''},${p.name||''}" data-hover="bg:var(--surface2)" data-hover="bgt:transparent" class="iv-a327c502">
+          <div><div class="iv-88697aec">${p.name||'Unknown'}</div><div class="iv-7491483f">MRN: ${p.mrn}</div></div>
+          <div class="iv-d0ec2475">Select →</div>
         </div>`
       ).join('');
       resultsEl.style.display='block';
@@ -2297,11 +2297,11 @@ function searchPatientForVideo(query){
         const q=query.toLowerCase();
         return(p.mrn&&p.mrn.toLowerCase().includes(q))||(p.name&&p.name.toLowerCase().includes(q));
       });
-      if(!localPats.length){resultsEl.innerHTML='<div style="padding:12px;text-align:center;font-size:12px;color:var(--text-dim);">No patients found</div>';resultsEl.style.display='block';return}
+      if(!localPats.length){resultsEl.innerHTML='<div class="iv-563f8595">No patients found</div>';resultsEl.style.display='block';return}
       resultsEl.innerHTML=localPats.slice(0,10).map(p=>
-        `<div data-action="selectVideoPatient:${p.mrn||''},${p.name||''}" style="padding:10px 14px;cursor:pointer;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;" data-hover="bg:var(--surface2)" data-hover="bgt:transparent">
-          <div><div style="font-weight:700;font-size:13px;">${p.name||'Unknown'}</div><div style="font-size:11px;color:var(--text-muted);">MRN: ${p.mrn}</div></div>
-          <div style="font-size:11px;color:var(--blue);">Select →</div>
+        `<div data-action="selectVideoPatient:${p.mrn||''},${p.name||''}" data-hover="bg:var(--surface2)" data-hover="bgt:transparent" class="iv-3e777841">
+          <div><div class="iv-88697aec">${p.name||'Unknown'}</div><div class="iv-7491483f">MRN: ${p.mrn}</div></div>
+          <div class="iv-d0ec2475">Select →</div>
         </div>`
       ).join('');
       resultsEl.style.display='block';
@@ -2336,10 +2336,10 @@ async function loadActiveRooms(){
     const r=await api('/sync/th/rooms/'+(currentDoc?.docId||'unknown'));
     if(!r.ok||!r.rooms||!r.rooms.length){el.innerHTML='<div class="empty-card">No active video rooms</div>';return}
     el.innerHTML=r.rooms.map(room=>`
-      <div style="padding:12px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;background:var(--surface)">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <div><div style="font-weight:700">📹 Room ${room.id}</div><div style="font-size:12px;color:var(--text-muted)">Patient: ${room.patientMrn} · ${room.status}</div></div>
-          <div style="display:flex;gap:6px">
+      <div class="iv-cb13c5bb">
+        <div class="iv-13313b1a">
+          <div><div class="iv-e3ec02ac">📹 Room ${room.id}</div><div class="iv-865c33f0">Patient: ${room.patientMrn} · ${room.status}</div></div>
+          <div class="iv-49cd0921">
             ${room.status!=='ended'?`<button class="btn btn-primary btn-sm" data-action="joinDoctorVideo:${room.id}">Join</button>`:''}
             ${room.status!=='ended'?`<button class="btn btn-danger btn-sm" data-action="endDoctorRoom:${room.id}">End</button>`:''}
           </div>
@@ -2357,11 +2357,11 @@ async function startTelehealth(){
   try{
     const r=await api('/sync/th/create-room',{method:'POST',body:JSON.stringify({patientMrn:mrn,doctorId:currentDoc?.docId||'unknown'})});
     if(r.ok){
-      document.getElementById('th-room-info').innerHTML=`<div style="padding:14px;background:var(--blue-pale);border:1px solid rgba(37,99,235,.2);border-radius:10px">
-        <div style="font-weight:700;color:var(--blue);margin-bottom:6px">🎬 Video Room Created</div>
-        <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px">Room code: <strong style="font-family:var(--mono)">${r.roomCode}</strong></div>
-        <div style="font-size:11px;color:var(--text-dim)">Tell patient the room code: <strong>${r.roomCode}</strong></div>
-        <button class="btn btn-primary" style="margin-top:10px" data-action="joinDoctorVideo:${r.roomCode}">📹 Join Call</button>
+      document.getElementById('th-room-info').innerHTML=`<div class="iv-04e27d90">
+        <div class="iv-a9ce4b80">🎬 Video Room Created</div>
+        <div class="iv-054de498">Room code: <strong class="iv-0f19432c">${r.roomCode}</strong></div>
+        <div class="iv-aad60bd8">Tell patient the room code: <strong>${r.roomCode}</strong></div>
+        <button class="btn btn-primary iv-d2c171b1" data-action="joinDoctorVideo:${r.roomCode}">📹 Join Call</button>
       </div>`;
       loadActiveRooms();
     }
@@ -2376,17 +2376,17 @@ async function joinDoctorVideo(roomCode){
   overlay.id='doc-video-overlay';
   overlay.style.cssText='position:fixed;inset:0;background:#000;z-index:9999;display:flex;flex-direction:column';
   overlay.innerHTML=`
-    <div id="doc-remote-video-wrap" style="flex:1;position:relative;background:#111">
-      <video id="doc-remote-video" autoplay playsinline style="width:100%;height:100%;object-fit:cover"></video>
-      <div style="position:absolute;bottom:16px;left:16px;font-size:14px;color:#fff;font-weight:600;background:rgba(0,0,0,.5);padding:6px 12px;border-radius:8px">📹 Room: ${roomCode}</div>
+    <div id="doc-remote-video-wrap" class="iv-c6881897">
+      <video id="doc-remote-video" autoplay playsinline class="iv-618aa598"></video>
+      <div class="iv-8eb530d3">📹 Room: ${roomCode}</div>
     </div>
-    <div style="position:absolute;bottom:80px;right:16px;width:120px;height:160px;border-radius:12px;overflow:hidden;border:2px solid #fff;box-shadow:0 4px 20px rgba(0,0,0,.5);z-index:10000">
-      <video id="doc-local-video" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover;transform:scaleX(-1)"></div>
+    <div class="iv-d71df982">
+      <video id="doc-local-video" autoplay playsinline muted class="iv-438929fe"></div>
     </div>
-    <div style="position:absolute;bottom:20px;left:0;right:0;display:flex;justify-content:center;gap:16px;z-index:10000">
-      <button data-action="docToggleMute" id="doc-btn-mute" style="width:48px;height:48px;border-radius:50%;border:none;background:rgba(255,255,255,.2);color:#fff;font-size:20px;cursor:pointer">🎤</button>
-      <button data-action="docToggleVideo" id="doc-btn-video" style="width:48px;height:48px;border-radius:50%;border:none;background:rgba(255,255,255,.2);color:#fff;font-size:20px;cursor:pointer">📹</button>
-      <button data-action="endDoctorVideo:${roomCode}" style="width:48px;height:48px;border-radius:50%;border:none;background:#dc2626;color:#fff;font-size:20px;cursor:pointer">📞</button>
+    <div class="iv-cb45a164">
+      <button data-action="docToggleMute" id="doc-btn-mute" class="iv-014b16f9">🎤</button>
+      <button data-action="docToggleVideo" id="doc-btn-video" class="iv-014b16f9">📹</button>
+      <button data-action="endDoctorVideo:${roomCode}" class="iv-0074b9ae">📞</button>
     </div>
   `;
   document.body.appendChild(overlay);
@@ -2484,29 +2484,29 @@ function renderAvailRows(){
     return `
     <div style="display:grid;grid-template-columns:110px ${isDate?'110px':'110px'} 1fr 1fr 70px 1fr;gap:6px;align-items:center;margin-bottom:6px">
       ${isDate
-        ?`<input type="date" value="${r.date}" data-action-change="availRow:${i}:date:@value" title="One-off date" aria-label="One-off date, block ${i+1}" style="padding:8px;border:1px solid var(--blue);border-radius:8px;font-family:inherit;font-size:12px;background:var(--surface);color:var(--text)">
-          <span style="font-size:10px;color:var(--blue);font-weight:700;text-align:center;">One-off</span>`
-        :`<select data-action-change="availRow:${i}:dayOfWeek:@num" aria-label="Day of week, block ${i+1}" style="padding:8px;border:1px solid var(--border2);border-radius:8px;font-family:inherit;font-size:12px;background:var(--surface);color:var(--text)">
+        ?`<input type="date" value="${r.date}" data-action-change="availRow:${i}:date:@value" title="One-off date" aria-label="One-off date, block ${i+1}" class="iv-f53bea8c">
+          <span class="iv-48411d80">One-off</span>`
+        :`<select data-action-change="availRow:${i}:dayOfWeek:@num" aria-label="Day of week, block ${i+1}" class="iv-58bcba71">
             ${DAY_NAMES.map((d,j)=>`<option value="${j}" ${j===r.dayOfWeek?'selected':''}>${d}</option>`).join('')}
           </select>
-          <span style="font-size:10px;color:var(--text-dim);text-align:center;">Every week</span>`}
-      <input type="time" value="${r.startTime}" data-action-change="availRow:${i}:startTime:@value" aria-label="Start time, block ${i+1}" style="padding:8px;border:1px solid var(--border2);border-radius:8px;font-family:inherit;font-size:12px;background:var(--surface);color:var(--text)">
-      <input type="time" value="${r.endTime}" data-action-change="availRow:${i}:endTime:@value" aria-label="End time, block ${i+1}" style="padding:8px;border:1px solid var(--border2);border-radius:8px;font-family:inherit;font-size:12px;background:var(--surface);color:var(--text)">
-      <input type="number" value="${r.slotDuration}" min="10" max="120" title="Slot minutes" aria-label="Slot duration in minutes, block ${i+1}" data-action-change="availRow:${i}:slotDuration:@num" style="padding:8px;border:1px solid var(--border2);border-radius:8px;font-family:inherit;font-size:12px;background:var(--surface);color:var(--text)">
-      <div style="display:flex;gap:6px;align-items:center">
-        <label style="display:flex;align-items:center;gap:4px;cursor:pointer;font-size:12px;color:var(--text-muted);">
-          <input type="checkbox" ${r.active?'checked':''} data-action-change="availRow:${i}:active:@checked" style="width:16px;height:16px;accent-color:var(--blue)">
-          ${r.active?'<span style="color:var(--green)">On</span>':'<span style="color:var(--text-dim)">Off</span>'}
+          <span class="iv-40c077d6">Every week</span>`}
+      <input type="time" value="${r.startTime}" data-action-change="availRow:${i}:startTime:@value" aria-label="Start time, block ${i+1}" class="iv-58bcba71">
+      <input type="time" value="${r.endTime}" data-action-change="availRow:${i}:endTime:@value" aria-label="End time, block ${i+1}" class="iv-58bcba71">
+      <input type="number" value="${r.slotDuration}" min="10" max="120" title="Slot minutes" aria-label="Slot duration in minutes, block ${i+1}" data-action-change="availRow:${i}:slotDuration:@num" class="iv-58bcba71">
+      <div class="iv-25b52886">
+        <label class="iv-bab19a49">
+          <input type="checkbox" ${r.active?'checked':''} data-action-change="availRow:${i}:active:@checked" class="iv-e042395b">
+          ${r.active?'<span class="iv-7f24e27d">On</span>':'<span class="iv-73e7884c">Off</span>'}
         </label>
-        <button class="btn btn-ghost btn-sm" data-action="availSplice:${i}" style="color:var(--red)">✕</button>
+        <button class="btn btn-ghost btn-sm iv-45e7ae4d" data-action="availSplice:${i}">✕</button>
       </div>
     </div>`;
   }).join('')+
-  `<div style="display:flex;gap:8px;margin-top:4px;">
+  `<div class="iv-11619529">
     <button class="btn btn-ghost btn-sm" data-action="addDefaultAvailRow">+ Add Weekly Block</button>
-    <button class="btn btn-ghost btn-sm" data-action="addDateAvailRow" style="color:var(--blue)">+ Add Specific Date</button>
+    <button class="btn btn-ghost btn-sm iv-285582c7" data-action="addDateAvailRow">+ Add Specific Date</button>
   </div>
-  <div style="font-size:11px;color:var(--text-muted);margin-top:8px;">Weekly blocks repeat every week. <span style="color:var(--blue);font-weight:600;">Specific dates</span> are one-off extra clinic days (or holidays — just switch them Off).</div>`;
+  <div class="iv-8a040220">Weekly blocks repeat every week. <span class="iv-ac92c729">Specific dates</span> are one-off extra clinic days (or holidays — just switch them Off).</div>`;
 }
 
 function showAvailMsg(msg,type){
@@ -2526,7 +2526,7 @@ function renderAvailSlotPreview(){
   const today=new Date();
   const todayDay=today.getDay();
   // Generate slots for next 7 days from today
-  let html='<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;">';
+  let html='<div class="iv-b2f5408b">';
   let totalSlots=0;
   for(let i=0;i<7;i++){
     const d=new Date(today);d.setDate(today.getDate()+i);
@@ -2552,18 +2552,18 @@ function renderAvailSlotPreview(){
         <div style="font-size:9px;font-weight:700;text-transform:uppercase;color:${isToday?'var(--blue)':'var(--text-muted)'};">${DAY_SHORT[dayOfWeek]}</div>
         <div style="font-size:13px;font-weight:800;color:${isToday?'var(--blue)':'var(--text)'};">${d.getDate()}</div>
       </div>
-      <div tabindex="0" role="region" aria-label="${DAY_SHORT[dayOfWeek]} ${d.getDate()} available slots" style="padding:4px 6px;max-height:160px;overflow-y:auto;">`;
+      <div tabindex="0" role="region" aria-label="${DAY_SHORT[dayOfWeek]} ${d.getDate()} available slots" class="iv-8896a810">`;
     if(!daySlots.length){
-      html+='<div style="text-align:center;padding:10px 2px;font-size:9px;color:var(--text-dim);">—</div>';
+      html+='<div class="iv-2d42c644">—</div>';
     } else {
       daySlots.forEach(s=>{
-        html+=`<div style="padding:3px 6px;margin:2px 0;border-radius:4px;background:rgba(34,197,94,.08);font-size:10px;font-weight:600;color:var(--green);text-align:center;border:1px solid rgba(34,197,94,.15);">${s}</div>`;
+        html+=`<div class="iv-d784f7a3">${s}</div>`;
       });
     }
     html+='</div></div>';
   }
   html+='</div>';
-  html+=`<div style="margin-top:10px;font-size:11px;color:var(--text-muted);">Total: <strong style="color:var(--green);">${totalSlots}</strong> bookable slots over the next 7 days</div>`;
+  html+=`<div class="iv-3244fd1d">Total: <strong class="iv-7f24e27d">${totalSlots}</strong> bookable slots over the next 7 days</div>`;
   el.innerHTML=html;
 }
 
@@ -2605,19 +2605,19 @@ async function rngRender(){
   try{
     const r=await api('/x/lab/ranges');
     _rngCache=(r&&r.ranges)||[];
-    if(!_rngCache.length){el.innerHTML='<div style="font-size:12px;color:var(--text-dim);padding:8px 0;">No ranges yet — they seed automatically on first lab result.</div>';return;}
+    if(!_rngCache.length){el.innerHTML='<div class="iv-18ff872c">No ranges yet — they seed automatically on first lab result.</div>';return;}
     el.innerHTML=_rngCache.map(b=>{
       const d=_rngCache.filter(x=>x.biomarker===b.biomarker);
       if(d[0]!==b)return '';
-      return `<div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin-bottom:6px;">
-        <div style="font-weight:600;font-size:12px;margin-bottom:6px;">${esc(b.biomarker)} <span style="color:var(--text-dim);font-weight:400;">${esc(b.unit||'')}</span></div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">${d.map(x=>
-          `<span style="display:inline-flex;align-items:center;gap:6px;font-size:10px;font-family:var(--mono);background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:3px 9px;">
+      return `<div class="iv-1e75b1b9">
+        <div class="iv-aa5f9681">${esc(b.biomarker)} <span class="iv-f4104c0b">${esc(b.unit||'')}</span></div>
+        <div class="iv-6157e890">${d.map(x=>
+          `<span class="iv-8d05b1c7">
             ${x.sex==='any'?'♂♀':x.sex==='male'?'♂':'♀'} ${x.min}–${x.max}${x.age_min?' · ≥'+x.age_min+'y':''}
-            <a href="#" style="color:var(--red);text-decoration:none;font-weight:700;" title="Delete" data-action="rngDel:${x.id}">×</a>
+            <a href="#" title="Delete" data-action="rngDel:${x.id}" class="iv-0c7f4848">×</a>
           </span>`).join('')}</div></div>`;
     }).join('');
-  }catch(e){el.innerHTML='<div style="font-size:12px;color:var(--text-dim);padding:8px 0;">Ranges unavailable offline.</div>';}
+  }catch(e){el.innerHTML='<div class="iv-18ff872c">Ranges unavailable offline.</div>';}
 }
 async function rngAdd(){
   const bio=document.getElementById('rng-bio').value.trim();
@@ -2651,10 +2651,10 @@ async function loadThQueue(){
     const r=await api('/sync/th/queue/'+(currentDoc?.docId||'unknown'));
     const q=(r&&r.waiting)||[];
     if(!q.length){el.innerHTML='<div class="empty-card">Waiting room is empty</div>';return}
-    el.innerHTML=q.map(p=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;background:var(--surface)">
-      <div><div style="font-weight:700;font-size:13px">#${p.position} · Patient ${esc(p.patientMrn)}</div>
-      <div style="font-size:11px;color:var(--text-muted)">waiting ${p.waitedMinutes} min · room ${esc(p.roomCode)}</div></div>
-      <div style="display:flex;gap:6px">
+    el.innerHTML=q.map(p=>`<div class="iv-d9d68d50">
+      <div><div class="iv-88697aec">#${p.position} · Patient ${esc(p.patientMrn)}</div>
+      <div class="iv-7491483f">waiting ${p.waitedMinutes} min · room ${esc(p.roomCode)}</div></div>
+      <div class="iv-49cd0921">
         <button class="btn btn-primary btn-sm" data-action="admitThQueue:${escAttr(p.roomCode)}">✅ Admit</button>
         <button class="btn btn-ghost btn-sm" data-action="joinDoctorVideo:${escAttr(p.roomCode)}">📹 Join</button>
       </div></div>`).join('');
@@ -2693,12 +2693,12 @@ async function rCosignPendingLoad(){
     const r=await api('/clinical/cosign/pending?mrn='+encodeURIComponent(selectedMRN));
     const list=(r&&r.requests)||[];
     if(!list.length){el.innerHTML='';return;}
-    el.innerHTML='<div class="info-card" style="border-left:3px solid var(--orange);"><div class="info-card-title" style="color:var(--orange);">Co-signature queue</div>'+list.map(q=>{
+    el.innerHTML='<div class="info-card iv-cc2e30f9"><div class="info-card-title iv-1e2faccf">Co-signature queue</div>'+list.map(q=>{
       const label=q.kind.replace(/_/g,' ');
       const actions=q.canSign
         ? '<button class="btn btn-primary btn-sm" data-action="rCosignSign:'+q.id+'">✍️ Sign</button><button class="btn btn-ghost btn-sm" data-action="rCosignDecline:'+q.id+'">Decline</button>'
-        : '<span style="font-size:11px;color:var(--text-muted);">Raised by you — needs a different clinician</span>';
-      return '<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);"><div style="font-size:12px;"><strong>'+esc(label)+'</strong><div style="color:var(--text-dim);font-size:11px;">'+esc(q.summary||'')+' · raised '+esc((q.requestedAt||'').slice(0,10))+(q.requestedByEmail?' by '+esc(q.requestedByEmail):'')+'</div></div><div style="display:flex;gap:6px;">'+actions+'</div></div>';
+        : '<span class="iv-7491483f">Raised by you — needs a different clinician</span>';
+      return '<div class="iv-7352053d"><div class="iv-6cb285c6"><strong>'+esc(label)+'</strong><div class="iv-f5fefab0">'+esc(q.summary||'')+' · raised '+esc((q.requestedAt||'').slice(0,10))+(q.requestedByEmail?' by '+esc(q.requestedByEmail):'')+'</div></div><div class="iv-49cd0921">'+actions+'</div></div>';
     }).join('')+'</div>';
   }catch(e){el.innerHTML='';}
 }

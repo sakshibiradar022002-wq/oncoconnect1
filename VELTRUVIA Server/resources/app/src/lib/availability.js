@@ -50,6 +50,29 @@ export function readAvailStore() {
   return availStoreEnc.read();
 }
 
+// Local calendar date (YYYY-MM-DD). toISOString() is UTC — on a server east or
+// west of UTC it names a different day for part of every day, so "today" and
+// the slot picker date keys must use the server's local date.
+export function localDateStr(d = new Date()) {
+  const x = d instanceof Date ? d : new Date(d);
+  return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+}
+
+// Replace this doctor's saved availability rows (weekly and one-off alike).
+// Used by PUT /api/schedule/availability so one-off date rows are persisted
+// and old rows cannot linger in the shared store.
+export function writeAvailStoreForDoctor(doctorId, rows) {
+  const store = readAvailStore();
+  store[doctorId] = (rows || []).map(s => ({
+    ...(s.date ? { date: s.date } : { dayOfWeek: s.dayOfWeek }),
+    startTime: s.startTime, endTime: s.endTime,
+    slotDuration: s.slotDuration || 30, active: s.active !== false,
+    ...(s.blocked ? { blocked: true } : {}),
+    savedAt: new Date().toISOString(),
+  }));
+  availStoreEnc.write(store);
+}
+
 // Normalize any accepted row shape into the DB-row shape that
 // generateSlotsForDate understands (day_of_week/start_time/...), plus a
 // `date` field for one-off rows.
@@ -99,6 +122,9 @@ export async function effectiveAvailabilityRows(ownerId, dateStr) {
   const match = (r) => r.date
     ? r.date === dateStr
     : Number.isInteger(r.dayOfWeek) ? r.dayOfWeek === dayOfWeek : false;
+  // A date row marked blocked closes that whole date (no slots offered).
+  const ownAll = (store[ownerId] || []).filter(r => r && r.date === dateStr && r.blocked === true);
+  if (ownAll.length) return [];
   const own = activeRows(store[ownerId]).filter(match);
   if (own.length) push(own);
   else {

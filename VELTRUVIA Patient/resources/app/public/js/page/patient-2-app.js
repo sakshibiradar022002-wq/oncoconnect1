@@ -48,7 +48,7 @@ window.renderProfile=function(){
   const sosBtn=document.createElement('div');
   sosBtn.style.cssText='background:rgba(239,68,68,.08);border:2px solid rgba(239,68,68,.3);border-radius:14px;padding:16px;margin-top:12px;text-align:center;cursor:pointer;';
   sosBtn.onclick=sendSOS;
-  sosBtn.innerHTML='<div style="font-size:24px;margin-bottom:4px;">🚨</div><div style="font-weight:800;font-size:14px;color:var(--red);">EMERGENCY SOS</div><div style="font-size:11px;color:var(--text-muted);">Tap to alert your doctor with vitals</div>';
+  sosBtn.innerHTML='<div class="iv-22f7bf78">🚨</div><div class="iv-71556f4a">EMERGENCY SOS</div><div class="iv-7491483f">Tap to alert your doctor with vitals</div>';
   el.appendChild(sosBtn);
 };
 
@@ -69,7 +69,7 @@ function renderSymptomTrends(){
   // SVG chart
   const W=340,H=120,PAD=20;
   const metrics=[{key:'cognitive',label:'🧠 Cognition',color:'#3b82f6'},{key:'mood',label:'😊 Mood',color:'#10b981'},{key:'headache',label:'🤕 Headache',color:'#ef4444'},{key:'fatigue',label:'😴 Fatigue',color:'#f59e0b'}];
-  let svg=`<svg width="100%" viewBox="0 0 ${W} ${H}" style="overflow:visible;">`;
+  let svg=`<svg width="100%" viewBox="0 0 ${W} ${H}" class="iv-5b89f6c9">`;
   // Grid lines
   for(let y=0;y<=10;y+=5){const py=H-PAD-(y/10)*(H-2*PAD);svg+=`<line x1="${PAD}" y1="${py}" x2="${W-PAD}" y2="${py}" stroke="rgba(255,255,255,.08)" stroke-width="0.5"/><text x="${PAD-4}" y="${py+3}" fill="#6b7280" font-size="8" text-anchor="end">${y}</text>`;}
   // Lines
@@ -80,7 +80,7 @@ function renderSymptomTrends(){
     data.filter(d=>d[m.key]!==null).forEach((d,i)=>{const xi=PAD+(data.indexOf(d)/(data.length-1))*(W-2*PAD);const yi=H-PAD-(d[m.key]/10)*(H-2*PAD);svg+=`<circle cx="${xi}" cy="${yi}" r="2.5" fill="${m.color}"/>`;});
   });
   svg+='</svg>';
-  return `<div class="info-card"><div class="info-card-title">📈 Symptom Trends (30 days)</div>${svg}<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;font-size:10px;">${metrics.map(m=>`<span style="color:${m.color};">${m.label}</span>`).join('')}</div></div>`;
+  return `<div class="info-card"><div class="info-card-title">📈 Symptom Trends (30 days)</div>${svg}<div class="iv-b620af68">${metrics.map(m=>`<span style="color:${m.color};">${m.label}</span>`).join('')}</div></div>`;
 }
 // Inject trends into symptom screen
 const _origCalNav=window.calNav;
@@ -108,9 +108,9 @@ function renderMedReminders(){
   const freqMap={'OD':'Once daily','BID':'Twice daily','TID':'Three times daily','Weekly':'Weekly','Monthly':'Monthly','PRN':'As needed'};
   am.forEach(m=>{
     const times=m.freq==='BID'?['8:00 AM','8:00 PM']:m.freq==='TID'?['8:00 AM','2:00 PM','8:00 PM']:m.freq==='Weekly'?['Monday']:['8:00 AM'];
-    html+=`<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);">
-      <div style="flex:1;"><div style="font-weight:600;font-size:13px;">${esc(m.name)}</div><div style="font-size:11px;color:var(--text-muted);">${esc(m.dose)} · ${m.route||''} · ${freqMap[m.freq]||m.freq}</div></div>
-      <div style="font-size:10px;color:var(--blue);font-family:var(--mono);">${times.join(', ')}</div>
+    html+=`<div class="iv-e985d927">
+      <div class="iv-97445a8d"><div class="iv-160b0675">${esc(m.name)}</div><div class="iv-7491483f">${esc(m.dose)} · ${m.route||''} · ${freqMap[m.freq]||m.freq}</div></div>
+      <div class="iv-bced9436">${times.join(', ')}</div>
     </div>`;
   });
   html+='</div>';
@@ -169,19 +169,19 @@ function renderMedRefillTrack(){
   const am=(p.meds||[]).filter(m=>m.status==='Active');
   if(!am.length)return '';
   let html='<div class="info-card"><div class="info-card-title">💊 Medication Inventory</div>';
-  html+='<div style="font-size:11px;color:var(--text-muted);margin-bottom:8px;">Track supply and get refill reminders.</div>';
+  html+='<div class="iv-8494ee64">Track supply and get refill reminders.</div>';
   am.forEach((m,i)=>{
     const inv=LS.get('inv_'+currentPat.mrn+'_'+i)||{supply:30,lastRefill:''};
     const daysLeft=inv.supply||0;
     const refillBy=daysLeft<=7?'var(--red)':daysLeft<=14?'var(--orange)':'var(--green)';
-    html+=`<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);">
-      <div style="flex:1;"><div style="font-weight:600;font-size:13px;">${esc(m.name)}</div><div style="font-size:11px;color:var(--text-muted);">${esc(m.dose)} · ${m.freq||''}</div></div>
-      <div style="text-align:right;">
+    html+=`<div class="iv-e985d927">
+      <div class="iv-97445a8d"><div class="iv-160b0675">${esc(m.name)}</div><div class="iv-7491483f">${esc(m.dose)} · ${m.freq||''}</div></div>
+      <div class="iv-54c2afb7">
         <div style="font-size:20px;font-weight:800;color:${refillBy};">${daysLeft}</div>
-        <div style="font-size:9px;color:var(--text-dim);">days left</div>
+        <div class="iv-d44e6a75">days left</div>
       </div>
-      <button data-action="adjustSupply:${i},-1" style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;width:28px;height:28px;cursor:pointer;font-size:14px;color:var(--text);">−</button>
-      <button data-action="adjustSupply:${i},1" style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;width:28px;height:28px;cursor:pointer;font-size:14px;color:var(--text);">+</button>
+      <button data-action="adjustSupply:${i},-1" class="iv-e34b743d">−</button>
+      <button data-action="adjustSupply:${i},1" class="iv-e34b743d">+</button>
     </div>`;
   });
   html+='</div>';
@@ -268,17 +268,17 @@ function previewBatchCSV(input) {
     // Show preview
     const preview = document.getElementById('batch-csv-preview');
     preview.style.display = 'block';
-    let html = '<div style="font-size:12px;font-weight:600;margin-bottom:6px;">Preview (' + _batchCSVData.length + ' rows):</div>';
-    html += '<div style="max-height:200px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;">';
-    html += '<table style="width:100%;font-size:11px;"><thead><tr style="background:var(--surface2);"><th style="padding:6px;text-align:left;">MRN</th><th style="padding:6px;text-align:left;">Test</th><th style="padding:6px;text-align:left;">Date</th><th style="padding:6px;text-align:left;">Results</th><th style="padding:6px;text-align:left;"></th></tr></thead><tbody>';
+    let html = '<div class="iv-1e5e75e7">Preview (' + _batchCSVData.length + ' rows):</div>';
+    html += '<div class="iv-ccc409a3">';
+    html += '<table class="iv-bd505b37"><thead><tr class="iv-851d7870"><th class="iv-b33e919a">MRN</th><th class="iv-b33e919a">Test</th><th class="iv-b33e919a">Date</th><th class="iv-b33e919a">Results</th><th class="iv-b33e919a"></th></tr></thead><tbody>';
     _batchCSVData.forEach((row, i) => {
       const isError = !row.test || !row.results;
-      html += '<tr style="border-bottom:1px solid var(--border);' + (isError ? 'background:rgba(239,68,68,.05);' : '') + '">';
-      html += '<td style="padding:4px 6px;font-family:monospace;">' + (row.mrn || '<span style="color:var(--red)">?</span>') + '</td>';
-      html += '<td style="padding:4px 6px;">' + esc(row.test) + '</td>';
-      html += '<td style="padding:4px 6px;">' + row.date + '</td>';
-      html += '<td style="padding:4px 6px;">' + esc(row.results) + '</td>';
-      html += '<td style="padding:4px 6px;"><button data-action="removeBatchRow:@numRow" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:12px;">✕</button></td>';
+      html += '<tr class="iv-374b4fb9">';
+      html += '<td class="iv-45a2ef9d">' + (row.mrn || '<span class="iv-45e7ae4d">?</span>') + '</td>';
+      html += '<td class="iv-b4369f10">' + esc(row.test) + '</td>';
+      html += '<td class="iv-b4369f10">' + row.date + '</td>';
+      html += '<td class="iv-b4369f10">' + esc(row.results) + '</td>';
+      html += '<td class="iv-b4369f10"><button data-action="removeBatchRow:@numRow" class="iv-31cead61">✕</button></td>';
       html += '</tr>';
     });
     html += '</tbody></table></div>';
@@ -296,16 +296,16 @@ function removeBatchRow(idx) {
   }
   // Re-render preview
   const preview = document.getElementById('batch-csv-preview');
-  let html = '<div style="font-size:12px;font-weight:600;margin-bottom:6px;">Preview (' + _batchCSVData.length + ' rows):</div>';
-  html += '<div style="max-height:200px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;">';
-  html += '<table style="width:100%;font-size:11px;"><thead><tr style="background:var(--surface2);"><th style="padding:6px;text-align:left;">MRN</th><th style="padding:6px;text-align:left;">Test</th><th style="padding:6px;text-align:left;">Date</th><th style="padding:6px;text-align:left;">Results</th><th style="padding:6px;text-align:left;"></th></tr></thead><tbody>';
+  let html = '<div class="iv-1e5e75e7">Preview (' + _batchCSVData.length + ' rows):</div>';
+  html += '<div class="iv-ccc409a3">';
+  html += '<table class="iv-bd505b37"><thead><tr class="iv-851d7870"><th class="iv-b33e919a">MRN</th><th class="iv-b33e919a">Test</th><th class="iv-b33e919a">Date</th><th class="iv-b33e919a">Results</th><th class="iv-b33e919a"></th></tr></thead><tbody>';
   _batchCSVData.forEach((row, i) => {
-    html += '<tr style="border-bottom:1px solid var(--border);">';
-    html += '<td style="padding:4px 6px;font-family:monospace;">' + (row.mrn || '<span style="color:var(--red)">?</span>') + '</td>';
-    html += '<td style="padding:4px 6px;">' + esc(row.test) + '</td>';
-    html += '<td style="padding:4px 6px;">' + row.date + '</td>';
-    html += '<td style="padding:4px 6px;">' + esc(row.results) + '</td>';
-    html += '<td style="padding:4px 6px;"><button data-action="removeBatchRow:@numRow" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:12px;">✕</button></td>';
+    html += '<tr class="iv-1008415a">';
+    html += '<td class="iv-45a2ef9d">' + (row.mrn || '<span class="iv-45e7ae4d">?</span>') + '</td>';
+    html += '<td class="iv-b4369f10">' + esc(row.test) + '</td>';
+    html += '<td class="iv-b4369f10">' + row.date + '</td>';
+    html += '<td class="iv-b4369f10">' + esc(row.results) + '</td>';
+    html += '<td class="iv-b4369f10"><button data-action="removeBatchRow:@numRow" class="iv-31cead61">✕</button></td>';
     html += '</tr>';
   });
   html += '</tbody></table></div>';
@@ -338,11 +338,12 @@ async function submitBatchCSV() {
   document.getElementById('batch-csv-submit').style.display = 'none';
   document.getElementById('batch-csv-input').value = '';
   // Push to the server so the doctor receives the results — report honestly.
-  let delivered = false;
-  try { await api('/sync/lab', { method: 'PUT', body: JSON.stringify({ changes: { ['pat_tokens_' + _docId]: allTokens, ['lab_subs_' + _docId]: subs } }) }); delivered = true; } catch (e) { console.warn('[lab] batch push failed:', e.message); }
-  AppDialog.alert(delivered
+  let delivered = false; let warnings = [];
+  try { const r = await api('/sync/lab', { method: 'PUT', body: JSON.stringify({ changes: { ['pat_tokens_' + _docId]: allTokens, ['lab_subs_' + _docId]: subs } }) }); delivered = true; warnings = (r && r.warnings) || []; } catch (e) { console.warn('[lab] batch push failed:', e.message); }
+  const warnTxt = warnings.length ? ('\n\n⚠️ ' + warnings.join('\n⚠️ ')) : '';
+  AppDialog.alert((delivered
     ? '✅ ' + validRows.length + ' lab results uploaded — the doctor\'s record has been updated.' + (count ? ' (' + count + ' tasks marked complete)' : '')
-    : '⚠️ ' + validRows.length + ' results saved on this phone, but the server was unreachable — the doctor cannot see them yet. Try Upload again when you have internet.');
+    : '⚠️ ' + validRows.length + ' results saved on this phone, but the server was unreachable — the doctor cannot see them yet. Try Upload again when you have internet.') + warnTxt);
   renderLabUpload();
   refreshLabTasks();
 }
@@ -356,7 +357,7 @@ window.renderProfile=function(){
   const el=document.getElementById('profile-content');if(!el)return;
   const card=document.createElement('div');
   card.style.cssText='background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin-top:12px;';
-  card.innerHTML='<div style="font-weight:800;font-size:14px;margin-bottom:8px;">🧭 What happens next</div><div id="cp-body" style="font-size:12.5px;color:var(--text-muted);">Loading…</div>';
+  card.innerHTML='<div class="iv-3e0c8ad2">🧭 What happens next</div><div id="cp-body" class="iv-90dbc5db">Loading…</div>';
   el.appendChild(card);
   loadCarePlan();
 };
@@ -365,13 +366,13 @@ async function loadCarePlan(){
   try{
     const r=await api('/care/patient-plan');
     const items=(r.plan&&r.plan.items)||[];
-    let h='<div style="font-weight:600;color:var(--text);margin-bottom:8px;">'+esc(r.plan.headline)+'</div>';
-    h+=items.map(i=>'<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);"><span>'+esc(i.title)+'</span><span style="color:var(--text-dim);white-space:nowrap;">'+esc(i.date)+'</span></div>').join('');
+    let h='<div class="iv-0b65da68">'+esc(r.plan.headline)+'</div>';
+    h+=items.map(i=>'<div class="iv-74ee225d"><span>'+esc(i.title)+'</span><span class="iv-943b989f">'+esc(i.date)+'</span></div>').join('');
     const labs=(r.labs||[]).slice(-4).reverse();
     if(labs.length){
-      h+='<div style="font-weight:700;margin:12px 0 6px;">Your latest results</div>';
-      h+=labs.map(l=>'<div style="padding:6px 0;border-bottom:1px solid var(--border);"><b>'+esc(l.name)+'</b> '+esc(String(l.value))+'<div style="font-size:11px;color:var(--text-dim);line-height:1.4;">'+esc(l.explanation||'')+'</div></div>').join('');
+      h+='<div class="iv-bcc3776a">Your latest results</div>';
+      h+=labs.map(l=>'<div class="iv-d2ae4021"><b>'+esc(l.name)+'</b> '+esc(String(l.value))+'<div class="iv-71851611">'+esc(l.explanation||'')+'</div></div>').join('');
     }
     body.innerHTML=h;
-  }catch(e){body.innerHTML='<span style="color:var(--text-dim);">Care plan unavailable: '+esc(e.message)+'</span>';}
+  }catch(e){body.innerHTML='<span class="iv-73e7884c">Care plan unavailable: '+esc(e.message)+'</span>';}
 }

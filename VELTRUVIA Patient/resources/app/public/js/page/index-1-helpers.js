@@ -248,8 +248,8 @@ function checkEmailExists(email){
   if(!email||!email.includes('@')){el.innerHTML='';return;}
   _emailCheckTimer=setTimeout(()=>{
     const exists=LS.get('doc_email_'+email.toLowerCase().trim().replace(/[^a-z0-9]/g,'_'));
-    if(exists){el.innerHTML='<span style="color:var(--red);">✗ Account exists — <a href="#" data-action="switchATab:login,@q:.ts-btn" style="color:var(--blue);">sign in instead?</a></span>';}
-    else{el.innerHTML='<span style="color:var(--green);">✓ Available</span>';}
+    if(exists){el.innerHTML='<span class="iv-45e7ae4d">✗ Account exists — <a href="#" data-action="switchATab:login,@q:.ts-btn" class="iv-285582c7">sign in instead?</a></span>';}
+    else{el.innerHTML='<span class="iv-7f24e27d">✓ Available</span>';}
   },400);
 }
 
@@ -364,7 +364,7 @@ async function createAccount(){
   if(pass.length<10||!/[A-Za-z]/.test(pass)||!/\d/.test(pass)){showMsg('reg-msg','Password: 10+ chars, letter + number required.');return;}
   if(!_regVerificationToken&&!window._vtLocalDesktop){showMsg('reg-msg','Please verify your email address first.');return;}
   // Check server for existing email (also keep local check for offline)
-  if(LS.get('doc_email_'+email.replace(/[^a-z0-9]/g,'_'))){showMsg('reg-msg','Account exists locally. <a href="#" data-action="switchATab:login,@q:.ts-btn" style="color:var(--blue);">Sign in?</a>');return;}
+  if(LS.get('doc_email_'+email.replace(/[^a-z0-9]/g,'_'))){showMsg('reg-msg','Account exists locally. <a href="#" data-action="switchATab:login,@q:.ts-btn" class="iv-285582c7">Sign in?</a>');return;}
   const spec=v('rg-spec'),hosp=v('rg-hosp').trim();
   showMsg('reg-msg','Creating account…','ok');
   try{
@@ -676,7 +676,7 @@ function renderPatList(){
     const ds=p.diseaseStatus||'Stable';
     const dsColors={Active:'var(--blue)',Stable:'var(--cyan)',Remission:'var(--ok-text)',Progression:'var(--red)',Relapse:'var(--amber-text)',Deceased:'var(--text-dim)'};
     return `<div class="patient-row" data-action="openRecord:${escAttr(p.mrn)}">
-      <div style="flex:1;"><div class="pat-name">${esc(p.name)}</div><div class="pat-mrn">${p.mrn}</div><div class="pat-diag">${esc(p.diag||'—')}</div></div>
+      <div class="iv-97445a8d"><div class="pat-name">${esc(p.name)}</div><div class="pat-mrn">${p.mrn}</div><div class="pat-diag">${esc(p.diag||'—')}</div></div>
       <span class="badge" style="background:${dsColors[ds]||'var(--text-dim)'}22;color:${dsColors[ds]||'var(--text-dim)'};">${ds}</span>
     </div>`;
   }).join('');
@@ -769,26 +769,26 @@ function patientWelcomeCardHtml(mrn,pass,name){
   // Rendered on a full A4 sheet (see _REPORT_CSS .page) with the hand-out
   // drawn as a cut-out CARD centered on it — it prints as an actual card to
   // cut along the dashed border, and looks like one on screen too.
-  return `<div class="page" style="display:flex;flex-direction:column;justify-content:center;">
+  return `<div class="page iv-4cdd978c">
   <div class="vx-cut">✂ ─────  cut along the dashed border  ─────</div>
   <div class="vx-card">
     <div class="vx-card-head">
-      <div style="display:flex;align-items:center;gap:11px;">
-        <img src="/icons/brand/veltruvia-patient.jpg" alt="" style="width:42px;height:42px;border-radius:11px;object-fit:cover;border:1.5px solid rgba(255,255,255,.5);">
+      <div class="iv-5d655b8b">
+        <img src="/icons/brand/veltruvia-patient.jpg" alt="" class="iv-036c1c30">
         <div>
           <div class="vc-title">VELTRUVIA Patient</div>
           <div class="vc-sub">Neuro-Oncology EMR · Patient Access Card</div>
         </div>
       </div>
-      <div style="text-align:right;font-size:9.5px;line-height:1.6;opacity:.92;">
+      <div class="iv-19ab8045">
         ${new Date().toLocaleDateString()}<br>Dr. ${esc(currentDoc?.name||'')}
       </div>
     </div>
     <div class="vx-card-body">
-      <div style="flex:1.35;">
-        <p style="font-size:11.5px;line-height:1.6;margin:0 0 5mm;color:#1f2937;">Hello${name?' <b>'+esc(name)+'</b>':''}, welcome. This card has everything you need to start using the VELTRUVIA patient app on your phone — log symptoms, message your care team, and share results securely.</p>
+      <div class="iv-3f79fd79">
+        <p class="iv-5da112bf">Hello${name?' <b>'+esc(name)+'</b>':''}, welcome. This card has everything you need to start using the VELTRUVIA patient app on your phone — log symptoms, message your care team, and share results securely.</p>
         <div class="vx-cred">
-          <div style="display:flex;gap:8mm;flex-wrap:wrap;">
+          <div class="iv-c7908eff">
             <div><div class="vc-lbl">Patient ID (MRN)</div><div class="vc-val">${esc(mrn)}</div></div>
             <div><div class="vc-lbl">Password</div><div class="vc-val">${esc(pass)}</div></div>
           </div>
@@ -799,14 +799,14 @@ function patientWelcomeCardHtml(mrn,pass,name){
           2. Tap <b>Patient app</b> and install it (allow "install unknown apps" if asked)<br>
           3. Open the app and sign in with the ID and password above<br>
           4. iPhone? Skip the install — open the link in Safari and choose <b>Add to Home Screen</b><br>
-          <span style="color:#b91c1c;font-weight:600;">Keep this card private. It gives access to your medical record.</span>
+          <span class="iv-e29ec3d2">Keep this card private. It gives access to your medical record.</span>
         </div>
       </div>
-      <div style="flex:1;text-align:center;display:flex;flex-direction:column;justify-content:center;">
-        <div style="border:1.4px dashed #8ea3c0;border-radius:12px;padding:5mm;background:#fff;">
-          <div style="width:34mm;height:34mm;margin:0 auto;">${qrSvg}</div>
-          <div style="font-size:9.5px;color:#334155;margin-top:4mm;font-weight:600;">Scan → app downloads</div>
-          <div style="font-size:8.5px;color:#7a8699;">${base?base.replace('https://','')+'/download.html':''}</div>
+      <div class="iv-8ffbae53">
+        <div class="iv-7a72cd58">
+          <div class="iv-b0ceef89">${qrSvg}</div>
+          <div class="iv-4f68aa5e">Scan → app downloads</div>
+          <div class="iv-0d95b218">${base?base.replace('https://','')+'/download.html':''}</div>
         </div>
       </div>
     </div>
@@ -857,7 +857,7 @@ function refreshOverview(){
   }catch(e){}
   // Recent patients
   const recent=[...pats].sort((a,b)=>(b.updatedAt||b.created||0)-(a.updatedAt||a.created||0)).slice(0,5);
-  document.getElementById('ov-patients').innerHTML=recent.length?recent.map(p=>`<div class="patient-row" data-action="openRecord:${escAttr(p.mrn)}"><div style="flex:1;"><div class="pat-name">${esc(p.name)}</div><div class="pat-mrn">${p.mrn} · ${esc(p.diag||'—')}</div></div></div>`).join(''):'<div class="empty-card">No patients yet.</div>';
+  document.getElementById('ov-patients').innerHTML=recent.length?recent.map(p=>`<div class="patient-row" data-action="openRecord:${escAttr(p.mrn)}"><div class="iv-97445a8d"><div class="pat-name">${esc(p.name)}</div><div class="pat-mrn">${p.mrn} · ${esc(p.diag||'—')}</div></div></div>`).join(''):'<div class="empty-card">No patients yet.</div>';
   // v2.5.2: adherence badges (async, must run AFTER the rows exist in DOM).
   fetchAdherenceBadges(recent);
   // v2.6.1: the localStorage count above misses requests booked online (they
@@ -894,7 +894,7 @@ async function fetchAdherenceBadges(recent){
         // Only paint the badge once (re-check guard: a badge already present)
         if(el.innerHTML.includes('% adherence'))continue;
         const col=rate>=80?'var(--green)':rate>=50?'var(--orange)':'var(--red)';
-        el.innerHTML+=' · <span style="font-weight:700;color:'+col+'" id="adh-'+p.mrn+'">💊 '+rate+'% adherence</span>';
+        el.innerHTML+=' · <span id="adh-'+p.mrn+'" class="iv-813860de">💊 '+rate+'% adherence</span>';
       }
     }catch(e){/* offline or no adherence data — badge silently skipped */}
   }
@@ -933,10 +933,10 @@ function renderDocCal(){
   const apptDates={};
   const appts=LS.get('appts_'+mrn)||[];
   appts.forEach(a=>{if(a.date&&a.date.startsWith(calYear+'-'+monthPrefix))apptDates[parseInt(a.date.slice(8,10))]=true;});
-  let html=`<div class="card" style="margin-top:8px;">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+  let html=`<div class="card iv-8a77e5a3">
+    <div class="iv-8f42c5fc">
       <button class="btn btn-ghost btn-sm" data-action="docCalNav:-1">←</button>
-      <div style="font-weight:800;font-size:15px;">${monthNames[calMonth]} ${calYear}</div>
+      <div class="iv-fce9aad1">${monthNames[calMonth]} ${calYear}</div>
       <button class="btn btn-ghost btn-sm" data-action="docCalNav:1">→</button>
     </div>
     <div class="cal-grid7">`;
@@ -950,15 +950,15 @@ function renderDocCal(){
     const isToday=d===today.getDate()&&calMonth===today.getMonth()&&calYear===today.getFullYear();
     const hasLog=logDates[d];
     const hasAppt=apptDates[d];
-    html+=`<div class="cal-day${isToday?' today':''}" data-action="calDayNav:${hasLog?'1':'0'},${d},'${escAttr(mrn)}'" style="cursor:pointer;position:relative;">
+    html+=`<div class="cal-day${isToday?' today':''}" data-action="calDayNav:${hasLog?'1':'0'},${d},'${escAttr(mrn)}'" class="iv-1eeda4f9">
       <span>${d}</span>
-      <div style="display:flex;gap:2px;margin-top:2px;">${hasLog?'<span style="width:5px;height:5px;border-radius:50%;background:var(--green);"></span>':''}${hasAppt?'<span style="width:5px;height:5px;border-radius:50%;background:var(--blue);"></span>':''}</div>
+      <div class="iv-936a6d57">${hasLog?'<span class="iv-18066bb8"></span>':''}${hasAppt?'<span class="iv-2076c10f"></span>':''}</div>
     </div>`;
   }
   html+=`</div>
-    <div style="display:flex;gap:14px;margin-top:10px;font-size:11px;color:var(--text-muted);">
-      <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);vertical-align:middle;margin-right:4px;"></span>Log recorded</span>
-      <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--blue);vertical-align:middle;margin-right:4px;"></span>Appointment</span>
+    <div class="iv-7bf29e9c">
+      <span><span class="iv-39efaa34"></span>Log recorded</span>
+      <span><span class="iv-f553000a"></span>Appointment</span>
     </div>
   </div>`;
   view.innerHTML=html;
@@ -969,32 +969,32 @@ function showCalLogDetail(day){
   const mrn=window._calMrn||document.getElementById('cal-sel').value;
   if(!log){openRecord(mrn);return;}
   const syms=[{l:'🧠 Cognitive',s:log.cognitive},{l:'⚡ Seizure',s:log.seizure},{l:'👁️ Vision',s:log.vision},{l:'🤕 Headache',s:log.headache},{l:'😴 Fatigue',s:log.fatigue},{l:'🤢 Nausea',s:log.nausea},{l:'🍽️ Appetite',s:log.appetite},{l:'🌙 Sleep',s:log.sleep},{l:'😊 Mood',s:log.mood}];
-  let html=`<div style="text-align:center;margin-bottom:12px;"><div style="font-size:14px;font-weight:800;">📋 Health Log — ${log.date}</div><div style="font-size:11px;color:var(--text-muted);">Day ${day}, ${monthNames[calMonth]} ${calYear}</div></div>`;
-  html+=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">`;
-  syms.forEach(s=>{const v=s.s||0;const c=v<=3?'var(--green)':v<=6?'var(--orange)':'var(--red)';html+=`<div style="background:var(--surface2);border-radius:6px;padding:8px;"><div style="font-size:10px;color:var(--text-dim);">${s.l}</div><div style="font-size:16px;font-weight:700;color:${c};">${v}<span style="font-size:11px;font-weight:400;">/10</span></div></div>`;});
+  let html=`<div class="iv-8096e1e0"><div class="iv-d0c76bfa">📋 Health Log — ${log.date}</div><div class="iv-7491483f">Day ${day}, ${monthNames[calMonth]} ${calYear}</div></div>`;
+  html+=`<div class="iv-0dc80315">`;
+  syms.forEach(s=>{const v=s.s||0;const c=v<=3?'var(--green)':v<=6?'var(--orange)':'var(--red)';html+=`<div class="iv-0ff34075"><div class="iv-78d033dd">${s.l}</div><div style="font-size:16px;font-weight:700;color:${c};">${v}<span class="iv-683edd92">/10</span></div></div>`;});
   html+=`</div>`;
-  if(log.temp||log.bp||log.weight||log.meds)html+=`<div style="background:var(--surface2);border-radius:6px;padding:10px;margin-bottom:8px;"><div style="font-size:10px;font-weight:700;color:var(--text-dim);margin-bottom:4px;">VITALS</div><div style="font-size:12px;display:flex;gap:12px;flex-wrap:wrap;">${log.temp?'🌡️ '+log.temp+'°C':''} ${log.bp?'💓 '+log.bp:''} ${log.weight?'⚖️ '+log.weight+'kg':''}</div>${log.meds?'<div style="font-size:12px;margin-top:4px;">💊 '+esc(log.meds)+'</div>':''}</div>`;
-  if(log.notes)html+=`<div style="background:var(--surface2);border-radius:6px;padding:10px;margin-bottom:8px;"><div style="font-size:10px;font-weight:700;color:var(--text-dim);margin-bottom:4px;">NOTES</div><div style="font-size:12px;">${esc(log.notes)}</div></div>`;
+  if(log.temp||log.bp||log.weight||log.meds)html+=`<div class="iv-7066ae48"><div class="iv-ea47f108">VITALS</div><div class="iv-3a74fb60">${log.temp?'🌡️ '+log.temp+'°C':''} ${log.bp?'💓 '+log.bp:''} ${log.weight?'⚖️ '+log.weight+'kg':''}</div>${log.meds?'<div class="iv-70179e30">💊 '+esc(log.meds)+'</div>':''}</div>`;
+  if(log.notes)html+=`<div class="iv-7066ae48"><div class="iv-ea47f108">NOTES</div><div class="iv-6cb285c6">${esc(log.notes)}</div></div>`;
   let alerts=[];
   if((log.headache||0)>7)alerts.push('⚠ High pain score (>7)');
   if((log.cognitive||0)<4)alerts.push('⚠ Low cognition (<4)');
   if((log.seizure||0)>3)alerts.push('⚠ Seizure activity reported');
-  if(alerts.length)html+=`<div style="background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.2);border-radius:6px;padding:8px;margin-bottom:8px;">${alerts.map(a=>'<div style="color:var(--red);font-size:12px;font-weight:600;">'+a+'</div>').join('')}</div>`;
-  html+=`<div style="display:flex;gap:8px;margin-top:12px;"><button class="btn btn-primary" style="flex:1;" data-action="hide:cal-log-overlay;;openRecord:${escAttr(document.getElementById('cal-sel').value)}">Open Full Record</button><button class="btn btn-ghost" style="flex:0;" data-action="hide:cal-log-overlay">Close</button></div>`;
+  if(alerts.length)html+=`<div class="iv-9dd486b8">${alerts.map(a=>'<div class="iv-edda5177">'+a+'</div>').join('')}</div>`;
+  html+=`<div class="iv-ab6fd1c0"><button class="btn btn-primary iv-97445a8d" data-action="hide:cal-log-overlay;;openRecord:${escAttr(document.getElementById('cal-sel').value)}">Open Full Record</button><button class="btn btn-ghost iv-614baed7" data-action="hide:cal-log-overlay">Close</button></div>`;
   let ov=document.getElementById('cal-log-overlay');
   if(!ov){ov=document.createElement('div');ov.id='cal-log-overlay';ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);z-index:500;display:flex;align-items:center;justify-content:center;padding:16px;';ov.onclick=function(e){if(e.target===ov)ov.style.display='none';};document.body.appendChild(ov);}
-  ov.innerHTML=`<div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px;width:100%;max-width:420px;max-height:85vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3);">${html}</div>`;
+  ov.innerHTML=`<div class="iv-57db62c6">${html}</div>`;
   ov.style.display='flex';
 }
 function populateCalSel(){const sel=document.getElementById('cal-sel');if(!sel)return;const pats=getMyPatients();sel.innerHTML='<option value="">— Choose a patient —</option>'+pats.map(p=>`<option value="${p.mrn}">${esc(p.name)} (${p.mrn})</option>`).join('');}
 function populateLabDropdowns(){const docId=currentDoc?.docId;if(!docId)return;const pats=getMyPatients();const labs=LS.keys('lab_'+docId+'_').map(k=>LS.get(k)).filter(Boolean);const pSel=document.getElementById('pqr-patient');const lSel=document.getElementById('pqr-lab');if(pSel)pSel.innerHTML='<option value="">— Select —</option>'+pats.map(p=>`<option value="${p.mrn}">${esc(p.name)} (${p.mrn})</option>`).join('');if(lSel)lSel.innerHTML='<option value="">— Select —</option>'+labs.map(l=>`<option value="${l.labId}">${esc(l.name)}</option>`).join('');}
-function renderChatConvos(){const el=document.getElementById('chat-convos');if(!el)return;const pats=getMyPatients();if(!pats.length){el.innerHTML='<div style="padding:8px;font-size:11px;color:var(--text-dim);">No patients yet.</div>';return;}el.innerHTML=pats.map(p=>`<div class="chat-conv${selectedChatMRN===p.mrn?' active':''}" data-action="openDocChat:${p.mrn}"><div style="font-weight:600;font-size:12px;">${esc(p.name)}</div><div style="font-size:10px;color:var(--text-dim);">${p.mrn}</div></div>`).join('');}
+function renderChatConvos(){const el=document.getElementById('chat-convos');if(!el)return;const pats=getMyPatients();if(!pats.length){el.innerHTML='<div class="iv-2a34a874">No patients yet.</div>';return;}el.innerHTML=pats.map(p=>`<div class="chat-conv${selectedChatMRN===p.mrn?' active':''}" data-action="openDocChat:${p.mrn}"><div class="iv-55babddb">${esc(p.name)}</div><div class="iv-78d033dd">${p.mrn}</div></div>`).join('');}
 function openDocChat(mrn){selectedChatMRN=mrn;renderChatConvos();const pats=getMyPatients();const pat=pats.find(p=>p.mrn===mrn);document.getElementById('chat-header').textContent=pat?pat.name:mrn;document.getElementById('chat-inp-row').style.display='flex';renderDocMessages(mrn);}
 async function renderDocMessages(mrn){const el=document.getElementById('chat-msgs');if(!el)return;
   let msgs=[];
   try{const r=await api('/sync/get-messages/'+currentDoc.docId+'/'+mrn);if(r&&r.ok&&r.msgs)msgs=r.msgs;}catch(e){}
   if(!msgs.length)msgs=LS.get('msgs_'+currentDoc.docId+'_'+mrn)||[];
-  if(!msgs.length){el.innerHTML='<div style="text-align:center;padding:32px;color:var(--text-dim);font-size:12.5px;">No messages yet.</div>';return;}el.innerHTML=msgs.sort((a,b)=>a.timestamp-b.timestamp).map(m=>{const isDoc=m.role==='doctor';return `<div class="msg-bubble ${isDoc?'out':'in'}">${esc(m.text)}<div class="msg-time">${new Date(m.timestamp).toLocaleString()}</div></div>`;}).join('');el.scrollTop=el.scrollHeight;}
+  if(!msgs.length){el.innerHTML='<div class="iv-89883c8a">No messages yet.</div>';return;}el.innerHTML=msgs.sort((a,b)=>a.timestamp-b.timestamp).map(m=>{const isDoc=m.role==='doctor';return `<div class="msg-bubble ${isDoc?'out':'in'}">${esc(m.text)}<div class="msg-time">${new Date(m.timestamp).toLocaleString()}</div></div>`;}).join('');el.scrollTop=el.scrollHeight;}
 async function sendDocMsg(){if(!selectedChatMRN||!currentDoc)return;const inp=document.getElementById('chat-inp');const text=inp.value.trim();if(!text)return;const key='msgs_'+currentDoc.docId+'_'+selectedChatMRN;const msgs=LS.get(key)||[];msgs.push({role:'doctor',text,timestamp:Date.now()});LS.set(key,msgs);try{await api('/sync/send-message',{method:'POST',body:JSON.stringify({mrn:selectedChatMRN,docId:currentDoc.docId,role:'doctor',text})})}catch(e){console.warn('[chat] save to store failed:',e.message)}inp.value='';renderDocMessages(selectedChatMRN);}
 
 // ── Auto-check login ──

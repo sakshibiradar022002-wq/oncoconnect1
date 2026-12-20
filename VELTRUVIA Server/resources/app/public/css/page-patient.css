@@ -1,0 +1,1 @@
+@keyframes splashPulse{0%,100%{box-shadow:0 12px 48px rgba(5,150,105,.4)}50%{box-shadow:0 12px 64px rgba(5,150,105,.6)}}@keyframes splashLoad{0%{width:0%}60%{width:70%}100%{width:100%}}

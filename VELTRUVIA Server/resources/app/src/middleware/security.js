@@ -109,8 +109,11 @@ export function methodGuard(req, res, next) {
 
 // ── Request timeout middleware ──
 // Prevent long-running requests from exhausting server resources
-export function requestTimeout(timeoutMs = 30000) {
+export function requestTimeout(timeoutMs = 30000, skip = null) {
   return (req, res, next) => {
+    // Streaming uploads (large images/studies) legitimately take longer than
+    // the request timeout; the caller passes a predicate to exempt them.
+    if (typeof skip === 'function' && skip(req)) return next();
     let settled = false;
     let timedOut = false;
 

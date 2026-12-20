@@ -43,12 +43,12 @@
     var wrap = document.createElement('div');
     wrap.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:100001;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;';
     wrap.innerHTML =
-      '<div style="position:relative;width:min(86vw,380px);aspect-ratio:1;border-radius:16px;overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,.6)">' +
-      '  <video playsinline muted style="width:100%;height:100%;object-fit:cover"></video>' +
-      '  <div style="position:absolute;inset:14%;border:2px solid rgba(255,255,255,.85);border-radius:12px"></div>' +
+      '<div class="iv-20a0ddf9">' +
+      '  <video playsinline muted class="iv-618aa598"></video>' +
+      '  <div class="iv-2f7132a1"></div>' +
       '</div>' +
-      '<p id="vqr-msg" style="color:#fff;margin:14px 0 0;text-align:center;font-size:14px;opacity:.9">Point the camera at the QR code on the server\'s download page</p>' +
-      '<button id="vqr-cancel" style="margin-top:18px;padding:10px 26px;border-radius:999px;border:0;background:#fff;color:#111;font-size:15px;font-weight:600">Cancel</button>';
+      '<p id="vqr-msg" class="iv-5d93987c">Point the camera at the QR code on the server\'s download page</p>' +
+      '<button id="vqr-cancel" class="iv-6f6eedb1">Cancel</button>';
     document.body.appendChild(wrap);
     return wrap;
   }

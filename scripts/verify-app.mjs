@@ -24,9 +24,9 @@ const port = await new Promise((resolve, reject) => {
   probe.listen(0, '127.0.0.1', () => { const p = probe.address().port; probe.close(() => resolve(p)); });
 });
 const base = `http://localhost:${port}`;
-const dbPath = join(appDir, 'test-verify.db');const runtimeFiles = ['.demo-admin-password', 'patient-store.json', 'appointments-store.json',
-  'availability-store.json', 'logs-store.json', 'messages-store.json',
-  'telehealth-rooms.json', 'telehealth-signals.json', 'chain.json'].map(f => join(appDir, f));
+const dbPath = join(appDir, 'test-verify.db');const runtimeFiles = ['.demo-admin-password', 'patient-store.enc.json', 'appointments-store.enc.json',
+  'availability-store.enc.json', 'logs-store.enc.json', 'messages-store.enc.json',
+  'telehealth-rooms.enc.json', 'telehealth-signals.enc.json', 'chain.json'].map(f => join(appDir, f));
 for (const f of [dbPath, dbPath + '-wal', dbPath + '-shm', ...runtimeFiles]) { try { rmSync(f); } catch {} }
 // Node binary override: VELTRUVIA_NODE=/path/to/electron.exe (with
 // ELECTRON_RUN_AS_NODE=1) lets the whole suite run under a different

@@ -85,15 +85,98 @@ const PHYSIOLOGICAL_RANGES = {
 };
 
 function normalizeTestName(testName) {
-  return testName.toLowerCase().replace(/[^a-z0-9]/g, '');
+  return String(testName || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 }
 
-export function validateLabResult(test, value) {
+// Unit spelling aliases: labs write the same unit in many ways. Compare after
+// normalising both sides (case, spaces, micro sign, ×, superscripts).
+function normalizeUnit(u) {
+  return String(u || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[\s\u00a0]/g, '')
+    .replace(/[\u00b5\u03bc]/g, 'u')
+    .replace(/\u00d7/g, 'x')
+    .replace(/\u00b3/g, '3')
+    .replace(/\u2079/g, '9')
+    .replace(/\u00b9/g, '1')
+    .replace(/\^/g, '');
+}
+
+const UNIT_ALIASES = {
+  'x103/ul': ['x109/l', '109/l', '103/ul', 'x103/ul', 'k/ul', 'x1000/ul', 'cells/ul'],
+  'u/l': ['iu/l', 'units/l'],
+  'meq/l': ['mmol/l'],
+  'ml/min': ['ml/min/1.73m2', 'ml/min/1.73m²'],
+  'sec': ['s', 'seconds', 'second'],
+  'mm/hr': ['mm/h', 'mmhr'],
+  'ng/ml': ['ug/l', 'mcg/l'],
+  'pg/ml': ['ng/l'],
+  'ug/dl': ['mcg/dl'],
+  'miu/l': ['uiu/ml', 'mu/l'],
+  'ng/dl': ['pg/ml2'],
+};
+
+function normalizeExpectedUnit(expected) {
+  const n = normalizeUnit(expected);
+  if (n === 'x103/ul') return 'x103/ul';
+  if (n === 'ug/dl') return 'ug/dl';
+  return n;
+}
+
+function unitMatches(expected, got) {
+  const e = normalizeExpectedUnit(expected);
+  const g = normalizeUnit(got);
+  if (!e || !g) return true; // no unit stated — nothing to check
+  if (e === g) return true;
+  const aliases = UNIT_ALIASES[e] || [];
+  return aliases.some(a => normalizeUnit(a) === g);
+}
+
+// Parse free-text lab results (what the lab app uploads) into structured
+// entries: "WBC: 5.2 x10^9/L (Normal), Hemoglobin: 9.1 g/dL"
+// → [{ test:'WBC', value:5.2, unit:'x10^9/L' }, { test:'Hemoglobin', value:9.1, unit:'g/dL' }]
+export function parseLabResultText(text) {
+  if (typeof text !== 'string' || !text.trim()) return [];
+  const out = [];
+  const parts = text.split(/[\n;,]+/);
+  for (const raw of parts) {
+    const part = raw.replace(/\([^)]*\)/g, ' ').trim();
+    if (!part) continue;
+    const m = part.match(/^\s*([A-Za-z][A-Za-z0-9 ()/.\-]*?)\s*[:=]?\s*(-?\d+(?:\.\d+)?)\s*([^\s]+)?/);
+    if (!m) continue;
+    const test = m[1].trim();
+    const value = parseFloat(m[2]);
+    if (!test || !Number.isFinite(value)) continue;
+    out.push({ test, value, unit: m[3] ? m[3].trim() : null });
+  }
+  return out;
+}
+
+// Normalise a submission's results field (array of objects or free text) into
+// validated entries.
+export function extractLabResults(results) {
+  if (Array.isArray(results)) {
+    const out = [];
+    for (const r of results) {
+      if (typeof r === 'string') { out.push(...parseLabResultText(r)); continue; }
+      if (!r || !r.test) continue;
+      const num = typeof r.value === 'number' ? r.value : parseFloat(r.value);
+      if (!Number.isFinite(num)) continue;
+      out.push({ test: r.test, value: num, unit: r.unit || null });
+    }
+    return out;
+  }
+  if (typeof results === 'string') return parseLabResultText(results);
+  return [];
+}
+
+export function validateLabResult(test, value, unit) {
   if (!test || value === null || value === undefined || value === '') {
     return { valid: false, error: 'Test name and value required' };
   }
 
-  const numVal = parseFloat(value);
+  const numVal = typeof value === 'number' ? value : parseFloat(value);
   if (isNaN(numVal)) {
     return { valid: false, error: 'Lab value must be numeric' };
   }
@@ -118,6 +201,11 @@ export function validateLabResult(test, value) {
     };
   }
 
+  // Unit check (values with a wrong unit are suspicious, not impossible)
+  if (unit && range.unit && !unitMatches(range.unit, unit)) {
+    warnings.push(`UNIT MISMATCH: expected ${range.unit}, got ${unit}`);
+  }
+
   // Critical flag (values outside safe treatment range)
   if (critical) {
     if (numVal < critical.low) {
@@ -134,21 +222,27 @@ export function validateLabResult(test, value) {
 }
 
 export function validateLabSubmission(submission) {
-  if (!submission || !Array.isArray(submission.results)) {
-    return { valid: true, warnings: [] };
-  }
-
+  if (!submission) return { valid: true, warnings: [] };
+  // The synced lab_subs_ keys hold an ARRAY of submissions (one per upload
+  // row). Accept one submission object, an array of submissions, or a raw
+  // results array/string.
+  const subs = Array.isArray(submission)
+    ? submission
+    : [submission];
   const warnings = [];
   const errors = [];
 
-  for (const result of submission.results) {
-    if (!result.test || result.value === null) continue;
-
-    const validation = validateLabResult(result.test, result.value);
-    if (!validation.valid) {
-      errors.push(`${result.test}: ${validation.error}`);
-    } else if (validation.warning) {
-      warnings.push(`${result.test}: ${validation.warning}`);
+  for (const s of subs) {
+    if (!s) continue;
+    const resultsField = (typeof s === 'object' && !Array.isArray(s)) ? s.results : s;
+    const entries = extractLabResults(resultsField);
+    for (const result of entries) {
+      const validation = validateLabResult(result.test, result.value, result.unit);
+      if (!validation.valid) {
+        errors.push(`${result.test}: ${validation.error}`);
+      } else if (validation.warning) {
+        warnings.push(`${result.test}: ${validation.warning}`);
+      }
     }
   }
 
@@ -157,4 +251,16 @@ export function validateLabSubmission(submission) {
     errors,
     warnings,
   };
+}
+
+// Critical results in one submission, used for urgent doctor alerts.
+export function criticalResultsFromSubmission(submission) {
+  const critical = [];
+  for (const r of extractLabResults(submission?.results)) {
+    const v = validateLabResult(r.test, r.value, r.unit);
+    if (v && v.valid && v.warning && /CRITICAL (LOW|HIGH)/.test(v.warning)) {
+      critical.push({ test: r.test, value: r.value, direction: /CRITICAL LOW/.test(v.warning) ? 'low' : 'high' });
+    }
+  }
+  return critical;
 }

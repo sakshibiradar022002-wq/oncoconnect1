@@ -13,6 +13,10 @@
  *   VELTRUVIA_EMAIL=you@clinic.org VELTRUVIA_PASSWORD='…' \
  *     node scripts/seed-imaging.mjs --mrn VEL-2026-0001 --demo 24
  *
+ *   # fill the shared reference MRI library (no patient chart; no --mrn)
+ *   VELTRUVIA_EMAIL=you@clinic.org VELTRUVIA_PASSWORD='…' \
+ *     node scripts/seed-imaging.mjs --library --demo 24
+ *
  *   # a big local dataset (NIH ChestX-ray14, TCIA, Kaggle export, a USB drive…)
  *   node scripts/seed-imaging.mjs --mrn VEL-2026-0001 --dir ~/datasets/nih/images
  *
@@ -25,6 +29,8 @@
  *
  * Options
  *   --mrn <list>     comma-separated MRNs; images are spread round-robin
+ *   --library        import into the shared reference MRI library instead of
+ *                    a patient chart (--mrn is not needed; public studies only)
  *   --dir <path>     folder of images/DICOM, scanned recursively
  *   --demo [n]       download n openly-licensed studies from Wikimedia Commons
  *   --query <text>   extra Commons search term (repeatable; default = 4 modalities)
@@ -69,6 +75,9 @@ const MIME = {
 };
 const BASE = String(arg('--base-url', process.env.VELTRUVIA_URL || 'http://127.0.0.1:3000')).replace(/\/+$/, '');
 const MRNAMES = String(arg('--mrn', '')).split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
+const LIBRARY = flag('--library');
+const LIB_MRN = '__library__';
+const TARGETS = LIBRARY ? [LIB_MRN] : MRNAMES;
 const DIR = arg('--dir');
 const DEMO = has('--demo') ? Math.max(1, Number(arg('--demo', 24)) || 24) : 0;
 const LIMIT = Number(arg('--limit', 0)) || Infinity;
@@ -184,17 +193,20 @@ async function existingKeys(mrns) {
   const seen = new Map();   // mrn → Set('name|size') — dedupe is per patient
   const realCharts = new Set();
   for (const mrn of mrns) {
-    const res = await request('/api/images?mrn=' + encodeURIComponent(mrn) + '&limit=500');
+    const listPath = mrn === LIB_MRN
+      ? '/api/images/library?limit=500'
+      : '/api/images?mrn=' + encodeURIComponent(mrn) + '&limit=500';
+    const res = await request(listPath);
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
-      die(`cannot read the gallery for ${mrn} (HTTP ${res.status}): ${data.error || 'no message'}\n`
+      die(`cannot read the gallery for ${mrn === LIB_MRN ? 'the reference library' : mrn} (HTTP ${res.status}): ${data.error || 'no message'}\n`
         + '    Sign in as a doctor/admin who can access that MRN, and check the MRN spelling.');
     }
     const data = await res.json().catch(() => ({}));
     const set = new Set();
     for (const im of data.images || []) {
       set.add(`${im.originalName}|${im.sizeBytes}`);
-      if (!/commons:/i.test(String(im.note || ''))) realCharts.add(mrn);
+      if (mrn !== LIB_MRN && !/commons:/i.test(String(im.note || ''))) realCharts.add(mrn);
     }
     seen.set(mrn, set);
   }
@@ -297,7 +309,8 @@ async function upload(mrn, name, buf, note) {
     'x-filename': name,
   };
   if (note) headers['x-note'] = note;
-  const res = await request('/api/images/' + encodeURIComponent(mrn), { method: 'POST', headers, body: buf });
+  const uploadPath = mrn === LIB_MRN ? '/api/images/library' : '/api/images/' + encodeURIComponent(mrn);
+  const res = await request(uploadPath, { method: 'POST', headers, body: buf });
   const data = await res.json().catch(() => ({}));
   if (res.status !== 201) throw new Error(data.error || `HTTP ${res.status}`);
   if (data.sha256 && data.sha256 !== sha256(buf)) {
@@ -308,7 +321,7 @@ async function upload(mrn, name, buf, note) {
 
 // ── main ────────────────────────────────────────────────────────
 async function main() {
-  if (!MRNAMES.length) die('--mrn is required (comma-separated for several patients).');
+  if (!TARGETS.length) die('--mrn is required (comma-separated for several patients), or pass --library.');
   if (!DIR && !DEMO) {
     die('nothing to import: pass --dir <folder> and/or --demo [count].\n'
       + '    Open datasets that work well here: NIH ChestX-ray14, TCIA collections\n'
@@ -316,7 +329,7 @@ async function main() {
   }
 
   console.log(`\n  VELTRUVIA imaging seed → ${BASE}`);
-  console.log(`  patients: ${MRNAMES.join(', ')}${DRY ? '   (dry run — nothing is saved)' : ''}`);
+  console.log(`  ${LIBRARY ? 'reference MRI library' : 'patients: ' + TARGETS.join(', ')}${DRY ? '   (dry run — nothing is saved)' : ''}`);
 
   let role = '(dry run)';
   let seen = new Map();
@@ -324,15 +337,16 @@ async function main() {
   if (!DRY) {
     role = await login();
     console.log(`  signed in as ${role}`);
-    ({ seen, realCharts } = await existingKeys(MRNAMES));
+    ({ seen, realCharts } = await existingKeys(TARGETS));
     const existing = [...seen.values()].reduce((n, s) => n + s.size, 0);
-    console.log(`  gallery already holds ${existing} image(s) for these patients`);
+    console.log(`  ${LIBRARY ? 'library' : 'gallery'} already holds ${existing} image(s)`);
   }
 
   // Public demo studies go only to charts that hold no real patient images.
-  const demoMrns = flag('--allow-mixed') ? MRNAMES : MRNAMES.filter((m) => !realCharts.has(m));
+  // The reference library is public-only by design, so it is always allowed.
+  const demoMrns = LIBRARY || flag('--allow-mixed') ? TARGETS : TARGETS.filter((m) => !realCharts.has(m));
   if (DEMO && !DRY && !demoMrns.length) {
-    die('refusing to add public demo studies to ' + MRNAMES.join(', ')
+    die('refusing to add public demo studies to ' + TARGETS.join(', ')
       + '\n    Those charts already hold images that did not come from Commons — real patient studies.'
       + '\n    Use an empty/demo MRN, or pass --allow-mixed only if you are certain.');
   }
@@ -387,7 +401,7 @@ async function main() {
     const key = `${name}|${buf.length}`;
     const targetMrn = item.kind === 'url'
       ? demoMrns[demoN % demoMrns.length]
-      : MRNAMES[done % MRNAMES.length];
+      : TARGETS[done % TARGETS.length];
     const alreadyThere = seen.get(targetMrn);
     if (!KEEP_DUPES && alreadyThere?.has(key)) { console.log(`  [${i}] dup   ${name}`); skipped++; continue; }
 
@@ -399,20 +413,21 @@ async function main() {
 
     const mrn = item.kind === 'url'
       ? demoMrns[demoN++ % demoMrns.length]
-      : MRNAMES[done % MRNAMES.length];
+      : TARGETS[done % TARGETS.length];
     try {
       const img = await upload(mrn, name, buf, item.note || NOTE);
       if (!seen.has(mrn)) seen.set(mrn, new Set());
       seen.get(mrn).add(key);
       done++; bytes += buf.length;
-      console.log(`  [${i}] ✓ ${mrn}  ${kb(buf.length)}  ${name}`);
+      const label = mrn === LIB_MRN ? 'library' : mrn;
+      console.log(`  [${i}] ✓ ${label}  ${kb(buf.length)}  ${name}`);
       manifest.push({
-        id: img.id, mrn, name, sizeBytes: buf.length, sha256: sha256(buf), createdAt: img.createdAt,
+        id: img.id, ...(mrn === LIB_MRN ? { library: true } : { mrn }), name, sizeBytes: buf.length, sha256: sha256(buf), createdAt: img.createdAt,
         ...(item.kind === 'url' ? { source: item.page, licence: item.licence, author: item.artist, originalTitle: item.title } : {}),
       });
     } catch (err) {
       failed++;
-      console.log(`  [${i}] fail  ${mrn}  ${name} — ${err.message}`);
+      console.log(`  [${i}] fail  ${mrn === LIB_MRN ? 'library' : mrn}  ${name} — ${err.message}`);
     }
     if (DELAY) await sleep(DELAY);
   }
@@ -420,7 +435,7 @@ async function main() {
   if (MANIFEST && manifest.length) {
     mkdirSync(dirname(resolve(MANIFEST)), { recursive: true });
     writeFileSync(resolve(MANIFEST), JSON.stringify({
-      generatedAt: new Date().toISOString(), server: BASE, patients: MRNAMES, images: manifest,
+      generatedAt: new Date().toISOString(), server: BASE, ...(LIBRARY ? { library: true } : { patients: TARGETS }), images: manifest,
     }, null, 2) + '\n');
     console.log(`  manifest: ${resolve(MANIFEST)} (${manifest.length} entries)`);
   }

@@ -23,6 +23,9 @@ export const WANTED = {
   '0020,000E': 'seriesInstanceUid',
   '0020,0011': 'seriesNumber',
   '0020,0013': 'instanceNumber',
+  '0028,0010': 'rows',
+  '0028,0011': 'columns',
+  '0028,0030': 'pixelSpacing',
   '0008,0070': 'manufacturer',
   '0008,1090': 'manufacturerModel',
 };

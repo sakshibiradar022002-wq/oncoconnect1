@@ -259,8 +259,8 @@ function showErr(el,msg){el.textContent=msg;el.style.display='block';setTimeout(
 
 function checkPatientAccounts(){
   const keys=LS.keys('pat_');const el=document.getElementById('pat-accounts-list');
-  if(!keys.length){el.innerHTML='<div style="color:var(--text-dim)">No patient accounts found.</div>';return}
-  el.innerHTML=keys.slice(0,8).map(k=>{const p=LS.get(k);return p?`<div style="padding:8px 10px;background:var(--surface);border:1px solid var(--border);border-radius:8px;margin-bottom:4px;cursor:pointer" data-action="setval:li-mrn,${escAttr(p.mrn)}"><strong>${esc(p.name)}</strong> <span style="font-family:monospace;color:var(--text-dim);font-size:11px">${p.mrn}</span></div>`:''}).join('');
+  if(!keys.length){el.innerHTML='<div class="iv-73e7884c">No patient accounts found.</div>';return}
+  el.innerHTML=keys.slice(0,8).map(k=>{const p=LS.get(k);return p?`<div data-action="setval:li-mrn,${escAttr(p.mrn)}" class="iv-c22c27b0"><strong>${esc(p.name)}</strong> <span class="iv-4b81ad09">${p.mrn}</span></div>`:''}).join('');
   if(keys.length===1){const p=LS.get(keys[0]);if(p)document.getElementById('li-mrn').value=p.mrn}
 }
 
@@ -299,8 +299,8 @@ async function doLabLogin(){
 }
 function checkLabAccounts(){
   const keys=LS.keys('lab_');const el=document.getElementById('lab-accounts-list');
-  if(!keys.length){el.innerHTML='<div style="color:var(--text-dim)">No lab accounts found.</div>';return}
-  el.innerHTML=keys.slice(0,5).map(k=>{const l=LS.get(k);return l?`<div style="padding:8px 10px;background:var(--surface);border:1px solid var(--border);border-radius:8px;margin-bottom:4px;cursor:pointer" data-action="setval:li-lab-user,${escAttr(l.username)}"><strong>${esc(l.name)}</strong> <span style="font-family:monospace;color:var(--text-dim);font-size:11px">${l.username}</span></div>`:''}).join('');
+  if(!keys.length){el.innerHTML='<div class="iv-73e7884c">No lab accounts found.</div>';return}
+  el.innerHTML=keys.slice(0,5).map(k=>{const l=LS.get(k);return l?`<div data-action="setval:li-lab-user,${escAttr(l.username)}" class="iv-c22c27b0"><strong>${esc(l.name)}</strong> <span class="iv-4b81ad09">${l.username}</span></div>`:''}).join('');
 }
 // ═══ THEME TOGGLE ═══
 function toggleTheme(){
@@ -449,7 +449,7 @@ function renderCalendar(){
     const hasLog=currentPat&&LS.get('log_'+currentPat.mrn+'_'+ds);
     const isToday=d===today.getDate()&&calMonth===today.getMonth()&&calYear===today.getFullYear();
     const hasAppt=currentPat&&(LS.get('appts_'+currentPat.mrn)||[]).some(a=>a.date===ds);
-    const dots=(hasLog||hasAppt)?'<div style="position:absolute;bottom:3px;display:flex;gap:2px">'+(hasLog?'<span style="width:4px;height:4px;border-radius:50%;background:var(--green)"></span>':'')+(hasAppt?'<span style="width:4px;height:4px;border-radius:50%;background:var(--blue)"></span>':'')+'</div>':'';
+    const dots=(hasLog||hasAppt)?'<div class="iv-a791db90">'+(hasLog?'<span class="iv-93a65582"></span>':'')+(hasAppt?'<span class="iv-ecb81c68"></span>':'')+'</div>':'';
     html+='<div class="cal-day'+(isToday?' today':'')+(hasLog?' has-log':'')+'" data-action="viewDayLog:"+ds+">'+d+dots+'</div>';
   }
   grid.innerHTML=html;
@@ -537,7 +537,7 @@ function selectSlot(date,time,endTime,dur){
   renderSlotDate(); // repaint so the chosen slot shows gray immediately
   document.getElementById('slot-selected-info').style.display='block';
   const d=new Date(date+'T00:00:00');
-  document.getElementById('slot-selected-details').innerHTML=`<div style="margin-bottom:6px"><span style="color:var(--green);font-weight:700">📅 ${d.toLocaleDateString('en-US',{weekday:'short',month:'long',day:'numeric'})}</span></div><div><span style="color:var(--blue);font-weight:700">⏰ ${time} — ${endTime}</span></div><div style="font-size:11px;color:var(--text-muted);margin-top:4px">Duration: ${dur} min</div>`;
+  document.getElementById('slot-selected-details').innerHTML=`<div class="iv-4e420aff"><span class="iv-7026cc0f">📅 ${d.toLocaleDateString('en-US',{weekday:'short',month:'long',day:'numeric'})}</span></div><div><span class="iv-8de34d79">⏰ ${time} — ${endTime}</span></div><div class="iv-627512f7">Duration: ${dur} min</div>`;
 }
 
 async function confirmBookAppt(){
@@ -614,12 +614,12 @@ async function renderMyAppts(){
     const displayType=a.type||'Follow-up';
     const displayTime=a.start_time||a.time||'';
     const displayStatus=a.status||'Scheduled';
-    return `<div class="info-card" style="margin-bottom:8px">
-      <div style="display:flex;justify-content:space-between;align-items:start">
-        <div><div style="font-weight:700;font-size:14px">${esc(displayType)}</div><div style="font-size:12px;color:var(--text-muted)">${a.date?d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}):''} ${displayTime}</div></div>
+    return `<div class="info-card iv-fdf33f23">
+      <div class="iv-0d971c0c">
+        <div><div class="iv-4aaa2433">${esc(displayType)}</div><div class="iv-865c33f0">${a.date?d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}):''} ${displayTime}</div></div>
         <span class="badge" style="background:${statusColors[displayStatus]||statusColors[displayStatus.charAt(0).toUpperCase()+displayStatus.slice(1)]||'var(--border)'};color:#fff;font-size:10px;padding:3px 10px;border-radius:8px">${displayStatus}</span>
       </div>
-      ${canCancel?`<button data-action="cancelPatAppt:${a.id?'db:'+a.id:'store:'+((a._storeIdx!==undefined)?a._storeIdx:appts.indexOf(a))}" style="margin-top:10px;padding:8px 14px;border-radius:8px;border:1px solid rgba(239,68,68,.2);background:rgba(239,68,68,.06);color:var(--red);font-family:inherit;font-size:12px;font-weight:600;cursor:pointer">Cancel</button>`:''}
+      ${canCancel?`<button data-action="cancelPatAppt:${a.id?'db:'+a.id:'store:'+((a._storeIdx!==undefined)?a._storeIdx:appts.indexOf(a))}" class="iv-a2ec8f28">Cancel</button>`:''}
     </div>`;
   }).join('');
 }
@@ -675,17 +675,17 @@ function rxAddFormHtml(){
   return `
   <div class="info-card">
     <div class="info-card-title">➕ Add a medicine you take</div>
-    <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:10px;">Record a prescription from any doctor (paper slips count) or a supplement you take. Your doctor can see it too.</div>
-    <div class="fg"><label>Medicine name *</label><input id="sx-name" placeholder="e.g. DUVANTA 20" style="text-transform:uppercase"></div>
+    <div class="iv-03cb8bc1">Record a prescription from any doctor (paper slips count) or a supplement you take. Your doctor can see it too.</div>
+    <div class="fg"><label>Medicine name *</label><input id="sx-name" placeholder="e.g. DUVANTA 20" class="iv-a484feb8"></div>
     <div class="fg"><label>Composition (optional)</label><input id="sx-comp" placeholder="e.g. Duloxetine 20 mg"></div>
     <div class="fg"><label>When to take — Morning - Afternoon - Night</label>
-      <div style="display:flex;gap:6px;align-items:center">
-        <input id="sx-m" type="number" min="0" max="4" placeholder="0" style="width:54px;text-align:center">
-        <span style="color:var(--text-dim)">-</span>
-        <input id="sx-a" type="number" min="0" max="4" placeholder="0" style="width:54px;text-align:center">
-        <span style="color:var(--text-dim)">-</span>
-        <input id="sx-n" type="number" min="0" max="4" placeholder="0" style="width:54px;text-align:center">
-        <span style="font-size:10px;color:var(--text-muted)">M - A - N</span>
+      <div class="iv-25b52886">
+        <input id="sx-m" type="number" min="0" max="4" placeholder="0" class="iv-f31991dc">
+        <span class="iv-73e7884c">-</span>
+        <input id="sx-a" type="number" min="0" max="4" placeholder="0" class="iv-f31991dc">
+        <span class="iv-73e7884c">-</span>
+        <input id="sx-n" type="number" min="0" max="4" placeholder="0" class="iv-f31991dc">
+        <span class="iv-808b6c5f">M - A - N</span>
       </div>
     </div>
     <div class="fg"><label>Take it</label><select id="sx-when"><option value="">—</option><option>Before food</option><option>After food</option><option>Empty stomach</option><option>With milk</option><option>At bedtime</option></select></div>
@@ -757,7 +757,7 @@ function rxPrintPaper(){
     const rows=all.map(rx=>{
       const p=_rxPattern(rx);
       const dose=p?`<span class="rx-dose">${esc(rx.timing)}</span><span class="rx-line">${esc(p)}</span>`:esc(rx.dosage||'—');
-      return `<tr><td><span class="rx-name">${esc(rx.medication)}</span>${(rx.composition||rx.genericName)?`<span class="rx-comp">${esc(rx.composition||rx.genericName)}</span>`:''}</td><td style="white-space:nowrap">${dose}</td><td><span class="rx-when">${esc(rx.whenToTake||'—')}</span><span class="rx-line">${esc([rx.frequency,rx.duration].filter(Boolean).join(' · '))}</span></td></tr>`;
+      return `<tr><td><span class="rx-name">${esc(rx.medication)}</span>${(rx.composition||rx.genericName)?`<span class="rx-comp">${esc(rx.composition||rx.genericName)}</span>`:''}</td><td class="iv-86abdab9">${dose}</td><td><span class="rx-when">${esc(rx.whenToTake||'—')}</span><span class="rx-line">${esc([rx.frequency,rx.duration].filter(Boolean).join(' · '))}</span></td></tr>`;
     }).join('');
     const docName=(all.find(x=>x.doctorName)||{}).doctorName||'';
     const html=`
@@ -768,14 +768,14 @@ function rxPrintPaper(){
       </div>
       <div class="pat-banner">
         <div class="field"><span class="lbl">Patient</span><span class="val big">${esc(pat.name||'')}</span></div>
-        <div class="field"><span class="lbl">MRN</span><span class="val" style="font-family:monospace">${esc(pat.mrn)}</span></div>
+        <div class="field"><span class="lbl">MRN</span><span class="val iv-72126da2">${esc(pat.mrn)}</span></div>
         ${pat.diag?`<div class="field"><span class="lbl">Diagnosis</span><span class="val">${esc(pat.diag)}</span></div>`:''}
       </div>
       <table class="rx-table">
-        <thead><tr><th style="width:45%">Medicine</th><th style="width:20%">Dosage</th><th>When to take · How often · How long</th></tr></thead>
+        <thead><tr><th class="iv-a9c5e7e4">Medicine</th><th class="iv-44b21af7">Dosage</th><th>When to take · How often · How long</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
-      <div style="font-size:9.5px;color:#5b6b82;line-height:1.6;border-top:1px solid #d8e0ec;padding-top:8px;">
+      <div class="iv-18399723">
         <b>Dosage key:</b> numbers are doses in the Morning - Afternoon - Night pattern. Example: 0-0-1 = one dose at night.<br>
         ${docName?`Prescribed by ${esc(docName)}. `:''}Generated from the VELTRUVIA record on ${new Date().toLocaleString()}. Please confirm with your doctor before changing any medicine.
       </div>
@@ -818,14 +818,14 @@ function adherenceButtonsHtml(rx){
     // medid_time. We store one row per dose time; for now the UI confirms
     // per-medication-day and, when timing has multiple slots, per slot.
     const slotState=(st&&st.slots&&st.slots[doseSlot.label])||null;
-    if(slotState==='taken')return `<span style="padding:8px 14px;border-radius:8px;background:rgba(5,150,105,.12);color:var(--green);font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:6px">✓ Taken<span style="font-size:10px;font-weight:500">${esc(doseSlot.label)}</span></span>`;
-    if(slotState==='skipped')return `<span style="padding:8px 14px;border-radius:8px;background:rgba(251,191,36,.12);color:var(--orange);font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:6px">– Skipped<span style="font-size:10px;font-weight:500">${esc(doseSlot.label)}</span></span>`;
-    return `<button data-action="confirmDose:${id}:${escAttr(doseSlot.label)}:taken" style="padding:8px 12px;border-radius:8px;border:1px solid var(--green);background:var(--green);color:#04170f;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer">✓ Taken</button>
-            <button data-action="confirmDose:${id}:${escAttr(doseSlot.label)}:skipped" style="padding:8px 12px;border-radius:8px;border:1px solid var(--orange);background:rgba(251,191,36,.10);color:var(--orange);font-family:inherit;font-size:12px;font-weight:600;cursor:pointer">Skipped</button>`;
+    if(slotState==='taken')return `<span class="iv-48ca7327">✓ Taken<span class="iv-61b44234">${esc(doseSlot.label)}</span></span>`;
+    if(slotState==='skipped')return `<span class="iv-3a1f4a39">– Skipped<span class="iv-61b44234">${esc(doseSlot.label)}</span></span>`;
+    return `<button data-action="confirmDose:${id}:${escAttr(doseSlot.label)}:taken" class="iv-18bdb351">✓ Taken</button>
+            <button data-action="confirmDose:${id}:${escAttr(doseSlot.label)}:skipped" class="iv-fbc74da9">Skipped</button>`;
   };
-  return `<div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border)">
-    <div style="font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px">⏰ Today's doses — confirm to track adherence</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">${doses.map(pill).join('')}</div>
+  return `<div class="iv-81fc2584">
+    <div class="iv-d1838d0a">⏰ Today's doses — confirm to track adherence</div>
+    <div class="iv-3de8f987">${doses.map(pill).join('')}</div>
   </div>`;
 }
 // Turn the 0-1-0 timing index into a concrete clock time (best-effort — the
@@ -875,33 +875,33 @@ async function renderPatientRx(){
     try{window.__adherenceToday=await loadAdherenceToday();}catch(e){window.__adherenceToday={};}
     // id → medication-name map for confirmDose POSTs.
     try{window.__adherenceMedNames=Object.fromEntries(all.map(rx=>[_rxAdhId(rx),rx.medication]));}catch(e){}
-    if(!all.length){el.innerHTML=tabs+'<div class="empty-card">No prescriptions on file.<br><span style="font-size:11px;color:var(--text-dim)">Medicines prescribed by your doctor will appear here.</span></div>';return}
+    if(!all.length){el.innerHTML=tabs+'<div class="empty-card">No prescriptions on file.<br><span class="iv-aad60bd8">Medicines prescribed by your doctor will appear here.</span></div>';return}
     const statusIcon={active:'✅',completed:'✔️',cancelled:'❌',expired:'⏰','pending-refill':'🔄','self':'📝'};
     const statusColor={active:'var(--green)',completed:'var(--text-muted)',cancelled:'var(--red)',expired:'var(--orange)','pending-refill':'var(--blue)',self:'var(--blue)'};
-    const timingChips=(t)=>{const m=String(t||'').match(/^(\d)-(\d)-(\d)$/);if(!m)return '';const mk=(v,l)=>`<span class="rx-chip" style="background:${+v?'rgba(5,150,105,.12)':'rgba(100,116,139,.08)'};color:${+v?'var(--green)':'var(--text-dim)'}">${l} ${esc(v)}</span>`;return `<div style="display:flex;gap:4px;margin-top:6px">${mk(m[1],'M')}${mk(m[2],'A')}${mk(m[3],'N')}</div>`;};
-    el.innerHTML=tabs+`<button class="big-btn" data-action="rxPrintPaper" style="margin-bottom:12px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:12.5px">🖨 Print as Paper Rx (A4)</button>`+all.map(rx=>`
-      <div class="info-card" style="margin-bottom:10px">
-        <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:8px">
-          <div><div style="font-weight:700;font-size:15px">${esc(rx.medication)}</div>
-          ${(rx.composition||rx.genericName)?`<div style="font-size:11px;color:var(--text-muted)">${esc(rx.composition||rx.genericName)}</div>`:''}
-          ${rx.selfAdded?'<span class="badge" style="background:rgba(37,99,235,.12);color:var(--blue);font-size:9.5px;padding:2px 8px;border-radius:8px;margin-top:4px;display:inline-block">Added by you</span>':''}
+    const timingChips=(t)=>{const m=String(t||'').match(/^(\d)-(\d)-(\d)$/);if(!m)return '';const mk=(v,l)=>`<span class="rx-chip" style="background:${+v?'rgba(5,150,105,.12)':'rgba(100,116,139,.08)'};color:${+v?'var(--green)':'var(--text-dim)'}">${l} ${esc(v)}</span>`;return `<div class="iv-eb273ae1">${mk(m[1],'M')}${mk(m[2],'A')}${mk(m[3],'N')}</div>`;};
+    el.innerHTML=tabs+`<button class="big-btn iv-4bcfc6b1" data-action="rxPrintPaper">🖨 Print as Paper Rx (A4)</button>`+all.map(rx=>`
+      <div class="info-card iv-761d3add">
+        <div class="iv-b442e3b7">
+          <div><div class="iv-0c7a14e2">${esc(rx.medication)}</div>
+          ${(rx.composition||rx.genericName)?`<div class="iv-7491483f">${esc(rx.composition||rx.genericName)}</div>`:''}
+          ${rx.selfAdded?'<span class="badge iv-8be9affd">Added by you</span>':''}
           </div>
           <span style="font-size:11px;color:${statusColor[rx.status]||'var(--text-muted)'};font-weight:700">${statusIcon[rx.status]||''} ${rx.selfAdded?'active':esc(rx.status||'')}</span>
         </div>
         ${timingChips(rx.timing)}
-        ${_rxWhenText(rx)?`<div style="margin-top:6px;font-size:12px;color:var(--text)"><b>When to take:</b> ${esc(_rxWhenText(rx))}</div>`:''}
-        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;font-size:11.5px;color:var(--text-muted)">
+        ${_rxWhenText(rx)?`<div class="iv-f29eeb62"><b>When to take:</b> ${esc(_rxWhenText(rx))}</div>`:''}
+        <div class="iv-72862e3c">
           ${rx.dosage&&!rx.timing?`<span><b>Dose:</b> ${esc(rx.dosage)}</span>`:''}
           ${rx.duration?`<span><b>Duration:</b> ${esc(rx.duration)}</span>`:''}
           ${rx.route?`<span><b>Route:</b> ${esc(rx.route)}</span>`:''}
           ${rx.refills?`<span><b>Refills:</b> ${rx.refills} left</span>`:''}
         </div>
-        ${rx.instructions?`<div style="margin-top:8px;padding:8px 12px;background:var(--surface2);border-radius:8px;font-size:12px;color:var(--text-muted)">📋 ${esc(rx.instructions)}</div>`:''}
+        ${rx.instructions?`<div class="iv-0e0159e3">📋 ${esc(rx.instructions)}</div>`:''}
         ${(rx.status==='active')?adherenceButtonsHtml(rx):''}
-        <div style="display:flex;gap:8px;align-items:center;margin-top:10px">
-          ${(!rx.selfAdded&&rx.status==='active')?`<button data-action="requestRefill:${rx.id}" style="padding:8px 14px;border-radius:8px;border:1px solid var(--green);background:rgba(5,150,105,.06);color:var(--green);font-family:inherit;font-size:12px;font-weight:600;cursor:pointer">🔄 Request Refill</button>`:''}
-          ${rx.selfAdded?`<button data-action="selfRxDelete:${rx.id}" style="padding:8px 14px;border-radius:8px;border:1px solid rgba(239,68,68,.2);background:rgba(239,68,68,.06);color:var(--red);font-family:inherit;font-size:12px;font-weight:600;cursor:pointer">Remove</button>`:''}
-          <span style="font-size:10px;color:var(--text-dim);margin-left:auto">Prescribed: ${rx.prescribedDate||'—'}</span>
+        <div class="iv-bd99cae6">
+          ${(!rx.selfAdded&&rx.status==='active')?`<button data-action="requestRefill:${rx.id}" class="iv-8126e91f">🔄 Request Refill</button>`:''}
+          ${rx.selfAdded?`<button data-action="selfRxDelete:${rx.id}" class="iv-f1d07f22">Remove</button>`:''}
+          <span class="iv-43980703">Prescribed: ${rx.prescribedDate||'—'}</span>
         </div>
       </div>
     `).join('');
@@ -946,17 +946,17 @@ async function joinVideoCall(roomCode){
   overlay.id='video-overlay';
   overlay.style.cssText='position:fixed;inset:0;background:#000;z-index:9999;display:flex;flex-direction:column';
   overlay.innerHTML=`
-    <div id="remote-video-wrap" style="flex:1;position:relative;background:#111">
-      <video id="remote-video" autoplay playsinline style="width:100%;height:100%;object-fit:cover"></video>
-      <div style="position:absolute;bottom:16px;left:16px;font-size:14px;color:#fff;font-weight:600;background:rgba(0,0,0,.5);padding:6px 12px;border-radius:8px">📹 Video Call</div>
+    <div id="remote-video-wrap" class="iv-c6881897">
+      <video id="remote-video" autoplay playsinline class="iv-618aa598"></video>
+      <div class="iv-8eb530d3">📹 Video Call</div>
     </div>
-    <div style="position:absolute;bottom:80px;right:16px;width:120px;height:160px;border-radius:12px;overflow:hidden;border:2px solid #fff;box-shadow:0 4px 20px rgba(0,0,0,.5);z-index:10000">
-      <video id="local-video" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover;transform:scaleX(-1)"></div>
+    <div class="iv-d71df982">
+      <video id="local-video" autoplay playsinline muted class="iv-438929fe"></div>
     </div>
-    <div style="position:absolute;bottom:20px;left:0;right:0;display:flex;justify-content:center;gap:16px;z-index:10000">
-      <button data-action="toggleMute" id="btn-mute" style="width:48px;height:48px;border-radius:50%;border:none;background:rgba(255,255,255,.2);color:#fff;font-size:20px;cursor:pointer">🎤</button>
-      <button data-action="toggleVideoOff" id="btn-video" style="width:48px;height:48px;border-radius:50%;border:none;background:rgba(255,255,255,.2);color:#fff;font-size:20px;cursor:pointer">📹</button>
-      <button data-action="endVideoCall:${roomCode}" style="width:48px;height:48px;border-radius:50%;border:none;background:#dc2626;color:#fff;font-size:20px;cursor:pointer">📞</button>
+    <div class="iv-cb45a164">
+      <button data-action="toggleMute" id="btn-mute" class="iv-014b16f9">🎤</button>
+      <button data-action="toggleVideoOff" id="btn-video" class="iv-014b16f9">📹</button>
+      <button data-action="endVideoCall:${roomCode}" class="iv-0074b9ae">📞</button>
     </div>
   `;
   document.body.appendChild(overlay);
@@ -1009,16 +1009,16 @@ function renderLogDetail(dateStr){
     {label:'🍽️ Appetite',score:log.appetite},{label:'🌙 Sleep',score:log.sleep},
     {label:'😊 Mood',score:log.mood}
   ];
-  let html=`<div style="font-size:12px;color:var(--text-muted);margin-bottom:12px">📅 ${dateStr}</div>`;
-  if((log.headache||0)>7)html+='<div style="background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.2);border-radius:8px;padding:8px 12px;font-size:12px;color:var(--red);margin-bottom:8px">⚠ High pain score (>7)</div>';
-  if((log.cognitive||0)<4)html+='<div style="background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.2);border-radius:8px;padding:8px 12px;font-size:12px;color:var(--red);margin-bottom:8px">⚠ Low cognition (<4)</div>';
+  let html=`<div class="iv-b8b1bc57">📅 ${dateStr}</div>`;
+  if((log.headache||0)>7)html+='<div class="iv-1feb9162">⚠ High pain score (>7)</div>';
+  if((log.cognitive||0)<4)html+='<div class="iv-1feb9162">⚠ Low cognition (<4)</div>';
   syms.forEach(s=>{
     const sc=s.score||0;const col=sc<=3?'var(--green)':sc<=6?'var(--orange)':'var(--red)';
-    html+=`<div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:3px"><span>${s.label}</span><span style="color:${col}">${sc}/10</span></div><div class="meter"><div class="meter-fill" style="width:${sc*10}%;background:${col}"></div></div></div>`;
+    html+=`<div class="iv-fdf33f23"><div class="iv-d660b044"><span>${s.label}</span><span style="color:${col}">${sc}/10</span></div><div class="meter"><div class="meter-fill" style="width:${sc*10}%;background:${col}"></div></div></div>`;
   });
-  if(log.items&&log.items.length)html+=`<div style="margin-top:8px"><div style="font-size:10px;font-weight:700;color:var(--text-dim);margin-bottom:4px">CHECKED ITEMS</div><div style="display:flex;flex-wrap:wrap;gap:4px">${log.items.map(i=>`<span style="background:var(--blue-pale);color:var(--blue);padding:3px 8px;border-radius:6px;font-size:11px">${esc(i)}</span>`).join('')}</div></div>`;
-  if(log.temp||log.weight||log.bp)html+=`<div style="margin-top:10px"><div style="font-size:10px;font-weight:700;color:var(--text-dim);margin-bottom:4px">VITALS</div>${log.temp?'<div style="font-size:12px">🌡️ Temp: '+log.temp+'°C</div>':''}${log.bp?'<div style="font-size:12px">💓 BP: '+log.bp+'</div>':''}${log.weight?'<div style="font-size:12px">⚖️ Weight: '+log.weight+' kg</div>':''}</div>`;
-  if(log.notes)html+=`<div style="margin-top:10px"><div style="font-size:10px;font-weight:700;color:var(--text-dim);margin-bottom:4px">NOTES</div><div style="font-size:12px;line-height:1.5">${esc(log.notes)}</div></div>`;
+  if(log.items&&log.items.length)html+=`<div class="iv-8a77e5a3"><div class="iv-ea47f108">CHECKED ITEMS</div><div class="iv-7343f609">${log.items.map(i=>`<span class="iv-ccd3609a">${esc(i)}</span>`).join('')}</div></div>`;
+  if(log.temp||log.weight||log.bp)html+=`<div class="iv-d2c171b1"><div class="iv-ea47f108">VITALS</div>${log.temp?'<div class="iv-6cb285c6">🌡️ Temp: '+log.temp+'°C</div>':''}${log.bp?'<div class="iv-6cb285c6">💓 BP: '+log.bp+'</div>':''}${log.weight?'<div class="iv-6cb285c6">⚖️ Weight: '+log.weight+' kg</div>':''}</div>`;
+  if(log.notes)html+=`<div class="iv-d2c171b1"><div class="iv-ea47f108">NOTES</div><div class="iv-37e316d1">${esc(log.notes)}</div></div>`;
   document.getElementById('log-detail-content').innerHTML=html;
   openSheet('log-detail-sheet');
 }
@@ -1056,7 +1056,7 @@ const FACTBR=[
 const _fbAns={};
 function openFactBr(){
   const el=document.getElementById('factbr-questions');
-  el.innerHTML=FACTBR.map((item,i)=>`<div style="margin-bottom:14px"><div style="font-size:13px;margin-bottom:6px;line-height:1.4">${i+1}. ${item.t}</div><div style="display:flex;gap:4px">${[0,1,2,3,4].map(n=>`<button class="star-btn" data-idx="${i}" data-action="selFB:@this,${i},${n}"><span class="star-num">${n}</span><span class="star-lbl">${['Not at all','A little','Somewhat','Quite a bit','Very much'][n]}</span></button>`).join('')}</div></div>`).join('');
+  el.innerHTML=FACTBR.map((item,i)=>`<div class="iv-2b583d73"><div class="iv-cad29e18">${i+1}. ${item.t}</div><div class="iv-74cac98b">${[0,1,2,3,4].map(n=>`<button class="star-btn" data-idx="${i}" data-action="selFB:@this,${i},${n}"><span class="star-num">${n}</span><span class="star-lbl">${['Not at all','A little','Somewhat','Quite a bit','Very much'][n]}</span></button>`).join('')}</div></div>`).join('');
   openSheet('factbr-sheet');
 }
 function selFB(btn,idx,val){_fbAns[idx]=val;document.querySelectorAll(`.star-btn[data-idx="${idx}"]`).forEach(b=>b.classList.remove('active'));btn.classList.add('active')}
@@ -1077,7 +1077,7 @@ function renderTreatmentPlan(){
   if(!currentPat)return;
   const p=LS.get('pat_'+currentPat.mrn);if(!p){document.getElementById('treatment-content').innerHTML='<div class="empty-card">Patient data not found.</div>';return}
   let h='';
-  h+=`<div class="info-card" style="font-size:11px;color:var(--text-dim)">Last updated: ${p.updatedAt?new Date(p.updatedAt).toLocaleDateString():'—'}</div>`;
+  h+=`<div class="info-card iv-aad60bd8">Last updated: ${p.updatedAt?new Date(p.updatedAt).toLocaleDateString():'—'}</div>`;
   // Active meds
   const am=(p.meds||[]).filter(m=>m.status==='Active');
   h+='<div class="info-card"><div class="info-card-title">💊 Active Medications</div>';
@@ -1099,8 +1099,8 @@ function renderTreatmentPlan(){
   // Cycle progress
   if(p.txCycleCurrent&&p.txCycleTotal){
     const pct=Math.round(p.txCycleCurrent/p.txCycleTotal*100);
-    h+=`<div class="info-card"><div class="info-card-title">📊 Treatment Progress</div><div style="font-size:12px;margin-bottom:6px">Cycle ${p.txCycleCurrent} of ${p.txCycleTotal} (${pct}%)</div><div class="meter"><div class="meter-fill" style="width:${pct}%;background:linear-gradient(90deg,var(--green),var(--blue))"></div></div>`;
-    if(p.txCTCAE&&p.txCTCAE!=='Grade 0 – None')h+=`<div style="font-size:11px;color:var(--orange);margin-top:6px">⚠ CTCAE: ${p.txCTCAE}${p.txToxicity?' — '+esc(p.txToxicity):''}</div>`;
+    h+=`<div class="info-card"><div class="info-card-title">📊 Treatment Progress</div><div class="iv-a42d5f9e">Cycle ${p.txCycleCurrent} of ${p.txCycleTotal} (${pct}%)</div><div class="meter"><div class="meter-fill" style="width:${pct}%;background:linear-gradient(90deg,var(--green),var(--blue))"></div></div>`;
+    if(p.txCTCAE&&p.txCTCAE!=='Grade 0 – None')h+=`<div class="iv-f882458e">⚠ CTCAE: ${p.txCTCAE}${p.txToxicity?' — '+esc(p.txToxicity):''}</div>`;
     h+='</div>';
   }
   // Treatment history
@@ -1125,12 +1125,12 @@ function renderTreatmentPlan(){
   if(labResults.length){
     const rs=[...labResults].sort((a,b)=>b.submittedAt-a.submittedAt).slice(0,8);
     h+='<div class="info-card"><div class="info-card-title">🧪 Lab Results</div>';
-    h+=rs.map(r=>`<div style="padding:8px 0;border-bottom:1px solid var(--border)" class="lr-item"><div style="display:flex;justify-content:space-between;align-items:start"><div style="font-weight:700;font-size:13px">${esc(r.test||'Lab report')}</div><span style="font-size:10.5px;color:var(--text-muted)">${r.date?esc(r.date):(r.submittedAt?new Date(r.submittedAt).toLocaleDateString():'')}</span></div>${r.results?`<div style="font-size:12px;color:var(--text);margin-top:4px;white-space:pre-wrap">${esc(r.results)}</div>`:''}${r.notes?`<div style="font-size:11px;color:var(--text-muted);margin-top:3px">📝 ${esc(r.notes)}</div>`:''}<div style="font-size:10px;color:var(--text-dim);margin-top:3px">Uploaded by ${esc(r.labName||'lab')} · waiting for Dr. review</div></div>`).join('');
+    h+=rs.map(r=>`<div class="lr-item iv-43244ddc"><div class="iv-0d971c0c"><div class="iv-88697aec">${esc(r.test||'Lab report')}</div><span class="iv-4351072d">${r.date?esc(r.date):(r.submittedAt?new Date(r.submittedAt).toLocaleDateString():'')}</span></div>${r.results?`<div class="iv-3c63407c">${esc(r.results)}</div>`:''}${r.notes?`<div class="iv-5d9b4940">📝 ${esc(r.notes)}</div>`:''}<div class="iv-d256f072">Uploaded by ${esc(r.labName||'lab')} · waiting for Dr. review</div><button class="btn btn-ghost btn-sm iv-1682e104" data-action="printPatientLab:${r.submittedAt}">🖨 PDF</button></div>`).join('');
     h+='</div>';
   }
   // Next appointment
   const appts=(LS.get('appts_'+p.mrn)||[]).filter(a=>new Date(a.date)>=new Date()&&a.status!=='Declined').sort((a,b)=>new Date(a.date)-new Date(b.date));
-  if(appts.length){const n=appts[0];h+=`<div style="background:linear-gradient(135deg,#065f46,#047857);border-radius:12px;padding:16px;color:#fff;margin-bottom:12px"><div style="font-size:10px;opacity:.9;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Next Appointment</div><div style="font-weight:700;font-size:15px">${new Date(n.date).toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}</div><div style="font-size:13px;opacity:.9;margin-top:2px">${n.time||''} · ${n.type||'Follow-up'}</div></div>`}
+  if(appts.length){const n=appts[0];h+=`<div class="iv-ec52de76"><div class="iv-4cbd6407">Next Appointment</div><div class="iv-0c7a14e2">${new Date(n.date).toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}</div><div class="iv-401b273e">${n.time||''} · ${n.type||'Follow-up'}</div></div>`}
   document.getElementById('treatment-content').innerHTML=h;
 }
 
@@ -1145,12 +1145,12 @@ async function renderVisits(){
   const upcoming=appts.filter(a=>a.date>=today&&a.status!=='Declined');
   const past=appts.filter(a=>a.date<today||a.status==='Declined');
   let h='<div class="sec-head">Upcoming Visits</div>';
-  if(upcoming.length)h+=upcoming.map(a=>{const sc={Confirmed:'var(--green)',Requested:'var(--orange)',Scheduled:'var(--blue)',Declined:'var(--red)'}[a.status]||'var(--text-dim)';return `<div class="info-card"><div style="display:flex;justify-content:space-between;align-items:center"><strong>${a.date} ${a.time||''}</strong><span class="badge" style="background:${sc}22;color:${sc}">${a.status}</span></div><div style="font-size:12px;color:var(--text-muted);margin-top:4px">${a.type||'Follow-up'}${a.notes?' · '+esc(a.notes):''}${a.rescheduledFrom?'<br><span style="color:var(--orange);font-size:11px">📅 Rescheduled from '+a.rescheduledFrom+'</span>':''}</div></div>`}).join('');
+  if(upcoming.length)h+=upcoming.map(a=>{const sc={Confirmed:'var(--green)',Requested:'var(--orange)',Scheduled:'var(--blue)',Declined:'var(--red)'}[a.status]||'var(--text-dim)';return `<div class="info-card"><div class="iv-13313b1a"><strong>${a.date} ${a.time||''}</strong><span class="badge" style="background:${sc}22;color:${sc}">${a.status}</span></div><div class="iv-bd72d77b">${a.type||'Follow-up'}${a.notes?' · '+esc(a.notes):''}${a.rescheduledFrom?'<br><span class="iv-e760a309">📅 Rescheduled from '+a.rescheduledFrom+'</span>':''}</div></div>`}).join('');
   else h+='<div class="empty-card">No upcoming visits.</div>';
   h+='<div class="sec-head">Past Visits</div>';
-  if(past.length)h+=past.slice(0,10).map(a=>{const sc={Confirmed:'var(--green)',Requested:'var(--orange)',Scheduled:'var(--blue)',Declined:'var(--red)'}[a.status]||'var(--text-dim)';return `<div class="info-card" style="opacity:.7"><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:600">${a.date} — ${a.type||'Follow-up'}</div><span class="badge" style="background:${sc}22;color:${sc};font-size:10px">${a.status}</span></div>${a.rescheduledFrom?'<div style="font-size:11px;color:var(--orange);margin-top:2px">📅 Rescheduled from '+a.rescheduledFrom+'</div>':''}</div>`}).join('');
+  if(past.length)h+=past.slice(0,10).map(a=>{const sc={Confirmed:'var(--green)',Requested:'var(--orange)',Scheduled:'var(--blue)',Declined:'var(--red)'}[a.status]||'var(--text-dim)';return `<div class="info-card iv-2a1f67ee"><div class="iv-13313b1a"><div class="iv-eed0f8fb">${a.date} — ${a.type||'Follow-up'}</div><span class="badge" style="background:${sc}22;color:${sc};font-size:10px">${a.status}</span></div>${a.rescheduledFrom?'<div class="iv-f82b50c9">📅 Rescheduled from '+a.rescheduledFrom+'</div>':''}</div>`}).join('');
   else h+='<div class="empty-card">No past visits.</div>';
-  h+='<button class="big-btn nav-btn-style" data-action="openSheet:appt-sheet" style="margin-top:12px">+ Request New Appointment</button>';
+  h+='<button class="big-btn nav-btn-style iv-56f43562" data-action="openSheet:appt-sheet">+ Request New Appointment</button>';
   document.getElementById('visits-content').innerHTML=h;
 }
 async function submitApptRequest(){
@@ -1178,7 +1178,7 @@ async function submitApptRequest(){
 async function renderChat(){
   if(!currentPat)return;
   if(!_docId){
-    document.getElementById('chat-msgs').innerHTML='<div class="empty-card" style="margin-top:40px">Connect to doctor software to enable messaging.</div>';
+    document.getElementById('chat-msgs').innerHTML='<div class="empty-card iv-d9f14975">Connect to doctor software to enable messaging.</div>';
     return;
   }
   // Try shared store first, fall back to localStorage
@@ -1187,7 +1187,7 @@ async function renderChat(){
   if(!msgs.length)msgs=(LS.get('msgs_'+_docId+'_'+currentPat.mrn)||[]);
   msgs.sort((a,b)=>a.timestamp-b.timestamp);
   const el=document.getElementById('chat-msgs');
-  if(!msgs.length){el.innerHTML='<div class="empty-card" style="margin-top:40px">No messages yet. Send one below to start a conversation with your doctor.</div>';return}
+  if(!msgs.length){el.innerHTML='<div class="empty-card iv-d9f14975">No messages yet. Send one below to start a conversation with your doctor.</div>';return}
   el.innerHTML=msgs.map(m=>`<div class="msg-bubble ${m.role==='doctor'?'in':'out'}"><div>${esc(m.text)}</div><div class="msg-time">${new Date(m.timestamp).toLocaleString()}</div></div>`).join('');
   el.scrollTop=el.scrollHeight;
 }
@@ -1219,7 +1219,7 @@ function renderProfile(){
   const am=(p.meds||[]).filter(m=>m.status==='Active');
   let h=`<div class="info-card"><div class="info-card-title">Patient Information</div>
     <div class="irow"><span class="ikey">Name</span><span class="ival">${esc(p.name)}</span></div>
-    <div class="irow"><span class="ikey">MRN</span><span class="ival" style="font-family:monospace">${p.mrn}</span></div>
+    <div class="irow"><span class="ikey">MRN</span><span class="ival iv-72126da2">${p.mrn}</span></div>
     <div class="irow"><span class="ikey">DOB / Age</span><span class="ival">${p.dob||'—'} / ${p.age||'—'}</span></div>
     <div class="irow"><span class="ikey">Gender</span><span class="ival">${p.gender||'—'}</span></div>
     <div class="irow"><span class="ikey">Blood</span><span class="ival">${p.blood||'—'}</span></div>
@@ -1236,8 +1236,8 @@ function renderProfile(){
   }
   // Allergies
   if(p.allergies&&p.allergies.length){
-    h+='<div class="info-card"><div class="info-card-title">⚠️ Allergies</div><div style="display:flex;flex-wrap:wrap;gap:4px">';
-    p.allergies.forEach(a=>{const name=typeof a==='string'?a:a.name;const sev=typeof a==='string'?'':a.severity;h+=`<span style="background:rgba(239,68,68,.1);color:var(--red);padding:4px 10px;border-radius:8px;font-size:12px">${esc(name)}${sev?' ('+sev+')':''}</span>`});
+    h+='<div class="info-card"><div class="info-card-title">⚠️ Allergies</div><div class="iv-7343f609">';
+    p.allergies.forEach(a=>{const name=typeof a==='string'?a:a.name;const sev=typeof a==='string'?'':a.severity;h+=`<span class="iv-9cce4c33">${esc(name)}${sev?' ('+sev+')':''}</span>`});
     h+='</div></div>';
   }
   // Emergency contact
@@ -1248,13 +1248,13 @@ function renderProfile(){
     if(p.emergencyRel)h+=`<div class="irow"><span class="ikey">Relationship</span><span class="ival">${p.emergencyRel}</span></div>`;
     h+='</div>';
   }
-  h+='<button class="big-btn nav-btn-style" data-action="exportMyData" style="margin-top:12px">⬇ Export My Data</button>';
+  h+='<button class="big-btn nav-btn-style iv-56f43562" data-action="exportMyData">⬇ Export My Data</button>';
   // Push notifications
-  h+='<button class="big-btn" style="background:linear-gradient(135deg,#6d28d9,#7c3aed);color:#fff;margin-top:12px" data-action="subscribeToPush">🔔 Enable Appointment Reminders</button>';
+  h+='<button class="big-btn iv-af4079ff" data-action="subscribeToPush">🔔 Enable Appointment Reminders</button>';
   // Storage bar
   let total=0;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&(k.startsWith('ccenc_')||k.startsWith('cc_')))total+=(localStorage.getItem(k)||'').length}
   const pct=Math.min(100,Math.round(total/5242880*100));
-  h+=`<div class="info-card" style="margin-top:12px"><div class="info-card-title">💾 Storage</div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px"><span>${(total/1024).toFixed(1)} KB</span><span>${pct}%</span></div><div style="height:6px;background:var(--surface2);border-radius:3px;overflow:hidden"><div style="height:100%;width:${pct}%;background:${pct>80?'var(--orange)':'var(--green)'};border-radius:3px"></div></div></div>`;
+  h+=`<div class="info-card iv-56f43562"><div class="info-card-title">💾 Storage</div><div class="iv-7184124b"><span>${(total/1024).toFixed(1)} KB</span><span>${pct}%</span></div><div class="iv-1629f722"><div style="height:100%;width:${pct}%;background:${pct>80?'var(--orange)':'var(--green)'};border-radius:3px"></div></div></div>`;
   document.getElementById('profile-content').innerHTML=h;
 }
 async function exportMyData(){
@@ -1333,19 +1333,19 @@ function refreshLabTasks(){
   const pending=tokens.filter(t=>!t.used);
   const submitted=tokens.filter(t=>t.used);
   const uniquePats=[...new Set(pending.map(t=>t.patName))];
-  let h=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px">
-    <div class="info-card" style="text-align:center"><div style="font-size:20px">🟠</div><div style="font-weight:800;font-size:18px">${pending.length}</div><div style="font-size:10px;color:var(--text-dim)">Pending</div></div>
-    <div class="info-card" style="text-align:center"><div style="font-size:20px">🟢</div><div style="font-weight:800;font-size:18px">${submitted.length}</div><div style="font-size:10px;color:var(--text-dim)">Submitted</div></div>
-    <div class="info-card" style="text-align:center"><div style="font-size:20px">🔵</div><div style="font-weight:800;font-size:18px">${uniquePats.length}</div><div style="font-size:10px;color:var(--text-dim)">Patients</div></div>
+  let h=`<div class="iv-f266a536">
+    <div class="info-card iv-91a87015"><div class="iv-b9199e22">🟠</div><div class="iv-92a7c84b">${pending.length}</div><div class="iv-78d033dd">Pending</div></div>
+    <div class="info-card iv-91a87015"><div class="iv-b9199e22">🟢</div><div class="iv-92a7c84b">${submitted.length}</div><div class="iv-78d033dd">Submitted</div></div>
+    <div class="info-card iv-91a87015"><div class="iv-b9199e22">🔵</div><div class="iv-92a7c84b">${uniquePats.length}</div><div class="iv-78d033dd">Patients</div></div>
   </div>`;
   h+='<div class="sec-head">📋 Assigned Test Requests</div>';
   pending.sort((a,b)=>new Date(a.dueDate)-new Date(b.dueDate));
   if(!pending.length)h+='<div class="empty-card">No pending tasks.</div>';
-  else{pending.forEach(t=>{const diff=Math.ceil((new Date(t.dueDate)-new Date())/(1000*60*60*24));let urg='',bc='';if(diff<0){urg='🔴 Overdue!';bc='var(--red)'}else if(diff===0){urg='🔴 Due today';bc='var(--red)'}else if(diff===1){urg='⚠ Due tomorrow';bc='var(--orange)'}else{urg='⚠ Due in '+diff+' days';bc='var(--orange)'}const pc={STAT:'var(--red)',Urgent:'var(--orange)',Routine:'var(--green)'}[t.priority]||'var(--text-dim)';h+=`<div class="info-card" style="border-top:3px solid ${pc}"><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px"><span style="color:${bc};font-weight:600">${urg}</span><span class="badge" style="background:${pc}22;color:${pc}">${t.priority}</span></div><div style="font-weight:700;font-size:14px;margin-bottom:4px">${esc(t.desc)}</div><div style="font-size:11px;color:var(--text-muted)">Patient: ${esc(t.patName)} · Dr: ${esc(t.docName||'—')}</div></div>`})}
+  else{pending.forEach(t=>{const diff=Math.ceil((new Date(t.dueDate)-new Date())/(1000*60*60*24));let urg='',bc='';if(diff<0){urg='🔴 Overdue!';bc='var(--red)'}else if(diff===0){urg='🔴 Due today';bc='var(--red)'}else if(diff===1){urg='⚠ Due tomorrow';bc='var(--orange)'}else{urg='⚠ Due in '+diff+' days';bc='var(--orange)'}const pc={STAT:'var(--red)',Urgent:'var(--orange)',Routine:'var(--green)'}[t.priority]||'var(--text-dim)';h+=`<div class="info-card" style="border-top:3px solid ${pc}"><div class="iv-ed8112dc"><span style="color:${bc};font-weight:600">${urg}</span><span class="badge" style="background:${pc}22;color:${pc}">${t.priority}</span></div><div class="iv-0c95f407">${esc(t.desc)}</div><div class="iv-7491483f">Patient: ${esc(t.patName)} · Dr: ${esc(t.docName||'—')}</div></div>`})}
   // Submitted reports
   const subs=(LS.get('lab_subs_'+_docId)||[]).filter(s=>s.labId===currentLab.labId).sort((a,b)=>b.submittedAt-a.submittedAt);
-  h+='<div class="sec-head" style="margin-top:16px">📤 Submitted Reports</div>';
-  if(subs.length)h+=subs.slice(0,10).map(s=>`<div class="info-card"><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:600">${esc(s.test)} <span class="badge" style="background:var(--green);color:#fff">✓ Sent</span></div></div><div style="font-size:11px;color:var(--text-muted);margin-top:4px">${esc(s.mrn||'—')} · ${new Date(s.submittedAt).toLocaleDateString()}</div></div>`).join('');
+  h+='<div class="sec-head iv-1b0f4999">📤 Submitted Reports</div>';
+  if(subs.length)h+=subs.slice(0,10).map(s=>`<div class="info-card"><div class="iv-13313b1a"><div class="iv-eed0f8fb">${esc(s.test)} <span class="badge iv-b6f0b264">✓ Sent</span></div><button class="btn btn-ghost btn-sm iv-0d5be05f" data-action="printLabSubmission:${s.submittedAt}">🖨 PDF</button></div><div class="iv-627512f7">${esc(s.mrn||'—')} · ${new Date(s.submittedAt).toLocaleDateString()}</div></div>`).join('');
   else h+='<div class="empty-card">No submitted reports yet.</div>';
   document.getElementById('lab-screen-tasks').innerHTML=h;
 }
@@ -1354,16 +1354,16 @@ function renderLabUpload(){
   const tokens=(LS.get('pat_tokens_'+_docId)||[]).filter(t=>t.labId===currentLab.labId&&t.status!=='Cancelled'&&!t.used);
   let h='';
   // Batch CSV upload section
-  h+='<div class="info-card" style="margin-bottom:16px;border-top:3px solid var(--blue)">';
-  h+='<div style="font-weight:700;font-size:14px;margin-bottom:8px">📦 Batch Upload (CSV)</div>';
-  h+='<div style="font-size:11px;color:var(--text-muted);margin-bottom:10px">Upload multiple lab results at once. CSV format: MRN,Test Name,Date,Results,Notes</div>';
-  h+='<input type="file" id="batch-csv-input" accept=".csv" style="margin-bottom:10px;font-size:12px" data-action-change="previewBatchCSV:@this">';
-  h+='<div id="batch-csv-preview" style="display:none"></div>';
-  h+='<button class="big-btn log-btn" data-action="submitBatchCSV" id="batch-csv-submit" style="display:none;margin-top:8px">📤 Upload All Results</button>';
+  h+='<div class="info-card iv-ea45f7cf">';
+  h+='<div class="iv-87aa88c8">📦 Batch Upload (CSV)</div>';
+  h+='<div class="iv-eb8ca107">Upload multiple lab results at once. CSV format: MRN,Test Name,Date,Results,Notes</div>';
+  h+='<input type="file" id="batch-csv-input" accept=".csv" data-action-change="previewBatchCSV:@this" class="iv-53a84d3e">';
+  h+='<div id="batch-csv-preview" class="iv-6b99de8b"></div>';
+  h+='<button class="big-btn log-btn iv-9714b43b" data-action="submitBatchCSV" id="batch-csv-submit">📤 Upload All Results</button>';
   h+='</div>';
   if(!tokens.length)h+='<div class="empty-card">No pending individual upload tasks. Tasks are assigned by the doctor app.</div>';
   else{tokens.forEach(t=>{
-    h+=`<div class="info-card" style="margin-bottom:16px"><div style="font-weight:700;font-size:14px;margin-bottom:4px">📤 ${esc(t.desc)}</div><div style="font-size:11px;color:var(--text-muted);margin-bottom:10px">Patient: ${esc(t.patName)} · Due: ${t.dueDate} · ${t.priority}</div>`;
+    h+=`<div class="info-card iv-87c136df"><div class="iv-0c95f407">📤 ${esc(t.desc)}</div><div class="iv-eb8ca107">Patient: ${esc(t.patName)} · Due: ${t.dueDate} · ${t.priority}</div>`;
     h+=`<div class="fg"><label>Date</label><input type="date" id="ul-date-${t.taskId}" value="${new Date().toISOString().slice(0,10)}"></div>`;
     h+=`<div class="fg"><label>Test Name</label><input id="ul-test-${t.taskId}" value="${esc(t.desc)}"></div>`;
     h+=`<div class="fg"><label>Results</label><textarea id="ul-res-${t.taskId}" rows="2" placeholder="e.g. WBC: 5.2 x10^9/L (Normal)"></textarea></div>`;
@@ -1384,18 +1384,40 @@ async function submitUpload(taskId,mrn){
   LS.set('lab_subs_'+_docId,subs);
   // Push to the server so the doctor actually receives it — and say which
   // happened. "Submitted" must mean the doctor can see it, not just the phone.
-  let delivered=false;
-  try{await api('/sync/lab',{method:'PUT',body:JSON.stringify({changes:{['pat_tokens_'+_docId]:tokens,['lab_subs_'+_docId]:subs}})});delivered=true;}
-  catch(e){console.warn('[lab] push failed:',e.message)}
-  AppDialog.alert(delivered?'Report submitted ✓ — the doctor\'s record has been updated.':'⚠️ Saved on this phone, but the server was unreachable — the doctor cannot see it yet. Try Submit again when you have internet.');
+  let delivered=false;let warnings=[];
+  try{const r=await api('/sync/lab',{method:'PUT',body:JSON.stringify({changes:{['pat_tokens_'+_docId]:tokens,['lab_subs_'+_docId]:subs}})});delivered=true;warnings=(r&&r.warnings)||[];}
+  catch(e){console.warn('[lab] push failed:',e.message);}
+  const warnTxt=warnings.length?('\n\n⚠️ '+warnings.join('\n⚠️ ')):'';
+  AppDialog.alert((delivered?'Report submitted ✓ — the doctor\'s record has been updated.':'⚠️ Saved on this phone, but the server was unreachable — the doctor cannot see it yet. Try Submit again when you have internet.')+warnTxt);
   renderLabUpload();
   refreshLabTasks();
+}
+// Printable lab report (PDF via the print dialog). Used by the lab app's
+// submitted list and by the patient's own Lab Results card.
+function _labReportHtml(r, pat){
+  const patientName=(pat&&pat.name)||r.patName||'';
+  return `<div class="page"><div class="hdr"><div class="hdr-left"><h1>Lab Report</h1><div class="inst-name">${esc(r.labName||'Laboratory')}</div><div class="sub">VELTRUVIA Neuro-Oncology</div></div><div class="hdr-right"><div class="report-id">${new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}</div></div></div><div class="pat-banner"><div class="field"><span class="lbl">Patient</span><span class="val big">${esc(patientName||'—')}</span></div><div class="field"><span class="lbl">MRN</span><span class="val iv-72126da2">${esc(r.mrn||'—')}</span></div><div class="field"><span class="lbl">Test</span><span class="val">${esc(r.test||'—')}</span></div><div class="field"><span class="lbl">Date</span><span class="val">${esc(r.date||'—')}</span></div></div><div class="iv-9cfa2ffa"><b>Results</b><br>${esc(r.results||'—')}</div>${r.notes?`<div class="iv-a28ee01d"><b>Notes:</b> ${esc(r.notes)}</div>`:''}<div class="iv-fb391ed7">Uploaded ${r.submittedAt?esc(new Date(r.submittedAt).toLocaleString()):''} · Please confirm these results with your doctor before changing any medicine.</div></div>`;
+}
+function printLabSubmission(submittedAt){
+  if(!currentLab||!_docId)return;
+  const subs=(LS.get('lab_subs_'+_docId)||[]).filter(s=>s.labId===currentLab.labId);
+  const r=subs.find(s=>String(s.submittedAt)===String(submittedAt));
+  if(!r){AppDialog.alert('Report not found.');return;}
+  const pat=(LS.get('lab_pat_'+_docId)||[]).find(p=>p.mrn===r.mrn);
+  if(window._vxReportOverlay){_vxReportOverlay('Lab Report — '+(r.mrn||''),`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Lab Report</title><style>${_RX_PRINT_CSS}</style></head><body>${_labReportHtml(r,pat||{name:r.patName})}</body></html>`,{});}
+}
+function printPatientLab(submittedAt){
+  if(!currentPat)return;
+  const subs=(LS.get('lab_subs_'+currentPat.mrn)||[]);
+  const r=subs.find(s=>String(s.submittedAt)===String(submittedAt));
+  if(!r){AppDialog.alert('Report not found.');return;}
+  if(window._vxReportOverlay){_vxReportOverlay('Lab Report — '+(currentPat.name||currentPat.mrn),`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Lab Report</title><style>${_RX_PRINT_CSS}</style></head><body>${_labReportHtml(r,currentPat)}</body></html>`,{});}
 }
 function renderLabInfo(){
   if(!currentLab)return;
   document.getElementById('lab-screen-info').innerHTML=`<div class="info-card"><div class="info-card-title">Lab Profile</div>
     <div class="irow"><span class="ikey">Name</span><span class="ival">${esc(currentLab.name)}</span></div>
-    <div class="irow"><span class="ikey">Username</span><span class="ival" style="font-family:monospace">${currentLab.username}</span></div>
+    <div class="irow"><span class="ikey">Username</span><span class="ival iv-72126da2">${currentLab.username}</span></div>
     <div class="irow"><span class="ikey">Contact</span><span class="ival">${esc(currentLab.contact||'—')}</span></div>
     <div class="irow"><span class="ikey">Phone</span><span class="ival">${esc(currentLab.phone||'—')}</span></div>
     <div class="irow"><span class="ikey">Email</span><span class="ival">${esc(currentLab.email||'—')}</span></div>
@@ -1592,12 +1614,12 @@ function showWaitingRoom(roomCode){
   const existing=document.getElementById('th-waiting-overlay');if(existing)existing.remove();
   const ov=document.createElement('div');ov.id='th-waiting-overlay';
   ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9998;display:flex;align-items:center;justify-content:center';
-  ov.innerHTML=`<div style="background:var(--surface,#fff);border-radius:16px;padding:28px;max-width:340px;text-align:center">
-    <div style="font-size:40px;margin-bottom:10px">🪑</div>
-    <div style="font-weight:800;font-size:16px;margin-bottom:6px">You're in the waiting room</div>
-    <div style="font-size:12px;color:var(--text-muted,#666);margin-bottom:14px">The doctor will bring you in shortly — keep this screen open.</div>
-    <div id="th-wait-spin" style="font-size:11px;color:var(--text-dim,#999);margin-bottom:14px">waiting…</div>
-    <button id="th-wait-cancel" style="padding:8px 18px;border-radius:10px;border:1px solid var(--border,#ddd);background:transparent;color:inherit;font-family:inherit;font-size:12px;cursor:pointer">Leave waiting room</button>
+  ov.innerHTML=`<div class="iv-e78cc654">
+    <div class="iv-2817fc3a">🪑</div>
+    <div class="iv-5eeb5e8e">You're in the waiting room</div>
+    <div class="iv-794a20ea">The doctor will bring you in shortly — keep this screen open.</div>
+    <div id="th-wait-spin" class="iv-4e7271fd">waiting…</div>
+    <button id="th-wait-cancel" class="iv-92604d7f">Leave waiting room</button>
   </div>`;
   document.body.appendChild(ov);
   const started=Date.now();

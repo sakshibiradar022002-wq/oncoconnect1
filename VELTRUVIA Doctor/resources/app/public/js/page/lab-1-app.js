@@ -185,8 +185,8 @@ async function checkAccounts(){
     const lab=await SecureStore.getAsync(name);
     if(lab)accounts.push(lab);
   }
-  if(!accounts.length){el.innerHTML='<div style="color:var(--text-dim);font-size:12px">No lab accounts found.</div>';return}
-  el.innerHTML=accounts.slice(0,8).map(lab=>`<div style="padding:8px 12px;background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:4px;cursor:pointer;font-size:12px" data-action="setval:li-user,${escAttr(lab.username)}"><strong>${esc(lab.name)}</strong> <span style="font-family:var(--mono);color:var(--text-dim);font-size:11px">${esc(lab.username)}</span></div>`).join('');
+  if(!accounts.length){el.innerHTML='<div class="iv-4e01ca52">No lab accounts found.</div>';return}
+  el.innerHTML=accounts.slice(0,8).map(lab=>`<div data-action="setval:li-user,${escAttr(lab.username)}" class="iv-8904d0a2"><strong>${esc(lab.name)}</strong> <span class="iv-567ef5a5">${esc(lab.username)}</span></div>`).join('');
 }
 
 function doLogout(){
@@ -261,7 +261,7 @@ function initDashboard(){
   const subs=(LS.get('lab_subs_'+_docId)||[]).filter(s=>s.labId===currentLab?.labId).sort((a,b)=>b.submittedAt-a.submittedAt);
   const actEl=document.getElementById('dash-activity');
   if(subs.length){
-    actEl.innerHTML=subs.slice(0,5).map(s=>`<div class="info-card" style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:600;font-size:13px">📤 ${esc(s.test)}</div><span class="badge" style="background:var(--green);color:#fff">✓ Sent</span></div><div style="font-size:11px;color:var(--text-muted);margin-top:4px">MRN: ${esc(s.mrn||'—')} · ${new Date(s.submittedAt).toLocaleDateString()}</div></div>`).join('');
+    actEl.innerHTML=subs.slice(0,5).map(s=>`<div class="info-card iv-fdf33f23"><div class="iv-13313b1a"><div class="iv-160b0675">📤 ${esc(s.test)}</div><span class="badge iv-b6f0b264">✓ Sent</span></div><div class="iv-627512f7">MRN: ${esc(s.mrn||'—')} · ${new Date(s.submittedAt).toLocaleDateString()}</div></div>`).join('');
   }else{
     actEl.innerHTML='<div class="empty-card">No submissions yet. Start by uploading results!</div>';
   }
@@ -297,7 +297,7 @@ function renderTasks(){
       <div class="task-meta">👤 ${esc(t.patName)} · 👨‍⚕️ Dr. ${esc(t.docName||'—')}</div>
       <div class="task-footer">
         <div class="task-due ${dueClass}">📅 ${dueText}</div>
-        <button class="btn-sm btn-purple" style="font-size:11px;padding:6px 12px" data-action="stop;;startUpload:${escAttr(t.taskId)},${escAttr(t.mrn)}">Upload →</button>
+        <button class="btn-sm btn-purple iv-2c90fc82" data-action="stop;;startUpload:${escAttr(t.taskId)},${escAttr(t.mrn)}">Upload →</button>
       </div>
     </div>`;
   }).join('');
@@ -310,18 +310,18 @@ function viewTask(taskId){
   const diff=Math.ceil((new Date(t.dueDate)-new Date())/(1000*60*60*24));
   document.getElementById('task-detail-content').innerHTML=`
     <div class="info-card">
-      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--text-muted);margin-bottom:8px">Test Details</div>
-      <div class="irow"><span class="ikey">Test</span><span class="ival" style="font-weight:700">${esc(t.desc)}</span></div>
+      <div class="iv-1bac2d49">Test Details</div>
+      <div class="irow"><span class="ikey">Test</span><span class="ival iv-e3ec02ac">${esc(t.desc)}</span></div>
       <div class="irow"><span class="ikey">Priority</span><span class="ival"><span class="badge" style="background:${t.priority==='STAT'?'rgba(239,68,68,.12);color:var(--red)':t.priority==='Urgent'?'rgba(251,191,36,.12);color:var(--orange)':'rgba(16,185,129,.12);color:var(--green)'}">${t.priority}</span></span></div>
       <div class="irow"><span class="ikey">Due</span><span class="ival">${t.dueDate}</span></div>
     </div>
     <div class="info-card">
-      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--text-muted);margin-bottom:8px">Patient</div>
+      <div class="iv-1bac2d49">Patient</div>
       <div class="irow"><span class="ikey">Name</span><span class="ival">${esc(t.patName)}</span></div>
-      <div class="irow"><span class="ikey">MRN</span><span class="ival" style="font-family:var(--mono)">${esc(t.mrn)}</span></div>
+      <div class="irow"><span class="ikey">MRN</span><span class="ival iv-0f19432c">${esc(t.mrn)}</span></div>
     </div>
     <div class="info-card">
-      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--text-muted);margin-bottom:8px">Ordering Physician</div>
+      <div class="iv-1bac2d49">Ordering Physician</div>
       <div class="irow"><span class="ikey">Doctor</span><span class="ival">Dr. ${esc(t.docName||'—')}</span></div>
     </div>
     <button class="big-btn btn-purple" data-action="closeSheet:task-detail-sheet;;startUpload:${escAttr(t.taskId)},${escAttr(t.mrn)}">📤 Upload Results</button>
@@ -347,22 +347,22 @@ function renderUpload(){
   const tokens=(LS.get('pat_tokens_'+_docId)||[]).filter(t=>t.labId===currentLab.labId&&t.status!=='Cancelled'&&!t.used);
   let h='';
   // Batch upload button
-  h+=`<div class="info-card" style="border-left:4px solid var(--blue);cursor:pointer" data-action="openSheet:batch-sheet">
-    <div style="display:flex;align-items:center;gap:12px">
-      <div style="font-size:28px">📦</div>
-      <div><div style="font-weight:700;font-size:14px">Batch Upload (CSV)</div><div style="font-size:11px;color:var(--text-muted)">Upload multiple results at once</div></div>
-      <div style="margin-left:auto;font-size:18px;color:var(--text-muted)">→</div>
+  h+=`<div class="info-card iv-e3af2b72" data-action="openSheet:batch-sheet">
+    <div class="iv-95fd837e">
+      <div class="iv-a2600b0e">📦</div>
+      <div><div class="iv-4aaa2433">Batch Upload (CSV)</div><div class="iv-7491483f">Upload multiple results at once</div></div>
+      <div class="iv-ab05b71f">→</div>
     </div>
   </div>`;
   // Individual upload form
-  h+=`<div class="sec-head" style="margin-top:8px">📤 Individual Upload</div>`;
+  h+=`<div class="sec-head iv-8a77e5a3">📤 Individual Upload</div>`;
   if(!tokens.length){
-    h+=`<div class="empty-state" style="padding:32px"><div class="empty-icon">📤</div><div class="empty-title">No pending tasks</div><div class="empty-sub">Tasks assigned by your doctor will appear here. You can also use the batch upload above.</div></div>`;
+    h+=`<div class="empty-state iv-f84fc298"><div class="empty-icon">📤</div><div class="empty-title">No pending tasks</div><div class="empty-sub">Tasks assigned by your doctor will appear here. You can also use the batch upload above.</div></div>`;
   }else{
-    h+=`<div style="font-size:12px;color:var(--text-muted);margin-bottom:12px">${tokens.length} task(s) available for upload</div>`;
+    h+=`<div class="iv-b8b1bc57">${tokens.length} task(s) available for upload</div>`;
     // Report Requests — what doctors asked for and by when. One tap fills the form.
     const sorted=tokens.slice().sort((a,b)=>new Date(a.dueDate)-new Date(b.dueDate));
-    h+=`<div style="margin-bottom:12px">`+sorted.map(t=>{
+    h+=`<div class="iv-da12f285">`+sorted.map(t=>{
       const diff=Math.ceil((new Date(t.dueDate)-new Date())/(1000*60*60*24));
       let dueTxt='📅 Due '+t.dueDate,dueCol='var(--text-dim)';
       if(diff<0){dueTxt='🔴 Overdue by '+Math.abs(diff)+'d';dueCol='var(--red)';}
@@ -370,22 +370,22 @@ function renderUpload(){
       else if(diff<=2){dueTxt='⚠ Due in '+diff+'d';dueCol='var(--orange)';}
       const pc={STAT:'var(--red)',Urgent:'var(--orange)',Routine:'var(--green)'}[t.priority]||'var(--text-dim)';
       return `<div class="info-card" style="padding:10px 12px;margin-bottom:6px;display:flex;align-items:center;gap:10px;border-left:3px solid ${pc};">
-        <div style="flex:1;min-width:0;">
-          <div style="font-weight:600;font-size:12.5px">${esc(t.desc)}</div>
-          <div style="font-size:11px;color:var(--text-muted);margin-top:2px">👤 ${esc(t.patName||'—')} · MRN <span style="font-family:var(--mono)">${esc(t.mrn||'—')}</span> · <span style="color:${dueCol}">${dueTxt}</span></div>
+        <div class="iv-59eddc67">
+          <div class="iv-c4274263">${esc(t.desc)}</div>
+          <div class="iv-cdf4b444">👤 ${esc(t.patName||'—')} · MRN <span class="iv-0f19432c">${esc(t.mrn||'—')}</span> · <span style="color:${dueCol}">${dueTxt}</span></div>
         </div>
-        <button class="btn-sm btn-purple" style="font-size:11px;padding:6px 12px" data-action="startUpload:${escAttr(t.taskId)},${escAttr(t.mrn)}">Fill →</button>
+        <button class="btn-sm btn-purple iv-2c90fc82" data-action="startUpload:${escAttr(t.taskId)},${escAttr(t.mrn)}">Fill →</button>
       </div>`;
     }).join('')+`</div>`;
   }
-  h+=`<div class="info-card" style="border-top:3px solid var(--purple)">
+  h+=`<div class="info-card iv-7f2dd6d2">
     <input type="hidden" id="ul-taskid" value="">
     <input type="hidden" id="ul-mrn" value="">
     <div class="fg"><label>Date</label><input type="date" id="ul-date" value="${new Date().toISOString().slice(0,10)}"></div>
     <div class="fg"><label>Test Name</label><input id="ul-test" placeholder="e.g. Complete Blood Count"></div>
     <div class="fg"><label>Results</label><textarea id="ul-res" rows="3" placeholder="e.g. WBC: 5.2 x10^9/L (Normal)&#10;RBC: 4.8 x10^12/L (Normal)&#10;HGB: 12.1 g/dL (Low)"></textarea></div>
     <div class="fg"><label>Notes / Comments</label><textarea id="ul-notes" rows="2" placeholder="Additional observations..."></textarea></div>
-    <div class="fg"><label>MRN (if manual)</label><input id="ul-mrn-manual" placeholder="MRN-XXXXXXXX" style="text-transform:uppercase" data-action-input="upper"></div>
+    <div class="fg"><label>MRN (if manual)</label><input id="ul-mrn-manual" placeholder="MRN-XXXXXXXX" data-action-input="upper" class="iv-a484feb8"></div>
     <button class="big-btn btn-purple" data-action="submitUpload">📤 Submit Report</button>
   </div>`;
   document.getElementById('upload-content').innerHTML=h;
@@ -456,7 +456,7 @@ function previewBatchCSV(input){
     if(!_batchData.length){showToast('⚠️ No valid rows found in CSV');return}
     const prev=document.getElementById('batch-preview');
     prev.style.display='block';
-    prev.innerHTML=`<div style="font-size:12px;color:var(--text-muted);margin-bottom:8px">${_batchData.length} rows found:</div>${_batchData.slice(0,5).map(r=>`<div style="padding:6px 10px;background:var(--surface2);border-radius:8px;margin-bottom:4px;font-size:11px"><strong>${esc(r.test)}</strong> · ${esc(r.mrn)} · ${r.date}</div>`).join('')}${_batchData.length>5?`<div style="font-size:11px;color:var(--text-dim);margin-top:4px">...and ${_batchData.length-5} more</div>`:''}`;
+    prev.innerHTML=`<div class="iv-054de498">${_batchData.length} rows found:</div>${_batchData.slice(0,5).map(r=>`<div class="iv-f3cfc0cf"><strong>${esc(r.test)}</strong> · ${esc(r.mrn)} · ${r.date}</div>`).join('')}${_batchData.length>5?`<div class="iv-d46102fc">...and ${_batchData.length-5} more</div>`:''}`;
     document.getElementById('batch-submit').style.display='block';
   };
   reader.readAsText(file);
@@ -491,13 +491,13 @@ function renderHistory(){
   el.innerHTML=filtered.map(s=>`<div class="result-card" data-action="viewResult:${s.submittedAt}">
     <div class="result-header">
       <div class="result-test">📤 ${esc(s.test)}</div>
-      ${_abnClass(s.test,s.value)==='abn'?'<span class="badge" style="background:rgba(220,38,38,.12);color:var(--red)">⚠ Abnormal</span>':''}
-      <span class="badge" style="background:rgba(5,150,105,.12);color:var(--green)">✓ Sent</span>
+      ${_abnClass(s.test,s.value)==='abn'?'<span class="badge iv-9a54d769">⚠ Abnormal</span>':''}
+      <span class="badge iv-ecbd47d0">✓ Sent</span>
     </div>
-    <div style="font-size:12px;color:var(--text-muted);margin-top:4px">
-      MRN: <span style="font-family:var(--mono)">${esc(s.mrn||'—')}</span> · ${s.date||'—'}
+    <div class="iv-bd72d77b">
+      MRN: <span class="iv-0f19432c">${esc(s.mrn||'—')}</span> · ${s.date||'—'}
     </div>
-    <div style="font-size:11px;color:var(--text-dim);margin-top:4px">Submitted: ${new Date(s.submittedAt).toLocaleString()}</div>
+    <div class="iv-d46102fc">Submitted: ${new Date(s.submittedAt).toLocaleString()}</div>
   </div>`).join('');
 }
 
@@ -507,14 +507,14 @@ function viewResult(ts){
   if(!s)return;
   document.getElementById('task-detail-content').innerHTML=`
     <div class="info-card">
-      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--text-muted);margin-bottom:8px">Test Report</div>
-      <div class="irow"><span class="ikey">Test</span><span class="ival" style="font-weight:700">${esc(s.test)}</span></div>
+      <div class="iv-1bac2d49">Test Report</div>
+      <div class="irow"><span class="ikey">Test</span><span class="ival iv-e3ec02ac">${esc(s.test)}</span></div>
       <div class="irow"><span class="ikey">Date</span><span class="ival">${s.date||'—'}</span></div>
-      <div class="irow"><span class="ikey">MRN</span><span class="ival" style="font-family:var(--mono)">${esc(s.mrn||'—')}</span></div>
+      <div class="irow"><span class="ikey">MRN</span><span class="ival iv-0f19432c">${esc(s.mrn||'—')}</span></div>
       <div class="irow"><span class="ikey">Submitted</span><span class="ival">${new Date(s.submittedAt).toLocaleString()}</span></div>
     </div>
-    ${s.results?`<div class="info-card"><div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--text-muted);margin-bottom:8px">Results</div><div style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc(s.results)}</div></div>`:''}
-    ${s.notes?`<div class="info-card"><div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--text-muted);margin-bottom:8px">Notes</div><div style="font-size:13px;line-height:1.5">${esc(s.notes)}</div></div>`:''}
+    ${s.results?`<div class="info-card"><div class="iv-1bac2d49">Results</div><div class="iv-5cb8a016">${esc(s.results)}</div></div>`:''}
+    ${s.notes?`<div class="info-card"><div class="iv-1bac2d49">Notes</div><div class="iv-0b422b68">${esc(s.notes)}</div></div>`:''}
   `;
   document.querySelector('#task-detail-sheet .sheet-title').innerHTML='Result Details <button class="sheet-x" data-action="closeSheet:task-detail-sheet">✕</button>';
   openSheet('task-detail-sheet');
@@ -525,8 +525,8 @@ function renderSettings(){
   if(!currentLab)return;
   let h=`<div class="info-card">
     <div class="info-card-title">🔬 Lab Profile</div>
-    <div class="irow"><span class="ikey">Name</span><span class="ival" style="font-weight:700">${esc(currentLab.name)}</span></div>
-    <div class="irow"><span class="ikey">Username</span><span class="ival" style="font-family:var(--mono)">${esc(currentLab.username)}</span></div>
+    <div class="irow"><span class="ikey">Name</span><span class="ival iv-e3ec02ac">${esc(currentLab.name)}</span></div>
+    <div class="irow"><span class="ikey">Username</span><span class="ival iv-0f19432c">${esc(currentLab.username)}</span></div>
     ${currentLab.contact?`<div class="irow"><span class="ikey">Contact</span><span class="ival">${esc(currentLab.contact)}</span></div>`:''}
     ${currentLab.phone?`<div class="irow"><span class="ikey">Phone</span><span class="ival">${esc(currentLab.phone)}</span></div>`:''}
     ${currentLab.email?`<div class="irow"><span class="ikey">Email</span><span class="ival">${esc(currentLab.email)}</span></div>`:''}
@@ -535,18 +535,18 @@ function renderSettings(){
   </div>`;
   // Theme toggle
   const isDark=(document.documentElement.getAttribute('data-theme')||'dark')==='dark';
-  h+=`<div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-dim);margin-bottom:8px;margin-top:16px">Appearance</div>
+  h+=`<div class="iv-44724577">Appearance</div>
     <div class="theme-toggle" data-action="toggleTheme">
-      <span style="font-size:18px">${isDark?'🌙':'☀️'}</span>
-      <div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--text)" id="theme-label">${isDark?'Dark Mode':'Light Mode'}</div><div style="font-size:11px;color:var(--text-muted)">Switch between light and dark</div></div>
+      <span class="iv-4ff818ff">${isDark?'🌙':'☀️'}</span>
+      <div class="iv-97445a8d"><div id="theme-label" class="iv-3da06802">${isDark?'Dark Mode':'Light Mode'}</div><div class="iv-7491483f">Switch between light and dark</div></div>
       <div class="theme-track ${isDark?'on':''}" id="theme-track"><div class="theme-thumb"></div></div>
     </div>`;
   // Storage
   let total=0;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&(k.startsWith('labenc_')||k.startsWith('lab_')))total+=(localStorage.getItem(k)||'').length}
   const pct=Math.min(100,Math.round(total/5242880*100));
-  h+=`<div class="info-card" style="margin-top:12px"><div class="info-card-title">💾 Local Storage</div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px"><span>${(total/1024).toFixed(1)} KB</span><span>${pct}%</span></div><div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${pct>80?'var(--orange)':'var(--purple)'}"></div></div></div>`;
+  h+=`<div class="info-card iv-56f43562"><div class="info-card-title">💾 Local Storage</div><div class="iv-7184124b"><span>${(total/1024).toFixed(1)} KB</span><span>${pct}%</span></div><div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${pct>80?'var(--orange)':'var(--purple)'}"></div></div></div>`;
   // Logout
-  h+=`<button class="big-btn btn-danger" data-action="doLogout" style="margin-top:16px">Sign Out</button>`;
+  h+=`<button class="big-btn btn-danger iv-1b0f4999" data-action="doLogout">Sign Out</button>`;
   document.getElementById('settings-content').innerHTML=h;
 }
 
@@ -609,15 +609,15 @@ async function loadInstrumentStatus(){
     const s=await api('/x/instrument-status');
     const m=(s&&s.mllp)||{};
     const on=!!m.enabled;
-    el.innerHTML=`<div style="display:flex;align-items:center;gap:12px">
-      <div style="font-size:26px">${on?'🟢':'⚪'}</div>
-      <div style="flex:1">
-        <div style="font-weight:700;font-size:13px">MLLP listener ${on?'active':'off'}${m.port?' · port '+esc(String(m.port)):''}</div>
-        <div style="font-size:11px;color:var(--text-muted);margin-top:2px">${s?s.resultsLast24h:0} results stored (24h)${m.connections?(' · '+esc(String(m.connections))+' instrument connection(s)'):''} · instruments send HL7 ORU^R01 to this port</div>
+    el.innerHTML=`<div class="iv-95fd837e">
+      <div class="iv-7afcb61e">${on?'🟢':'⚪'}</div>
+      <div class="iv-97445a8d">
+        <div class="iv-88697aec">MLLP listener ${on?'active':'off'}${m.port?' · port '+esc(String(m.port)):''}</div>
+        <div class="iv-cdf4b444">${s?s.resultsLast24h:0} results stored (24h)${m.connections?(' · '+esc(String(m.connections))+' instrument connection(s)'):''} · instruments send HL7 ORU^R01 to this port</div>
       </div>
     </div>`;
   }catch(e){
-    el.innerHTML='<div class="empty-card" style="margin:0">Instrument feed unavailable offline.</div>';
+    el.innerHTML='<div class="empty-card iv-11696618">Instrument feed unavailable offline.</div>';
   }
 }
 // Patch initDashboard to also refresh the instrument card

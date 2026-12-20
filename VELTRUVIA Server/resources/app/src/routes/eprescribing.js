@@ -7,7 +7,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { db, writeAudit } from '../db/index.js';
-import { authenticate, requireRole } from '../middleware/auth.js';
+import { authenticate, requireRole, isAdmin } from '../middleware/auth.js';
 import { validate, asyncHandler } from '../middleware/validate.js';
 import { randomToken } from '../crypto.js';
 import { getDrugInfo, DRUG_DATABASE } from '../db/drug-database.js';
@@ -106,6 +106,17 @@ eprescribingRouter.post('/prescriptions', authenticate, requireRole('doctor', 'a
       });
     }
 
+    // Same allergy / interaction / dosing checks as /api/rx — the e-prescribe
+    // path must never skip them.
+    const { checkPrescriptionSafety } = await import('../clinical/rx-safety.js');
+    let safetyWarnings = [];
+    try {
+      safetyWarnings = await checkPrescriptionSafety({
+        patientMrn: p.patientMrn.toUpperCase(), medication: p.medication,
+        dosage: p.dosage, frequency: p.frequency, route: p.route,
+      });
+    } catch (e) { console.warn('[eprescribe] safety check failed:', e.message); }
+
     // Drug info: curated database first, NLM label reference as fallback.
     const drugInfo = getDrugInfo(p.medication);
     if (drugInfo) {
@@ -188,6 +199,7 @@ eprescribingRouter.post('/prescriptions', authenticate, requireRole('doctor', 'a
       prescription: { id, medication: medLower, status: 'active', controlledSchedule },
       ePrescription,
       epcsFlags,
+      warnings: safetyWarnings.length > 0 ? safetyWarnings : undefined,
       transmissionStatus: 'ready',
       message: 'Prescription created and ready for pharmacy transmission.',
     });
@@ -195,12 +207,17 @@ eprescribingRouter.post('/prescriptions', authenticate, requireRole('doctor', 'a
 );
 
 // ── List prescriptions for a patient ───────────────────────────────
-eprescribingRouter.get('/prescriptions/:mrn', authenticate, requireRole('doctor', 'admin', 'patient'),
+eprescribingRouter.get('/prescriptions/:mrn', authenticate, requireRole('doctor', 'admin'),
   asyncHandler(async (req, res) => {
     const mrn = req.params.mrn.toUpperCase();
-    const prescriptions = await db.prepare(`
-      SELECT * FROM prescriptions WHERE patient_mrn = ? ORDER BY created_at DESC
-    `).all(mrn);
+    // A doctor only sees prescriptions they wrote; admins see all.
+    const prescriptions = isAdmin(req)
+      ? await db.prepare(`
+          SELECT * FROM prescriptions WHERE patient_mrn = ? ORDER BY created_at DESC
+        `).all(mrn)
+      : await db.prepare(`
+          SELECT * FROM prescriptions WHERE patient_mrn = ? AND doctor_id = ? ORDER BY created_at DESC
+        `).all(mrn, req.auth.subjectId);
 
     // Enrich with drug database info
     const enriched = prescriptions.map(rx => {
@@ -227,10 +244,16 @@ eprescribingRouter.get('/prescriptions/:mrn', authenticate, requireRole('doctor'
 // ── Cancel prescription ────────────────────────────────────────────
 eprescribingRouter.post('/prescriptions/:id/cancel', authenticate, requireRole('doctor', 'admin'),
   asyncHandler(async (req, res) => {
-    const result = await db.prepare(`
-      UPDATE prescriptions SET status = 'cancelled', updated_at = datetime('now')
-      WHERE id = ?
-    `).run(req.params.id);
+    // A doctor can only cancel their own prescription; admin any.
+    const result = isAdmin(req)
+      ? await db.prepare(`
+          UPDATE prescriptions SET status = 'cancelled', updated_at = datetime('now')
+          WHERE id = ?
+        `).run(req.params.id)
+      : await db.prepare(`
+          UPDATE prescriptions SET status = 'cancelled', updated_at = datetime('now')
+          WHERE id = ? AND doctor_id = ?
+        `).run(req.params.id, req.auth.subjectId);
 
     if (result.changes === 0) return res.status(404).json({ error: 'Prescription not found' });
 

@@ -287,20 +287,47 @@
             <div class="fg"><label for="img-mrn">Patient</label>
               <select id="img-mrn" data-action-change="imgLoadGallery"><option value="">— Select patient —</option></select>
             </div>
-            <div class="fg"><label for="img-file">Image file</label>
-              <input id="img-file" type="file" accept=".png,.jpg,.jpeg,.gif,.webp,.bmp,.dcm" class="iv-63413a3f">
+            <div class="fg"><label for="img-file">Image or DICOM study (pick many .dcm slices at once)</label>
+              <input id="img-file" type="file" multiple accept=".png,.jpg,.jpeg,.gif,.webp,.bmp,.dcm" class="iv-63413a3f">
             </div>
             <div class="fg"><label for="img-note">Note (optional)</label>
               <input id="img-note" placeholder="e.g. Baseline MRI, cycle 1" maxlength="300">
             </div>
             <div id="img-msg" class="iv-195de0c4"></div>
-            <button class="btn btn-primary btn-full" data-action="imgUpload">⬆ Upload image</button>
-            <div class="iv-e7beaa55">PNG, JPG, GIF, WEBP, BMP or DICOM · max 10 MB · every read is SHA-256 verified.</div>
+            <button class="btn btn-primary btn-full" data-action="imgUpload">⬆ Upload image / study</button>
+            <div class="iv-e7beaa55">PNG, JPG, GIF, WEBP, BMP or DICOM · max 50 MB per file · pick up to 200 files at once · slices of one DICOM series show as one card you can scroll · every read is SHA-256 verified.</div>
           </div>
           <div class="card">
             <div class="card-title iv-761d3add">Gallery</div>
             <div id="img-gallery"><div class="empty-card">Select a patient to view imaging studies.</div></div>
           </div>
+        </div>
+        <!-- Saved tumour measurements — growth over time -->
+        <div class="card iv-1b0f4999">
+          <div class="iv-7f5b67ce">
+            <div class="card-title iv-11696618">📈 Tumour size history (saved ruler marks)</div>
+            <button class="btn btn-ghost btn-sm" data-action="imgLoadGallery">↻ Refresh</button>
+          </div>
+          <div id="img-trend"><div class="empty-card">Select a patient to see saved measurements.</div></div>
+        </div>
+        <!-- Reference MRI library — shared studies not tied to any patient -->
+        <div class="card iv-1b0f4999">
+          <div class="iv-7f5b67ce">
+            <div class="card-title iv-11696618">🧑‍⚕️ Reference MRI library</div>
+            <button class="btn btn-ghost btn-sm" data-action="imgLibLoadGallery">↻ Refresh</button>
+          </div>
+          <div class="iv-5e0b7366">
+            <div class="fg"><label for="img-lib-file">Add reference MRI (one image or many DICOM slices)</label>
+              <input id="img-lib-file" type="file" multiple accept=".png,.jpg,.jpeg,.gif,.webp,.bmp,.dcm" class="iv-63413a3f">
+            </div>
+            <div class="fg"><label for="img-lib-note">Note (optional)</label>
+              <input id="img-lib-note" placeholder="e.g. GBM baseline, public teaching case" maxlength="300">
+            </div>
+            <div id="img-lib-msg" class="iv-195de0c4"></div>
+            <button class="btn btn-primary btn-sm" data-action="imgLibUpload">⬆ Add to library</button>
+            <div class="iv-e7beaa55">Shared studies not linked to any patient chart, for comparison and teaching. Same file types, 50 MB per-file limit and SHA-256 check as patient scans.</div>
+          </div>
+          <div id="img-lib-gallery"><div class="empty-card">Loading reference library…</div></div>
         </div>
         <!-- Imaging Reports (tumor baseline & progression tracking) -->
         <div class="card iv-1b0f4999">
@@ -835,9 +862,19 @@
     <strong id="img-dcm-title" class="iv-6750b234">DICOM</strong>
     <span id="img-dcm-status" class="iv-3d3d4767"></span>
     <span class="iv-85d2edc1">
+      <span id="img-dcm-slice-nav" style="display:none;align-items:center;gap:4px;">
+        <button class="btn btn-ghost btn-sm iv-f01ce661" data-action="imgDcmStep:-1" title="Previous slice">◀</button>
+        <span id="img-dcm-slice" style="font-size:11px;color:var(--text-muted);min-width:52px;text-align:center;">1 / 1</span>
+        <button class="btn btn-ghost btn-sm iv-f01ce661" data-action="imgDcmStep:1" title="Next slice">▶</button>
+        <input id="img-dcm-slider" type="range" min="0" max="0" step="1" value="0" data-action-input="imgDcmSlide:@num" aria-label="Slice position" style="width:110px;">
+      </span>
       <button class="btn btn-ghost btn-sm iv-f01ce661" data-action="imgDcmZoom:-1">−</button>
       <button class="btn btn-ghost btn-sm iv-f01ce661" data-action="imgDcmZoom:1">+</button>
       <button class="btn btn-ghost btn-sm iv-f01ce661" data-action="imgDcmReset">Reset</button>
+      <select id="img-dcm-compare-select" aria-label="Choose a series to compare" style="display:none;max-width:180px;padding:5px 8px;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:var(--text);font-family:inherit;font-size:12px;"></select>
+      <button id="img-dcm-compare-btn" class="btn btn-ghost btn-sm iv-f01ce661" data-action="imgDcmToggleCompare" style="display:none;" title="Show another scan beside this one">⇆ Compare</button>
+      <button id="img-dcm-ruler-btn" class="btn btn-ghost btn-sm iv-f01ce661" data-action="imgDcmToggleRuler" title="Measure a distance on the image">📏 Ruler</button>
+      <button class="btn btn-ghost btn-sm iv-f01ce661" data-action="imgDcmClearMeasurements" title="Delete saved ruler marks on this slice">Clear marks</button>
       <a id="img-dcm-download" class="btn btn-ghost btn-sm iv-c543d56e" href="#">Download</a>
       <button class="btn btn-ghost btn-sm iv-b2a2d264" data-action="imgDcmClose">✕ Close</button>
     </span>
@@ -868,7 +905,7 @@
 
 <!-- Standalone mode: hide portal switcher when loaded from a separate app -->
 <script src="js/page/index-4-standalone.js"></script>
-<script src="js/page/index-5-imaging.js?v=20261202b"></script>
+<script src="js/page/index-5-imaging.js?v=20261219e"></script>
 <script src="js/page/index-6-summary.js"></script>
 <script src="js/page/index-7-lab-trend.js"></script>
 <script src="js/page/index-8-log-alert.js"></script>

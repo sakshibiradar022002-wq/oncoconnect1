@@ -13,7 +13,7 @@ import { encryptPHI, decryptPHI, randomToken } from '../crypto.js';
 import { authenticate, requireRole } from '../middleware/auth.js';
 import { validate, asyncHandler } from '../middleware/validate.js';
 import { notifySubject } from '../push.js';
-import { effectiveAvailabilityRows } from '../lib/availability.js';
+import { effectiveAvailabilityRows, localDateStr, writeAvailStoreForDoctor } from '../lib/availability.js';
 
 export const scheduleRouter = Router();
 
@@ -39,16 +39,28 @@ function readApptStoreShared() {
 
 // Bookings land in BOTH stores (patient app saves to the shared store, doctor
 // calendar uses the DB) — a slot taken in either must not be bookable again.
-function sharedStoreSlotTaken(dateStr, startTime) {
+// Compares time ranges: a 09:00–09:30 booking also blocks 09:15–09:45.
+function sharedStoreSlotTaken(dateStr, startTime, endTime) {
   const store = readApptStoreShared();
+  const s = startTime || '00:00';
+  const e = endTime || addMinutes(startTime, 30);
   for (const appts of Object.values(store)) {
     if (!Array.isArray(appts)) continue;
     for (const a of appts) {
-      if (a && a.date === dateStr && a.time === startTime &&
-          !/declined|cancel/i.test(String(a.status || ''))) return true;
+      if (!a || a.date !== dateStr) continue;
+      if (/declined|cancel/i.test(String(a.status || ''))) continue;
+      const aStart = a.time || a.startTime || '00:00';
+      const aEnd = a.endTime || addMinutes(aStart, 30);
+      if (!(aEnd <= s || aStart >= e)) return true;
     }
   }
   return false;
+}
+
+function addMinutes(hhmm, mins) {
+  const [h, m] = String(hhmm || '00:00').split(':').map(Number);
+  const total = h * 60 + m + mins;
+  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
 }
 
 // ── Helpers ────────────────────────────────────────────────────────
@@ -57,8 +69,8 @@ function dateRange(days = 30) {
   const end = new Date();
   end.setDate(start.getDate() + days);
   return {
-    start: start.toISOString().slice(0, 10),
-    end: end.toISOString().slice(0, 10),
+    start: localDateStr(start),
+    end: localDateStr(end),
   };
 }
 
@@ -117,6 +129,7 @@ const availSchema = z.object({
     endTime: z.string().regex(/^\d{2}:\d{2}$/),
     slotDuration: z.number().min(10).max(120).optional().default(30),
     appointmentTypes: z.array(z.string()).optional(),
+    blocked: z.boolean().optional(),
   })).refine(
     slots => slots.every(s => s.date || Number.isInteger(s.dayOfWeek)),
     { message: 'Each slot needs either a dayOfWeek (weekly) or a date (one-off)' }
@@ -150,9 +163,13 @@ scheduleRouter.put('/availability', authenticate, requireRole('doctor', 'admin')
           now
         );
       }
-      // One-off date rows live only in the shared store (the DB table is
-      // weekly-recurring) — saved there by /api/sync/save-availability.
     }
+
+    // The DB table holds weekly rows only. One-off date rows (and blocked
+    // dates) live in the shared availability store, so the same request must
+    // write the full set there too — otherwise date rows were silently lost
+    // and old store rows kept offering slots the doctor just removed.
+    writeAvailStoreForDoctor(req.auth.subjectId, slots);
 
     await writeAudit({
       actorId: req.auth.subjectId, actorRole: 'doctor',
@@ -206,6 +223,9 @@ scheduleRouter.post('/appointments', authenticate, requireRole('doctor', 'admin'
 
     if (conflict) {
       return res.status(409).json({ error: 'Time slot conflicts with an existing appointment' });
+    }
+    if (sharedStoreSlotTaken(date, startTime, endTime)) {
+      return res.status(409).json({ error: 'Time slot conflicts with an existing appointment in the shared calendar' });
     }
 
     const id = randomToken(16);
@@ -346,11 +366,6 @@ scheduleRouter.get('/slots', authenticate, requireRole('kv-patient'), patientSco
     const days = parseInt(req.query.days || '30', 10);
     const { start, end } = dateRange(days);
 
-    // Get doctor's availability
-    const avail = await db.prepare(
-      'SELECT * FROM doctor_availability WHERE doctor_id = ? AND active = 1'
-    ).all(ownerId);
-
     // Get existing appointments
     const existingAppts = await db.prepare(`
       SELECT date, start_time, end_time FROM appointments
@@ -361,15 +376,20 @@ scheduleRouter.get('/slots', authenticate, requireRole('kv-patient'), patientSco
     const slotsByDate = {};
     const current = new Date(start + 'T00:00:00');
     const endDate = new Date(end + 'T23:59:59');
+    const todayStr = localDateStr();
 
     while (current <= endDate) {
-      const dateStr = current.toISOString().slice(0, 10);
+      const dateStr = localDateStr(current);
       const daySlots = [];
       // v2.6.1: don't offer slots already in the past today — same rule the
       // shared /api/sync/get-slots* generator follows.
-      const isToday = dateStr === new Date().toISOString().slice(0, 10);
+      const isToday = dateStr === todayStr;
       const nowMins = isToday ? (new Date().getHours() * 60 + new Date().getMinutes()) : -1;
 
+      // Same resolver as /api/sync/get-slots* and /api/schedule/book: DB
+      // calendar, then shared store (weekly + one-off dates + blocked days),
+      // then seeded defaults. The picker can never disagree with the booker.
+      const avail = await effectiveAvailabilityRows(ownerId, dateStr);
       for (const a of avail) {
         const rawSlots = generateSlotsForDate(a, dateStr);
         for (const slot of rawSlots) {
@@ -411,6 +431,19 @@ scheduleRouter.post('/book', authenticate, requireRole('kv-patient'), patientSco
     const { date, startTime, type, notes } = req.valid;
     const now = new Date().toISOString();
 
+    // A slot in the past can never be booked.
+    const todayStr = localDateStr();
+    if (date < todayStr) {
+      return res.status(400).json({ error: 'This date is in the past' });
+    }
+    if (date === todayStr) {
+      const nowMins = new Date().getHours() * 60 + new Date().getMinutes();
+      const startMins = parseInt(startTime.slice(0, 2), 10) * 60 + parseInt(startTime.slice(3), 10);
+      if (startMins < nowMins) {
+        return res.status(400).json({ error: 'This time slot has already passed' });
+      }
+    }
+
     // Find the matching availability to compute end_time. Resolves through
     // the same chain the patient slot picker uses (DB → shared store →
     // defaults, weekly + date-specific), so any slot the picker offered can
@@ -439,7 +472,7 @@ scheduleRouter.post('/book', authenticate, requireRole('kv-patient'), patientSco
       return res.status(409).json({ error: 'This slot was just taken. Please choose another.' });
     }
     // …and in the shared appointment store the patient app writes to.
-    if (sharedStoreSlotTaken(date, startTime)) {
+    if (sharedStoreSlotTaken(date, startTime, matched.endTime)) {
       return res.status(409).json({ error: 'This slot was just taken. Please choose another.' });
     }
 

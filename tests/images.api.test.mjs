@@ -97,6 +97,9 @@ test('upload stores the image and reports its hash', async () => {
   assert.equal(d.image.mimeType, 'image/png');
   assert.equal(d.image.sizeBytes, PNG.length);
   assert.equal(d.image.note, 'baseline MRI');
+  assert.equal(d.image.width, 1, 'PNG width is read from the header');
+  assert.equal(d.image.height, 1, 'PNG height is read from the header');
+  assert.deepEqual(d.image.measurements, [], 'new images start with no marks');
   imageId = d.image.id;
 });
 
@@ -234,10 +237,95 @@ test('gallery paginates and keeps a stable total', async () => {
   assert.notEqual(first.images[0].id, rest.images[0].id, 'pages do not overlap');
 });
 
-test('uploads above 10 MB are rejected', async () => {
-  const big = Buffer.alloc(10 * 1024 * 1024 + 1, 0x41);
+test('uploads above 50 MB are rejected', async () => {
+  const big = Buffer.alloc(50 * 1024 * 1024 + 1, 0x41);
   const r = await fetch(`${base}/api/images/12345`, {
     method: 'POST', headers: { cookie, 'x-filename': 'huge.png', 'content-type': 'image/png' }, body: big,
   });
   assert.equal(r.status, 413);
+});
+
+// Minimal Part-10 DICOM slice: just enough tags for the metadata reader.
+function dicomSlice({ studyUid, seriesUid, sopUid, instance, mrn = '12345', modality = 'MR' }) {
+  const short = (group, element, vr, value) => {
+    let v = Buffer.from(String(value), 'latin1');
+    if (v.length % 2) v = Buffer.concat([v, Buffer.from([0])]);
+    const head = Buffer.alloc(8);
+    head.writeUInt16LE(group, 0); head.writeUInt16LE(element, 2);
+    head.write(vr, 4, 2, 'latin1'); head.writeUInt16LE(v.length, 6);
+    return Buffer.concat([head, v]);
+  };
+  return Buffer.concat([
+    Buffer.alloc(128), Buffer.from('DICM', 'latin1'),
+    short(0x0002, 0x0010, 'UI', '1.2.840.10008.1.2.1'),
+    short(0x0008, 0x0018, 'UI', sopUid),
+    short(0x0008, 0x0060, 'CS', modality),
+    short(0x0010, 0x0020, 'LO', mrn),
+    short(0x0020, 0x000D, 'UI', studyUid),
+    short(0x0020, 0x000E, 'UI', seriesUid),
+    short(0x0020, 0x0013, 'IS', String(instance)),
+    short(0x0028, 0x0010, 'US', '0'),
+    short(0x0028, 0x0011, 'US', '0'),
+    short(0x0028, 0x0030, 'DS', '0.5' + String.fromCharCode(92) + '0.5'),
+  ]);
+}
+
+test('multi-slice DICOM uploads keep series UID and slice order', async () => {
+  const studyUid = '1.2.826.0.1.3680043.8.498.1001';
+  const seriesUid = '1.2.826.0.1.3680043.8.498.2001';
+  for (const n of [2, 1]) {
+    const r = await fetch(`${base}/api/images/12345`, {
+      method: 'POST',
+      headers: { cookie, 'x-filename': `slice-${n}.dcm`, 'content-type': 'application/dicom' },
+      body: dicomSlice({ studyUid, seriesUid, sopUid: `${seriesUid}.${n}`, instance: n }),
+    });
+    const d = await r.json();
+    assert.equal(r.status, 201, JSON.stringify(d));
+    assert.equal(d.image.mimeType, 'application/dicom');
+    assert.equal(d.image.dicom.seriesInstanceUid, seriesUid);
+    assert.equal(d.image.dicom.instanceNumber, n);
+    assert.equal(d.image.dicom.modality, 'MR');
+    assert.deepEqual(d.image.dicom.pixelSpacing, [0.5, 0.5]);
+  }
+  const g = await (await fetch(`${base}/api/images?mrn=12345`, { headers: { cookie } })).json();
+  const slices = g.images.filter((i) => i.dicom?.seriesInstanceUid === seriesUid);
+  assert.equal(slices.length, 2, 'both slices are listed for the chart');
+  assert.deepEqual(slices.map((s) => s.dicom.instanceNumber).sort(), [1, 2]);
+});
+
+test('ruler marks can be saved to a scan and deleted', async () => {
+  const r = await fetch(`${base}/api/images/12345`, {
+    method: 'POST', headers: { cookie, 'x-filename': 'mark.png', 'content-type': 'image/png' }, body: PNG,
+  });
+  const up = await r.json();
+  assert.equal(r.status, 201, JSON.stringify(up));
+  const id = up.image.id;
+
+  const post = (body) => fetch(`${base}/api/images/${id}/measurements`, {
+    method: 'POST', headers: { cookie, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  });
+
+  const bad = await post({ points: [[0, 0, 0]], mm: 5, unit: 'mm' });
+  assert.equal(bad.status, 400, 'two points are required');
+
+  const saved = await post({ points: [[1, 2, 3], [4, 6, 3]], mm: 5, unit: 'mm' });
+  const sd = await saved.json();
+  assert.equal(saved.status, 201, JSON.stringify(sd));
+  assert.equal(sd.measurement.mm, 5);
+  assert.ok(sd.measurement.id);
+
+  const g = await (await fetch(`${base}/api/images?mrn=12345`, { headers: { cookie } })).json();
+  const listed = g.images.find((i) => i.id === id);
+  assert.equal(listed.measurements.length, 1, 'the mark is listed on the scan');
+  assert.equal(listed.measurements[0].unit, 'mm');
+
+  // Another clinician-role account? At least an unauthenticated write must fail.
+  assert.equal((await fetch(`${base}/api/images/${id}/measurements`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ points: [[0, 0], [1, 1]], mm: 1, unit: 'mm' }),
+  })).status, 401);
+
+  const del = await fetch(`${base}/api/images/${id}/measurements/${sd.measurement.id}`, { method: 'DELETE', headers: { cookie } });
+  assert.equal(del.status, 200);
+  const again = await fetch(`${base}/api/images/${id}/measurements/${sd.measurement.id}`, { method: 'DELETE', headers: { cookie } });
+  assert.equal(again.status, 404, 'deleting twice is a 404');
 });

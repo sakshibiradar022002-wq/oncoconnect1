@@ -160,15 +160,15 @@ async function showLabTrend(mrn){
   const rows=ltBuildTrend(ltCollectLabs(p));
   const shown=rows.slice(0,15);
   const body=shown.length
-    ?shown.map(r=>`<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:12.5px;">
-        <div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;">
+    ?shown.map(r=>`<div class="iv-f8b61977">
+        <div class="iv-efb30804">
           <b>${esc(r.name)}</b>
           <span style="color:${r.color};font-weight:700;flex:0 0 auto;">${esc((r.last.value===null||r.last.value===undefined?'':String(r.last.value))+(r.last.unit?' '+r.last.unit:''))}${r.status?' · '+esc(r.status):''}</span>
         </div>
-        <div style="color:var(--text-muted);margin-top:2px;line-height:1.4;">${esc(r.text)}</div>
-        ${r.last.ref?`<div style="color:var(--text-dim);font-size:11px;margin-top:1px;">Ref: ${esc(String(r.last.ref))}</div>`:''}
+        <div class="iv-ecb4c4ff">${esc(r.text)}</div>
+        ${r.last.ref?`<div class="iv-fdce45de">Ref: ${esc(String(r.last.ref))}</div>`:''}
       </div>`).join('')
-    :'<div style="color:var(--text-dim);font-size:12px;padding:8px 0;">No lab results recorded.</div>';
+    :'<div class="iv-ee390447">No lab results recorded.</div>';
 
   const old=document.getElementById('lab-trend-modal');
   if(old)old.remove();
@@ -178,17 +178,17 @@ async function showLabTrend(mrn){
   overlay.setAttribute('aria-modal','true');
   overlay.setAttribute('aria-labelledby','lab-trend-title');
   overlay.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:10050;display:flex;align-items:center;justify-content:center;padding:16px;';
-  overlay.innerHTML=`<div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;max-width:600px;width:100%;max-height:88vh;overflow-y:auto;padding:20px;position:relative;box-shadow:0 20px 50px rgba(0,0,0,.45);">
-    <button data-action="elRemove:lab-trend-modal" aria-label="Close lab trend" style="position:absolute;top:12px;right:12px;background:none;border:none;color:var(--text-dim);font-size:18px;cursor:pointer;">✕</button>
-    <div style="font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--blue);margin-bottom:4px;">🧠 Lab trend · local</div>
-    <div id="lab-trend-title" style="font-size:19px;font-weight:800;padding-right:28px;">${esc(p.name||wanted)}</div>
-    <div style="font-size:12px;color:var(--text-muted);font-family:var(--mono);margin-top:2px;">MRN ${esc(p.mrn||wanted)}</div>
-    <div style="margin-top:10px;">${body}</div>
-    ${rows.length>15?`<div style="font-size:11px;color:var(--text-dim);margin-top:6px;">Showing 15 of ${rows.length} tests.</div>`:''}
-    <div style="margin-top:14px;padding:8px 10px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);font-size:11px;color:var(--text-muted);">
+  overlay.innerHTML=`<div class="iv-0ee47d6c">
+    <button data-action="elRemove:lab-trend-modal" aria-label="Close lab trend" class="iv-48e75afc">✕</button>
+    <div class="iv-35f64cc2">🧠 Lab trend · local</div>
+    <div id="lab-trend-title" class="iv-1334c2a4">${esc(p.name||wanted)}</div>
+    <div class="iv-dfe4a317">MRN ${esc(p.mrn||wanted)}</div>
+    <div class="iv-d2c171b1">${body}</div>
+    ${rows.length>15?`<div class="iv-fcd2b690">Showing 15 of ${rows.length} tests.</div>`:''}
+    <div class="iv-6c748b0c">
       This compares only the lab results saved in this record. It explains the numbers and does not give a diagnosis or a dose. It does not replace clinical judgment.
     </div>
-    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">
+    <div class="iv-034fa1a6">
       <button class="btn btn-ghost btn-sm" data-action="elRemove:lab-trend-modal">Close</button>
       <button class="btn btn-primary btn-sm" data-action="elRemove:lab-trend-modal;;openCalendarPatient:${escAttr(p.mrn||wanted)}">Open full record</button>
     </div>

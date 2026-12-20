@@ -57,63 +57,14 @@ prescriptionRouter.post('/', authenticate, requireRole('doctor', 'admin'),
     const rx = req.valid;
     const now = new Date().toISOString();
 
-    // Pre-prescribe safety checks
-    const warnings = [];
-
-    // 1. Check allergies
-    const allergies = await db.prepare(
-      'SELECT * FROM patient_allergies WHERE patient_mrn = ?'
-    ).all(rx.patientMrn);
-
-    const medLower = rx.medication.toLowerCase();
-    for (const allergy of allergies) {
-      if (medLower.includes(allergy.drug_name) || allergy.drug_name.includes(medLower)) {
-        warnings.push({
-          type: 'allergy',
-          severity: allergy.severity,
-          message: `⚠️ PATIENT ALLERGY: ${allergy.drug_name} (reaction: ${allergy.reaction || 'unknown'})`,
-        });
-      }
-    }
-
-    // 2. Check interactions with active prescriptions
-    const activeRxs = await db.prepare(
-      "SELECT medication FROM prescriptions WHERE patient_mrn = ? AND status = 'active'"
-    ).all(rx.patientMrn);
-
-    for (const activeRx of activeRxs) {
-      const otherMed = activeRx.medication?.toLowerCase();
-      if (!otherMed) continue;
-
-      const interactions = await db.prepare(`
-        SELECT * FROM drug_interactions
-        WHERE (drug_a = ? AND drug_b = ?) OR (drug_a = ? AND drug_b = ?)
-      `).all(medLower, otherMed, otherMed, medLower);
-
-      for (const inter of interactions) {
-        warnings.push({
-          type: 'interaction',
-          severity: inter.severity,
-          message: `⚠️ DRUG INTERACTION (${inter.severity}): ${rx.medication} + ${activeRx.medication} — ${inter.description}`,
-          recommendation: inter.recommendation,
-        });
-      }
-    }
-
-    // If there are SEVERE warnings, return them but don't block (doctor decides)
-    const severeWarnings = warnings.filter(w => w.severity === 'severe');
-
-    // 3. v2.2 pediatric/renal dosing safety (weight-based mg/kg, CrCl/eGFR)
-    try {
-      const { checkDosing } = await import('./dosing.js');
-      const dosingWarnings = await checkDosing({
-        patientMrn: rx.patientMrn, medication: rx.medication,
-        dosage: rx.dosage, frequency: rx.frequency, route: rx.route,
-      });
-      warnings.push(...dosingWarnings);
-    } catch (e) {
-      console.warn('[rx] dosing check failed:', e.message);
-    }
+    // Pre-prescribe safety checks (allergy, interactions, dosing). Shared with
+    // the edit, refill and e-prescribe paths so every path checks the same way.
+    const { checkPrescriptionSafety } = await import('../clinical/rx-safety.js');
+    const warnings = await checkPrescriptionSafety({
+      patientMrn: rx.patientMrn, medication: rx.medication,
+      genericName: rx.genericName, composition: rx.composition,
+      dosage: rx.dosage, frequency: rx.frequency, route: rx.route,
+    });
 
     const id = randomToken(16);
     await db.prepare(`
@@ -221,6 +172,23 @@ prescriptionRouter.patch('/', authenticate, requireRole('doctor', 'admin'),
 
     if (!rx) return res.status(404).json({ error: 'Prescription not found' });
 
+    // Any edit that changes dosing, or re-activates the drug (e.g. approving a
+    // refill request), re-runs the same safety checks as a new prescription.
+    let warnings;
+    if (updates.dosage !== undefined || updates.frequency !== undefined || updates.status === 'active') {
+      const { checkPrescriptionSafety } = await import('../clinical/rx-safety.js');
+      warnings = await checkPrescriptionSafety({
+        patientMrn: rx.patient_mrn,
+        medication: rx.medication,
+        genericName: rx.generic_name,
+        composition: rx.composition,
+        dosage: updates.dosage || rx.dosage,
+        frequency: updates.frequency || rx.frequency,
+        route: rx.route,
+        excludeId: prescriptionId,
+      });
+    }
+
     const setClauses = [];
     const params = [];
     if (updates.status) { setClauses.push('status = ?'); params.push(updates.status); }
@@ -248,7 +216,10 @@ prescriptionRouter.patch('/', authenticate, requireRole('doctor', 'admin'),
       detail: updates, ip: req.ip,
     });
 
-    res.json({ ok: true, message: 'Prescription updated' });
+    res.json({
+      ok: true, message: 'Prescription updated',
+      warnings: warnings && warnings.length > 0 ? warnings : undefined,
+    });
   })
 );
 

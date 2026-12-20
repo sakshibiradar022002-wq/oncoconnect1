@@ -64,3 +64,10 @@ Written 2026-09-27 so future-you doesn't improvise.
 > New clinic = new $7 VM + new DuckDNS name + run the same 6 scripts + fresh
 > secrets + add one scp line to the offsite pull. One afternoon, all free
 > except the $7.
+
+## Tooling
+
+- Generate a clinic package: `node scripts/provision-clinic.mjs --name "Clinic Name" --slug clinic-slug --domain server.clinic.example --admin-email admin@clinic.example`
+- Validate a package: `node scripts/provision-clinic.mjs --check clinics/<slug>`
+- Reference install: `docs/GOLDEN-INSTALL.md`
+- Golden VM setup (one command): `DOMAIN=<clinic-domain> bash scripts/setup-golden-vm.sh`

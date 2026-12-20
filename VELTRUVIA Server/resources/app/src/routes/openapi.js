@@ -58,7 +58,9 @@ const spec = {
           id: { type: 'string' }, mrn: { type: 'string' }, originalName: { type: 'string' },
           mimeType: { type: 'string' }, sizeBytes: { type: 'integer' },
           width: { type: 'integer', nullable: true }, height: { type: 'integer', nullable: true },
-          capturedAt: { type: 'string', nullable: true }, note: { type: 'string' },
+          capturedAt: { type: 'string', nullable: true },
+          dicom: { type: 'object', nullable: true, description: 'DICOM series identifiers and slice order, null for non-DICOM images' },
+          note: { type: 'string' },
           url: { type: 'string' }, createdAt: { type: 'string', format: 'date-time' },
           sharedUntil: { type: 'string', nullable: true },
         },
@@ -189,12 +191,12 @@ const spec = {
     '/api/images/{mrn}': {
       post: {
         summary: 'Upload an imaging study (raw bytes)',
-        description: 'Body is the raw image bytes (PNG/JPEG/GIF/WebP/BMP/DICOM, max 10 MB); filename and note travel in x-filename / x-note headers.',
+        description: 'Body is the raw image bytes (PNG/JPEG/GIF/WebP/BMP/DICOM, max 50 MB, streamed to disk); filename and note travel in x-filename / x-note headers. Upload one file per request; slices of one DICOM series are grouped in the viewer.',
         tags: ['Imaging'],
         security: [{ cookieAuth: [] }],
         parameters: [{ name: 'mrn', in: 'path', required: true, schema: { type: 'string' } }],
         requestBody: { required: true, content: { 'application/octet-stream': { schema: { type: 'string', format: 'binary' } } } },
-        responses: { 201: { description: 'Stored, with SHA-256 of the bytes' }, 413: { description: 'Larger than 10 MB' }, 415: { description: 'Unsupported image type' } },
+        responses: { 201: { description: 'Stored, with SHA-256 of the bytes' }, 413: { description: 'Larger than 50 MB' }, 415: { description: 'Unsupported image type' } },
       },
     },
     '/api/images/{id}': {
