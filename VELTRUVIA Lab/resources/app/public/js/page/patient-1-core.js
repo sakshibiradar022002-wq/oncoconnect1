@@ -878,7 +878,7 @@ async function renderPatientRx(){
     if(!all.length){el.innerHTML=tabs+'<div class="empty-card">No prescriptions on file.<br><span class="iv-aad60bd8">Medicines prescribed by your doctor will appear here.</span></div>';return}
     const statusIcon={active:'✅',completed:'✔️',cancelled:'❌',expired:'⏰','pending-refill':'🔄','self':'📝'};
     const statusColor={active:'var(--green)',completed:'var(--text-muted)',cancelled:'var(--red)',expired:'var(--orange)','pending-refill':'var(--blue)',self:'var(--blue)'};
-    const timingChips=(t)=>{const m=String(t||'').match(/^(\d)-(\d)-(\d)$/);if(!m)return '';const mk=(v,l)=>`<span class="rx-chip" style="background:${+v?'rgba(5,150,105,.12)':'rgba(100,116,139,.08)'};color:${+v?'var(--green)':'var(--text-dim)'}">${l} ${esc(v)}</span>`;return `<div class="iv-eb273ae1">${mk(m[1],'M')}${mk(m[2],'A')}${mk(m[3],'N')}</div>`;};
+    const timingChips=(t)=>{const m=String(t||'').match(/^(\d)-(\d)-(\d)$/);if(!m)return '';const mk=(v,l)=>`<span class="rx-chip ${+v?'iv-ecbd47d0':'iv-b200b988'}">${l} ${esc(v)}</span>`;return `<div class="iv-eb273ae1">${mk(m[1],'M')}${mk(m[2],'A')}${mk(m[3],'N')}</div>`;};
     el.innerHTML=tabs+`<button class="big-btn iv-4bcfc6b1" data-action="rxPrintPaper">🖨 Print as Paper Rx (A4)</button>`+all.map(rx=>`
       <div class="info-card iv-761d3add">
         <div class="iv-b442e3b7">

@@ -683,7 +683,7 @@ function buildRecordTabs(p){
     <div id="r-logs-trends" class="iv-2f35db36">
       <div class="iv-7f5b67ce">
         <div class="iv-9320baeb">Symptom Trends</div>
-        <div class="iv-74cac98b">${[7,14,30,90].map(d=>`<button data-action="renderLogsTrend:${p.mrn},${d}" style="padding:3px 9px;font-size:11px;font-family:inherit;font-weight:600;border-radius:6px;cursor:pointer;border:1px solid var(--border2);background:${d===7?'var(--blue)':'var(--surface2)'};color:${d===7?'#fff':'var(--text-muted)'};">${d}d</button>`).join('')}</div>
+        <div class="iv-74cac98b">${[7,14,30,90].map(d=>`<button data-action="renderLogsTrend:${p.mrn},${d}" class="${d===7?'iv-8c6b687e':'iv-b2a644d2'}">${d}d</button>`).join('')}</div>
       </div>
       <div class="iv-9290126b">
         <span class="iv-5872de20">Avg mood: <strong id="r-avg-mood" class="iv-f045bbed">—</strong></span>
