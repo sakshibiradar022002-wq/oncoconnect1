@@ -14,6 +14,7 @@
     "verify:lab": "node scripts/verify-app.mjs \"VELTRUVIA Lab/resources/app\" Lab",
     "measure:size": "node scripts/measure-bundle.mjs",
     "guard": "node scripts/guard-canonical.mjs --all",
+    "sync-bundles": "node scripts/sync-bundles.mjs",
     "hooks:install": "node scripts/install-hooks.mjs",
     "drug-labels": "node scripts/enrich-drug-labels.mjs --names=contracts/drug-labels-extra.txt",
     "audit:cui": "node scripts/audit-rxnorm-cui.mjs",
