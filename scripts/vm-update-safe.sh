@@ -76,6 +76,13 @@ else
   echo "No DB at $DB — nothing to copy (first start?)"
 fi
 
+say "Backing up current source for rollback"
+ROLLBACK_DIR="$BACKUP_DIR/pre-update-$STAMP/source"
+mkdir -p "$ROLLBACK_DIR"
+[[ -d "$APP_DIR/src" ]] && cp -a "$APP_DIR/src" "$ROLLBACK_DIR/"
+[[ -d "$APP_DIR/public" ]] && cp -a "$APP_DIR/public" "$ROLLBACK_DIR/"
+[[ -d "$APP_DIR/electron" ]] && cp -a "$APP_DIR/electron" "$ROLLBACK_DIR/"
+
 say "Installing source only (runtime files stay untouched)"
 rsync -a --delete "$APP_SRC/src/" "$APP_DIR/src/"
 rsync -a --delete --exclude downloads/ "$APP_SRC/public/" "$APP_DIR/public/"
@@ -118,7 +125,18 @@ for _ in $(seq 1 30); do
   sleep 1
 done
 BODY=$(deep_health)
-[[ -n "$BODY" ]] || die "server did not answer /health?deep=1"
+if [[ -z "$BODY" ]]; then
+  echo "Health check failed. Rolling back source..."
+  if [[ -d "$ROLLBACK_DIR/src" ]]; then
+    rsync -a --delete "$ROLLBACK_DIR/src/" "$APP_DIR/src/"
+    [[ -d "$ROLLBACK_DIR/public" ]] && rsync -a --delete "$ROLLBACK_DIR/public/" "$APP_DIR/public/"
+    [[ -d "$ROLLBACK_DIR/electron" ]] && rsync -a --delete "$ROLLBACK_DIR/electron/" "$APP_DIR/electron/"
+    $SUDO systemctl restart "$SERVICE"
+    sleep 3
+    echo "Rollback attempted. Check health manually."
+  fi
+  die "server did not answer /health?deep=1"
+fi
 echo "$BODY"
 
 say "Done. The database, patient/lab stores and .env were not replaced or deleted."
