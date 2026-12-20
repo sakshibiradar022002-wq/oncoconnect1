@@ -292,7 +292,7 @@ function renderTasks(){
     return `<div class="task-card ${cardClass}" data-action="viewTask:${escAttr(t.taskId)}">
       <div class="task-header">
         <div class="task-title">${esc(t.desc)}</div>
-        <span class="badge" style="background:${pc}22;color:${pc};flex-shrink:0;margin-left:8px">${t.priority}</span>
+        <span class="badge ${t.priority==='STAT'?'iv-a8c567a9':t.priority==='Urgent'?'iv-623adbf2':t.priority==='Routine'?'iv-71d92fc0':'iv-5a0ceb88'}">${t.priority}</span>
       </div>
       <div class="task-meta">👤 ${esc(t.patName)} · 👨‍⚕️ Dr. ${esc(t.docName||'—')}</div>
       <div class="task-footer">
@@ -369,10 +369,10 @@ function renderUpload(){
       else if(diff===0){dueTxt='🔴 Due today';dueCol='var(--red)';}
       else if(diff<=2){dueTxt='⚠ Due in '+diff+'d';dueCol='var(--orange)';}
       const pc={STAT:'var(--red)',Urgent:'var(--orange)',Routine:'var(--green)'}[t.priority]||'var(--text-dim)';
-      return `<div class="info-card" style="padding:10px 12px;margin-bottom:6px;display:flex;align-items:center;gap:10px;border-left:3px solid ${pc};">
+      return `<div class="info-card ${t.priority==='STAT'?'iv-c192938b':t.priority==='Urgent'?'iv-eeda93a8':t.priority==='Routine'?'iv-91a81a20':'iv-75f7d6d2'}">
         <div class="iv-59eddc67">
           <div class="iv-c4274263">${esc(t.desc)}</div>
-          <div class="iv-cdf4b444">👤 ${esc(t.patName||'—')} · MRN <span class="iv-0f19432c">${esc(t.mrn||'—')}</span> · <span style="color:${dueCol}">${dueTxt}</span></div>
+          <div class="iv-cdf4b444">👤 ${esc(t.patName||'—')} · MRN <span class="iv-0f19432c">${esc(t.mrn||'—')}</span> · <span class="${diff<0||diff===0?'iv-2cf51c55':diff<=2?'iv-1e2faccf':'iv-73e7884c'}">${dueTxt}</span></div>
         </div>
         <button class="btn-sm btn-purple iv-2c90fc82" data-action="startUpload:${escAttr(t.taskId)},${escAttr(t.mrn)}">Fill →</button>
       </div>`;
