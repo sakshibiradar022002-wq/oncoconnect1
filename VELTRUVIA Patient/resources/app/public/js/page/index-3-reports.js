@@ -2115,7 +2115,7 @@ async function loadNCCNTab(mrn){
         <span class="iv-55babddb">${esc(d.drug_name)}</span>
         <span class="iv-6cb285c6">${d.cumulative_dose}</span>
         <span class="iv-aad60bd8">${esc(d.dose_unit||'mg')}</span>
-        <span style="font-size:10px;padding:2px 6px;border-radius:4px;background:${d.max_lifetime&&d.cumulative_dose>=d.max_lifetime*0.9?'rgba(239,68,68,.15);color:var(--red)':'rgba(34,197,94,.15);color:var(--green)'};">${d.max_lifetime?d.cumulative_dose+'/'+d.max_lifetime:'No limit set'}</span>
+        <span class="${d.max_lifetime&&d.cumulative_dose>=d.max_lifetime*0.9?'iv-7c6a73b6':'iv-c8dd38e1'}">${d.max_lifetime?d.cumulative_dose+'/'+d.max_lifetime:'No limit set'}</span>
       </div>`).join('');
     }
     filterNCCN();
