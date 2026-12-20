@@ -312,7 +312,7 @@ function viewTask(taskId){
     <div class="info-card">
       <div class="iv-1bac2d49">Test Details</div>
       <div class="irow"><span class="ikey">Test</span><span class="ival iv-e3ec02ac">${esc(t.desc)}</span></div>
-      <div class="irow"><span class="ikey">Priority</span><span class="ival"><span class="badge" style="background:${t.priority==='STAT'?'rgba(239,68,68,.12);color:var(--red)':t.priority==='Urgent'?'rgba(251,191,36,.12);color:var(--orange)':'rgba(16,185,129,.12);color:var(--green)'}">${t.priority}</span></span></div>
+      <div class="irow"><span class="ikey">Priority</span><span class="ival"><span class="badge ${t.priority==='STAT'?'iv-e2d8a2f3':t.priority==='Urgent'?'iv-2266b1d0':'iv-56a20d9c'}">${t.priority}</span></span></div>
       <div class="irow"><span class="ikey">Due</span><span class="ival">${t.dueDate}</span></div>
     </div>
     <div class="info-card">

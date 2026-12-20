@@ -1076,7 +1076,7 @@ function renderWeeklyView(el,appts,monday,sunday){
     const dateStr=d.toISOString().slice(0,10);
     const isToday=dateStr===today;
     const dayAppts=appts.filter(a=>a.date===dateStr).sort((a,b)=>(a.start_time||a.time||'').localeCompare(b.start_time||b.time||''));
-    html+=`<div style="min-height:120px;border:1px solid ${isToday?'var(--blue)':'var(--border)'};border-radius:10px;overflow:hidden;background:${isToday?'var(--blue-pale)':'var(--surface)'};">
+    html+=`<div class="${isToday?'iv-c4cbc02d':'iv-4eabcb09'}">
       <div style="padding:8px 10px;text-align:center;border-bottom:1px solid var(--border);background:${isToday?'rgba(37,99,235,.1)':'var(--surface2)'};">
         <div class="${isToday?'iv-0498b1c7':'iv-e904e79d'}">${DAY_SHORT[i]}</div>
         <div class="${isToday?'iv-7bef6360':'iv-9b24d0ee'}">${d.getDate()}</div>
@@ -1632,7 +1632,7 @@ async function rNotesLoad(){
   try{
     const r=await api('/features/notes/'+selectedMRN);
     if(!r.ok||!r.notes||!r.notes.length){el.innerHTML='<div class="empty-card">No clinical notes yet.</div>';return;}
-    el.innerHTML=r.notes.map(n=>`<div style="padding:14px;background:var(--surface);border:1px solid var(--border);border-left:3px solid ${n.signed?'var(--green)':'var(--orange)'};border-radius:10px;margin-bottom:10px;">
+    el.innerHTML=r.notes.map(n=>`<div class="${n.signed?'iv-df13416f':'iv-12ec136e'}">
       <div class="iv-5c9f90eb">
         <span class="iv-88697aec">${n.note_type.toUpperCase()}${n.template_name?' · '+n.template_name:''}</span>
         <div class="iv-b88d1817">
@@ -2547,7 +2547,7 @@ function renderAvailSlotPreview(){
     });
     totalSlots+=daySlots.length;
     const isToday=dateStr===today.toISOString().slice(0,10);
-    html+=`<div style="border:1px solid ${isToday?'var(--blue)':'var(--border)'};border-radius:8px;overflow:hidden;background:${isToday?'var(--blue-pale)':'var(--surface)'};">
+    html+=`<div class="${isToday?'iv-55632365':'iv-2b0bbc6b'}">
       <div style="padding:6px 8px;text-align:center;border-bottom:1px solid var(--border);background:${isToday?'rgba(37,99,235,.08)':'var(--surface2)'};">
         <div class="${isToday?'iv-0498b1c7':'iv-e904e79d'}">${DAY_SHORT[dayOfWeek]}</div>
         <div class="${isToday?'iv-7bef6360':'iv-9b24d0ee'}">${d.getDate()}</div>
