@@ -967,7 +967,7 @@ async function loadReminderStatus(){
     let html=`<div class="info-card">
       <div class="iv-ba5de791">
         <div class="info-card-title iv-bf7f60a9">🔔 Email Reminders</div>
-        <span style="font-size:10px;color:${r.emailConfigured?'var(--green)':'var(--orange)'};">${r.emailConfigured?'📧 Email active':'⚠ Email not configured'}</span>
+        <span class="${r.emailConfigured?'iv-7d0e8625':'iv-ab2d6a0e'}">${r.emailConfigured?'📧 Email active':'⚠ Email not configured'}</span>
       </div>`;
     r.reminders.forEach(rem=>{
       const col=rem.hoursUntil<=1?'var(--red)':rem.hoursUntil<=24?'var(--orange)':'var(--blue)';
@@ -2549,8 +2549,8 @@ function renderAvailSlotPreview(){
     const isToday=dateStr===today.toISOString().slice(0,10);
     html+=`<div style="border:1px solid ${isToday?'var(--blue)':'var(--border)'};border-radius:8px;overflow:hidden;background:${isToday?'var(--blue-pale)':'var(--surface)'};">
       <div style="padding:6px 8px;text-align:center;border-bottom:1px solid var(--border);background:${isToday?'rgba(37,99,235,.08)':'var(--surface2)'};">
-        <div style="font-size:9px;font-weight:700;text-transform:uppercase;color:${isToday?'var(--blue)':'var(--text-muted)'};">${DAY_SHORT[dayOfWeek]}</div>
-        <div style="font-size:13px;font-weight:800;color:${isToday?'var(--blue)':'var(--text)'};">${d.getDate()}</div>
+        <div class="${isToday?'iv-0498b1c7':'iv-e904e79d'}">${DAY_SHORT[dayOfWeek]}</div>
+        <div class="${isToday?'iv-7bef6360':'iv-9b24d0ee'}">${d.getDate()}</div>
       </div>
       <div tabindex="0" role="region" aria-label="${DAY_SHORT[dayOfWeek]} ${d.getDate()} available slots" class="iv-8896a810">`;
     if(!daySlots.length){
