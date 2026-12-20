@@ -1849,7 +1849,7 @@ async function loadBillingInvoices(){
           <div class="iv-4aaa2433">$${(i.total||0).toFixed(2)}</div>
           <div class="iv-aad60bd8">Balance: $${(i.balance_due||0).toFixed(2)}</div>
         </div>
-        <span style="font-size:10px;padding:3px 8px;border-radius:6px;font-weight:600;background:${i.status==='paid'?'rgba(34,197,94,.15);color:var(--green)':i.status==='overdue'?'rgba(239,68,68,.15);color:var(--red)':'rgba(100,116,139,.15);color:var(--text-muted)'}">${i.status.toUpperCase()}</span>
+        <span class="${i.status==='paid'?'iv-459c7045':i.status==='overdue'?'iv-3c321813':'iv-1186184a'}">${i.status.toUpperCase()}</span>
       </div>
     `).join('')}</div>`;
   }catch(e){}
@@ -1874,7 +1874,7 @@ async function loadBillingClaims(){
           <div class="iv-aad60bd8">${esc(c.payer_name)} · ${esc(c.patient_mrn)}</div>
         </div>
         <div class="iv-4aaa2433">$${(c.total_charged||0).toFixed(2)}</div>
-        <span style="font-size:10px;padding:3px 8px;border-radius:6px;font-weight:600;background:${c.status==='approved'||c.status==='paid'?'rgba(34,197,94,.15);color:var(--green)':c.status==='denied'?'rgba(239,68,68,.15);color:var(--red)':'rgba(100,116,139,.15);color:var(--text-muted)'}">${c.status.toUpperCase()}</span>
+        <span class="${c.status==='approved'||c.status==='paid'?'iv-459c7045':c.status==='denied'?'iv-3c321813':'iv-1186184a'}">${c.status.toUpperCase()}</span>
       </div>
     `).join('')}</div>`;
   }catch(e){}
@@ -1981,11 +1981,11 @@ async function renderQualityReport(){
     const d=await api('/reports/quality');
     let html=`<div class="iv-99ad7d4d">
       <div class="iv-eb673ec6">Overall Compliance:</div>
-      <div style="font-size:20px;font-weight:800;color:${(d.complianceRate||0)>=70?'var(--green)':'var(--orange)'}">${d.complianceRate||0}%</div>
+      <div class="${(d.complianceRate||0)>=70?'iv-f99362e1':'iv-3541f54d'}">${d.complianceRate||0}%</div>
     </div>`;
     if(d.measures){
       html+=d.measures.map(m=>`<div class="iv-47ff80f9">
-        <div style="width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;background:${m.value>=m.target?'rgba(34,197,94,.15)':'rgba(239,68,68,.15)'};">${m.value>=m.target?'✅':'⚠️'}</div>
+        <div class="${m.value>=m.target?'iv-baf64c50':'iv-882506db'}">${m.value>=m.target?'✅':'⚠️'}</div>
         <div class="iv-59eddc67">
           <div class="iv-160b0675">${m.name}</div>
           <div class="iv-aad60bd8">${m.description}</div>
@@ -2170,7 +2170,7 @@ async function loadPatientBilling(mrn){
       <div class="iv-ad3e66ee">
         <div class="iv-59eddc67"><div class="iv-160b0675">${esc(i.invoice_number)}</div><div class="iv-aad60bd8">${i.due_date?'Due: '+i.due_date:''} · Balance: $${(i.balance_due||0).toFixed(2)}</div></div>
         <div class="iv-e3ec02ac">$${(i.total||0).toFixed(2)}</div>
-        <span style="font-size:10px;padding:3px 8px;border-radius:6px;font-weight:600;background:${i.status==='paid'?'rgba(34,197,94,.15);color:var(--green)':'rgba(100,116,139,.15);color:var(--text-muted)'}">${i.status.toUpperCase()}</span>
+        <span class="${i.status==='paid'?'iv-459c7045':'iv-1186184a'}">${i.status.toUpperCase()}</span>
         ${i.status!=='paid'&&i.status!=='cancelled'&&i.status!=='void'?`<button class="btn btn-primary btn-sm" data-action="recordInvoicePayment:${i.id},${i.balance_due||0}">Pay</button>`:''}
         <button class="btn btn-ghost btn-sm" data-action="printInvoice:${i.id}">🖨</button>
         <button class="btn btn-ghost btn-sm iv-45e7ae4d" data-action="deletePatientInvoice:${i.id}">🗑</button>
@@ -2182,7 +2182,7 @@ async function loadPatientBilling(mrn){
       <div class="iv-1fb654da">
         <div class="iv-97445a8d"><div class="iv-160b0675">${esc(c.claim_number)}</div><div class="iv-aad60bd8">${esc(c.payer_name)}</div></div>
         <div class="iv-e3ec02ac">$${(c.total_charged||0).toFixed(2)}</div>
-        <span style="font-size:10px;padding:3px 8px;border-radius:6px;font-weight:600;background:${c.status==='paid'?'rgba(34,197,94,.15);color:var(--green)':'rgba(100,116,139,.15);color:var(--text-muted)'}">${c.status.toUpperCase()}</span>
+        <span class="${c.status==='paid'?'iv-459c7045':'iv-1186184a'}">${c.status.toUpperCase()}</span>
       </div>`).join('')}</div>`;
     const pay=await api('/billing/payments?patientMrn='+mrn);
     const pel=document.getElementById('pt-billing-payments');

@@ -17,6 +17,13 @@
 .iv-b633660f{width:10px;height:10px;border-radius:50%;background:var(--blue);}
 .iv-3addb36e{width:10px;height:10px;border-radius:50%;background:var(--green);}
 .iv-cf24075d{width:10px;height:10px;border-radius:50%;background:var(--text-dim);}
+.iv-f99362e1{font-size:20px;font-weight:800;color:var(--green);}
+.iv-3541f54d{font-size:20px;font-weight:800;color:var(--orange);}
+.iv-baf64c50{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;background:rgba(34,197,94,.15);}
+.iv-882506db{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;background:rgba(239,68,68,.15);}
+.iv-459c7045{font-size:10px;padding:3px 8px;border-radius:6px;font-weight:600;background:rgba(34,197,94,.15);color:var(--green);}
+.iv-3c321813{font-size:10px;padding:3px 8px;border-radius:6px;font-weight:600;background:rgba(239,68,68,.15);color:var(--red);}
+.iv-1186184a{font-size:10px;padding:3px 8px;border-radius:6px;font-weight:600;background:rgba(100,116,139,.15);color:var(--text-muted);}
 .iv-47a76506{margin-left:auto;display:flex;align-items:center;gap:10px}
 .iv-39c556e3{color:#fff;text-decoration:none;font-size:12px;padding:5px 12px;border:1px solid rgba(255,255,255,.2);border-radius:8px;position:relative;z-index:1}
 .iv-a0ba62a0{width:100%;padding:11px}
