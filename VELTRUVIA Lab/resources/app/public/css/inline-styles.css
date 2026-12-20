@@ -1032,3 +1032,27 @@
 .iv-7e7f1921{display:inline-flex;align-items:center;gap:4px;background:var(--orange)11;border:1px solid var(--orange)44;color:var(--orange);padding:3px 10px;border-radius:10px;font-size:11px;font-weight:600;}
 .iv-7f37fab0{display:inline-flex;align-items:center;gap:4px;background:var(--red)11;border:1px solid var(--red)44;color:var(--red);padding:3px 10px;border-radius:10px;font-size:11px;font-weight:600;}
 .iv-066abcae{display:inline-flex;align-items:center;gap:4px;background:#dc262611;border:1px solid #dc262644;color:#dc2626;padding:3px 10px;border-radius:10px;font-size:11px;font-weight:600;}
+.iv-cddcf368{background:var(--orange);color:#fff;font-size:10px;padding:3px 10px;border-radius:8px;}
+.iv-05f1b726{background:var(--green);color:#fff;font-size:10px;padding:3px 10px;border-radius:8px;}
+.iv-c436e2ee{background:var(--red);color:#fff;font-size:10px;padding:3px 10px;border-radius:8px;}
+.iv-254d946c{background:var(--blue);color:#fff;font-size:10px;padding:3px 10px;border-radius:8px;}
+.iv-7223f585{background:var(--border);color:#fff;font-size:10px;padding:3px 10px;border-radius:8px;}
+.iv-055208d5{font-size:11px;color:var(--green);font-weight:700;}
+.iv-eb355608{font-size:11px;color:var(--text-muted);font-weight:700;}
+.iv-d42766d2{font-size:11px;color:var(--red);font-weight:700;}
+.iv-f275f816{font-size:11px;color:var(--orange);font-weight:700;}
+.iv-981941ee{font-size:11px;color:var(--blue);font-weight:700;}
+.iv-2bf6c064{background:var(--green)22;color:var(--green);font-size:10px;}
+.iv-7d7fbed8{background:var(--orange)22;color:var(--orange);font-size:10px;}
+.iv-6eb3890e{background:var(--blue)22;color:var(--blue);font-size:10px;}
+.iv-318f2a48{background:var(--red)22;color:var(--red);font-size:10px;}
+.iv-e6b993cf{background:var(--text-dim)22;color:var(--text-dim);font-size:10px;}
+.iv-1ee7d08e{border-top:3px solid var(--red);}
+.iv-519af8b1{border-top:3px solid var(--orange);}
+.iv-4474ef9f{border-top:3px solid var(--green);}
+.iv-3c24f51a{border-top:3px solid var(--text-dim);}
+.iv-81789f0a{padding:10px 8px;border-radius:10px;background:var(--text-dim);border:1.5px solid var(--text-dim);color:#fff;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;text-align:center;}
+.iv-51086b7a{padding:10px 8px;border-radius:10px;background:var(--blue);border:1.5px solid transparent;color:#fff;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;text-align:center;}
+.iv-7f24e27d{color:var(--green);}
+.iv-1e2faccf{color:var(--orange);}
+.iv-45e7ae4d{color:var(--red);}

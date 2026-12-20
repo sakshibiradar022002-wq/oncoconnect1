@@ -529,7 +529,7 @@ function renderSlotDate(){
   el.innerHTML=slots.map(s=>{
     const sel=_selectedSlot&&_selectedSlot.date===ds&&_selectedSlot.time===s.time;
     const bg=sel?'var(--text-dim)':'var(--blue)';
-    return `<button data-action="selectSlot:${ds},${s.time},${s.endTime},${s.duration}" style="padding:10px 8px;border-radius:10px;background:${bg};border:1.5px solid ${sel?'var(--text-dim)':'transparent'};color:#fff;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;text-align:center">${s.time}</button>`;}).join('');
+    return `<button data-action="selectSlot:${ds},${s.time},${s.endTime},${s.duration}" class="${sel?'iv-81789f0a':'iv-51086b7a'}">${s.time}</button>`;}).join('');
 }
 
 function selectSlot(date,time,endTime,dur){
@@ -617,7 +617,7 @@ async function renderMyAppts(){
     return `<div class="info-card iv-fdf33f23">
       <div class="iv-0d971c0c">
         <div><div class="iv-4aaa2433">${esc(displayType)}</div><div class="iv-865c33f0">${a.date?d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}):''} ${displayTime}</div></div>
-        <span class="badge" style="background:${statusColors[displayStatus]||statusColors[displayStatus.charAt(0).toUpperCase()+displayStatus.slice(1)]||'var(--border)'};color:#fff;font-size:10px;padding:3px 10px;border-radius:8px">${displayStatus}</span>
+        <span class="badge ${(()=>{const d=String(displayStatus||'').toLowerCase();return d==='pending'||d==='requested'?'iv-cddcf368':d==='confirmed'?'iv-05f1b726':d==='cancelled'||d==='declined'?'iv-c436e2ee':d==='completed'||d==='scheduled'?'iv-254d946c':'iv-7223f585'})()}">${displayStatus}</span>
       </div>
       ${canCancel?`<button data-action="cancelPatAppt:${a.id?'db:'+a.id:'store:'+((a._storeIdx!==undefined)?a._storeIdx:appts.indexOf(a))}" class="iv-a2ec8f28">Cancel</button>`:''}
     </div>`;
@@ -886,7 +886,7 @@ async function renderPatientRx(){
           ${(rx.composition||rx.genericName)?`<div class="iv-7491483f">${esc(rx.composition||rx.genericName)}</div>`:''}
           ${rx.selfAdded?'<span class="badge iv-8be9affd">Added by you</span>':''}
           </div>
-          <span style="font-size:11px;color:${statusColor[rx.status]||'var(--text-muted)'};font-weight:700">${statusIcon[rx.status]||''} ${rx.selfAdded?'active':esc(rx.status||'')}</span>
+          <span class="${rx.status==='active'?'iv-055208d5':rx.status==='completed'?'iv-eb355608':rx.status==='cancelled'?'iv-d42766d2':rx.status==='expired'?'iv-f275f816':'iv-981941ee'}">${statusIcon[rx.status]||''} ${rx.selfAdded?'active':esc(rx.status||'')}</span>
         </div>
         ${timingChips(rx.timing)}
         ${_rxWhenText(rx)?`<div class="iv-f29eeb62"><b>When to take:</b> ${esc(_rxWhenText(rx))}</div>`:''}
@@ -1014,7 +1014,7 @@ function renderLogDetail(dateStr){
   if((log.cognitive||0)<4)html+='<div class="iv-1feb9162">⚠ Low cognition (<4)</div>';
   syms.forEach(s=>{
     const sc=s.score||0;const col=sc<=3?'var(--green)':sc<=6?'var(--orange)':'var(--red)';
-    html+=`<div class="iv-fdf33f23"><div class="iv-d660b044"><span>${s.label}</span><span style="color:${col}">${sc}/10</span></div><div class="meter"><div class="meter-fill" style="width:${sc*10}%;background:${col}"></div></div></div>`;
+    html+=`<div class="iv-fdf33f23"><div class="iv-d660b044"><span>${s.label}</span><span class="${sc<=3?'iv-7f24e27d':sc<=6?'iv-1e2faccf':'iv-45e7ae4d'}">${sc}/10</span></div><div class="meter"><div class="meter-fill" style="width:${sc*10}%;background:${col}"></div></div></div>`;
   });
   if(log.items&&log.items.length)html+=`<div class="iv-8a77e5a3"><div class="iv-ea47f108">CHECKED ITEMS</div><div class="iv-7343f609">${log.items.map(i=>`<span class="iv-ccd3609a">${esc(i)}</span>`).join('')}</div></div>`;
   if(log.temp||log.weight||log.bp)html+=`<div class="iv-d2c171b1"><div class="iv-ea47f108">VITALS</div>${log.temp?'<div class="iv-6cb285c6">🌡️ Temp: '+log.temp+'°C</div>':''}${log.bp?'<div class="iv-6cb285c6">💓 BP: '+log.bp+'</div>':''}${log.weight?'<div class="iv-6cb285c6">⚖️ Weight: '+log.weight+' kg</div>':''}</div>`;
@@ -1145,10 +1145,10 @@ async function renderVisits(){
   const upcoming=appts.filter(a=>a.date>=today&&a.status!=='Declined');
   const past=appts.filter(a=>a.date<today||a.status==='Declined');
   let h='<div class="sec-head">Upcoming Visits</div>';
-  if(upcoming.length)h+=upcoming.map(a=>{const sc={Confirmed:'var(--green)',Requested:'var(--orange)',Scheduled:'var(--blue)',Declined:'var(--red)'}[a.status]||'var(--text-dim)';return `<div class="info-card"><div class="iv-13313b1a"><strong>${a.date} ${a.time||''}</strong><span class="badge" style="background:${sc}22;color:${sc}">${a.status}</span></div><div class="iv-bd72d77b">${a.type||'Follow-up'}${a.notes?' · '+esc(a.notes):''}${a.rescheduledFrom?'<br><span class="iv-e760a309">📅 Rescheduled from '+a.rescheduledFrom+'</span>':''}</div></div>`}).join('');
+  if(upcoming.length)h+=upcoming.map(a=>{const sc={Confirmed:'var(--green)',Requested:'var(--orange)',Scheduled:'var(--blue)',Declined:'var(--red)'}[a.status]||'var(--text-dim)';return `<div class="info-card"><div class="iv-13313b1a"><strong>${a.date} ${a.time||''}</strong><span class="badge ${a.status==='Confirmed'?'iv-334d79a8':a.status==='Requested'?'iv-0506a774':a.status==='Scheduled'?'iv-3812f375':a.status==='Declined'?'iv-547f66e5':'iv-020330ce'}">${a.status}</span></div><div class="iv-bd72d77b">${a.type||'Follow-up'}${a.notes?' · '+esc(a.notes):''}${a.rescheduledFrom?'<br><span class="iv-e760a309">📅 Rescheduled from '+a.rescheduledFrom+'</span>':''}</div></div>`}).join('');
   else h+='<div class="empty-card">No upcoming visits.</div>';
   h+='<div class="sec-head">Past Visits</div>';
-  if(past.length)h+=past.slice(0,10).map(a=>{const sc={Confirmed:'var(--green)',Requested:'var(--orange)',Scheduled:'var(--blue)',Declined:'var(--red)'}[a.status]||'var(--text-dim)';return `<div class="info-card iv-2a1f67ee"><div class="iv-13313b1a"><div class="iv-eed0f8fb">${a.date} — ${a.type||'Follow-up'}</div><span class="badge" style="background:${sc}22;color:${sc};font-size:10px">${a.status}</span></div>${a.rescheduledFrom?'<div class="iv-f82b50c9">📅 Rescheduled from '+a.rescheduledFrom+'</div>':''}</div>`}).join('');
+  if(past.length)h+=past.slice(0,10).map(a=>{const sc={Confirmed:'var(--green)',Requested:'var(--orange)',Scheduled:'var(--blue)',Declined:'var(--red)'}[a.status]||'var(--text-dim)';return `<div class="info-card iv-2a1f67ee"><div class="iv-13313b1a"><div class="iv-eed0f8fb">${a.date} — ${a.type||'Follow-up'}</div><span class="badge ${a.status==='Confirmed'?'iv-2bf6c064':a.status==='Requested'?'iv-7d7fbed8':a.status==='Scheduled'?'iv-6eb3890e':a.status==='Declined'?'iv-318f2a48':'iv-e6b993cf'}">${a.status}</span></div>${a.rescheduledFrom?'<div class="iv-f82b50c9">📅 Rescheduled from '+a.rescheduledFrom+'</div>':''}</div>`}).join('');
   else h+='<div class="empty-card">No past visits.</div>';
   h+='<button class="big-btn nav-btn-style iv-56f43562" data-action="openSheet:appt-sheet">+ Request New Appointment</button>';
   document.getElementById('visits-content').innerHTML=h;
@@ -1341,7 +1341,7 @@ function refreshLabTasks(){
   h+='<div class="sec-head">📋 Assigned Test Requests</div>';
   pending.sort((a,b)=>new Date(a.dueDate)-new Date(b.dueDate));
   if(!pending.length)h+='<div class="empty-card">No pending tasks.</div>';
-  else{pending.forEach(t=>{const diff=Math.ceil((new Date(t.dueDate)-new Date())/(1000*60*60*24));let urg='',bc='';if(diff<0){urg='🔴 Overdue!';bc='var(--red)'}else if(diff===0){urg='🔴 Due today';bc='var(--red)'}else if(diff===1){urg='⚠ Due tomorrow';bc='var(--orange)'}else{urg='⚠ Due in '+diff+' days';bc='var(--orange)'}const pc={STAT:'var(--red)',Urgent:'var(--orange)',Routine:'var(--green)'}[t.priority]||'var(--text-dim)';h+=`<div class="info-card" style="border-top:3px solid ${pc}"><div class="iv-ed8112dc"><span style="color:${bc};font-weight:600">${urg}</span><span class="badge" style="background:${pc}22;color:${pc}">${t.priority}</span></div><div class="iv-0c95f407">${esc(t.desc)}</div><div class="iv-7491483f">Patient: ${esc(t.patName)} · Dr: ${esc(t.docName||'—')}</div></div>`})}
+  else{pending.forEach(t=>{const diff=Math.ceil((new Date(t.dueDate)-new Date())/(1000*60*60*24));let urg='',bc='';if(diff<0){urg='🔴 Overdue!';bc='var(--red)'}else if(diff===0){urg='🔴 Due today';bc='var(--red)'}else if(diff===1){urg='⚠ Due tomorrow';bc='var(--orange)'}else{urg='⚠ Due in '+diff+' days';bc='var(--orange)'}const pc={STAT:'var(--red)',Urgent:'var(--orange)',Routine:'var(--green)'}[t.priority]||'var(--text-dim)';h+=`<div class="info-card ${pc==='var(--red)'?'iv-1ee7d08e':pc==='var(--orange)'?'iv-519af8b1':pc==='var(--green)'?'iv-4474ef9f':'iv-3c24f51a'}"><div class="iv-ed8112dc"><span class="${bc==='var(--red)'?'iv-2cf51c55':'iv-5cfeb328'}">${urg}</span><span class="badge ${pc==='var(--red)'?'iv-547f66e5':pc==='var(--orange)'?'iv-0506a774':pc==='var(--green)'?'iv-334d79a8':'iv-020330ce'}">${t.priority}</span></div><div class="iv-0c95f407">${esc(t.desc)}</div><div class="iv-7491483f">Patient: ${esc(t.patName)} · Dr: ${esc(t.docName||'—')}</div></div>`})}
   // Submitted reports
   const subs=(LS.get('lab_subs_'+_docId)||[]).filter(s=>s.labId===currentLab.labId).sort((a,b)=>b.submittedAt-a.submittedAt);
   h+='<div class="sec-head iv-1b0f4999">📤 Submitted Reports</div>';
