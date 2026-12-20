@@ -948,7 +948,7 @@ function renderAdherenceCard(mrn){
   const col=a.adherencePct>=80?'var(--green)':a.adherencePct>=50?'var(--orange)':'var(--red)';
   return `<div class="info-card"><div class="info-card-title">📊 Adherence (30 days)</div>
     <div class="iv-b2eeea37">
-      <div style="font-size:28px;font-weight:800;color:${col};">${a.adherencePct}%</div>
+      <div class="${a.adherencePct>=80?'iv-1c45575c':a.adherencePct>=50?'iv-6b500e98':'iv-b77665d2'}">${a.adherencePct}%</div>
       <div class="iv-97445a8d"><div class="meter"><div class="meter-fill" style="width:${a.adherencePct}%;background:${col};"></div></div>
         <div class="iv-627512f7">${a.logsLogged}/30 days logged · ${a.meds} active meds</div></div>
     </div></div>`;
