@@ -971,7 +971,7 @@ function showCalLogDetail(day){
   const syms=[{l:'🧠 Cognitive',s:log.cognitive},{l:'⚡ Seizure',s:log.seizure},{l:'👁️ Vision',s:log.vision},{l:'🤕 Headache',s:log.headache},{l:'😴 Fatigue',s:log.fatigue},{l:'🤢 Nausea',s:log.nausea},{l:'🍽️ Appetite',s:log.appetite},{l:'🌙 Sleep',s:log.sleep},{l:'😊 Mood',s:log.mood}];
   let html=`<div class="iv-8096e1e0"><div class="iv-d0c76bfa">📋 Health Log — ${log.date}</div><div class="iv-7491483f">Day ${day}, ${monthNames[calMonth]} ${calYear}</div></div>`;
   html+=`<div class="iv-0dc80315">`;
-  syms.forEach(s=>{const v=s.s||0;const c=v<=3?'var(--green)':v<=6?'var(--orange)':'var(--red)';html+=`<div class="iv-0ff34075"><div class="iv-78d033dd">${s.l}</div><div style="font-size:16px;font-weight:700;color:${c};">${v}<span class="iv-683edd92">/10</span></div></div>`;});
+  syms.forEach(s=>{const v=s.s||0;const c=v<=3?'var(--green)':v<=6?'var(--orange)':'var(--red)';html+=`<div class="iv-0ff34075"><div class="iv-78d033dd">${s.l}</div><div class="${v<=3?'iv-8a351bb4':v<=6?'iv-df2bc080':'iv-802f51db'}">${v}<span class="iv-683edd92">/10</span></div></div>`;});
   html+=`</div>`;
   if(log.temp||log.bp||log.weight||log.meds)html+=`<div class="iv-7066ae48"><div class="iv-ea47f108">VITALS</div><div class="iv-3a74fb60">${log.temp?'🌡️ '+log.temp+'°C':''} ${log.bp?'💓 '+log.bp:''} ${log.weight?'⚖️ '+log.weight+'kg':''}</div>${log.meds?'<div class="iv-70179e30">💊 '+esc(log.meds)+'</div>':''}</div>`;
   if(log.notes)html+=`<div class="iv-7066ae48"><div class="iv-ea47f108">NOTES</div><div class="iv-6cb285c6">${esc(log.notes)}</div></div>`;
