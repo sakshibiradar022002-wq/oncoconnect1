@@ -102,7 +102,7 @@ app.use(helmet({
       // scripts, no inline event handlers. Both unsafe-inline vectors are gone.
       scriptSrc: ["'self'"],
       // Fonts are self-hosted under /fonts/ (no third-party CDN dependency).
-      styleSrc: ["'self'", "'unsafe-inline'"],
+      styleSrc: ["'self'"],
       fontSrc: ["'self'"],
       // All QR codes (2FA otpauth, download-page pairing) are rendered
       // LOCALLY via the vendored qrcode-generator lib (js/vendor/) — a

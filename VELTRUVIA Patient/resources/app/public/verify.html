@@ -68,9 +68,9 @@
           if (prev) { linkOk = (b.previousHash === prev.hash); if (linkOk) links++; else broken++; }
           else links++;
           const linkCell = b.type === 'genesis'
-            ? '<span style="color:var(--text-muted)">genesis</span>'
-            : (i === 0 ? '<span style="color:var(--text-muted)">truncated view</span>'
-                       : (linkOk ? '<span class="row-ok">✓ intact</span>' : '<span style="color:var(--red);font-weight:700">✗ BROKEN</span>'));
+            ? '<span class="iv-5872de20">genesis</span>'
+            : (i === 0 ? '<span class="iv-5872de20">truncated view</span>'
+                       : (linkOk ? '<span class="row-ok">✓ intact</span>' : '<span class="iv-0353c969">✗ BROKEN</span>'));
           rows += '<tr><td class="idx">' + b.index + '</td><td>' + (b.timestamp || '—') + '</td>'
             + '<td><span class="type ' + (b.type === 'genesis' ? 'genesis' : '') + '">' + b.type + (b.action ? ' · ' + b.action : '') + '</span></td>'
             + '<td class="prev" title="' + (b.previousHash || '') + '">' + shortHash(b.previousHash) + '</td>'

@@ -677,7 +677,7 @@ function renderPatList(){
     const dsColors={Active:'var(--blue)',Stable:'var(--cyan)',Remission:'var(--ok-text)',Progression:'var(--red)',Relapse:'var(--amber-text)',Deceased:'var(--text-dim)'};
     return `<div class="patient-row" data-action="openRecord:${escAttr(p.mrn)}">
       <div class="iv-97445a8d"><div class="pat-name">${esc(p.name)}</div><div class="pat-mrn">${p.mrn}</div><div class="pat-diag">${esc(p.diag||'—')}</div></div>
-      <span class="badge" style="background:${dsColors[ds]||'var(--text-dim)'}22;color:${dsColors[ds]||'var(--text-dim)'};">${ds}</span>
+      <span class="badge ${ds==='Active'?'iv-3812f375':ds==='Stable'?'iv-56d69893':ds==='Remission'?'iv-f40492da':ds==='Progression'?'iv-547f66e5':ds==='Relapse'?'iv-e741a1a8':'iv-020330ce'}">${ds}</span>
     </div>`;
   }).join('');
 }

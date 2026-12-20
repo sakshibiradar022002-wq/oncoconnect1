@@ -917,8 +917,8 @@ function renderRECTimeline(){
     const allPoints=[{date:p.dateDiag||'',label:'Diagnosed',color:'var(--text-dim)'}];
     entries.forEach(e=>{allPoints.push({date:e.date,label:e.type+(e.drug?' — '+e.drug:'')+(e.notes?' ('+e.notes+')':''),color:recistColors[p.recist]||'var(--text-dim)'});});
     allPoints.forEach((pt,i)=>{
-      html+=`<div style="position:relative;padding:8px 0 8px 16px;border-left:2px solid ${pt.color};margin-left:0;">
-        <div style="position:absolute;left:-5px;top:10px;width:8px;height:8px;border-radius:50%;background:${pt.color};"></div>
+      html+=`<div class="${pt.color==='var(--green)'?'iv-e48d3d84':pt.color==='var(--blue)'?'iv-54ec3a9e':pt.color==='var(--orange)'?'iv-9f4c4ff9':pt.color==='var(--red)'?'iv-ab5c9aac':'iv-e5495280'}">
+        <div class="${pt.color==='var(--green)'?'iv-411cc369':pt.color==='var(--blue)'?'iv-efc3979d':pt.color==='var(--orange)'?'iv-66094e44':pt.color==='var(--red)'?'iv-8febab94':'iv-8343b772'}"></div>
         <div class="iv-aad60bd8">${pt.date||'—'}</div>
         <div class="iv-eb5cb583">${pt.label}</div>
       </div>`;
@@ -942,16 +942,6 @@ function calcAdherence(mrn){
   }
   const adherencePct=Math.min(100,Math.round(logCount/30*100));
   return{meds:am.length,logsLogged:logCount,adherencePct};
-}
-function renderAdherenceCard(mrn){
-  const a=calcAdherence(mrn);if(!a)return '';
-  const col=a.adherencePct>=80?'var(--green)':a.adherencePct>=50?'var(--orange)':'var(--red)';
-  return `<div class="info-card"><div class="info-card-title">📊 Adherence (30 days)</div>
-    <div class="iv-b2eeea37">
-      <div class="${a.adherencePct>=80?'iv-1c45575c':a.adherencePct>=50?'iv-6b500e98':'iv-b77665d2'}">${a.adherencePct}%</div>
-      <div class="iv-97445a8d"><div class="meter"><div class="meter-fill" style="width:${a.adherencePct}%;background:${col};"></div></div>
-        <div class="iv-627512f7">${a.logsLogged}/30 days logged · ${a.meds} active meds</div></div>
-    </div></div>`;
 }
 
 // ── APPOINTMENT REMINDERS ──
@@ -1583,7 +1573,7 @@ function auditEntryHTML(e){
     <span class="iv-c1827f21">${icon}</span>
     <div class="iv-97445a8d">
       <div class="iv-13313b1a">
-        <span style="font-weight:600;color:${col};">${e.action}</span>
+        <span class="${e.category==='prescription'||e.category==='protocol'?'iv-4b1f4c2c':e.category==='allergy'?'iv-aa6303fc':e.category==='clinical_note'?'iv-e76ea490':e.category==='referral'?'iv-d6f4a0de':e.category==='imaging'?'iv-b30ffb2d':e.category==='lab'?'iv-886165b6':'iv-d4c50e12'}">${e.action}</span>
         <span class="iv-78d033dd">${ts}</span>
       </div>
       ${detail?`<div class="iv-cdf4b444">${esc(detail)}</div>`:''}
@@ -1686,7 +1676,7 @@ async function rChemoLoad(){
         <div><div class="iv-4aaa2433">${c.protocol_name}</div><div class="iv-865c33f0">Started: ${c.start_date}</div></div>
         <span class="badge ${c.status==='active'?'iv-334d79a8':c.status==='completed'?'iv-1e134ec6':c.status==='paused'?'iv-0506a774':c.status==='discontinued'?'iv-547f66e5':'iv-020330ce'}">${c.status}</span>
       </div>
-      <div class="iv-f4e719ae"><div class="iv-ed8112dc"><span>Cycle ${c.current_cycle} of ${c.total_cycles}</span><span>${pct}%</span></div><div class="iv-cf408ad9"><div style="height:100%;background:linear-gradient(90deg,var(--blue),var(--green));border-radius:4px;width:${pct}%;transition:width .5s;"></div></div></div>
+      <div class="iv-f4e719ae"><div class="iv-ed8112dc"><span>Cycle ${c.current_cycle} of ${c.total_cycles}</span><span>${pct}%</span></div><div class="iv-cf408ad9"><div class="iv-chemo-fill" data-w="${pct}"></div></div></div>
       <div class="iv-ecc5a632">
         <div>Next cycle: <strong>${c.next_cycle_date||'—'}</strong></div>
         <div>Cycle length: <strong>${c.cycle_length_days} days</strong></div>
@@ -1699,6 +1689,7 @@ async function rChemoLoad(){
       </div>
     </div>`;}).join('');
     r.cycles.forEach(c=>rCosignBadgeLoad(c.id));
+    document.querySelectorAll('#r-chemo-list .iv-chemo-fill').forEach(el=>{el.style.width=(el.dataset.w||0)+'%';el.style.height='100%';el.style.background='linear-gradient(90deg,var(--blue),var(--green))';el.style.borderRadius='4px';el.style.transition='width .5s';});
     rCosignPendingLoad();
   }catch(e){el.innerHTML='<div class="empty-card">Error loading chemo cycles</div>'}
 }
@@ -1943,13 +1934,14 @@ async function renderReportsPanel(){
       html+=d.byPhase.map(x=>`<div class="iv-6ccf1365">
         <div class="iv-593a6006">${esc(x.phase)}</div>
         <div class="iv-e010faf8">
-          <div style="height:100%;width:${(x.count/max*100)}%;background:linear-gradient(90deg,var(--blue),var(--blue2));border-radius:4px;"></div>
+          <div class="iv-report-fill" data-w="${Math.round(x.count/max*100)}" data-c="linear-gradient(90deg,var(--blue),var(--blue2))"></div>
         </div>
         <div class="iv-9bd16141">${x.count}</div>
       </div>`).join('');
       html+=`</div>`;
     }
     document.getElementById('report-panel-health').innerHTML=html;
+    document.querySelectorAll('#report-panel-health .iv-report-fill').forEach(el=>{el.style.width=(el.dataset.w||0)+'%';el.style.height='100%';el.style.background=el.dataset.c;el.style.borderRadius='4px';});
   }catch(e){console.error(e);}
 }
 async function renderFinancialReport(){
@@ -1997,6 +1989,7 @@ async function renderQualityReport(){
       </div>`).join('');
     }
     document.getElementById('report-quality').innerHTML=html;
+    document.querySelectorAll('#report-quality .iv-report-fill').forEach(el=>{el.style.width=(el.dataset.w||0)+'%';el.style.height='100%';el.style.background=el.dataset.c;el.style.borderRadius='4px';});
   }catch(e){}
 }
 async function renderCancerRegistryReport(){
@@ -2013,7 +2006,7 @@ async function renderCancerRegistryReport(){
       html+=d.byHistology.map(x=>`<div class="iv-6ccf1365">
         <div class="iv-2fe7dca1">${esc(x.diagnosis||'Unknown')}</div>
         <div class="iv-e010faf8">
-          <div style="height:100%;width:${(x.count/max*100)}%;background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:4px;"></div>
+          <div class="iv-report-fill" data-w="${Math.round(x.count/max*100)}" data-c="linear-gradient(90deg,var(--blue),var(--cyan))"></div>
         </div>
         <div class="iv-9bd16141">${x.count}</div>
       </div>`).join('');
@@ -2482,7 +2475,7 @@ function renderAvailRows(){
   el.innerHTML=_availRows.map((r,i)=>{
     const isDate=!!r.date;
     return `
-    <div style="display:grid;grid-template-columns:110px 110px 1fr 1fr 70px 1fr;gap:6px;align-items:center;margin-bottom:6px">
+    <div class="iv-d50c6c80">
       ${isDate
         ?`<input type="date" value="${r.date}" data-action-change="availRow:${i}:date:@value" title="One-off date" aria-label="One-off date, block ${i+1}" class="iv-f53bea8c">
           <span class="iv-48411d80">One-off</span>`

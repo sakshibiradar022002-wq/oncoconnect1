@@ -201,7 +201,7 @@ function buildRecordTabs(p){
     <div class="iv-72118ffd">
       ${[['Active','#1a56db'],['Stable','#0891b2'],['Remission','#059669'],['Progression','#dc2626'],['Relapse','#d97706'],['Deceased','#6e7681']].map(([s,col])=>{
         const active=(p.diseaseStatus||'Stable')===s;
-        return `<button data-action="setDS:@this,${s}" data-ds="${s}" class="ds-btn${active?' active':''}" style="${active?'background:'+col+';border-color:'+col+';':''}">${s}</button>`;
+        return `<button data-action="setDS:@this,${s}" data-ds="${s}" class="ds-btn${active?' active '+(col==='#1a56db'?'iv-2a0be3ca':col==='#0891b2'?'iv-70bab652':col==='#059669'?'iv-325981e9':col==='#dc2626'?'iv-7c5c9681':col==='#d97706'?'iv-65967b38':'iv-4f66340d'):''}">${s}</button>`;
       }).join('')}
     </div>
     <input type="hidden" id="r-ds" value="${p.diseaseStatus||'Stable'}">
@@ -544,7 +544,7 @@ function buildRecordTabs(p){
           <div class="fg"><label>Current Cycle</label><input id="r-tx-cycle-current" type="number" min="0" value="${p.txCycleCurrent||''}"></div>
           <div class="fg"><label>Total Cycles</label><input id="r-tx-cycle-total" type="number" min="0" value="${p.txCycleTotal||''}"></div>
         </div>
-        <div class="iv-15e90203"><div style="height:100%;background:linear-gradient(90deg,var(--blue),var(--green));border-radius:4px;width:${p.txCycleCurrent&&p.txCycleTotal?Math.round(p.txCycleCurrent/p.txCycleTotal*100):0}%;"></div></div>
+        <div class="iv-15e90203"><div class="iv-txcycle-fill" data-w="${p.txCycleCurrent&&p.txCycleTotal?Math.round(p.txCycleCurrent/p.txCycleTotal*100):0}"></div></div>
       </div>
       <div>
         <div class="rt-title">CTCAE Toxicity</div>
@@ -587,7 +587,7 @@ function buildRecordTabs(p){
     <div class="iv-73f30006">
       <div class="rt-title iv-6153157a">Appointments</div>
       <div class="iv-49cd0921">
-        <button class="btn btn-ghost btn-sm" data-summary-btn ${typeof psEnabled==='function'&&!psEnabled()?'style="display:none;"':''} data-action="showPatientSummary:@v:selectedMRN">🧠 Summary</button>
+        <button class="btn btn-ghost btn-sm" data-summary-btn ${typeof psEnabled==='function'&&!psEnabled()?'class="iv-6b99de8b"':''} data-action="showPatientSummary:@v:selectedMRN">🧠 Summary</button>
         <button class="btn btn-primary btn-sm" data-action="openAddApptForm">+ Schedule</button>
       </div>
     </div>
@@ -912,6 +912,7 @@ function buildRecordTabs(p){
     </div>
   </div>
   `;
+  document.querySelectorAll('#record-content .iv-txcycle-fill').forEach(el=>{el.style.width=(el.dataset.w||0)+'%';el.style.height='100%';el.style.background='linear-gradient(90deg,var(--blue),var(--green))';el.style.borderRadius='4px';});
 }
 
 // ── Calculations ──

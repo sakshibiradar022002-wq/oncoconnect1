@@ -1014,12 +1014,13 @@ function renderLogDetail(dateStr){
   if((log.cognitive||0)<4)html+='<div class="iv-1feb9162">⚠ Low cognition (<4)</div>';
   syms.forEach(s=>{
     const sc=s.score||0;const col=sc<=3?'var(--green)':sc<=6?'var(--orange)':'var(--red)';
-    html+=`<div class="iv-fdf33f23"><div class="iv-d660b044"><span>${s.label}</span><span class="${sc<=3?'iv-7f24e27d':sc<=6?'iv-1e2faccf':'iv-45e7ae4d'}">${sc}/10</span></div><div class="meter"><div class="meter-fill" style="width:${sc*10}%;background:${col}"></div></div></div>`;
+    html+=`<div class="iv-fdf33f23"><div class="iv-d660b044"><span>${s.label}</span><span class="${sc<=3?'iv-7f24e27d':sc<=6?'iv-1e2faccf':'iv-45e7ae4d'}">${sc}/10</span></div><div class="meter"><div class="meter-fill" data-w="${sc*10}" data-c="${col}"></div></div></div>`;
   });
   if(log.items&&log.items.length)html+=`<div class="iv-8a77e5a3"><div class="iv-ea47f108">CHECKED ITEMS</div><div class="iv-7343f609">${log.items.map(i=>`<span class="iv-ccd3609a">${esc(i)}</span>`).join('')}</div></div>`;
   if(log.temp||log.weight||log.bp)html+=`<div class="iv-d2c171b1"><div class="iv-ea47f108">VITALS</div>${log.temp?'<div class="iv-6cb285c6">🌡️ Temp: '+log.temp+'°C</div>':''}${log.bp?'<div class="iv-6cb285c6">💓 BP: '+log.bp+'</div>':''}${log.weight?'<div class="iv-6cb285c6">⚖️ Weight: '+log.weight+' kg</div>':''}</div>`;
   if(log.notes)html+=`<div class="iv-d2c171b1"><div class="iv-ea47f108">NOTES</div><div class="iv-37e316d1">${esc(log.notes)}</div></div>`;
   document.getElementById('log-detail-content').innerHTML=html;
+  document.querySelectorAll('#log-detail-content .meter-fill').forEach(el=>{el.style.width=el.dataset.w+'%';el.style.background=el.dataset.c;});
   openSheet('log-detail-sheet');
 }
 
@@ -1099,7 +1100,7 @@ function renderTreatmentPlan(){
   // Cycle progress
   if(p.txCycleCurrent&&p.txCycleTotal){
     const pct=Math.round(p.txCycleCurrent/p.txCycleTotal*100);
-    h+=`<div class="info-card"><div class="info-card-title">📊 Treatment Progress</div><div class="iv-a42d5f9e">Cycle ${p.txCycleCurrent} of ${p.txCycleTotal} (${pct}%)</div><div class="meter"><div class="meter-fill" style="width:${pct}%;background:linear-gradient(90deg,var(--green),var(--blue))"></div></div>`;
+    h+=`<div class="info-card"><div class="info-card-title">📊 Treatment Progress</div><div class="iv-a42d5f9e">Cycle ${p.txCycleCurrent} of ${p.txCycleTotal} (${pct}%)</div><div class="meter"><div class="meter-fill" data-w="${pct}" data-c="linear-gradient(90deg,var(--green),var(--blue))"></div></div>`;
     if(p.txCTCAE&&p.txCTCAE!=='Grade 0 – None')h+=`<div class="iv-f882458e">⚠ CTCAE: ${p.txCTCAE}${p.txToxicity?' — '+esc(p.txToxicity):''}</div>`;
     h+='</div>';
   }
@@ -1132,6 +1133,7 @@ function renderTreatmentPlan(){
   const appts=(LS.get('appts_'+p.mrn)||[]).filter(a=>new Date(a.date)>=new Date()&&a.status!=='Declined').sort((a,b)=>new Date(a.date)-new Date(b.date));
   if(appts.length){const n=appts[0];h+=`<div class="iv-ec52de76"><div class="iv-4cbd6407">Next Appointment</div><div class="iv-0c7a14e2">${new Date(n.date).toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}</div><div class="iv-401b273e">${n.time||''} · ${n.type||'Follow-up'}</div></div>`}
   document.getElementById('treatment-content').innerHTML=h;
+  document.querySelectorAll('#treatment-content .meter-fill').forEach(el=>{el.style.width=el.dataset.w+'%';el.style.background=el.dataset.c;});
 }
 
 // ═══ VISITS ═══
@@ -1254,8 +1256,9 @@ function renderProfile(){
   // Storage bar
   let total=0;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&(k.startsWith('ccenc_')||k.startsWith('cc_')))total+=(localStorage.getItem(k)||'').length}
   const pct=Math.min(100,Math.round(total/5242880*100));
-  h+=`<div class="info-card iv-56f43562"><div class="info-card-title">💾 Storage</div><div class="iv-7184124b"><span>${(total/1024).toFixed(1)} KB</span><span>${pct}%</span></div><div class="iv-1629f722"><div style="height:100%;width:${pct}%;background:${pct>80?'var(--orange)':'var(--green)'};border-radius:3px"></div></div></div>`;
+  h+=`<div class="info-card iv-56f43562"><div class="info-card-title">💾 Storage</div><div class="iv-7184124b"><span>${(total/1024).toFixed(1)} KB</span><span>${pct}%</span></div><div class="iv-1629f722"><div class="iv-1629f722-fill" data-w="${pct}" data-c="${pct>80?'var(--orange)':'var(--green)'}"></div></div></div>`;
   document.getElementById('profile-content').innerHTML=h;
+  document.querySelectorAll('#profile-content .iv-1629f722-fill').forEach(el=>{el.style.width=el.dataset.w+'%';el.style.height='100%';el.style.background=el.dataset.c;el.style.borderRadius='3px';});
 }
 async function exportMyData(){
   if(!currentPat)return;

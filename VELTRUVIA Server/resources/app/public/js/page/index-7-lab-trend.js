@@ -163,7 +163,7 @@ async function showLabTrend(mrn){
     ?shown.map(r=>`<div class="iv-f8b61977">
         <div class="iv-efb30804">
           <b>${esc(r.name)}</b>
-          <span style="color:${r.color};font-weight:700;flex:0 0 auto;">${esc((r.last.value===null||r.last.value===undefined?'':String(r.last.value))+(r.last.unit?' '+r.last.unit:''))}${r.status?' · '+esc(r.status):''}</span>
+          <span class="${r.color==='var(--red)'?'iv-f39e09e7':r.color==='var(--orange)'?'iv-2f251a47':r.color==='var(--blue)'?'iv-7fb81e09':r.color==='var(--green)'?'iv-6c698d9f':'iv-50b616b7'}">${esc((r.last.value===null||r.last.value===undefined?'':String(r.last.value))+(r.last.unit?' '+r.last.unit:''))}${r.status?' · '+esc(r.status):''}</span>
         </div>
         <div class="iv-ecb4c4ff">${esc(r.text)}</div>
         ${r.last.ref?`<div class="iv-fdce45de">Ref: ${esc(String(r.last.ref))}</div>`:''}

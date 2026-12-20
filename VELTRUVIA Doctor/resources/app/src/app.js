@@ -39,6 +39,7 @@ import { securityMiddleware, sqlInjectionGuard, pathTraversalGuard, methodGuard,
 import { authRouter } from './routes/auth.js';
 import { syncRouter, healLoginStoreFromKv } from './routes/sync.js';
 import { adminRouter } from './routes/admin.js';
+import { featureFlagsRouter } from './routes/feature-flags.js';
 import { adminDashboardRouter } from './routes/admin-dashboard.js';
 import { openapiRouter } from './routes/openapi.js';
 import { teamRouter } from './routes/team.js';
@@ -66,6 +67,7 @@ import { eprescribingRouter } from './routes/eprescribing.js';
 import { fhirRouter } from './routes/fhir.js';
 import { consentRouter } from './routes/hipaa-consent.js';
 import { breachRouter } from './routes/breach-notification.js';
+import { blockchainRouter } from './routes/blockchain.js';
 import { db } from './db/index.js';
 import { activeImpl } from './db/adapter.js';
 
@@ -100,7 +102,7 @@ app.use(helmet({
       // scripts, no inline event handlers. Both unsafe-inline vectors are gone.
       scriptSrc: ["'self'"],
       // Fonts are self-hosted under /fonts/ (no third-party CDN dependency).
-      styleSrc: ["'self'", "'unsafe-inline'"],
+      styleSrc: ["'self'"],
       fontSrc: ["'self'"],
       // All QR codes (2FA otpauth, download-page pairing) are rendered
       // LOCALLY via the vendored qrcode-generator lib (js/vendor/) — a
@@ -115,16 +117,21 @@ app.use(helmet({
       workerSrc: ["'self'"],
     },
   },
-  crossOriginEmbedderPolicy: false,
+  // v2.8: the last open ZAP finding — no Cross-Origin-Embedder-Policy on the
+  // HTML responses. require-corp is safe here because every asset is
+  // same-origin (self-hosted fonts, vendored scripts, local QR generator), and
+  // the two cross-origin calls the UI makes (api.github.com, api.emailjs.com)
+  // are CORS fetches, which COEP allows. Images come from 'self', data: and
+  // blob:. If a future screen needs a third-party embed, it must send
+  // Cross-Origin-Resource-Policy itself.
+  crossOriginEmbedderPolicy: { policy: 'require-corp' },
 }));
 
 app.use(observability); // correlation IDs + structured logs + flow metrics
 app.use('/api/x/attachments', express.raw({ limit: '10mb', type: () => true })); // v2.1: raw file bytes
-// v2.6.4: imaging uploads are raw image bytes; the share endpoint stays JSON.
-app.use('/api/images', express.raw({
-  limit: '10mb',
-  type: (req) => req.method === 'POST' && !/json/i.test(String(req.headers['content-type'] || '')),
-}));
+// Imaging uploads are streamed straight to disk by the route (POST /api/images/:mrn
+// and /library), so they must NOT pass through express.raw — that buffered the
+// whole body in memory. The JSON share endpoint still uses express.json below.
 // DICOMweb STOW-RS posts raw DICOM (or multipart/related) up to 50 MB.
 app.use('/api/interop/dicom', express.raw({
   limit: '50mb',
@@ -137,7 +144,7 @@ app.use(cookieParser());
 app.use(methodGuard);           // Reject non-standard HTTP methods
 app.use(sqlInjectionGuard);     // SQL injection pattern scanning
 app.use(pathTraversalGuard);    // Prevent directory traversal
-app.use(requestTimeout(30000)); // 30s request timeout
+app.use(requestTimeout(30000, (req) => req.method === 'POST' && req.path.startsWith('/api/images'))); // 30s timeout; image uploads stream to disk and can take longer
 
 // ── Native mobile app origins (Capacitor WebView) ────────────────
 // The Android/iOS APKs load their UI from the app bundle itself, so their
@@ -324,6 +331,7 @@ app.use('/api/sync', apiLimiter, syncRouter);
 const syncStoreLimiter = rateLimit({ windowMs: 60 * 1000, max: 60, standardHeaders: true, legacyHeaders: false, message: { error: 'Too many store requests' } });
 app.use('/api/team', apiLimiter, teamRouter);
 app.use('/api/admin', apiLimiter, adminRouter);
+app.use('/api/settings/features', apiLimiter, featureFlagsRouter);
 app.use('/api/admin', apiLimiter, adminDashboardRouter);
 app.use('/api/docs', openapiRouter);
 app.use('/api/push', apiLimiter, pushRouter);
@@ -344,6 +352,7 @@ app.use('/api/eprescribe', apiLimiter, eprescribingRouter);
 app.use('/api/fhir', apiLimiter, fhirRouter);
 app.use('/api/hipaa', apiLimiter, consentRouter);
 app.use('/api/breach', apiLimiter, breachRouter);
+app.use('/api/blockchain', blockchainRouter); // chain metadata + hashes only, own limiter
 app.use('/api/x', apiLimiter, enhanceRouter);
 app.use('/api/images', apiLimiter, imagesRouter);
 

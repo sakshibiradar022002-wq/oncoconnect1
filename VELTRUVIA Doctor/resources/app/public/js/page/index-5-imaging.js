@@ -285,7 +285,7 @@ function imgCard(g) {
       <div class="iv-82f929a3">
         ${isDicom ? `<button class="btn btn-primary btn-sm" data-action="imgOpenDicom:${id}">View${sliceCount > 1 ? ' series' : ''}</button>` : ''}
         <a class="btn btn-ghost btn-sm iv-80d654f9" href="${fileUrl}" target="_blank" rel="noopener">Open</a>
-        <button class="btn btn-ghost btn-sm" data-action="${sliceCount > 1 ? 'imgDeleteSeries' : 'imgDelete'}:${id}" style="color:var(--red);">Delete${sliceCount > 1 ? ' series' : ''}</button>
+        <button class="btn btn-ghost btn-sm" data-action="${sliceCount > 1 ? 'imgDeleteSeries' : 'imgDelete'}:${id}" class="iv-45e7ae4d">Delete${sliceCount > 1 ? ' series' : ''}</button>
       </div>
     </div>`;
 }
@@ -1242,7 +1242,7 @@ async function rImgLoadGallery() {
             + '<div class="iv-e239a1f1">'
             + (isDicom ? '<button class="btn btn-primary btn-sm" data-action="rImgOpenDicom:' + id + '">View' + (sliceCount > 1 ? ' series' : '') + '</button>' : '')
             + '<a class="btn btn-ghost btn-sm iv-80d654f9" href="' + fileUrl + '" target="_blank" rel="noopener">Open</a>'
-            + '<button class="btn btn-ghost btn-sm" data-action="' + (sliceCount > 1 ? 'imgDeleteSeries' : 'rImgDelete') + ':' + id + '" style="color:var(--red);">Delete' + (sliceCount > 1 ? ' series' : '') + '</button>'
+            + '<button class="btn btn-ghost btn-sm" data-action="' + (sliceCount > 1 ? 'imgDeleteSeries' : 'rImgDelete') + ':' + id + '" class="iv-45e7ae4d">Delete' + (sliceCount > 1 ? ' series' : '') + '</button>'
             + '</div></div>';
         }).join('') + '</div>';
   } catch (err) {

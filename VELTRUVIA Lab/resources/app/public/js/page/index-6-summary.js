@@ -56,7 +56,7 @@ function _psRow(label,val){
 function _psItems(title,items,emptyText){
   const body=items.length
     ?items.map(i=>`<div class="iv-b7332898">
-        <span>${esc(i.main)}</span><span style="color:${i.color||'var(--text-muted)'};font-weight:600;flex:0 0 auto;">${esc(i.meta||'')}</span>
+        <span>${esc(i.main)}</span><span class="${i.color==='var(--red)'?'iv-374e0b43':i.color==='var(--text-dim)'?'iv-eab966e3':i.color==='var(--blue)'?'iv-0b6c3bb0':i.color==='var(--orange)'?'iv-4bbd085e':i.color==='var(--green)'?'iv-be3141a6':'iv-03d783d0'}">${esc(i.meta||'')}</span>
       </div>`).join('')
     :`<div class="iv-e3241c32">${esc(emptyText)}</div>`;
   return `<div class="iv-d6f2af6e">

@@ -80,7 +80,7 @@ function renderSymptomTrends(){
     data.filter(d=>d[m.key]!==null).forEach((d,i)=>{const xi=PAD+(data.indexOf(d)/(data.length-1))*(W-2*PAD);const yi=H-PAD-(d[m.key]/10)*(H-2*PAD);svg+=`<circle cx="${xi}" cy="${yi}" r="2.5" fill="${m.color}"/>`;});
   });
   svg+='</svg>';
-  return `<div class="info-card"><div class="info-card-title">📈 Symptom Trends (30 days)</div>${svg}<div class="iv-b620af68">${metrics.map(m=>`<span style="color:${m.color};">${m.label}</span>`).join('')}</div></div>`;
+  return `<div class="info-card"><div class="info-card-title">📈 Symptom Trends (30 days)</div>${svg}<div class="iv-b620af68">${metrics.map(m=>`<span class="${m.color==='#3b82f6'?'iv-14a59c66':m.color==='#10b981'?'iv-acd97a46':m.color==='#ef4444'?'iv-b0eb59c1':'iv-6a6a237e'}">${m.label}</span>`).join('')}</div></div>`;
 }
 // Inject trends into symptom screen
 const _origCalNav=window.calNav;
@@ -177,7 +177,7 @@ function renderMedRefillTrack(){
     html+=`<div class="iv-e985d927">
       <div class="iv-97445a8d"><div class="iv-160b0675">${esc(m.name)}</div><div class="iv-7491483f">${esc(m.dose)} · ${m.freq||''}</div></div>
       <div class="iv-54c2afb7">
-        <div style="font-size:20px;font-weight:800;color:${refillBy};">${daysLeft}</div>
+        <div class="${daysLeft<=7?'iv-19d30fd7':daysLeft<=14?'iv-3541f54d':'iv-f99362e1'}">${daysLeft}</div>
         <div class="iv-d44e6a75">days left</div>
       </div>
       <button data-action="adjustSupply:${i},-1" class="iv-e34b743d">−</button>

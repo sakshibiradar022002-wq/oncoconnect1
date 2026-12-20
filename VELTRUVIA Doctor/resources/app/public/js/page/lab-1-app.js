@@ -544,10 +544,11 @@ function renderSettings(){
   // Storage
   let total=0;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&(k.startsWith('labenc_')||k.startsWith('lab_')))total+=(localStorage.getItem(k)||'').length}
   const pct=Math.min(100,Math.round(total/5242880*100));
-  h+=`<div class="info-card iv-56f43562"><div class="info-card-title">💾 Local Storage</div><div class="iv-7184124b"><span>${(total/1024).toFixed(1)} KB</span><span>${pct}%</span></div><div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${pct>80?'var(--orange)':'var(--purple)'}"></div></div></div>`;
+  h+=`<div class="info-card iv-56f43562"><div class="info-card-title">💾 Local Storage</div><div class="iv-7184124b"><span>${(total/1024).toFixed(1)} KB</span><span>${pct}%</span></div><div class="progress-bar"><div class="progress-fill" data-w="${pct}" data-c="${pct>80?'var(--orange)':'var(--purple)'}"></div></div></div>`;
   // Logout
   h+=`<button class="big-btn btn-danger iv-1b0f4999" data-action="doLogout">Sign Out</button>`;
   document.getElementById('settings-content').innerHTML=h;
+  document.querySelectorAll('#settings-content .progress-fill').forEach(el=>{el.style.width=el.dataset.w+'%';el.style.background=el.dataset.c;});
 }
 
 // ═══ THEME ═══

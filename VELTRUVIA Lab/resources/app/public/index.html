@@ -197,7 +197,7 @@
 
       <!-- CALENDAR -->
       <div class="panel" id="panel-calendars">
-        <div class="page-header"><div><div class="page-title">Health Calendar</div><div class="page-sub">Monitor daily symptom logs</div></div><button class="btn btn-ghost btn-sm" data-symptomalert-btn style="display:none;" data-action="showSymptomAlerts">🩺 Check symptom logs</button></div>
+        <div class="page-header"><div><div class="page-title">Health Calendar</div><div class="page-sub">Monitor daily symptom logs</div></div><button class="btn btn-ghost btn-sm" data-symptomalert-btn class="iv-6b99de8b" data-action="showSymptomAlerts">🩺 Check symptom logs</button></div>
         <div class="card"><div class="fg iv-534c85d8"><label for="cal-sel">Select Patient</label><select id="cal-sel" data-action-change="renderDocCal"><option value="">— Choose a patient —</option></select></div></div>
         <div id="cal-view"></div>
       </div>
@@ -862,17 +862,17 @@
     <strong id="img-dcm-title" class="iv-6750b234">DICOM</strong>
     <span id="img-dcm-status" class="iv-3d3d4767"></span>
     <span class="iv-85d2edc1">
-      <span id="img-dcm-slice-nav" style="display:none;align-items:center;gap:4px;">
+      <span id="img-dcm-slice-nav" class="iv-8a184a5f">
         <button class="btn btn-ghost btn-sm iv-f01ce661" data-action="imgDcmStep:-1" title="Previous slice">◀</button>
-        <span id="img-dcm-slice" style="font-size:11px;color:var(--text-muted);min-width:52px;text-align:center;">1 / 1</span>
+        <span id="img-dcm-slice" class="iv-15a3c454">1 / 1</span>
         <button class="btn btn-ghost btn-sm iv-f01ce661" data-action="imgDcmStep:1" title="Next slice">▶</button>
-        <input id="img-dcm-slider" type="range" min="0" max="0" step="1" value="0" data-action-input="imgDcmSlide:@num" aria-label="Slice position" style="width:110px;">
+        <input id="img-dcm-slider" type="range" min="0" max="0" step="1" value="0" data-action-input="imgDcmSlide:@num" aria-label="Slice position" class="iv-60746827">
       </span>
       <button class="btn btn-ghost btn-sm iv-f01ce661" data-action="imgDcmZoom:-1">−</button>
       <button class="btn btn-ghost btn-sm iv-f01ce661" data-action="imgDcmZoom:1">+</button>
       <button class="btn btn-ghost btn-sm iv-f01ce661" data-action="imgDcmReset">Reset</button>
-      <select id="img-dcm-compare-select" aria-label="Choose a series to compare" style="display:none;max-width:180px;padding:5px 8px;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:var(--text);font-family:inherit;font-size:12px;"></select>
-      <button id="img-dcm-compare-btn" class="btn btn-ghost btn-sm iv-f01ce661" data-action="imgDcmToggleCompare" style="display:none;" title="Show another scan beside this one">⇆ Compare</button>
+      <select id="img-dcm-compare-select" aria-label="Choose a series to compare" class="iv-104066c2"></select>
+      <button id="img-dcm-compare-btn" class="btn btn-ghost btn-sm iv-f01ce661" data-action="imgDcmToggleCompare" class="iv-6b99de8b" title="Show another scan beside this one">⇆ Compare</button>
       <button id="img-dcm-ruler-btn" class="btn btn-ghost btn-sm iv-f01ce661" data-action="imgDcmToggleRuler" title="Measure a distance on the image">📏 Ruler</button>
       <button class="btn btn-ghost btn-sm iv-f01ce661" data-action="imgDcmClearMeasurements" title="Delete saved ruler marks on this slice">Clear marks</button>
       <a id="img-dcm-download" class="btn btn-ghost btn-sm iv-c543d56e" href="#">Download</a>
