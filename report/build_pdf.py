@@ -40,8 +40,10 @@ def plain(text: str) -> str:
 
 
 class Doc(FPDF):
-    def __init__(self):
+    def __init__(self, page_offset=0, total_pages=None):
         super().__init__(orientation="P", unit="mm", format="A4")
+        self.page_offset = page_offset
+        self.total_pages = total_pages
         self.set_margins(MARGIN, TOP, MARGIN)
         self.set_auto_page_break(False)
         self.add_font("DejaVu", "", "report/fonts/DejaVuSans.ttf")
@@ -80,7 +82,8 @@ class Doc(FPDF):
         self.set_x(MARGIN)
         self.cell(CONTENT_W / 2, 4, "16 December 2026  ·  build report", align="L")
         self.set_x(MARGIN + CONTENT_W / 2)
-        self.cell(CONTENT_W / 2, 4, f"page {self.page_no()} of {{nb}}", align="R")
+        total = self.total_pages if self.total_pages else "{nb}"
+        self.cell(CONTENT_W / 2, 4, f"page {self.page_no() + self.page_offset} of {total}", align="R")
 
     def new_page(self):
         self.add_page()
@@ -515,7 +518,7 @@ def cover(pdf: Doc):
     pdf.set_text_color(168, 172, 205)
     pdf.set_font("DejaVu", "", 8.6)
     pdf.set_xy(MARGIN, 20)
-    pdf.cell(0, 5, "B U I L D   R E P O R T")
+    pdf.cell(0, 5, "PART 1 OF 3   ·   B U I L D   R E P O R T")
 
     pdf.set_text_color(255, 255, 255)
     pdf.set_font("DejaVu", "B", 38)
@@ -632,7 +635,7 @@ def toc_row(pdf, name, page, level):
     pdf.set_font("DejaVu", "B" if level == 0 else "", size)
     pdf.set_text_color(*(INK if level == 0 else MUTED))
     pdf.set_x(right - 12)
-    pdf.cell(12, height, str(page), align="R")
+    pdf.cell(12, height, str(page + pdf.page_offset), align="R")
     pdf.link(x, y, right - x, height, pdf.add_link(page=page))
     pdf.set_y(y + height)
 
@@ -657,8 +660,10 @@ def render_toc(pdf: Doc, outline):
     pdf.toc_page = False
 
 
-def main():
-    pdf = Doc()
+def build_report(page_offset=0, total_pages=None):
+    """Build the report into an FPDF object. Offsets make its TOC and footer
+    show page numbers of the combined PDF (see report/build_all_in_one.py)."""
+    pdf = Doc(page_offset=page_offset, total_pages=total_pages)
     pdf.set_title("VELTRUVIA — Build Report, HealthIO to v2.7.13")
     pdf.set_author("sakshibiradar022002-wq")
     pdf.set_subject("Full build history, systems inventory and open risks, v1.0.0 to v2.7.13")
@@ -669,6 +674,11 @@ def main():
     pdf.toc_page = False
     for path in sorted(glob.glob("report/[0-9]*.md")):
         render(pdf, path)
+    return pdf
+
+
+def main():
+    pdf = build_report()
     out = "VELTRUVIA-Build-Report-v2.7.7.pdf"
     pdf.output(out)
     print(out, os.path.getsize(out), "bytes", pdf.page_no(), "pages")

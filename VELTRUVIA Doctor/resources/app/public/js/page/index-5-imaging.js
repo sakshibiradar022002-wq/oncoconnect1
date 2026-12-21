@@ -259,7 +259,7 @@ function imgCard(g) {
   const isDicom = im.mimeType === 'application/dicom';
   const sliceCount = items.length;
   const thumb = isDicom
-    ? `<div data-action="imgOpenDicom:${id}" title="${sliceCount class="iv-6c04ea40"> 1 ? 'Open this series in the DICOM viewer' : 'Open in the DICOM viewer'}">易<span class="iv-78d033dd">${sliceCount > 1 ? `DICOM · ${sliceCount} slices` : 'DICOM · view'}</span></div>`
+    ? `<div data-action="imgOpenDicom:${id}" title="${sliceCount > 1 ? 'Open this series in the DICOM viewer' : 'Open in the DICOM viewer'}">易<span class="iv-78d033dd">${sliceCount > 1 ? `DICOM · ${sliceCount} slices` : 'DICOM · view'}</span></div>`
     : `<img src="${fileUrl}" alt="${escAttr(im.originalName || 'Imaging study')}" loading="lazy"
         
          data-action="imgView:${id}" class="iv-6af605e4">`;
