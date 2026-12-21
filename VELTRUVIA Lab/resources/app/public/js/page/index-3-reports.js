@@ -2362,6 +2362,8 @@ async function startTelehealth(){
 }
 
 async function joinDoctorVideo(roomCode){
+  // Bring the patient in automatically when the doctor joins the call.
+  try{await api('/sync/th/queue/admit',{method:'POST',body:JSON.stringify({roomCode})})}catch(e){}
   try{
     _docLocalStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});
   }catch(e){AppDialog.alert('Camera/microphone access needed.');return}
