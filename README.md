@@ -120,6 +120,6 @@ itself.
 
 - Exes are not code-signed; Windows SmartScreen will warn on first launch
   (expiry/rotation of the signing material: `KEYSTORE.md`)
-- The Dockerfile/compose file serve the Server bundle only; the Electron apps are not containerised
+- The Dockerfile/compose file are **development-only** (Server bundle only; Electron apps are not containerised). Production runs systemd + git checkout on Lightsail — see `DEPLOY-AWS.md`.
 - Uploaded imaging studies live in `data/images`, outside the DB snapshot — pass `--images <dir>` to `scripts/offsite-backup.mjs` so they get an off-box copy
 - HL7 MLLP TCP listener binds broadly when enabled — restrict with a firewall in production

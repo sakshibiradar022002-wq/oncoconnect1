@@ -193,9 +193,11 @@ security officer signs. A pentest is a person trying to break in and writing dow
 what worked.
 
 **Do this.**
-1. For the analysis: take `RISK-REGISTER.md` and `HIPAA-CONTROLS.md`, fill in the
-   clinic's own details, and have the named security officer sign and date it.
-   Review it once a year and after any incident.
+1. For the analysis: use the signature page `reports/RISK-ANALYSIS-SIGN-OFF.md`
+   with `RISK-REGISTER.md` and `HIPAA-CONTROLS.md` attached. Fill the clinic's
+   details and have the named security officer sign and date it. Keep the signed
+   copy in clinic records, not in the repo. Review it once a year and after any
+   incident.
 2. For the pentest: send `reports/drafts/pentest-rfq-email.md` to two or three
    firms. Scope is in `PENTEST-SCOPE.md`. Ask for a fixed price, a date, and a
    retest of fixed findings.
@@ -213,6 +215,9 @@ ask three firms. Lead time 4–8 weeks.
 clean or explained retest.
 
 ### B4. EU/GDPR is out of scope
+
+**Status 2026-12-21: decided — out of scope for now** (`docs/SCOPE-DECISIONS.md` D4).
+Reopen only if the business chooses to serve EU clinics.
 
 **What it is.** There is no DPIA (data protection impact assessment) and no EU
 subprocessor review, so no EU clinic can be served lawfully yet.
@@ -242,12 +247,13 @@ transfer basis.
 silent. Silence looks like safety. It is not.
 
 **Do this.**
-1. Give the pharmacy the list of drugs the clinic actually uses, with the
-   current `drugs.json` range table as the format.
-2. Ask for a signed table: drug, route, indication, dose per m² or fixed dose,
-   max per dose, max per cycle, renal adjustment.
-3. Enter it, with the source cited per row (guideline name, version, date).
-4. Have the pharmacist spot-check ten entries in the running app, and sign.
+1. Run `npm run clinical:export`. It writes `contracts/dose-ranges-pharmacist.csv`
+   (201 drugs, 29 already checked, 175 not checked). Send it to the pharmacist.
+2. Ask the pharmacist to fill the `FILL_*` columns. Source is required per row.
+3. Put the filled CSV back in `contracts/`, then run `npm run clinical:import-dose`.
+   Bad rows stop the import; nothing is written.
+4. Restart the server. Each imported drug answers with a checked range.
+   Have the pharmacist spot-check ten entries in the running app, and sign.
 
 **Who.** A hospital or oncology pharmacist. Not engineering.
 
@@ -262,10 +268,12 @@ and a pharmacist's signature.
 suite refuses to drop below 80%. The 31 are visible gaps, not hidden ones.
 
 **Do this.**
-1. Export the 31 entries from the app's supportive-care table.
-2. A clinician writes two or three sentences each: what to watch, when to call,
-   when to stop.
-3. Enter them, mark each with author and date.
+1. Run `npm run clinical:export`. It writes `contracts/supportive-care-blank.csv`
+   (the 31 entries with blank columns). Send it to the clinician.
+2. The clinician fills `monitoring_TEXT_TO_FILL`, `contraindications_TEXT_TO_FILL`,
+   `author`, `date_YYYY-MM-DD` and `source_guideline_and_date`.
+3. Enter the text in `VELTRUVIA Server/resources/app/src/db/drug-database.js`
+   as `monitoring: [...]` and `contraindications: [...]` on each drug.
 4. Raise the test floor from 80% to 100% in the same change.
 
 **Who.** An oncology clinician.
@@ -295,6 +303,9 @@ pharmacist's hand calculation.
 
 **What it is.** The software says "advisory", but nothing stops a clinic from
 treating it as the final word.
+
+**Draft ready:** `reports/CDS-USE-POLICY.md` — a one-page policy for the clinic
+medical director to sign.
 
 **Do this.**
 1. Write a one-page use policy: the CDS is a check, not a prescription; a
@@ -330,6 +341,12 @@ watched. The code is reviewed, not proven.
 **Who.** You, with a Windows PC and an Android tablet.
 
 **Cost and time.** About $150 for a used tablet if none is at hand. Half a day.
+
+**Visual checks.** For a repeatable check instead of only your eyes:
+`npm i -D @playwright/test` then `npx playwright install chromium`. Start the
+demo server, then run `BASE_URL=http://127.0.0.1:3000 npm run test:visual`.
+The first run needs `-- --update-snapshots`; review the images it records in
+`e2e/visual.spec.mjs-snapshots/` before you accept them as the baseline.
 
 **Closed when.** A dated record exists for install, update and alarm on real
 hardware, including anything that failed.
@@ -395,15 +412,22 @@ green with a date.
 
 ### E2. Production runs systemd, not the container in the repo
 
+**Status 2026-12-21: closed — Option A taken** (`docs/SCOPE-DECISIONS.md` D2).
+Production is systemd + git checkout on Lightsail. `Dockerfile` and
+`docker-compose.yml` are now labelled development-only in `README.md`,
+`DEPLOY.md` and in the files themselves.
+
 **What it is.** The repo ships a Dockerfile and compose file that production does
 not use. Two stories, one of them unverified.
 
 **Do this.** Choose one, then make it true:
 - **Option A, keep systemd:** delete the container files, or label them
   "development only" in `README.md` and `DEPLOY.md`. An hour.
-- **Option B, use the container:** build the image, run it on a scratch port,
-  run the smoke test against it, then switch production to the image and keep
-  the systemd unit as a fallback for one week. One to two days.
+- **Option B, use the container:** on a host with Docker, run
+  `bash scripts/verify-docker.sh --build --run`. It checks the compose file,
+  builds the image, starts it on port 3999 and probes `/health`. Then run the
+  smoke test against it and switch production to the image (keep the systemd
+  unit as a fallback for one week). One to two days.
 
 **Who.** You.
 
@@ -515,6 +539,9 @@ copied, and a drift gate fails the build when a copy differs.
 
 ### F3. The four desktop apps are not containerised
 
+**Status 2026-12-21: decided — not needed** (`docs/SCOPE-DECISIONS.md` D6).
+Electron apps stay as installers.
+
 **What it is.** Only the server has a container file. The Electron apps ship as
 installers. This matters only if you want to run the clients centrally.
 
@@ -527,6 +554,11 @@ a browser-based equivalent is usually the cheaper answer.
 with a dated test.
 
 ### F4. Five features exist only as API endpoints
+
+**Status 2026-12-21: decisions taken** (`docs/SCOPE-DECISIONS.md` D3).
+Breach register, HIPAA admin and the 837P export have screens. DICOM STOW and
+the FHIR allergy import stay API-only and are labelled so in `public/docs.html`.
+The text below remains the general how-to.
 
 **What it is.** The breach register, HIPAA role and retention admin, DICOM STOW,
 837P export and the FHIR allergy write work when called, but have no screen.

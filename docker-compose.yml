@@ -1,5 +1,8 @@
 # VELTRUVIA Server — single-service compose file.
 #
+# DEVELOPMENT ONLY — NOT A PRODUCTION PATH. Production runs systemd +
+# git checkout on Lightsail (DEPLOY-AWS.md); see docs/SCOPE-DECISIONS.md D2.
+#
 #   cp "VELTRUVIA Server/resources/app/.env.example" .env   # then fill it in
 #   mkdir -p data && docker compose up -d --build
 #

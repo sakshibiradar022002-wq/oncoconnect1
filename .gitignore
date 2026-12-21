@@ -170,3 +170,4 @@ __pycache__/
 
 # Local working copy for AI development (not part of the main repo)
 veltruvia ai/
+lab-validation-tmp/

@@ -1,5 +1,9 @@
 # VELTRUVIA Server — container image for the API/static server only.
 #
+# DEVELOPMENT ONLY — NOT A PRODUCTION PATH.
+# Production runs systemd + git checkout on Lightsail (DEPLOY-AWS.md); see
+# docs/SCOPE-DECISIONS.md D2 and scripts/verify-docker.sh.
+#
 # The four desktop apps are Electron executables and are not built here.
 # Runtime state (database, images, backups, .env) is mounted, never baked in.
 #

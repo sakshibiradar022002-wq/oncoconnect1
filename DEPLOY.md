@@ -1,7 +1,9 @@
 # Deploying the VELTRUVIA Server to the cloud
 
-> ⚠️ **SUPERSEDED (2026-09-27):** production now runs on AWS Lightsail Mumbai.
-> See **DEPLOY-AWS.md** — this document is kept for reference only.
+> ⚠️ **SUPERSEDED (2026-09-27) and DEVELOPMENT-ONLY (2026-12-21):** production runs
+> on AWS Lightsail Mumbai with systemd + git checkout — see **DEPLOY-AWS.md**.
+> The Docker steps below are a development reference only, not a production path.
+> They were never verified on a Docker host; `scripts/verify-docker.sh` is the check.
 
 Phones (Patient + Lab APKs) and the Doctor desktop app all talk to **one
 always-on server**. This guide puts that server on a cloud VM with HTTPS.
