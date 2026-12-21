@@ -226,6 +226,14 @@ function createWindow() {
     }
   );
 
+  // Allow camera and microphone access for telehealth video calls and QR scanning.
+  mainWindow.webContents.session.setPermissionRequestHandler((webContents, permission, callback) => {
+    callback(permission === 'media');
+  });
+  mainWindow.webContents.session.setPermissionCheckHandler((webContents, permission) => {
+    return permission === 'media';
+  });
+
   // Load HTML via HTTP server so fetch('/api/...') routes correctly
   // Step 3 (Phase 1): thin shell — load UI directly from central Server when available.
   if (centralServerUrl) {

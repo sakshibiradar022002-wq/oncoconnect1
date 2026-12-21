@@ -244,6 +244,14 @@ function createWindow() {
     return { action: 'deny' };
   });
 
+  // Allow camera and microphone access for telehealth video calls.
+  mainWindow.webContents.session.setPermissionRequestHandler((webContents, permission, callback) => {
+    callback(permission === 'media');
+  });
+  mainWindow.webContents.session.setPermissionCheckHandler((webContents, permission) => {
+    return permission === 'media';
+  });
+
   mainWindow.on('closed', () => { mainWindow = null; });
 
   // Native menu with portal shortcuts

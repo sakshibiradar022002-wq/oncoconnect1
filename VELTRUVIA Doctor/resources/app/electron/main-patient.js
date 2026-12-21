@@ -222,6 +222,14 @@ function createWindow() {
   );
 
   // Load HTML via HTTP server so fetch('/api/...') routes correctly
+  // Allow camera and microphone access for telehealth video calls.
+  mainWindow.webContents.session.setPermissionRequestHandler((webContents, permission, callback) => {
+    callback(permission === 'media');
+  });
+  mainWindow.webContents.session.setPermissionCheckHandler((webContents, permission) => {
+    return permission === 'media';
+  });
+
   // Step 3 (Phase 1): thin shell — load UI directly from central Server when available.
   if (centralServerUrl) {
     mainWindow.loadURL(centralServerUrl + '/patient.html');
