@@ -134,6 +134,23 @@ if (existsSync(manifestFile)) {
     writeFileSync(manifestFile, manifest);
     console.log('   ✅ CAMERA permission added to AndroidManifest (QR pairing)');
   }
+  // Telehealth video calls need microphone access (WebRTC getUserMedia).
+  if (!manifest.includes('android.permission.RECORD_AUDIO')) {
+    manifest = readFileSync(manifestFile, 'utf8');
+    manifest = manifest.replace(
+      '<uses-permission android:name="android.permission.INTERNET"',
+      '<uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.INTERNET"');
+    writeFileSync(manifestFile, manifest);
+    console.log('   ✅ RECORD_AUDIO permission added to AndroidManifest (telehealth)');
+  }
+  if (!manifest.includes('android.permission.MODIFY_AUDIO_SETTINGS')) {
+    manifest = readFileSync(manifestFile, 'utf8');
+    manifest = manifest.replace(
+      '<uses-permission android:name="android.permission.INTERNET"',
+      '<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.INTERNET"');
+    writeFileSync(manifestFile, manifest);
+    console.log('   ✅ MODIFY_AUDIO_SETTINGS permission added to AndroidManifest (telehealth)');
+  }
   // Medicine/appointment reminders are OS-level local notifications — the
   // plugin manifest carries POST_NOTIFICATIONS, but declare it in the app too
   // so a stale generated project can't silently drop reminders (Android 13+).
