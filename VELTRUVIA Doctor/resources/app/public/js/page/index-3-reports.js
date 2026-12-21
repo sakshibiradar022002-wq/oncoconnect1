@@ -2366,7 +2366,8 @@ async function joinDoctorVideo(roomCode){
   try{await api('/sync/th/queue/admit',{method:'POST',body:JSON.stringify({roomCode})})}catch(e){}
   try{
     _docLocalStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});
-  }catch(e){AppDialog.alert('Camera/microphone access needed.');return}
+  }catch(e){console.error('getUserMedia failed:',e);AppDialog.alert('Camera/microphone access needed.\n'+(e&&e.message?e.message:''));return}
+  try {
   const overlay=document.createElement('div');
   overlay.id='doc-video-overlay';
   overlay.style.cssText='position:fixed;inset:0;background:#000;z-index:9999;display:flex;flex-direction:column';
@@ -2404,6 +2405,7 @@ async function joinDoctorVideo(roomCode){
       if(m.type==='candidate'&&m.sender==='patient'&&m.data)await _docPc.addIceCandidate(new RTCIceCandidate(m.data));
     }}
     }catch(e){}},2000);
+  } catch(e){ console.error('joinDoctorVideo failed:',e); AppDialog.alert('Video call failed to start.\n'+(e&&e.message?e.message:'')); }
 }
 
 function docToggleMute(){const t=_docLocalStream?.getAudioTracks()[0];if(t){t.enabled=!t.enabled;document.getElementById('doc-btn-mute').textContent=t.enabled?'🎤':'🔇'}}

@@ -938,9 +938,10 @@ async function checkForVideoRooms(){
 async function joinVideoCall(roomCode){
   try{
     _localStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});
-  }catch(e){AppDialog.alert('Camera/microphone access needed for video calls.');return}
+  }catch(e){console.error('getUserMedia failed:',e);AppDialog.alert('Camera/microphone access needed for video calls.\n'+(e&&e.message?e.message:''));return}
   // Join room
-  try{await api('/sync/th/join-room',{method:'POST',body:JSON.stringify({roomCode})})}catch(e){}
+  try{await api('/sync/th/join-room',{method:'POST',body:JSON.stringify({roomCode})})}catch(e){console.warn('join-room failed:',e&&e.message)}
+  try {
   // Create video overlay
   const overlay=document.createElement('div');
   overlay.id='video-overlay';
@@ -978,6 +979,7 @@ async function joinVideoCall(roomCode){
       if(m.type==='candidate'&&m.sender==='doctor'&&m.data)await _pc.addIceCandidate(new RTCIceCandidate(m.data));
     }}
     }catch(e){}},2000);
+  } catch(e){ console.error('joinVideoCall failed:', e); AppDialog.alert('Video call failed to start.\n'+(e&&e.message?e.message:'')); }
 }
 
 function toggleMute(){const t=_localStream?.getAudioTracks()[0];if(t){t.enabled=!t.enabled;document.getElementById('btn-mute').textContent=t.enabled?'🎤':'🔇'}}
