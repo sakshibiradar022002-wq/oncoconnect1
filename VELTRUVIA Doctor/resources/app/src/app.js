@@ -185,7 +185,7 @@ app.use((req, res, next) => {
   // Control referrer information leakage
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   // Feature policy - disable unnecessary browser features
-  res.setHeader('Permissions-Policy', 'camera=(self), microphone=(), geolocation=(), payment=()');
+  res.setHeader('Permissions-Policy', 'camera=(self), microphone=(self), geolocation=(), payment=()');
   // HSTS with includeSubDomains and preload (for production)
   if (config.isProd) {
     res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');

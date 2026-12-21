@@ -495,11 +495,10 @@ async function renderPatientAppointments(){
   }
   _slotDateIdx=0;_selectedSlot=null;
   renderSlotDate();
-  // Check for video rooms
-  try{
-    const vr=await api('/sync/th/my-rooms/'+(_docId||'unknown')+'/'+currentPat.mrn);
-    document.getElementById('video-call-btn-container').style.display=(vr.ok&&vr.rooms&&vr.rooms.length>0)?'block':'none';
-  }catch(e){}
+  // Keep the Join Video Call button visible. The patient can always type the
+  // room code from the doctor, even when no room is listed for this account.
+  const vcBtn=document.getElementById('video-call-btn-container');
+  if(vcBtn)vcBtn.style.display='block';
 }
 
 function slotNav(dir){_slotDateIdx+=dir;if(_slotDateIdx<0)_slotDateIdx=0;_selectedSlot=null;renderSlotDate()}
@@ -936,50 +935,80 @@ async function checkForVideoRooms(){
 }
 
 async function joinVideoCall(roomCode){
-  try{
-    _localStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});
-  }catch(e){console.error('getUserMedia failed:',e);AppDialog.alert('Camera/microphone access needed for video calls.\n'+(e&&e.message?e.message:''));return}
-  // Join room
-  try{await api('/sync/th/join-room',{method:'POST',body:JSON.stringify({roomCode})})}catch(e){console.warn('join-room failed:',e&&e.message)}
+  // Step 1 — ask the browser for camera + microphone.
+  let gUmError=null;
+  try{ _localStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true}); }
+  catch(e){ gUmError=e; console.error('joinVideoCall getUserMedia failed:', e); }
+
+  // Step 2 — tell the server the patient is in the room. Non-fatal: the
+  // call can still start if the room is already active on the server side.
+  let joinError=null;
+  try{ await api('/sync/th/join-room',{method:'POST',body:JSON.stringify({roomCode})}); }
+  catch(e){ joinError=e; console.warn('joinVideoCall join-room failed:', e && e.message); }
+
+  // Step 3 — build the in-call overlay.
+  let overlayBuildError=null;
   try {
-  // Create video overlay
-  const overlay=document.createElement('div');
-  overlay.id='video-overlay';
-  overlay.style.cssText='position:fixed;inset:0;background:#000;z-index:9999;display:flex;flex-direction:column';
-  overlay.innerHTML=`
-    <div id="remote-video-wrap" class="iv-c6881897">
-      <video id="remote-video" autoplay playsinline class="iv-618aa598"></video>
-      <div class="iv-8eb530d3">📹 Video Call</div>
-    </div>
-    <div class="iv-d71df982">
-      <video id="local-video" autoplay playsinline muted class="iv-438929fe"></div>
-    </div>
-    <div class="iv-cb45a164">
-      <button data-action="toggleMute" id="btn-mute" class="iv-014b16f9">🎤</button>
-      <button data-action="toggleVideoOff" id="btn-video" class="iv-014b16f9">📹</button>
-      <button data-action="endVideoCall:${roomCode}" class="iv-0074b9ae">📞</button>
-    </div>
-  `;
-  document.body.appendChild(overlay);
-  document.getElementById('local-video').srcObject=_localStream;
-  // Simple WebRTC signaling via polling
-  _pc=new RTCPeerConnection(window.VELTRUVIA_RTC ? window.VELTRUVIA_RTC.rtcConfiguration() : {iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
-  _localStream.getTracks().forEach(t=>_pc.addTrack(t,_localStream));
-  _pc.onicecandidate=e=>{if(e.candidate)api('/sync/th/signal',{method:'POST',body:JSON.stringify({roomCode,type:'candidate',data:e.candidate,sender:'patient'})})};
-  _pc.ontrack=e=>{document.getElementById('remote-video').srcObject=e.streams[0]};
-  const offer=await _pc.createOffer();
-  await _pc.setLocalDescription(offer);
-  await api('/sync/th/signal',{method:'POST',body:JSON.stringify({roomCode,type:'offer',data:offer,sender:'patient'})});
-  // Poll for signaling messages (start at 0 so no ICE candidates are missed)
-  let lastTs=0;
-  _signalInterval=setInterval(async()=>{
-    try{const r=await fetch('/api/sync/th/signal/'+roomCode+'?since='+lastTs,{credentials:'include'});const d=await r.json();
-    if(d.messages){for(const m of d.messages){lastTs=Math.max(lastTs,m.timestamp);
-      if(m.type==='answer'&&m.sender==='doctor')await _pc.setRemoteDescription(new RTCSessionDescription(m.data));
-      if(m.type==='candidate'&&m.sender==='doctor'&&m.data)await _pc.addIceCandidate(new RTCIceCandidate(m.data));
-    }}
-    }catch(e){}},2000);
-  } catch(e){ console.error('joinVideoCall failed:', e); AppDialog.alert('Video call failed to start.\n'+(e&&e.message?e.message:'')); }
+    const overlay=document.createElement('div');
+    overlay.id='video-overlay';
+    overlay.style.cssText='position:fixed;inset:0;background:#000;z-index:9999;display:flex;flex-direction:column';
+    overlay.innerHTML=`
+      <div id="remote-video-wrap" class="iv-c6881897">
+        <video id="remote-video" autoplay playsinline class="iv-618aa598"></video>
+        <div class="iv-8eb530d3">📹 Video Call</div>
+      </div>
+      <div class="iv-d71df982">
+        <video id="local-video" autoplay playsinline muted class="iv-438929fe"></video>
+      </div>
+      <div class="iv-cb45a164">
+        <button data-action="toggleMute" id="btn-mute" class="iv-014b16f9">🎤</button>
+        <button data-action="toggleVideoOff" id="btn-video" class="iv-014b16f9">📹</button>
+        <button data-action="endVideoCall:${roomCode}" class="iv-0074b9ae">📞</button>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+    const lv=document.getElementById('local-video');
+    if(lv && _localStream){ lv.srcObject=_localStream; }
+  } catch(e){ overlayBuildError=e; console.error('joinVideoCall overlay build failed:', e); }
+
+  // Step 4 — fail loudly only if the call cannot start at all.
+  // getUserMedia is the only step that is expected to fail on consent, so
+  // when it fails we tell the user honestly instead of swallowing it.
+  if(gUmError){
+    const ov0=document.getElementById('video-overlay');if(ov0)ov0.remove();
+    AppDialog.alert('Camera/microphone access needed for video calls.\n'+(gUmError&&gUmError.message?gUmError.message:''));return;
+  }
+  if(overlayBuildError){ AppDialog.alert('Video call failed to open its screen.\n'+(overlayBuildError&&overlayBuildError.message?overlayBuildError.message:'')); return; }
+  // The server refused the join (wrong room, ended room, or not this
+  // patient's room). Stop here and say why instead of showing a dead call.
+  if(joinError && (joinError.status===403 || joinError.status===404)){
+    if(_localStream){_localStream.getTracks().forEach(t=>t.stop());_localStream=null}
+    const ov1=document.getElementById('video-overlay');if(ov1)ov1.remove();
+    AppDialog.alert('Could not join room '+roomCode+'.\n'+(joinError.message||'Room not found'));return;
+  }
+
+  // Step 5 — WebRTC signaling (best-effort).
+  try {
+    _pc=new RTCPeerConnection(window.VELTRUVIA_RTC ? window.VELTRUVIA_RTC.rtcConfiguration() : {iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+    if(!_pc || !_localStream){ AppDialog.alert('Video call failed to start.\n(missing media tracks)'); return; }
+    _localStream.getTracks().forEach(t=>_pc.addTrack(t,_localStream));
+    _pc.onicecandidate=e=>{ if(e.candidate) api('/sync/th/signal',{method:'POST',body:JSON.stringify({roomCode,type:'candidate',data:e.candidate,sender:'patient'})}); };
+    _pc.ontrack=e=>{ const el=document.getElementById('remote-video'); if(el) el.srcObject=e.streams[0]; };
+    const offer=await _pc.createOffer();
+    await _pc.setLocalDescription(offer);
+    await api('/sync/th/signal',{method:'POST',body:JSON.stringify({roomCode,type:'offer',data:offer,sender:'patient'})});
+    let lastTs=0;
+    _signalInterval=setInterval(async()=>{
+      try{
+        const r=await fetch('/api/sync/th/signal/'+roomCode+'?since='+lastTs,{credentials:'include'});
+        const d=await r.json();
+        if(d.messages){ for(const m of d.messages){ lastTs=Math.max(lastTs,m.timestamp);
+          if(m.type==='answer'&&m.sender==='doctor') await _pc.setRemoteDescription(new RTCSessionDescription(m.data));
+          if(m.type==='candidate'&&m.sender==='doctor'&&m.data) await _pc.addIceCandidate(new RTCIceCandidate(m.data));
+        }}
+      }catch(e){}
+    },2000);
+  } catch(e){ console.error('joinVideoCall signaling failed:', e); AppDialog.alert('Video call failed to start.\n'+(e&&e.message?e.message:'')); }
 }
 
 function toggleMute(){const t=_localStream?.getAudioTracks()[0];if(t){t.enabled=!t.enabled;document.getElementById('btn-mute').textContent=t.enabled?'🎤':'🔇'}}
@@ -1601,19 +1630,27 @@ promptJoinVideo=async function(){
   try{
     const r=await api('/sync/th/my-rooms/'+(_docId||'unknown')+'/'+currentPat.mrn);
     if(r.ok&&r.rooms&&r.rooms.length){
-      const room=r.rooms[0];
-      if(room.status==='active'){joinVideoCall(room.id);return}
-      try{await api('/sync/th/queue/join',{method:'POST',body:JSON.stringify({roomCode:room.id})})}catch(e){}
-      showWaitingRoom(room.id);
+      joinVideoCall(r.rooms[0].id);
       return;
     }
   }catch(e){}
   const code=await AppDialog.prompt('Enter video room code from your doctor:');
-  if(code&&code.trim()){
-    const rc=code.trim().toUpperCase();
-    try{await api('/sync/th/queue/join',{method:'POST',body:JSON.stringify({roomCode:rc})})}catch(e){}
-    showWaitingRoom(rc);
+  if(!code||!code.trim())return;
+  const rc=code.trim().toUpperCase();
+  // Check the code first, so we do not ask for the camera for a bad code.
+  // queue/join exists on every server version and works by room code alone,
+  // so the phone does not need the doctor's id.
+  try{
+    await api('/sync/th/queue/join',{method:'POST',body:JSON.stringify({roomCode:rc})});
+  }catch(e){
+    if(e&&(e.status===404||e.status===403)){
+      AppDialog.alert('Room '+rc+' was not found. Ask your doctor for a new code.');return;
+    }
+    if(e&&e.status===401){AppDialog.alert('Your session ended. Please log in again.');return;}
+    // Network problem: try the room anyway. The call screen shows the error.
   }
+  // Join now. The doctor sees the room in the active room list and joins it.
+  joinVideoCall(rc);
 };
 function showWaitingRoom(roomCode){
   const existing=document.getElementById('th-waiting-overlay');if(existing)existing.remove();
@@ -1630,14 +1667,31 @@ function showWaitingRoom(roomCode){
   const started=Date.now();
   const poll=setInterval(async()=>{
     try{
-      const r=await api('/sync/th/my-rooms/'+(_docId||'unknown')+'/'+currentPat.mrn);
-      const room=((r||{}).rooms||[]).find(x=>x.id===roomCode);
-      if(!room){clearInterval(poll);ov.remove();return}
-      if(room.status==='active'){clearInterval(poll);ov.remove();joinVideoCall(roomCode);return}
+      // Ask by room code. This does not need the doctor's id, so typed codes
+      // work on a phone that has no doctor profile saved. Older servers have
+      // no room-status route (they answer 404 "Endpoint not found"); for those,
+      // ask the queue endpoint, which also reports the room status by code.
+      let room;
+      try{
+        room=await api('/sync/th/room-status/'+encodeURIComponent(roomCode));
+      }catch(err){
+        if(err&&err.status===404&&/endpoint not found/i.test(err.message||'')){
+          room=await api('/sync/th/queue/join',{method:'POST',body:JSON.stringify({roomCode})});
+        }else{throw err;}
+      }
+      if(room&&room.status==='active'){clearInterval(poll);ov.remove();joinVideoCall(roomCode);return}
       const mins=Math.floor((Date.now()-started)/60000);
       const sp=document.getElementById('th-wait-spin');if(sp)sp.textContent='waiting · '+mins+' min';
-    }catch(e){}
-  },5000);
+    }catch(e){
+      const sp=document.getElementById('th-wait-spin');
+      if(e&&(e.status===404||e.status===403)){
+        clearInterval(poll);
+        if(sp)sp.textContent=(e.message||'Room not found')+' — ask your doctor for a new code.';
+        return;
+      }
+      if(sp)sp.textContent='connecting… retrying';
+    }
+  },3000);
   document.getElementById('th-wait-cancel').onclick=async()=>{
     clearInterval(poll);
     try{await api('/sync/th/queue/leave',{method:'POST',body:JSON.stringify({roomCode})})}catch(e){}

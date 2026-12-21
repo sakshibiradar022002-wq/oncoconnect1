@@ -2377,7 +2377,7 @@ async function joinDoctorVideo(roomCode){
       <div class="iv-8eb530d3">📹 Room: ${roomCode}</div>
     </div>
     <div class="iv-d71df982">
-      <video id="doc-local-video" autoplay playsinline muted class="iv-438929fe"></div>
+      <video id="doc-local-video" autoplay playsinline muted class="iv-438929fe"></video>
     </div>
     <div class="iv-cb45a164">
       <button data-action="docToggleMute" id="doc-btn-mute" class="iv-014b16f9">🎤</button>

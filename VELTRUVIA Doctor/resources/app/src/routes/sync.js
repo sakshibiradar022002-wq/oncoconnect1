@@ -1662,6 +1662,20 @@ syncRouter.get('/th/my-rooms/:doctorId/:mrn', authenticate, requireRole('kv-pati
   res.json({ ok: true, rooms: result });
 }));
 
+// Patient: check one room's status by its code. This works even when the
+// phone app does not know the doctor's id (for example when the patient
+// typed the room code by hand).
+syncRouter.get('/th/room-status/:roomCode', authenticate, requireRole('kv-patient'), asyncHandler(async (req, res) => {
+  const roomCode = String(req.params.roomCode || '').trim().toUpperCase();
+  const rooms = readThRooms();
+  const room = rooms[roomCode];
+  if (!room || room.status === 'ended') return res.status(404).json({ error: 'Room not found or already ended' });
+  if (room.patientMrn !== String(req.auth.subjectId).split('::')[1]) {
+    return res.status(403).json({ error: 'Not your video room' });
+  }
+  res.json({ ok: true, roomCode, status: room.status });
+}));
+
 // Patient: join a room (only the room's own patient may join)
 syncRouter.post('/th/join-room', authenticate, requireRole('kv-patient'), patientScope, validate(thJoinRoomSchema), asyncHandler(async (req, res) => {
   const { roomCode } = req.valid;
